@@ -1,0 +1,25 @@
+# Release defaults and display settings. No credentials (BLS_KEY comes from the environment).
+release: jobs
+timezone: America/New_York
+bls:
+  base_url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+  max_tries: 3
+display:
+  palette:
+    navy: "#2c3254"
+    green: "#70ad8f"
+    coral: "#ff8361"
+    cream: "#f4f2e4"
+  byline: "Mike Konczal, Economic Security Project"
+  # Months whose missing value a line chart draws STRAIGHT ACROSS (display only; the data stays missing, tooltips say "No data").
+  # Mike (2026-11-05): the missing October 2025 household survey and the November 2025 CPS flows it removes (flows compare
+  # consecutive months). Every other gap stays a break.
+  bridge_dates: ["2025-10-01", "2025-11-01"]
+# Months with legitimately no value (not data errors). Per series, or "*" for all CPS series.
+known_gaps:
+  cps: ["2025-10-01"]   # no October 2025 household survey (lapse in appropriations)
+# Extra known gaps by series-ID prefix. CPS gross flows (LNS17..., LNS18...) compare consecutive months,
+# so no October 2025 survey also removes the November 2025 flows (no valid prior-month match).
+known_gaps_by_prefix:
+  LNS17: ["2025-11-01"]
+  LNS18: ["2025-11-01"]

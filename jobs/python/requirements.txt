@@ -1,0 +1,7 @@
+# Pinned environment for the CES revisions scraper (jobs/python/scrape_revisions.py).
+# Versions match what the legacy scraper last ran with on 2026-11-05 (python 3.13.6).
+pandas==2.3.2
+requests==2.32.5
+lxml==6.0.1
+html5lib==1.1
+curl_cffi==0.15.0

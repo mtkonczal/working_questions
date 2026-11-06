@@ -1,0 +1,82 @@
+diff --git a/04_health_care_gender.R b/04_health_care_gender.R
+index e95a3e9..fe6c303 100644
+--- a/04_health_care_gender.R
++++ b/04_health_care_gender.R
+@@ -137,6 +137,61 @@ health_plot <- health_plot_df %>%
+   ) +
+   scale_x_date(date_labels = "%b\n%Y", breaks = MI_dates)
+ 
++# ── Stacked bar: monthly job gains by gender (total nonfarm) ─────────────
++
++gender_bar_df <- jobs_mix %>%
++  select(date, women, men) %>%
++  filter(date >= display_start) %>%
++  pivot_longer(
++    c(men, women),
++    names_to = "gender",
++    values_to = "jobs"
++  ) %>%
++  mutate(gender = recode(gender, men = "Men", women = "Women"))
++
++gender_bar_title <- sprintf(
++  "Since %s: %s of job gains went to women",
++  term_start_label,
++  scales::percent(overall_shares_since_term$women_share, accuracy = 1)
++)
++
++gender_bar_subtitle <- "Monthly job gains, Current Employment Statistics, total nonfarm."
++
++gender_bar_plot <- gender_bar_df %>%
++  ggplot(aes(x = date, y = jobs, fill = gender)) +
++  geom_vline(
++    xintercept = term_start,
++    color = "#B23A48",
++    linetype = "dotted",
++    linewidth = 1
++  ) +
++  geom_col(position = "stack") +
++  geom_text(
++    data = gender_bar_df,
++    aes(label = comma(round(jobs))),
++    position = position_stack(vjust = 0.5),
++    color = "white",
++    size = 4.2
++  ) +
++  scale_fill_manual(values = c("Men" = "#2c3254", "Women" = "#ff8361")) +
++  labs(
++    title = gender_bar_title,
++    subtitle = gender_bar_subtitle,
++    x = NULL,
++    y = NULL,
++    fill = NULL,
++    caption = "CES, seasonally adjusted. Start of term marked by dotted red line. Mike Konczal, Economic Security Project."
++  ) +
++  theme_esp() +
++  theme(
++    plot.title = element_text(size = 24, face = "bold", color = positive_color),
++    plot.subtitle = element_text(size = 16, color = positive_color),
++    plot.caption = element_text(size = 11, color = "grey40"),
++    plot.background = element_rect(fill = esp_bg, color = NA),
++    legend.position = "top"
++  ) +
++  scale_x_date(date_labels = "%b\n%Y", breaks = MI_dates)
++
+ # ── Two-line share charts: gender, and health care ───────────────────────
+ 
+ gender_colors <- c("Men" = "#2c3254", "Women" = "#ff8361")
+@@ -386,6 +441,15 @@ ggsave(
+   units = "in"
+ )
+ 
++ggsave(
++  "graphics/04_gender_bar.png",
++  plot = gender_bar_plot,
++  dpi = "retina",
++  width = 12,
++  height = 6.75,
++  units = "in"
++)
++
+ ggsave(
+   "graphics/04_gender_12m.png",
+   plot = gender_12m_plot,

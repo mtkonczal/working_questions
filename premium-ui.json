@@ -1,0 +1,1 @@
+{"profile":"product-admin","sourceRoots":["dashboard_mockups"],"locale":"en-US","canonicalMap":"UX-CONTRACT.md","requiredCapabilities":["Date","Scrollbar","Toast"],"ownership":{"Date":"authored"},"requiredCommands":["syntax"],"commands":{"syntax":"node --check dashboard_mockups/app.js"}}

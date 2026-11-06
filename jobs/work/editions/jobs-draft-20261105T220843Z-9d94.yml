@@ -1,0 +1,12 @@
+release_id: jobs-draft-20261105T220843Z-9d94
+status: draft
+build_id: build-20261105T220843Z-9d94
+run_id: run-20261105T220139Z-01bf
+page_title: Jobs report briefing
+assessment: ''
+findings: []
+charts:
+- id: jobs-unemployment-reasons
+- id: jobs-wage-momentum
+- id: jobs-unemployment-duration
+- id: jobs-unrate-change-by-group

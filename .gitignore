@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+
+# Credentials and local environment
+.Renviron
+.Renviron.*
+.env
+.env.*
+!.env.example
+
+# R session state and installed packages
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+renv/library/
+renv/staging/
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Downloaded release vintages: preserve separately; not disposable
+/jobs/data/runs/
+
+# Generated dashboard outputs; keep editable jobs/work/editions/
+/jobs/work/builds/
+/jobs/work/preview/
+/jobs/work/release_logs/
+/jobs/work/latest.txt
+
+# Temporary experiments and recordings
+/jobs/scratch/
+/tmp/
+/dashboard_graphics_research/codex_run.log

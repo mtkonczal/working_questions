@@ -1,0 +1,18 @@
+id: jobs-diffusion-index
+title_neutral: "Share of private industries adding jobs (CES 1-month diffusion index)"
+topics: [payrolls, breadth]
+tier: core
+refresh: every_release
+status: migrated
+method_version: 1
+source: api
+seasonal: SA
+population: "Total private nonfarm payroll industries (CES establishment survey)"
+units: "percent of industries; unchanged industries count as half"
+series:
+  - {id: CES0500000021, start_year: 2017, label: "Diffusion index, 1-month span, total private, SA", family: ces}
+calc: diffusion_index.R
+legacy:
+  script: 02_unrate_jobs.R
+  outputs: [02d_diffusion_index.png]
+  note: "Display start 2018-01; 3-month right-aligned mean computed over calendar months. 50% is the neutral line. Index above 50 is NOT a majority gaining (unchanged count half)."

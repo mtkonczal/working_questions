@@ -1,0 +1,57 @@
+release_id: jobs-2026-10
+status: draft
+build_id: build-20261106T133612Z-967a
+run_id: run-20261106T133604Z-339d
+page_title: Jobs report briefing
+assessment: ''
+findings: []
+charts:
+- id: jobs-blue-collar-trend
+- id: jobs-diffusion-index
+  headline: 'Breadth of Job Gains Stood Above Its Three-Month Average in October'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T14:00:00Z'
+  reviewed_by: Mike Konczal (chat, 'Accept all')
+- id: jobs-flow-contributions
+  headline: 'Big Flows In and Out of Unemployment Nearly Cancelled Out Again in October'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T14:00:00Z'
+  reviewed_by: Mike Konczal (chat, 'Accept all')
+- id: jobs-flows-four-types
+- id: jobs-gender-12m
+- id: jobs-gender-cumulative
+- id: jobs-gender-monthly
+- id: jobs-health-care-12m
+- id: jobs-health-care-cumulative
+- id: jobs-industry-composition
+  headline: 'Health Care and Blue-Collar Jobs Added 95k in October, and All Other Jobs Added 70k'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T14:00:00Z'
+  reviewed_by: Mike Konczal (chat, 'Accept all')
+- id: jobs-native-unemployment-by-month
+- id: jobs-prime-age
+  headline: 'Prime-Age Employment Rate Held at 80.7 Percent in October as Participation Held at 83.7'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T14:00:00Z'
+  reviewed_by: Mike Konczal (chat, 'Accept all')
+- id: jobs-sahm-rule
+- id: jobs-u-to-nlf
+- id: jobs-unemployment-duration
+  headline: 'Unemployment Spells Remain Longer Than in 2024: 27.1 Weeks on Average'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T14:00:00Z'
+  reviewed_by: Mike Konczal (chat, 'Accept all')
+- id: jobs-unemployment-rate
+  headline: 'Unemployment Edged Down to 4.1 Percent in October'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T14:00:00Z'
+  reviewed_by: Mike Konczal (chat, 'Accept all')
+- id: jobs-unemployment-reasons
+- id: jobs-unrate-change-by-group
+- id: jobs-wage-momentum
+  headline: 'Wage Growth Ran at 4.5 Percent Annualized in October, Above Its Three- and Six-Month Pace'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T14:00:00Z'
+  reviewed_by: Mike Konczal (chat, 'Accept all')
+- id: jobs-youth-unemployment
+headline_note: Accepted by Mike for the October 2026 release only. Re-proposed each release.

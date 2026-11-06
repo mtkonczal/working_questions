@@ -1,0 +1,21 @@
+id: jobs-wage-momentum
+title_neutral: "Average hourly earnings growth, annualized (nominal)"
+topics: [wages, nominal]
+tier: core
+refresh: every_release
+status: migrated
+method_version: 1
+source: api
+seasonal: SA
+population: "All employees, total private nonfarm payrolls (CES)"
+units: "annualized percent change in NOMINAL average hourly earnings (not inflation-adjusted)"
+series:
+  - {id: CES0500000003, start_year: 2019, label: "Average hourly earnings of all employees, total private, seasonally adjusted"}
+calc: wage_momentum.R
+params:
+  display_start: "2024-01-01"
+legacy:
+  script: 09_unrate_by_type_ahe.R
+  helper: "three_six_wages() in scripts/graphic_scripts.R (lines 521-608)"
+  outputs: [09b_wages_3_6.png]
+  note: "1-month = (v/lag1)^12-1; 3-month = (v/lag3)^4-1; 6-month = (v/lag6)^2-1, compounded annualized. Legacy hides a 1-month bar equal to the previous row's value; the port emits one explicit row per month."

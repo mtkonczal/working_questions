@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B: Observable Plot (SYNTHETIC)</title>
+<style>
+  :root{--navy:#2c3254;--green:#70ad8f;--bg:#f4f2e4}
+  body{margin:0;padding:24px 16px;background:var(--bg);color:var(--navy);font:15px/1.4 -apple-system,Helvetica,Arial,sans-serif}
+  main{max-width:1000px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 4px} p{margin:0 0 12px;color:#555}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  button,select{font:600 14px -apple-system,Helvetica,Arial,sans-serif;padding:7px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;cursor:pointer}
+  button.on{background:var(--navy);color:#fff}
+  button:focus-visible,select:focus-visible{outline:3px solid var(--green)}
+  figure{margin:0} .legend{display:flex;gap:16px;margin:8px 0;font-weight:600}
+  .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  small{color:#666}
+</style></head><body><main>
+<h1>Mockup B: Observable Plot (SYNTHETIC DATA)</h1>
+<p>Random walk, not BLS data. Move the pointer: a crosshair snaps to the nearest month. The window changes live.</p>
+<div class="bar" id="bar">
+  <button data-w="1y">1 Year</button><button data-w="2025">Since Jan 2025</button><button data-w="max">Max</button>
+  <select id="yr" aria-label="Start year"><option value="">Start year</option></select>
+  <button id="dl">Download PNG</button>
+</div>
+<div class="legend"><span><i style="background:var(--navy)"></i>Overall</span><span><i style="background:var(--green)"></i>Prime-age (25-54)</span></div>
+<figure id="chart" aria-label="Synthetic unemployment rate line chart"></figure>
+<small>Libraries load from jsdelivr for this mockup only; production would vendor pinned copies. Dotted line is an arbitrary 3.7% reference.</small>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="data_b.js"></script>
+<script>
+const NAVY="#2c3254", GREEN="#70ad8f", BG="#f4f2e4";
+const rows = DATA.map(d => ({...d, date:new Date(d.date+"T00:00:00")}));
+const lastDate = d3.max(rows, d => d.date);
+const fmtMonth = d3.utcFormat("%B %Y");
+const val = v => v==null ? "No data" : v.toFixed(1)+"%";
+let win = "2025", label = "Since Jan 2025";
+
+function startFor(id){
+  if (id==="1y"){ const d=new Date(lastDate); d.setUTCMonth(d.getUTCMonth()-11); return d; }
+  if (id==="2025") return new Date("2025-01-01T00:00:00");
+  if (id==="max") return rows[0].date;
+  return new Date(id.slice(2)+"-01-01T00:00:00");
+}
+const LABELS = {"1y":"1 Year","2025":"Since Jan 2025","max":"Max"};
+const sel = document.getElementById("yr");
+for (let y=2022;y<=2026;y++){ const o=document.createElement("option"); o.value="y:"+y; o.textContent=y; sel.appendChild(o); }
+
+let currentSvg;
+function draw(){
+  const start = startFor(win), view = rows.filter(r => r.date >= start);
+  const w = Math.min(1000, document.getElementById("chart").clientWidth || 1000);
+  currentSvg = Plot.plot({
+    width:w, height:Math.round(w*0.55), marginRight:16, style:{background:"transparent",fontSize:"13px",fontFamily:"Helvetica, Arial, sans-serif"},
+    x:{label:null}, y:{label:null, grid:true, tickFormat:d=>d+"%", domain:[2.5,5]},
+    marks:[
+      Plot.ruleY([3.7],{stroke:"#777",strokeDasharray:"2,4"}),
+      Plot.lineY(view,{x:"date",y:"overall",stroke:NAVY,strokeWidth:2.6}),
+      Plot.lineY(view,{x:"date",y:"prime",stroke:GREEN,strokeWidth:2.6}),
+      Plot.ruleX(view,Plot.pointerX({x:"date",stroke:"#999"})),
+      Plot.dot(view,Plot.pointerX({x:"date",y:"overall",fill:NAVY,r:5})),
+      Plot.dot(view,Plot.pointerX({x:"date",y:"prime",fill:GREEN,r:5})),
+      Plot.tip(view,Plot.pointerX({x:"date",y:"overall",
+        title:d=>`${fmtMonth(d.date)}\nOverall: ${val(d.overall)}\nPrime-age: ${val(d.prime)}`}))
+    ]
+  });
+  document.getElementById("chart").replaceChildren(currentSvg);
+  document.querySelectorAll("#bar button[data-w]").forEach(b=>b.classList.toggle("on", b.dataset.w===win));
+  sel.value = win.startsWith("y:") ? win : "";
+}
+
+// PNG: draw title, subtitle and caption onto a canvas around the live SVG, so
+// the download carries the same window the page shows.
+function downloadPng(){
+  const clone = currentSvg.cloneNode(true);
+  const w = +clone.getAttribute("width"), h = +clone.getAttribute("height");
+  clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  const src = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  img.onload = () => {
+    const S = 2, padT = 90, padB = 44, c = document.createElement("canvas");
+    c.width = w*S; c.height = (h+padT+padB)*S;
+    const g = c.getContext("2d"); g.scale(S,S);
+    g.fillStyle = BG; g.fillRect(0,0,w,h+padT+padB);
+    g.fillStyle = NAVY; g.font = "bold 22px Helvetica, Arial, sans-serif";
+    g.fillText("Unemployment rate (SYNTHETIC DATA)", 16, 34);
+    g.font = "14px Helvetica, Arial, sans-serif";
+    g.fillText(label+". Random walk, not BLS data.", 16, 58);
+    g.fillStyle = GREEN; g.fillRect(16,70,14,4); g.fillStyle = NAVY; g.fillText("Prime-age (25-54)", 36, 76);
+    g.fillRect(190,70,14,4); g.fillText("Overall", 210, 76);
+    g.drawImage(img, 0, padT);
+    g.fillStyle = "#555"; g.font = "11px Helvetica, Arial, sans-serif";
+    g.fillText("Synthetic. Dotted line is an arbitrary 3.7% reference.", 16, h+padT+26);
+    c.toBlob(b => { const a=document.createElement("a"); a.href=URL.createObjectURL(b);
+      a.download="unemployment_"+win.replace(":","")+".png"; a.click(); URL.revokeObjectURL(a.href); });
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+}
+
+document.querySelectorAll("#bar button[data-w]").forEach(b=>b.onclick=()=>{win=b.dataset.w;label=LABELS[win];draw();});
+sel.onchange = e => { if(e.target.value){ win=e.target.value; label="Since "+win.slice(2); draw(); } };
+document.getElementById("dl").onclick = downloadPng;
+draw(); addEventListener("resize", draw);
+</script></body></html>

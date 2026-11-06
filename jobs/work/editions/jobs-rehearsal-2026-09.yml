@@ -1,0 +1,63 @@
+release_id: jobs-rehearsal-2026-09
+status: draft
+build_id: build-20261106T015450Z-0c6a
+run_id: run-20261105T221217Z-f090
+page_title: Jobs report briefing (REHEARSAL on September data)
+assessment: ''
+findings: []
+charts:
+- id: jobs-payroll-revisions
+  headline: Only 29k Jobs Added in September, and the Prior Two Months Were Revised Down 60k
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-unemployment-rate
+  headline: Unemployment Ticked Up to 4.2 Percent in September
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-prime-age
+  headline: Prime-Age Participation and Employment Both Rose 0.3 Points in September
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-flow-contributions
+  headline: Big Flows In and Out of Unemployment Nearly Cancelled Out in September
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-diffusion-index
+  headline: Breadth of Job Gains Slipped Below Its Three-Month Average in September
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-wage-momentum
+  headline: Wage Growth Ran at 1.6 Percent Annualized in September, Below Its Three- and Six-Month Pace
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-unemployment-duration
+  headline: 'Unemployment Spells Are Longer Than in 2024: 24.8 Weeks on Average'
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-industry-composition
+  headline: Health Care and Blue-Collar Jobs Added 49k in September While All Other Jobs Lost 20k
+  headline_status: accepted
+  reviewed_at: '2026-11-06T02:00:09Z'
+  reviewed_by: Mike Konczal (chat, 'Accept All')
+- id: jobs-blue-collar-trend
+- id: jobs-flows-four-types
+- id: jobs-gender-12m
+- id: jobs-gender-cumulative
+- id: jobs-gender-monthly
+- id: jobs-health-care-12m
+- id: jobs-health-care-cumulative
+- id: jobs-native-unemployment-by-month
+- id: jobs-tub-laborforce
+- id: jobs-tub-unemployment
+- id: jobs-u-to-nlf
+- id: jobs-unemployment-reasons
+- id: jobs-unrate-change-by-group
+- id: jobs-youth-unemployment
+headline_note: Accepted for the September REHEARSAL data only. Headlines are re-proposed for each release and never carried forward.

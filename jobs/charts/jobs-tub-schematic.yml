@@ -1,0 +1,12 @@
+id: jobs-tub-schematic
+title_neutral: "Two-tub schematic of labor force flows, latest month"
+topics: [flows]
+tier: archive
+refresh: every_release
+status: held
+hold_reason: "Diagram; no renderer support."
+method_version: 0
+source: api
+legacy:
+  script: 10c_flows_bathtub.R
+  outputs: [10c_3_tub_schematic.png]

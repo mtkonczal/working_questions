@@ -1,0 +1,12 @@
+id: jobs-flow-map
+title_neutral: "Net flows between employed, unemployed and not in the labor force, latest month"
+topics: [flows]
+tier: archive
+refresh: every_release
+status: held
+hold_reason: "Diagram (nodes and arrows); no renderer support."
+method_version: 0
+source: api
+legacy:
+  script: 10b_flows_deep_dive.R
+  outputs: [10b_1_flow_map.png]

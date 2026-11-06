@@ -1,0 +1,13 @@
+release_id: jobs-draft-20261105T220422Z-3f21
+status: draft
+build_id: build-20261105T220422Z-3f21
+run_id: run-20261105T220102Z-5058
+page_title: Jobs report briefing
+assessment: ''
+findings: []
+charts:
+- id: jobs-flows-four-types
+- id: jobs-u-to-nlf
+- id: jobs-flow-contributions
+- id: jobs-tub-unemployment
+- id: jobs-tub-laborforce

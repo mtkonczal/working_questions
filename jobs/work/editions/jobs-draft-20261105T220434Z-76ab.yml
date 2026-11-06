@@ -1,0 +1,10 @@
+release_id: jobs-draft-20261105T220434Z-76ab
+status: draft
+build_id: build-20261105T220434Z-76ab
+run_id: run-20261105T220256Z-edfc
+page_title: Jobs report briefing
+assessment: ''
+findings: []
+charts:
+- id: jobs-payroll-revisions
+- id: jobs-unemployment-rate

@@ -1,0 +1,12 @@
+id: jobs-hire-fire-scatter
+title_neutral: "Job-finding rate against the transition rate from employment to unemployment"
+topics: [flows]
+tier: archive
+refresh: every_release
+status: held
+hold_reason: "Needs a scatter/path chart type. Legacy title asserts 'Frozen, Not Collapsing' (interpretation, not carried forward)."
+method_version: 0
+source: api
+legacy:
+  script: 10b_flows_deep_dive.R
+  outputs: [10b_5_hire_fire.png]

@@ -1,0 +1,14 @@
+id: jobs-cyclical-industries
+title_neutral: "Employment growth in pre-pandemic cyclical industries"
+topics: [industries, cyclical]
+tier: archive
+refresh: on_request
+status: held
+hold_reason: "OPTIONAL, deferred by Mike (2026-11-05: not needed right now; revisit later). Held for sample and coverage decision (Mike). Needs the CES flat file (getBLSFiles), not the API. Runner supplies unemployment history from 2011 while the script describes a 1991-2019 regression window; it unconditionally drops the newest CES month; it joins by industry NAME, not code. Extending history changes estimation, so it is not fixed silently. Estimation start years are distinct from retrieval start years."
+series: []
+calc: null
+legacy:
+  script: 13_cyclical_industries.R
+  outputs: [13_cyclical_industries.png]
+  data_files: [data/13_cyclical_industry_coefs_latest_jobs.csv]
+  note: "Verbatim copy retained in jobs/support/legacy_snapshot/ for reference only."

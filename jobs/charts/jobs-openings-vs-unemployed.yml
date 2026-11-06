@@ -1,0 +1,14 @@
+id: jobs-openings-vs-unemployed
+title_neutral: "Job openings versus unemployed workers"
+topics: [jobs-openings, cross-release]
+tier: archive
+refresh: on_request
+status: held
+hold_reason: "EXCLUDED from the jobs page by Mike (2026-11-05): to be done in the JOLTS module. Belongs to JOLTS or a clearly dated cross-release context; must not appear as wholly new jobs-release evidence. Cross-release charts declare a home release and versioned local dataset dependencies (jobs module must not source another module). Untracked in the original repo; verbatim copy retained for reference."
+series: []
+calc: null
+home_release: jolts
+legacy:
+  script: 15_openings_vs_unemployed.R
+  outputs: [15_openings_vs_unemployed.png]
+  note: "Pulls with pull_start_year = chart start - 1; uses LNS13000000 plus JOLTS openings."

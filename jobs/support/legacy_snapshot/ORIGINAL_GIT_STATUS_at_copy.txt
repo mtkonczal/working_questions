@@ -1,0 +1,69 @@
+ M .DS_Store
+ M 00_run_monthly.R
+ M 04_health_care_gender.R
+ M Rplots.pdf
+ M data/13_cyclical_industry_coefs_latest_jobs.csv
+ M data/bls_ces_monthly_revisions.csv
+ M graphics/.DS_Store
+ M graphics/01_initial_tweet.png
+ M graphics/02d_diffusion_index.png
+ M graphics/02f_sahm_rule.png
+ M graphics/03a_prime_age_lfp.png
+ M graphics/03b_prime_age_epop.png
+ M graphics/03c_prime_age_lfp_epop.png
+ M graphics/04_gender_12m.png
+ M graphics/04_gender_cumulative.png
+ M graphics/04_health_care.png
+ M graphics/04_health_care_12m.png
+ M graphics/04_health_care_cumulative.png
+ M graphics/05_blue_collar_components_loglinear.png
+ M graphics/07_young_unemployment_gender.png
+ M graphics/08_native_by_month_manual.png
+ M graphics/09a_u_by_type.png
+ M graphics/09b_wages_3_6.png
+ M graphics/10_flows_unrate.png
+ M graphics/10_flows_unrate_clean.png
+ M graphics/10_u_to_nlf.png
+ M graphics/10_u_to_nlf_trend.png
+ M graphics/10b_1_flow_map.png
+ M graphics/10b_2_waterfall.png
+ M graphics/10b_3_contrib_bars.png
+ M graphics/10b_4_rates_panel.png
+ M graphics/10b_5_hire_fire.png
+ M graphics/10b_6_counterfactual.png
+ M graphics/10c_1_tub_unemployment.png
+ M graphics/10c_2_tub_laborforce.png
+ M graphics/10c_3_tub_schematic.png
+ M graphics/10c_4_water_line.png
+ M graphics/10c_5_cumulative.png
+ M graphics/10d_minard_flows.png
+ M graphics/10e_1_matrix_heatmap.png
+ M graphics/10e_2_matrix_history.png
+ M graphics/10e_3_chain_diagram.png
+ M graphics/11_durations.png
+ M graphics/12_where_unrate_increased.png
+ M graphics/13_cyclical_industries.png
+ M graphics/jobs_chart.png
+ M scripts/graphic_scripts.R
+ M tweet.txt
+?? .claude/launch.json
+?? .gitignore
+?? 14_tiktok_verticals.R
+?? 15_openings_vs_unemployed.R
+?? 16_jobs_chart.R
+?? data/labor_duration_stress_20261024T015407Z_decomposition.csv
+?? data/labor_duration_stress_20261024T015407Z_endpoints.csv
+?? data/labor_duration_stress_20261024T015407Z_nsa.csv
+?? data/labor_duration_stress_20261024T015407Z_quarters.csv
+?? data/labor_duration_stress_20261024_raw.rds
+?? data/labor_factoid_screen_20261024T015021Z_comparison.csv
+?? data/labor_factoid_screen_20261024T015021Z_quarterly_check.csv
+?? data/labor_factoid_screen_20261024T015021Z_raw.rds
+?? first_draft_clean.md
+?? graphics/04_gender_bar.png
+?? graphics/15_openings_vs_unemployed.png
+?? graphics/tiktok/
+?? information_sector_deep_dive.html
+?? information_sector_deep_dive.qmd
+?? scripts/labor_duration_stress_test.R
+?? scripts/labor_factoid_screen.R

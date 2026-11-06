@@ -1,0 +1,61 @@
+# Jobs release runbook
+
+Run everything from the `Dashboard_project` root. `BLS_KEY` must be in the environment for refresh only.
+
+## Release day (one command)
+
+```sh
+# From the Dashboard_project folder. Reference month = the DATA month; release date = BLS publication day.
+jobs/scripts/release.sh 2026-10 2026-11-06
+```
+
+It runs fetch, revisions scrape, build and preview in order, times each step, saves the IDs to
+`jobs/work/latest.txt`, writes a log under `jobs/work/release_logs/`, and opens the preview page. It prints a short
+summary at the end: charts built, and charts pending or held. The change report is at
+`jobs/work/builds/<build-id>/report.md`. Each step is still an ordinary script and can be run alone (below).
+
+**What success looks like:** `run ... status: complete`, `Built: 21` (or however many are registered and not held),
+`pending/held: 13` (the held charts), and every built chart's `latest_observation` equals the reference month.
+
+**If a chart is PENDING:** its input was missing or stale (usually the data for that month was not yet in the API).
+It is shown as pending, never as current. Wait a few minutes and run the script again; each run is a new, separate run.
+**If the revisions chart is PENDING:** the BLS revisions page may lag the 8:30 release. Re-run just that step later,
+then rebuild with it: `Rscript jobs/scripts/refresh_revisions.R --reference-month 2026-10`, then
+`Rscript jobs/scripts/build.R --run-id <run-id> --aux-run <revrun-id>` and `preview.R` (IDs are in `jobs/work/latest.txt`).
+**Before trusting anything:** compare the headline numbers (payroll change, unemployment rate, revisions) with the BLS release.
+
+### The same steps, separately
+
+```sh
+Rscript jobs/scripts/refresh.R --reference-month 2026-10 --release-date 2026-11-06   # network; new run
+Rscript jobs/scripts/refresh_revisions.R --reference-month 2026-10                  # network; new revisions run
+Rscript jobs/scripts/build.R --run-id <run-id> --aux-run <revrun-id>                # offline; new build
+Rscript jobs/scripts/preview.R --build-id <build-id>                                # offline; draft page + edition
+```
+
+## Editing the lineup and titles (no new data pull)
+
+Open `jobs/work/editions/<release-id>.yml`. Reorder or remove entries under `charts:`, add `title:` /
+`subtitle:` overrides per chart, write `assessment:` and `findings:`. Re-run step 3 with
+`--build-id <build-id> --edition <that file>`. Titles are drawn from the same spec the PNG download
+uses, so the downloaded image always matches the page. A chart that is `pending` or `held` shows as
+such in the preview and cannot be silently substituted.
+
+## Pull or build a subset
+
+`--charts id1,id2` on `refresh.R` and `build.R` limits the work to those chart IDs.
+
+## Rules that never bend
+
+- Runs (`jobs/data/runs/`) and builds (`jobs/work/builds/`) are immutable and hash-verified. A retry gets a new ID.
+- Build and preview never touch the network. A chart with stale or missing inputs is PENDING, not current.
+- A rehearsal run is never a release vintage; do not backdate a run.
+- `jobs/data/runs/` is gitignored but is **not disposable**: back it up with the code.
+
+## Tests
+
+```sh
+Rscript jobs/tests/run_tests.R
+```
+
+See `jobs/PORTING.md` for adding a chart, `jobs/DECISIONS.md` for choices and open questions.

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Release-day convenience wrapper: runs refresh -> revisions scrape -> build -> preview in order,
+# passes the run IDs between steps, times each step, and writes a log. It adds no logic of its own;
+# each step is the same R script documented in jobs/README.md and can still be run separately.
+#
+# Usage (from anywhere):
+#   jobs/scripts/release.sh <reference-month YYYY-MM> [release-date YYYY-MM-DD] [note]
+# Example, October jobs report published November 6, 2026:
+#   jobs/scripts/release.sh 2026-10 2026-11-06
+#
+# Never overwrites anything: every step creates a new immutable run/build. Safe to re-run.
+# If the revisions scrape fails, the build still runs and the revisions chart shows as PENDING.
+
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; cd "$ROOT"
+REF="${1:-}"; REL="${2:-}"; NOTE="${3:-}"
+if [[ ! "$REF" =~ ^[0-9]{4}-[0-9]{2}$ ]]; then echo "usage: jobs/scripts/release.sh <reference-month YYYY-MM> [release-date YYYY-MM-DD] [note]"; exit 2; fi
+if [[ -z "${BLS_KEY:-}" ]] && ! grep -qs "^BLS_KEY" "$HOME/.Renviron"; then echo "BLS_KEY is not set (environment or ~/.Renviron). Stopping."; exit 2; fi
+
+mkdir -p jobs/work/release_logs; STAMP="$(date -u +%Y%m%dT%H%M%SZ)"; LOG="jobs/work/release_logs/release_${REF}_${STAMP}.log"
+step() { printf '\n== %s ==\n' "$1" | tee -a "$LOG"; }
+clean() { grep -v "built under\|^Warning message\|^In addition" ; }
+t0=$(date +%s); tick() { local n=$(date +%s); echo "   [$(( n - t0 ))s elapsed]" | tee -a "$LOG"; }
+
+REFARGS=(--reference-month "$REF"); [[ -n "$REL" ]] && REFARGS+=(--release-date "$REL")
+NOTEARG=(); [[ -n "$NOTE" ]] && NOTEARG=(--note "$NOTE")
+
+step "1/4 Fetch jobs data (BLS API)"
+OUT=$(Rscript jobs/scripts/refresh.R "${REFARGS[@]}" ${NOTEARG[@]+"${NOTEARG[@]}"} 2>&1 | clean); echo "$OUT" | tee -a "$LOG"
+RUN=$(echo "$OUT" | grep -oE 'run-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4}' | head -1); tick
+if [[ -z "$RUN" || ! -f "jobs/data/runs/$RUN/series_long.csv" ]]; then echo "STOP: no usable data run was created. Nothing was built. See $LOG"; exit 1; fi
+STATUS=$(echo "$OUT" | grep -E "^Run .* status:" | sed 's/.*status: //')
+echo "   run $RUN status: $STATUS  (current: $(echo "$OUT" | grep -cE ' current$'), pending: $(echo "$OUT" | grep -cE ' pending$'))" | tee -a "$LOG"
+
+step "2/4 Fetch CES revisions page (bls.gov scrape)"
+OUT2=$(Rscript jobs/scripts/refresh_revisions.R --reference-month "$REF" ${NOTEARG[@]+"${NOTEARG[@]}"} 2>&1 | clean); echo "$OUT2" | tee -a "$LOG"
+REV=$(echo "$OUT2" | grep -oE 'revrun-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4}' | head -1); tick
+AUX=(); if [[ -n "$REV" ]] && echo "$OUT2" | grep -q "status: complete"; then AUX=(--aux-run "$REV"); else echo "   WARNING: revisions run not complete. The revisions chart will be PENDING. Re-run this step later:  Rscript jobs/scripts/refresh_revisions.R --reference-month $REF" | tee -a "$LOG"; fi
+
+step "3/4 Build charts (offline)"
+OUT3=$(Rscript jobs/scripts/build.R --run-id "$RUN" ${AUX[@]+"${AUX[@]}"} 2>&1 | clean); echo "$OUT3" | tee -a "$LOG"
+BUILD=$(echo "$OUT3" | grep -oE 'build-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4}' | tail -1); tick
+if [[ -z "$BUILD" ]]; then echo "STOP: build failed. See $LOG"; exit 1; fi
+
+step "4/4 Assemble preview (offline)"
+OUT4=$(Rscript jobs/scripts/preview.R --build-id "$BUILD" 2>&1 | clean); echo "$OUT4" | tee -a "$LOG"; tick
+EDITION=$(echo "$OUT4" | grep -oE '/[^ ]+/jobs/work/editions/[^ ]+\.yml' | head -1)
+
+printf 'run=%s\nrevisions_run=%s\nbuild=%s\nedition=%s\nreference_month=%s\nlog=%s\n' "$RUN" "${REV:-none}" "$BUILD" "${EDITION:-none}" "$REF" "$LOG" > jobs/work/latest.txt
+echo; echo "DONE in $(( $(date +%s) - t0 ))s. Built: $(echo "$OUT3" | grep -c ': built'), pending/held: $(echo "$OUT3" | grep -cE ': (PENDING|HELD)')."
+echo "Change report: jobs/work/builds/$BUILD/report.md"
+echo "Preview:       $ROOT/jobs/work/preview/index.html   (set NO_OPEN=1 to skip auto-open)"
+echo "IDs saved to:  jobs/work/latest.txt   Log: $LOG"
+[[ -z "${NO_OPEN:-}" ]] && command -v open >/dev/null && open "$ROOT/jobs/work/preview/index.html"
+exit 0
