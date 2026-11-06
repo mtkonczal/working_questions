@@ -71,3 +71,21 @@ Motion: 320ms route transitions with progressive enhancement; immediate fallback
 - Do not publish invented figures as current findings.
 - Do not suggest that a residual identifies AI or tariff effects.
 - Do not make motion necessary to navigate.
+
+## Glass follow-up studies (November 6)
+
+Four additional provisional directions extend the original eight without choosing a final identity: glass-wide and glass-night put five full-width translucent question rows, stacked top to bottom, above Monthly data, Calendar, and Data Visualization Lab; glass-desk and glass-studio put the tools beside the questions. The revised user request replaces square tiles with horizontal rows in all four directions. Text wraps naturally only when the available width requires it. The user requested translucency, three tool boxes, and a rotating circular-flow motif. These are scoped exceptions to the general preference against repeated containers and opacity treatments.
+
+Runtime ownership remains styles.css. body.glass-study sets --glass, --glass-hover, and --glass-art alongside existing palette tokens; each named theme changes those same tokens. Local display/body stacks are reused, with native letter spacing. Question rows sit on the plain page background; the user rejected decorative circles behind them. circulation() owns one SVG motif and the inherited pause/reduced-motion controls stop it. GDP and GDI label two perspectives, with no claim that measured series coincide. Lab navigation opens a clearly marked future workspace; no new visualizations or data are fabricated.
+
+The glass dashboard title is “Working Questions”, followed by “Mike Konczal’s current economic investigations.” The old author/navigation masthead is removed. Navigation links use plain text without decorative arrows; calendar navigation uses Previous/Next labels. The study direction switcher remains available while comparing mockups.
+
+## Working Questions homepage (chosen foundation)
+
+Glass horizon (`dashboard_mockups/index.html#glass-wide`) is the chosen foundation for the root `index.html`. The twelve mockups stay in `dashboard_mockups/` as exploration only. The earlier candidate comparison above does not apply to the root homepage.
+
+Runtime ownership: **`site/theme.css` is the single source for site-wide formatting** (page/surface/ink/muted/accent/rule colors, the 46% `--glass` surface, display and body font stacks, `--radius`, banner colors, and the `--chart-*` series colors and font). `site/home.css` (homepage layout) and `site/style.css` (jobs briefing and chart library layout) contain no colors or font names, only `var(--...)`. `site/renderer.js` reads the `--chart-*` variables when it draws, so charts and PNG downloads follow the theme too. `jobs/scripts/preview.R` copies `theme.css` into each generated page's `assets/` and links it before `style.css`. To restyle the whole site, edit `theme.css` and regenerate the jobs pages; to add a subpage, link `theme.css` first and use the variables. Layout rules (spacing, grid, breakpoints) stay in the per-area stylesheet.
+
+Five horizontal question rows stack top to bottom; Monthly data, Calendar, and Data Visualization Lab sit beneath them (stacked below 760px). No background circles, arrows, or study masthead.
+
+Held areas ("On hold") are semantic sections with ordinary cursors and no hover elevation. Only real links and the Lab's pause button get pointer and focus styling. The rotating GDP/GDI motif is decorative, lives only in the Lab, stops under reduced motion, and has a pause control (`site/home.js`). The motif does not imply the Lab is available.

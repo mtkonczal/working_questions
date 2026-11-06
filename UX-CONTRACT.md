@@ -10,7 +10,7 @@ Current user request: five questions, releases, calendar, shareable answers, res
 
 | Capability | Canonical owner | Source of truth | Allowed variants | Verification |
 | --- | --- | --- | --- | --- |
-| Navigation | app.js render, route, hashchange | This document | gallery/home/question/release/graphic | Browser route checks |
+| Navigation | app.js render, route, hashchange | This document | gallery/home/question/release/graphic/lab | Browser route checks |
 | Date | app.js calendar | This document | read-only schedule with day-filter buttons | Month/day/empty checks |
 | Scrollbar | styles.css global baseline | DESIGN.md | theme tokens | Narrow viewport and computed style |
 | Toast | app.js announce / index.html status | This document | copy success/failure, download | Live status checks |
@@ -33,3 +33,15 @@ Production recommendation, not implemented: retain last validated chart after re
 ## Accessibility and locale
 
 US English; schedule copy uses Eastern time. Native links/buttons, visible focus, document scroll, keyboard access, semantic headings, SVG names, chart legends, reduced motion, pause control. Decorative graphics are hidden from assistive technology. Calendar is a schedule/filter, not an ARIA date picker. No full WCAG certification is claimed. Full screen-reader testing remains a production task.
+
+The four glass homepages reuse calendar(), release routes, and question routes. The Lab link opens a placeholder workspace; visualizations are explicitly deferred. Calendar agenda details appear after selecting a day in the compact glass variant.
+
+## Root homepage (`index.html`)
+
+| Capability | Canonical owner | Source of truth | Verification |
+| --- | --- | --- | --- |
+| Live destination | index.html Monthly data link | Selected edition `jobs/work/editions/jobs-2026-10.yml`, build `build-20261106T133612Z-967a`, generated to `jobs/work/site-preview/` | Link opens the briefing; briefing "Working Questions" link returns |
+| Holds | index.html, site/home.css | DESIGN.md | Plain "On hold" text, no links, no pointer cursor |
+| Lab motion | site/home.js | DESIGN.md | Pause/resume toggles `aria-pressed`; hidden and static under reduced motion |
+
+The homepage label "October 2026 data · Draft briefing" is edited by hand when an edition is selected; there is no automatic "latest" discovery. The homepage makes no data API requests.

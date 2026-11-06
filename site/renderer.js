@@ -29,8 +29,11 @@
  */
 (function (global) {
   "use strict";
-  var NAVY = "#2c3254", GREEN = "#70ad8f", CORAL = "#ff8361", CREAM = "#f4f2e4";
-  var FONT = "Helvetica, Arial, sans-serif";
+  // Chart colors and font come from site/theme.css (--chart-*); the literals are fallbacks if the variable is missing.
+  var cs = global.getComputedStyle(global.document.documentElement);
+  function tok(name, fallback) { return (cs.getPropertyValue(name) || "").trim() || fallback; }
+  var NAVY = tok("--chart-1", "#2c3254"), GREEN = tok("--chart-2", "#70ad8f"), CORAL = tok("--chart-3", "#ff8361"), CREAM = tok("--chart-paper", "#f4f2e4");
+  var FONT = tok("--chart-font", "Helvetica, Arial, sans-serif");
   var fmtMonth = d3.utcFormat("%B %Y");
 
   function fmtValue(v, y) {
