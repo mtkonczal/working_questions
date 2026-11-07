@@ -57,7 +57,29 @@
 
       <section class="tool-box calendar" aria-labelledby="t-calendar">
         <h2 id="t-calendar">Calendar</h2>
-        <p class="hold">On hold</p>
+        <div id="cal-view">
+          <div class="mini-nav">
+            <button type="button" id="mini-prev" aria-label="Previous month">Previous</button>
+            <h3 id="mini-label" aria-live="polite"></h3>
+            <button type="button" id="mini-next" aria-label="Next month">Next</button>
+          </div>
+          <table class="mini" id="mini" aria-label="Days with BLS and BEA releases">
+            <thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="agenda-note" id="home-agenda-note" role="status">Highlighted days have releases. Hover or focus a day to read them.</p>
+        </div>
+        <div id="list-view" hidden>
+          <ul class="agenda" id="home-agenda"></ul>
+        </div>
+        <div class="mini-pop" id="mini-pop" role="tooltip" hidden></div>
+        <div class="cal-foot">
+          <div class="view-toggle" role="group" aria-label="Calendar view">
+            <button type="button" id="view-cal" aria-pressed="true">Calendar</button>
+            <button type="button" id="view-list" aria-pressed="false">List</button>
+          </div>
+          <a href="calendar/index.html">Go to full calendar</a>
+        </div>
       </section>
 
       <section class="tool-box lab" aria-labelledby="t-lab">
@@ -68,11 +90,11 @@
         </div>
         <p class="lede">Spending becomes income.<br>Income returns as spending.</p>
         <p class="hold">On hold</p>
-        <button type="button" class="motion-toggle" aria-pressed="false" hidden>Pause animation</button>
       </section>
     </div>
   </div>
 </main>
+<script src="calendar/assets/calendar.js"></script>
 <script src="site/home.js"></script>
 </body>
 </html>

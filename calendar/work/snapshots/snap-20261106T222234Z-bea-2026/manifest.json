@@ -1,0 +1,38 @@
+{
+  "snapshot_id": "snap-20261106T222234Z-bea-2026",
+  "agency": "BEA",
+  "year": 2026,
+  "parser": "bea-schedule-html/1",
+  "started_at": "2026-11-06T22:22:34Z",
+  "sources": [
+    {
+      "name": "schedule-1.html",
+      "url": "https://www.bea.gov/news/schedule/full",
+      "final_url": "https://www.bea.gov/news/schedule/full",
+      "status": 200,
+      "retrieved_at": "2026-11-06T22:22:35Z",
+      "bytes": 127310,
+      "sha256": "618a74efd6c51caaf8e910926f189f5af6b0199b419f4d0439007957767408e8"
+    },
+    {
+      "name": "release_dates.json",
+      "url": "https://apps.bea.gov/API/signup/release_dates.json",
+      "final_url": "https://apps.bea.gov/API/signup/release_dates.json",
+      "status": 200,
+      "retrieved_at": "2026-11-06T22:22:36Z",
+      "bytes": 12096,
+      "sha256": "5774525c10ec63520b36b7647a11fad4d192f5d1d609074109f692acd29ce721"
+    }
+  ],
+  "status": "candidate",
+  "validation": "pass",
+  "retrieved_at": "2026-11-06T22:22:35Z",
+  "event_count": 66,
+  "errors": [],
+  "warnings": [
+    "1 BEA schedule timestamps absent from release_dates.json, e.g. 2026-11-17T15:00"
+  ],
+  "review_required": false,
+  "review_reasons": [],
+  "finished_at": "2026-11-06T22:22:37Z"
+}

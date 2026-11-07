@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "warnings": "annual page has 2 events not in the ICS feed, e.g. 2026-08-26 10:00 Productivity and Costs by Industry: Selected Service-Providing Industries",
+  "stats": {
+    "n": 167,
+    "tba": 0,
+    "no_time": 0,
+    "months_with_events": 12,
+    "unmatched_types": ["access-to-and-use-of-leave", "american-time-use-survey", "census-of-fatal-occupational-injuries", "consumer-expenditures", "consumer-price-index", "county-employment-and-wages", "current-employment-statistics-preliminary-benchmark-national", "current-employment-statistics-preliminary-benchmark-state-and-area", "employee-benefits-in-the-united-states", "employee-tenure", "employer-costs-for-employee-compensation", "employer-reported-workplace-injuries-and-illnesses-annual", "employment-characteristics-of-families", "employment-cost-index", "employment-projections-and-occupational-outlook-handbook", "employment-situation", "employment-situation-of-veterans", "job-flexibilities-and-work-schedules", "job-openings-and-labor-turnover-survey", "labor-force-characteristics-of-foreign-born-workers", "labor-market-experience-education-partner-status-and-health-for-those-born-1980-1984", "major-work-stoppages-annual", "metropolitan-area-employment-and-unemployment-monthly", "occupational-employment-and-wages", "occupational-requirements-in-the-united-states", "people-with-a-disability-labor-force-characteristics", "producer-price-index", "productivity-and-costs", "productivity-and-costs-by-industry-manufacturing-and-mining-industries", "productivity-and-costs-by-industry-selected-service-providing-industries", "productivity-and-costs-by-industry-wholesale-trade-and-retail-trade", "productivity-by-state", "quarterly-data-series-on-business-employment-dynamics", "real-earnings", "state-employment-and-unemployment-monthly", "state-job-openings-and-labor-turnover", "summer-youth-labor-force", "total-factor-productivity", "total-factor-productivity-for-detailed-industries", "total-factor-productivity-for-major-industries", "u-s-import-and-export-price-indexes", "union-membership-annual", "usual-weekly-earnings-of-wage-and-salary-workers", "work-experience-of-the-population-annual", "worker-displacement"]
+  }
+}

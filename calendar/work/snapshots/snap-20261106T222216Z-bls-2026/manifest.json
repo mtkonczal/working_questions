@@ -1,0 +1,43 @@
+{
+  "snapshot_id": "snap-20261106T222216Z-bls-2026",
+  "agency": "BLS",
+  "year": 2026,
+  "parser": "bls-annual-html/1",
+  "started_at": "2026-11-06T22:22:16Z",
+  "sources": [
+    {
+      "name": "annual.html",
+      "url": "https://www.bls.gov/schedule/2026/home.htm",
+      "final_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": 200,
+      "retrieved_at": "2026-11-06T22:22:17Z",
+      "bytes": 100822,
+      "sha256": "45edf9cc824f317bb9e714e4763744f8decd745f666454bc78676e4a3325c0f6"
+    },
+    {
+      "name": "bls.ics",
+      "url": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "final_url": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "status": 200,
+      "retrieved_at": "2026-11-06T22:22:19Z",
+      "bytes": 80672,
+      "sha256": "92a350111ace106deaab5584e4084366bd367b594a0d0bad116008d82d63e501"
+    }
+  ],
+  "status": "candidate",
+  "validation": "fail",
+  "holidays_excluded": 11,
+  "ics_events_in_year": 165,
+  "retrieved_at": "2026-11-06T22:22:17Z",
+  "event_count": 167,
+  "errors": [
+    "167 rows with parse issues, e.g. row 2: NA"
+  ],
+  "warnings": [
+    "ICS feed has 10 2026-events not on the annual page, e.g. 2026-01-08 08:30 Productivity and Costs",
+    "annual page has 12 events not in the ICS feed, e.g. 2026-01-08 08:30 Productivity and Costs (P)"
+  ],
+  "review_required": false,
+  "review_reasons": [],
+  "finished_at": "2026-11-06T22:22:20Z"
+}

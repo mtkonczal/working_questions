@@ -89,3 +89,11 @@ Runtime ownership: **`site/theme.css` is the single source for site-wide formatt
 Five horizontal question rows stack top to bottom; Monthly data, Calendar, and Data Visualization Lab sit beneath them (stacked below 760px). No background circles, arrows, or study masthead.
 
 Held areas ("On hold") are semantic sections with ordinary cursors and no hover elevation. Only real links and the Lab's pause button get pointer and focus styling. The rotating GDP/GDI motif is decorative, lives only in the Lab, stops under reduced motion, and has a pause control (`site/home.js`). The motif does not imply the Lab is available.
+
+## Release calendar
+
+`calendar/index.html` uses `site/theme.css` and `site/calendar.css` (variables only). Layout: month navigation and
+filters on top, a month grid with per-day release counts beside an agenda grouped by date (stacked below 900px).
+"Covered here" is shown by accent color, bold type and the words "Covered here"; uncovered releases are plain and
+equally clickable. The grid is a set of day buttons that filter the agenda, not a date picker. Events are native
+`details` elements. No decorative badges, dividers or gradients.

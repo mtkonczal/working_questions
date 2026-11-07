@@ -1,0 +1,11 @@
+{
+  "errors": "66 rows with parse issues, e.g. row 1: NA",
+  "warnings": "1 BEA schedule timestamps absent from release_dates.json, e.g. 2026-11-17T15:00",
+  "stats": {
+    "n": 66,
+    "tba": 0,
+    "no_time": 0,
+    "months_with_events": 12,
+    "unmatched_types": ["activities-of-u-s-affiliates-of-foreign-multinational-enterprises", "activities-of-u-s-multinational-enterprises", "direct-investment-by-country-and-industry", "distribution-of-u-s-personal-income", "experimental-research-and-development-economic-statistics", "experimental-super-intelligence-economic-statistics", "gdp", "gdp-by-county-personal-income-by-county", "gdp-by-state-personal-income-by-state", "global-value-chains-trade-in-value-added", "integrated-industry-level-production-account", "international-investment-position", "international-transactions", "international-transactions-iip", "new-foreign-direct-investment-in-the-united-states", "outdoor-recreation-economic-statistics", "personal-income-outlays", "prototype-distribution-of-state-personal-income", "real-pce-by-state", "services-supplied-through-affiliates", "trade-goods-services", "u-s-household-production-economic-statistics", "u-s-trade-in-services"]
+  }
+}

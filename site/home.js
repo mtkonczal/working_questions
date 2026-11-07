@@ -1,12 +1,78 @@
-// Pause/resume control for the Lab's decorative motif. No network requests.
+// Month calendar from the saved calendar file. Days with releases are links; hover or focus shows them. No agency requests.
 (function () {
-  var lab = document.querySelector('.lab'), btn = lab && lab.querySelector('.motion-toggle');
-  if (!btn) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // nothing animates; keep control hidden
-  btn.hidden = false;
-  btn.addEventListener('click', function () {
-    var paused = lab.classList.toggle('paused');
-    btn.setAttribute('aria-pressed', String(paused));
-    btn.textContent = paused ? 'Resume animation' : 'Pause animation';
+  var host = document.getElementById('mini'); if (!host || !window.CALENDAR_DATA) { var n0 = document.getElementById('home-agenda-note'); if (n0) n0.textContent = 'The saved calendar could not be loaded. Run calendar/scripts/build.R.'; return; }
+  var data = window.CALENDAR_DATA, pop = document.getElementById('mini-pop'), label = document.getElementById('mini-label');
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function clock(t) { if (!t) return 'time not listed'; var h = +t.slice(0, 2), pm = h >= 12; h = h % 12 || 12; return h + ':' + t.slice(3) + ' ' + (pm ? 'p.m.' : 'a.m.') + ' ET'; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  var byDate = {}; data.events.forEach(function (e) { if (e.release_date) (byDate[e.release_date] = byDate[e.release_date] || []).push(e); });
+  function show(a, iso) {
+    var p = iso.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+    pop.innerHTML = ''; pop.appendChild(el('strong', '', DAYS[dow] + ', ' + MONTHS[+p[1] - 1] + ' ' + (+p[2])));
+    var ul = el('ul');
+    byDate[iso].forEach(function (e) {
+      var li = el('li'); li.appendChild(el('span', '', e.official_title + (e.reference_period && e.official_title.indexOf(e.reference_period) < 0 ? ' · ' + e.reference_period : '')));
+      li.appendChild(el('span', 't', ' ' + clock(e.release_time) + ' · ' + e.agency));
+      if (e.covered) li.appendChild(el('span', 'tag', ' Covered here'));
+      ul.appendChild(li);
+    });
+    pop.appendChild(ul); pop.hidden = false;
+    var r = a.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    var top = r.bottom + 8; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+  function hide() { pop.hidden = true; }
+  function render() {
+    label.textContent = MONTHS[m - 1] + ' ' + y;
+    var tbody = host.querySelector('tbody'); tbody.innerHTML = '';
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var tr = el('tr'), i;
+    for (i = 0; i < first; i++) tr.appendChild(el('td'));
+    for (var d = 1; d <= n; d++) {
+      if (tr.children.length === 7) { tbody.appendChild(tr); tr = el('tr'); }
+      var iso = y + '-' + pad(m) + '-' + pad(d), evs = byDate[iso], td = el('td'), c;
+      var isToday = now.getFullYear() === y && now.getMonth() + 1 === m && now.getDate() === d;
+      if (evs) {
+        var cov = evs.some(function (e) { return e.covered; });
+        c = el('a', 'd' + (cov ? ' cov' : '') + (isToday ? ' today' : ''), String(d)); c.href = 'calendar/index.html#' + iso;
+        c.setAttribute('aria-label', MONTHS[m - 1] + ' ' + d + ': ' + evs.length + (evs.length === 1 ? ' release' : ' releases') + (cov ? ', includes covered here' : ''));
+        (function (a, s) { a.addEventListener('mouseenter', function () { show(a, s); }); a.addEventListener('focus', function () { show(a, s); });
+          a.addEventListener('mouseleave', hide); a.addEventListener('blur', hide); })(c, iso);
+      } else c = el('span', 'd' + (isToday ? ' today' : ''), String(d));
+      td.appendChild(c); tr.appendChild(td);
+    }
+    while (tr.children.length < 7) tr.appendChild(el('td'));
+    tbody.appendChild(tr); hide();
+  }
+  document.getElementById('mini-prev').addEventListener('click', function () { m--; if (m < 1) { m = 12; y--; } render(); });
+  document.getElementById('mini-next').addEventListener('click', function () { m++; if (m > 12) { m = 1; y++; } render(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  render();
+
+  // List view: the next releases from today, flipped with the month view. Month view is the default.
+  var calV = document.getElementById('cal-view'), listV = document.getElementById('list-view'), bc = document.getElementById('view-cal'), bl = document.getElementById('view-list');
+  var todayIso = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  var upcoming = data.events.filter(function (e) { return e.release_date && e.release_date >= todayIso; })
+    .sort(function (a, b) { return (a.release_date + (a.release_time || '99')).localeCompare(b.release_date + (b.release_time || '99')); }).slice(0, 8);
+  var ag = document.getElementById('home-agenda');
+  if (!upcoming.length) ag.appendChild(el('li', 'meta', 'No upcoming releases in the saved calendar.'));
+  upcoming.forEach(function (e) {
+    var p = e.release_date.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(), li = el('li');
+    var a = el('a', 'when', DAYS[dow].slice(0, 3) + ', ' + MONTHS[+p[1] - 1].slice(0, 3) + ' ' + (+p[2])); a.href = 'calendar/index.html#' + e.release_date;
+    li.appendChild(a);
+    li.appendChild(el('span', 'what', e.official_title + (e.reference_period && e.official_title.indexOf(e.reference_period) < 0 ? ' · ' + e.reference_period : '')));
+    var meta = el('span', 'meta', clock(e.release_time) + ' · ' + e.agency); li.appendChild(meta);
+    if (e.covered) { li.appendChild(document.createTextNode(' ')); li.appendChild(el('span', 'tag', 'Covered here')); }
+    ag.appendChild(li);
   });
+  function setView(list) {
+    calV.hidden = list; listV.hidden = !list; hide();
+    bc.setAttribute('aria-pressed', String(!list)); bl.setAttribute('aria-pressed', String(list));
+  }
+  bc.addEventListener('click', function () { setView(false); });
+  bl.addEventListener('click', function () { setView(true); });
 })();

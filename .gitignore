@@ -34,3 +34,6 @@ __pycache__/
 /jobs/scratch/
 /tmp/
 /dashboard_graphics_research/codex_run.log
+
+# Calendar raw agency responses (manifests, events.csv and reports stay tracked)
+/calendar/work/snapshots/*/raw/

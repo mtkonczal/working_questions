@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Release calendar · Working Questions</title>
+<link rel="stylesheet" href="../site/theme.css">
+<link rel="stylesheet" href="../site/calendar.css">
+</head>
+<body>
+<main id="main" class="cal">
+  <p class="back"><a href="../index.html">Working Questions</a></p>
+  <h1>Release calendar</h1>
+  <p class="sub">BLS and BEA economic releases. Times are Eastern.</p>
+
+  <div class="controls" role="group" aria-label="Calendar controls">
+    <div class="monthnav">
+      <button type="button" id="prev">Previous</button>
+      <h2 id="month-label" aria-live="polite"></h2>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="today">This month</button>
+    </div>
+    <div class="filters">
+      <fieldset>
+        <legend>Agency</legend>
+        <label><input type="radio" name="agency" value="all" checked> All</label>
+        <label><input type="radio" name="agency" value="BLS"> BLS</label>
+        <label><input type="radio" name="agency" value="BEA"> BEA</label>
+      </fieldset>
+      <label class="covered-filter"><input type="checkbox" id="covered-only"> Covered here only</label>
+    </div>
+  </div>
+
+  <div class="body">
+    <table class="grid" id="grid" aria-label="Days of the month with release counts">
+      <thead><tr><th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <section class="agenda" aria-labelledby="agenda-h">
+      <h2 id="agenda-h">Releases</h2>
+      <p class="dayfilter" id="dayfilter" hidden><span id="dayfilter-text"></span> <button type="button" id="clear-day">Show whole month</button></p>
+      <p id="status" role="status"></p>
+      <div id="agenda"></div>
+    </section>
+  </div>
+
+  <footer class="provenance" id="provenance"></footer>
+</main>
+<script src="assets/calendar.js"></script>
+<script src="../site/calendar.js"></script>
+</body>
+</html>

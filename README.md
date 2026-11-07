@@ -13,8 +13,9 @@ Requires `BLS_KEY` in the environment (refresh only). Build and preview never to
 
 ## Working Questions homepage
 
-`index.html` (styles `site/home.css`, script `site/home.js`) is the local entry point. Its one live link opens the
-selected jobs briefing in `jobs/work/site-preview/`. Everything else is marked "On hold".
+`index.html` (styles `site/home.css`, script `site/home.js`) is the local entry point. The Monthly data link opens the
+selected jobs briefing in `jobs/work/site-preview/`; the Calendar box lists upcoming releases from the saved
+calendar and links to `calendar/index.html`. Everything else is marked "On hold".
 
 - Edition: `jobs/work/editions/jobs-2026-10.yml` (status: **draft**, assessment not written)
 - Build: `build-20261106T133612Z-967a`; run `run-20261106T133604Z-339d`; reference month 2026-10
@@ -38,3 +39,9 @@ Port 8765 serves `dashboard_mockups/` only. This is a local preview, not a publi
 
 Edit `site/theme.css` (colors, fonts, radius, chart colors). The homepage reads it directly. Jobs pages read a copy in
 their `assets/`, so after editing re-run the `preview.R` command above (no data pull). See `DESIGN.md`.
+
+## Release calendar
+
+BLS and BEA schedules live in `calendar/` (imported once a year, refreshed by hand; no automation). See
+`calendar/README.md`. The pages read `calendar/assets/calendar.js` (a script copy of `calendar.json` written by the build), so they also open directly from disk;
+HTTP serving is still the usual preview.

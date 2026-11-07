@@ -50,3 +50,9 @@ The four locked questions are retained. Tariffs is a proposed fifth, not an edit
 - No backend, data loading, deployment, production release schedule, or empirical output validation is included.
 
 There was no existing application build, formatter, or test framework in this project. No new framework dependency is required.
+
+## Four glass follow-ups
+
+The gallery now includes twelve directions. Open `#glass-wide` (Glass horizon), `#glass-night` (Night horizon), `#glass-desk` (Glass desk), or `#glass-studio` (Open studio). The first two place the three tools underneath the questions; the latter two place them alongside. All five question links are translucent horizontal rows, stacked top to bottom. The Lab has a shared rotating motif and a placeholder destination, with no new data visualizations.
+
+Follow-up verification: syntax and strict audit pass; all four checked in Chromium at 1440px and 390px with five question links, no horizontal overflow, and no clipped question content. Browser interaction checks passed for keyboard question navigation, calendar day/empty/month states, Lab navigation, reduced motion, pause/resume, and twelve gallery destinations. Screenshots are in `evidence/glass-*.png`. No backend or new empirical data is involved. The standalone DESIGN lint executable was unavailable for this follow-up.

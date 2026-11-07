@@ -45,3 +45,17 @@ The four glass homepages reuse calendar(), release routes, and question routes. 
 | Lab motion | site/home.js | DESIGN.md | Pause/resume toggles `aria-pressed`; hidden and static under reduced motion |
 
 The homepage label "October 2026 data · Draft briefing" is edited by hand when an edition is selected; there is no automatic "latest" discovery. The homepage makes no data API requests.
+
+## Release calendar (`calendar/index.html`, homepage Calendar box)
+
+| Capability | Canonical owner | Source of truth | Verification |
+| --- | --- | --- | --- |
+| Events | site/calendar.js, site/home.js | `calendar/assets/calendar.json` (built by `calendar/scripts/build.R`) | Counts match the build output; no agency requests |
+| Covered label | calendar.json `covered`, `analysis_label` | `calendar/config/coverage.csv` | Link opens an existing page; label names period and status |
+| Filters | calendar.js | Agency radios, "Covered here only" checkbox; all releases by default | Status line reports counts and empty results |
+| Month/day | calendar.js | Previous/Next/This month buttons; day buttons filter the agenda | Transient, not citation state |
+
+States: an unimported year says it was not imported (not "no releases"); an empty month, no filter matches and TBA
+(a "Date to be announced" group) each have their own message; a load failure explains that the file needs HTTP. Times are
+Eastern, from the agency, with no inferred times. Agency retrieval dates and the annual/manual update policy appear on the page.
+The old invented calendar in `dashboard_mockups/` is unrelated.
