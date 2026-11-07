@@ -11,6 +11,11 @@ Entry points (run from this directory):
 
 Requires `BLS_KEY` in the environment (refresh only). Build and preview never touch the network.
 
+## Editor
+
+Briefings are written in the local editor (`python3 -m editor`, setup and workflow in `editor/README.md`). The story source is
+`content/updates/jobs/story.md`; the reader page `updates/jobs/` is generated and committed. The R release pipeline is unchanged.
+
 ## Working Questions homepage
 
 `index.html` (styles `site/home.css`, script `site/home.js`) is the local entry point. The Monthly data link opens the

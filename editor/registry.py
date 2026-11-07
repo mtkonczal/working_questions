@@ -18,14 +18,15 @@ class Page:
     route: str
     story: str
     collections: tuple
+    root: Path = ROOT
 
     @property
     def story_path(self) -> Path:
-        return ROOT / self.story
+        return self.root / self.story
 
     @property
     def out_dir(self) -> Path:
-        return ROOT / self.route
+        return self.root / self.route
 
 
 def _under(path: Path, base: Path) -> bool:
@@ -49,5 +50,5 @@ def load(path: Path | None = None, root: Path = ROOT):
         for c in p["collections"]:
             if c not in collections: raise ValueError(f"page {pid}: unknown collection {c!r}")
         ids.add(pid); routes.add(route)
-        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]))
+        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root)
     return pages, collections

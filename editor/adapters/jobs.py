@@ -18,6 +18,9 @@ RUN_RE = re.compile(r"^run-\d{8}T\d{6}Z-[0-9a-f]{4}$")
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
 
 
+HAS_LIBRARY = True   # this collection can list every registered chart for the library page
+
+
 class BuildError(Exception):
     pass
 

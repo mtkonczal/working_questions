@@ -35,6 +35,7 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
             continue
         result["builds"][coll] = ref
         result["resolved"].update(out["results"])
+        result.setdefault("sources", []).append({"collection": coll, "reference_month": ref.reference_month, "build_id": ref.build_id, "run_id": ref.run_id})
         result["meta"] = result["meta"] or {"reference_month": ref.reference_month, "build_id": ref.build_id, "run_id": ref.run_id,
                                             "edition_id": out.get("edition_id"), "edition_status": out.get("edition_status"), "built_at": ref.built_at}
     for c in parsed.charts:
@@ -49,20 +50,26 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     r = resolve_page(page, text, refs)
     if r["meta"] is None:
         raise jobs_adapter.BuildError("; ".join(r["errors"]) or "no data build available")
-    ref = r["builds"]["jobs"]
     r["meta"]["published_at"] = published_at
+    r["meta"]["sources"] = r.get("sources", [])           # every collection's period is displayed, not just the first
     out_dir.mkdir(parents=True, exist_ok=True)
     ver = assemble.copy_assets(out_dir)
     home = assemble.relhome(out_dir)
-    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver)
-    # Library: neutral titles for every registered chart (no edition), full spec data for built charts.
+    index = None
+    # Library: neutral titles for every registered chart of the first collection that offers one (none => no library page).
     import copy
-    lib_ref = copy.copy(ref); lib_ref.edition = None
-    listing = jobs_adapter.run_resolver(lib_ref, [], library=True, root=ROOT)["library"]
-    built = [c["id"] for c in listing if c["status"] == "built"]
-    lib = jobs_adapter.run_resolver(lib_ref, [{"occurrence": i, "chart_id": i} for i in built], root=ROOT)["results"]
-    library = assemble.build_library(page, r["meta"], listing, {k: v["spec"] for k, v in lib.items() if v.get("status") == "built"}, mode=mode, home_href=home, ver=ver)
-    for name, content in (("library.html", library), ("index.html", index)):   # entry file last: it is the commit point
+    lib_coll = next((c for c in page.collections if getattr(ADAPTERS[c], "HAS_LIBRARY", False) and c in r["builds"]), None)
+    pairs = [("index.html", index)]
+    if lib_coll:
+        lib_ref = copy.copy(r["builds"][lib_coll]); lib_ref.edition = None
+        listing = ADAPTERS[lib_coll].run_resolver(lib_ref, [], library=True, root=ROOT)["library"]
+        built = [c["id"] for c in listing if c["status"] == "built"]
+        lib = ADAPTERS[lib_coll].run_resolver(lib_ref, [{"occurrence": i, "chart_id": i} for i in built], root=ROOT)["results"]
+        library = assemble.build_library(page, r["meta"], listing, {k: v["spec"] for k, v in lib.items() if v.get("status") == "built"}, mode=mode, home_href=home, ver=ver)
+        pairs.insert(0, ("library.html", library))
+    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None)
+    pairs[-1] = ("index.html", index)
+    for name, content in pairs:   # entry file last: it is the commit point
         tmp = out_dir / f".{name}.tmp"
         tmp.write_text(content); os.replace(tmp, out_dir / name)
     return {"out": str(out_dir), "meta": r["meta"], "diagnostics": r["parsed"].diagnostics, "assets": ver,
@@ -102,7 +109,7 @@ def validate_candidate(stage: Path, expect_charts: int):
     ver = re.search(r'assets/([0-9a-f]{10})/theme.css', idx).group(1)
     for n in ("theme.css", "style.css", "renderer.js", "d3-7.9.0.min.js", "plot-0.6.16.umd.min.js"):
         if not (stage / "assets" / ver / n).is_file(): raise ValueError(f"missing asset {n}")
-    if not (stage / "library.html").is_file(): raise ValueError("missing library.html")
+    if 'href="library.html"' in idx and not (stage / "library.html").is_file(): raise ValueError("missing library.html")
     return ver
 
 
@@ -124,7 +131,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
         if not (out_dir / "assets" / ver).exists():
             tmp = out_dir / "assets" / f".{ver}.tmp"; shutil.rmtree(tmp, ignore_errors=True)
             shutil.copytree(stage / "assets" / ver, tmp); os.replace(tmp, out_dir / "assets" / ver)
-        _atomic_copy(stage / "library.html", out_dir / "library.html")
+        if (stage / "library.html").is_file(): _atomic_copy(stage / "library.html", out_dir / "library.html")
         if _fail_before_entry: raise RuntimeError("injected failure before the commit point")
         _atomic_copy(stage / "index.html", out_dir / "index.html")                    # COMMIT POINT
         meta = s["meta"]

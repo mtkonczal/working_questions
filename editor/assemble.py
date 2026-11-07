@@ -84,7 +84,7 @@ def _shell(*, title, body, ver, mode, home_href, nav_index, nav_library, footer,
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
             f'<header class="site"><div class="wrap"><a class="brand" href="{esc(nav_index)}">Mike Konczal</a><nav>{home}<a href="{esc(nav_index)}">Latest briefing</a>'
-            f'<a href="{esc(nav_library)}">Chart library</a></nav></div></header><main class="wrap">{body}</main>'
+            f'{f"<a href=" + chr(34) + esc(nav_library) + chr(34) + ">Chart library</a>" if nav_library else ""}</nav></div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
             f'<script src="{a}/d3-7.9.0.min.js"></script><script src="{a}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>{scripts}</body></html>')
 
@@ -100,15 +100,20 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             parts.append(_card(b, r))
             if r.get("status") == "built":
                 specs[b.occurrence] = r["spec"]
-    dateline = (f"Data for {esc(meta['reference_month'])} (BLS). "
-                f"{'Draft' if mode != 'published' else 'Published'} edition.")
+    dateline = (f"Data for {esc(meta['reference_month'])} (BLS). " if len(meta.get("sources") or []) <= 1 else
+                "Data periods: " + ", ".join(f"{esc(x['collection'])} {esc(x['reference_month'])}" for x in meta["sources"]) + ". ")
+    dateline += f"{'Draft' if mode != 'published' else 'Published'} edition."
     body = (f"<h1>{esc(page.title)}</h1><p class='dateline'>{dateline}</p>" + "\n".join(parts)
             + f'<script id="specs" type="application/json">{_json(specs)}</script>')
     ed = esc(meta.get("edition_id") or "none (neutral titles)")
     tail = (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at")
             else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
-    footer = (f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
-              + (f"Edition {ed}. " if mode == "published" else "") + tail)
+    srcs = meta.get("sources") or []
+    if len(srcs) > 1:       # cross-collection page: show every source's own period
+        data = "Sources: " + "; ".join(f"{esc(x['collection'])} {esc(x['reference_month'])} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
+    else:
+        data = f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
+    footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
     return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html", nav_library=library_href,
                   footer=footer, scripts=MOUNT_JS)
 

@@ -33,9 +33,9 @@ def revision_of(text: str) -> str:
 
 
 class State:
-    def __init__(self, port: int):
+    def __init__(self, port: int, pages=None):
         self.port = port
-        self.pages, _ = registry.load()
+        self.pages = pages if pages is not None else registry.load()[0]
         self.thumbs = thumbs_mod.Thumbs(WORK / "thumbs", lambda: self.port)
         self.library_cache: dict[str, dict] = {}
         self.pins: dict[str, dict] = {}              # page id -> {collection: BuildRef}; the build a draft is pinned to while open
