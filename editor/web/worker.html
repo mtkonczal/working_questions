@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>thumbnail worker</title>
+<link rel="stylesheet" href="/static/reader/theme.css"><link rel="stylesheet" href="/static/reader/style.css">
+<style>body{margin:0;background:#fff}#stage{position:absolute;left:0;top:0;width:560px}</style></head>
+<body><div id="stage"></div>
+<script src="/static/reader/d3-7.9.0.min.js"></script><script src="/static/reader/plot-0.6.16.umd.min.js"></script><script src="/static/reader/renderer.js"></script>
+<script>
+// Renders each requested effective spec with the SAME renderer the reader page uses, rasterises the plotted figure once
+// (SVG -> canvas), and POSTs the PNG to the editor service. No chart code is duplicated here.
+(async function () {
+  var job = new URLSearchParams(location.search).get("job"), W = 560, log = [];
+  var items = await (await fetch("/api/job/" + job)).json();
+  var stage = document.getElementById("stage");
+  for (var key of Object.keys(items)) {
+    try {
+      var spec = items[key]; stage.innerHTML = ""; var m = document.createElement("div"); stage.appendChild(m);
+      JobsChart.render(m, spec);
+      var svg = m.querySelector("svg"); if (!svg) throw new Error("no figure");
+      var clone = svg.cloneNode(true), w = +clone.getAttribute("width") || W, h = +clone.getAttribute("height") || 320;
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      var img = new Image();
+      await new Promise(function (ok, bad) { img.onload = ok; img.onerror = function () { bad(new Error("svg decode")); };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone)); });
+      var c = document.createElement("canvas"); c.width = w; c.height = h + 16; var g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, w, h + 16); g.drawImage(img, 0, 0);
+      var r = await fetch("/api/thumb/" + job + "/" + key, { method: "POST", headers: { "Content-Type": "text/plain" }, body: c.toDataURL("image/png") });
+      log.push(key + ":" + r.status);
+    } catch (e) {
+      await fetch("/api/thumb/" + job + "/" + key + "/error", { method: "POST", body: String(e) }); log.push(key + ":ERR " + e);
+    }
+  }
+  document.title = "done"; document.body.setAttribute("data-done", log.join(","));
+})();
+</script></body></html>

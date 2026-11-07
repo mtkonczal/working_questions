@@ -1,0 +1,275 @@
+"""Local editor service. Loopback only; serves registered pages, allowed charts, editor assets, thumbnails and previews.
+
+Safety: Host and Origin are checked (DNS rebinding / cross-site writes); page ids are looked up in the registry; file paths
+and subprocess arguments are built server-side from validated ids, never from request text.
+"""
+import hashlib
+import json
+import mimetypes
+import os
+import re
+import secrets
+import shutil
+import socket
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from . import assemble, registry, service, thumbs as thumbs_mod
+from .adapters import jobs as jobs_adapter
+from .story import parse
+
+ROOT = registry.ROOT
+WORK = ROOT / ".editor-work"
+WEB = ROOT / "editor" / "web"
+READER_ASSETS = {n: p for n, p in assemble.ASSET_FILES}
+KEY_RE = re.compile(r"^[0-9a-f]{24}$")
+TOKEN_RE = re.compile(r"^[0-9a-f]{12}$")
+
+
+def revision_of(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+class State:
+    def __init__(self, port: int):
+        self.port = port
+        self.pages, _ = registry.load()
+        self.thumbs = thumbs_mod.Thumbs(WORK / "thumbs", lambda: self.port)
+        self.library_cache: dict[str, dict] = {}
+        self.lock = __import__("threading").Lock()
+
+    def page(self, pid: str):
+        p = self.pages.get(pid)
+        if not p: raise KeyError(pid)
+        return p
+
+    # ---- story file
+    def read(self, page):
+        text = page.story_path.read_text() if page.story_path.exists() else ""
+        return text, revision_of(text)
+
+    def save(self, page, text: str, base: str):
+        with self.lock:
+            cur, rev = self.read(page)
+            if base != rev:
+                return False, cur, rev
+            page.story_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = page.story_path.with_name(f".{page.story_path.name}.tmp")
+            tmp.write_text(text); os.replace(tmp, page.story_path)       # same-directory atomic rename
+            return True, text, revision_of(text)
+
+    def recover(self, page, text: str) -> str:
+        d = WORK / "recovery"; d.mkdir(parents=True, exist_ok=True)
+        p = d / f"{page.id}-{time.strftime('%Y%m%dT%H%M%S')}.md"; p.write_text(text); return str(p.relative_to(ROOT))
+
+    # ---- chart info
+    def library(self, ref):
+        c = self.library_cache.get(ref.build_id)
+        if c: return c
+        import copy
+        lib_ref = copy.copy(ref); lib_ref.edition = None          # neutral titles in the picker
+        listing = jobs_adapter.run_resolver(lib_ref, [], library=True)["library"]
+        built = [x["id"] for x in listing if x["status"] == "built"]
+        res = jobs_adapter.run_resolver(lib_ref, [{"occurrence": i, "chart_id": i} for i in built])["results"]
+        for x in listing:
+            r = res.get(x["id"])
+            if r and r.get("status") == "built":
+                key = thumbs_mod.thumb_key(ref.build_id, r["spec"]); self.thumbs.register(key, r["spec"]); x["thumb"] = key
+        self.library_cache[ref.build_id] = {"charts": listing}
+        return self.library_cache[ref.build_id]
+
+    def card_info(self, page, text: str):
+        """Resolve each distinct (chart, window) used by the story. Returns info keyed by 'collection/chart|window'."""
+        r = service.resolve_page(page, text)
+        info = {}
+        for c in r["parsed"].charts:
+            res = r["resolved"].get(c.occurrence, {})
+            k = f"{c.collection}/{c.chart_id}|{c.window or ''}"
+            entry = {"status": res.get("status"), "reason": res.get("reason"), "title": res.get("title"), "windows": res.get("windows", []),
+                     "default_window": res.get("default_window"), "window_ok": res.get("window_ok", True), "window_reason": res.get("window_reason"),
+                     "headline_status": res.get("headline_status")}
+            if res.get("status") == "built":
+                ref = r["builds"][c.collection]; tk = thumbs_mod.thumb_key(ref.build_id, res["spec"])
+                self.thumbs.register(tk, res["spec"]); entry["thumb"] = tk
+            info[k] = entry
+        meta = r["meta"]
+        return {"cards": info, "meta": meta, "errors": r["errors"], "diagnostics": r["parsed"].diagnostics}
+
+    def preview(self, page, text: str, revision: str):
+        token = secrets.token_hex(6)
+        out = WORK / "preview" / page.id / token
+        s = service.render_files(page, text, out, mode="draft")
+        (out / "preview.json").write_text(json.dumps({"page": page.id, "story_revision": revision, "meta": s["meta"], "assets": s["assets"],
+                                                      "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
+        # keep only the newest few previews; an open preview stays pinned to its own directory
+        dirs = sorted((WORK / "preview" / page.id).iterdir(), key=lambda d: d.stat().st_mtime)
+        for d in dirs[:-6]: shutil.rmtree(d, ignore_errors=True)
+        return token, s
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "WQEditor/1"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *a):
+        if os.environ.get("EDITOR_VERBOSE"): super().log_message(fmt, *a)
+
+    @property
+    def st(self) -> State: return self.server.state
+
+    # ---- plumbing
+    def _allowed_hosts(self):
+        p = self.st.port; return {f"127.0.0.1:{p}", f"localhost:{p}", f"[::1]:{p}"}
+
+    def _send(self, code, body=b"", ctype="application/json", extra=None):
+        if isinstance(body, (dict, list)): body = json.dumps(body).encode()
+        elif isinstance(body, str): body = body.encode()
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in (extra or {}).items(): self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD": self.wfile.write(body)
+
+    def _body(self) -> bytes:
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 5_000_000: raise ValueError("body too large")
+        return self.rfile.read(n)
+
+    def _json(self): return json.loads(self._body() or b"{}")
+
+    def _guard(self, write: bool) -> bool:
+        if (self.headers.get("Host") or "") not in self._allowed_hosts():
+            self._send(403, {"error": "bad host"}); return False
+        if write:
+            o = self.headers.get("Origin")
+            if o not in {f"http://{h}" for h in self._allowed_hosts()}:
+                self._send(403, {"error": "write requests must come from the editor origin"}); return False
+        return True
+
+    def _file(self, path: Path, ctype=None):
+        if not path.is_file(): return self._send(404, {"error": "not found"})
+        ctype = ctype or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        if ctype.startswith("text/") or ctype in ("application/javascript",): ctype += "; charset=utf-8"
+        self._send(200, path.read_bytes(), ctype)
+
+    def _page(self, pid):
+        try: return self.st.page(pid)
+        except KeyError: self._send(404, {"error": "unknown page"}); return None
+
+    # ---- routing
+    def do_GET(self):
+        if not self._guard(False): return
+        u = urlparse(self.path); p = u.path
+        try:
+            if p == "/": return self._file(WEB / "pages.html", "text/html")
+            if p.startswith("/p/") and re.fullmatch(r"/p/[a-z0-9-]+", p):
+                return self._file(WEB / "editor.html", "text/html") if p[3:] in self.st.pages else self._send(404, {"error": "unknown page"})
+            if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
+            if p.startswith("/static/editor/"):
+                n = p.rsplit("/", 1)[1]
+                return self._file(WEB / n) if n in ("app.js", "editor.css", "app.js.map") else self._send(404, {"error": "not found"})
+            if p.startswith("/static/reader/"):
+                n = p.rsplit("/", 1)[1]
+                return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
+            if p == "/api/pages":
+                return self._send(200, [{"id": x.id, "title": x.title, "route": x.route, "kind": x.kind} for x in self.st.pages.values()])
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)", p)
+            if m: return self._get_page(m.group(1))
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/library", p)
+            if m: return self._get_library(m.group(1))
+            m = re.fullmatch(r"/thumb/([0-9a-f]{24})\.png", p)
+            if m: return self._get_thumb(m.group(1), parse_qs(u.query))
+            m = re.fullmatch(r"/api/job/([0-9a-f]{12})", p)
+            if m:
+                j = self.st.thumbs.jobs.get(m.group(1)); return self._send(200, j) if j is not None else self._send(404, {"error": "no such job"})
+            m = re.fullmatch(r"/preview/([a-z0-9-]+)/([0-9a-f]{12})/(.*)", p)
+            if m:
+                if m.group(1) not in self.st.pages: return self._send(404, {})
+                base = (WORK / "preview" / m.group(1) / m.group(2)).resolve(); f = (base / (m.group(3) or "index.html")).resolve()
+                if base not in f.parents and f != base: return self._send(403, {})
+                return self._file(f if f.is_file() else base / "index.html") if m.group(3) in ("", "index.html") else self._file(f)
+            self._send(404, {"error": "not found"})
+        except Exception as e:
+            self._send(500, {"error": str(e)})
+
+    def do_PUT(self):
+        if not self._guard(True): return
+        m = re.fullmatch(r"/api/page/([a-z0-9-]+)/story", urlparse(self.path).path)
+        if not m: return self._send(404, {})
+        page = self._page(m.group(1))
+        if not page: return
+        try:
+            d = self._json(); ok, text, rev = self.st.save(page, d["text"], d["base_revision"])
+            if ok: return self._send(200, {"revision": rev, "saved_at": time.strftime("%H:%M:%S")})
+            return self._send(409, {"error": "stale", "revision": rev, "text": text, "recovery": self.st.recover(page, d["text"])})
+        except Exception as e:
+            self._send(400, {"error": str(e)})
+
+    def do_POST(self):
+        if not self._guard(True): return
+        p = urlparse(self.path).path
+        try:
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/(resolve|preview)", p)
+            if m:
+                page = self._page(m.group(1))
+                if not page: return
+                d = self._json()
+                if m.group(2) == "resolve": return self._send(200, self.st.card_info(page, d["text"]))
+                ok, text, rev = self.st.save(page, d["text"], d["base_revision"])      # flush before preview
+                if not ok: return self._send(409, {"error": "stale", "revision": rev, "text": text, "recovery": self.st.recover(page, d["text"])})
+                token, s = self.st.preview(page, d["text"], rev)
+                return self._send(200, {"url": f"/preview/{page.id}/{token}/", "revision": rev, "meta": s["meta"], "diagnostics": s["diagnostics"]})
+            m = re.fullmatch(r"/api/thumb/([0-9a-f]{12})/([0-9a-f]{24})(/error)?", p)
+            if m:
+                if m.group(1) not in self.st.thumbs.jobs: return self._send(403, {})
+                body = self._body().decode()
+                if m.group(3): self.st.thumbs.errors[m.group(2)] = body[:200]; return self._send(200, {})
+                self.st.thumbs.store(m.group(2), body); return self._send(200, {})
+            m = re.fullmatch(r"/api/thumb/([0-9a-f]{24})/retry", p)
+            if m: self.st.thumbs.retry(m.group(1)); return self._send(200, {"state": self.st.thumbs.want(m.group(1))})
+            self._send(404, {})
+        except Exception as e:
+            self._send(400, {"error": str(e)})
+
+    # ---- handlers
+    def _get_page(self, pid):
+        page = self._page(pid)
+        if not page: return
+        text, rev = self.st.read(page)
+        info = self.st.card_info(page, text)
+        self._send(200, {"page": {"id": page.id, "title": page.title, "route": page.route}, "text": text, "revision": rev,
+                         "info": info, "chrome": bool(thumbs_mod.chrome_path())})
+
+    def _get_library(self, pid):
+        page = self._page(pid)
+        if not page: return
+        try:
+            ref = jobs_adapter.resolve_build(); self._send(200, self.st.library(ref))
+        except jobs_adapter.BuildError as e:
+            self._send(200, {"charts": [], "error": str(e)})
+
+    def _get_thumb(self, key, q):
+        s = self.st.thumbs.want(key)
+        if s == "ready": return self._send(200, self.st.thumbs.path(key).read_bytes(), "image/png", {"Cache-Control": "max-age=31536000, immutable"})
+        return self._send(404 if s != "error" else 500, {"state": s, "error": self.st.thumbs.errors.get(key)})
+
+
+def free_port(start: int) -> int:
+    for p in range(start, start + 50):
+        with socket.socket() as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)   # same option the server uses; ignores TIME_WAIT
+            try: s.bind(("127.0.0.1", p)); return p
+            except OSError: continue
+    raise OSError("no free port")
+
+
+def serve(port: int = 8767, open_page: str | None = None):
+    actual = free_port(port)
+    srv = ThreadingHTTPServer(("127.0.0.1", actual), Handler)
+    srv.state = State(actual)
+    url = f"http://127.0.0.1:{actual}/" + (f"p/{open_page}" if open_page else "")
+    print(f"Working Questions editor: {url}" + ("" if actual == port else f"  (port {port} was busy)"), flush=True)
+    try: srv.serve_forever()
+    except KeyboardInterrupt: print("\nstopped")

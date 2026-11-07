@@ -28,6 +28,17 @@
         "."
       ],
       "port": 8768
+    },
+    {
+      "name": "working-questions-editor",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "editor",
+        "--port",
+        "8767"
+      ],
+      "port": 8767
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "name": "working-questions-editor",
+  "private": true,
+  "type": "module",
+  "description": "Browser bundle for the local editor. Run `npm run build` only when editor/src changes; the built bundle (web/app.js) is committed.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=web/app.js"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.8.1",
+    "@codemirror/lang-markdown": "6.3.2",
+    "@codemirror/language": "6.11.0",
+    "@codemirror/state": "6.5.2",
+    "@codemirror/view": "6.36.8"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}

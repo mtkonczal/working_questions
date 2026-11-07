@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Working Questions editor</title><link rel="stylesheet" href="/static/reader/theme.css"><link rel="stylesheet" href="/static/editor/editor.css"></head>
+<body><header class="ed-head"><div class="ed-title"><h1>Working Questions editor</h1></div></header>
+<main class="pages"><p>Registered pages. Pick one to edit its story.</p><ul id="pages"></ul></main>
+<script>fetch("/api/pages").then(r=>r.json()).then(ps=>{const u=document.getElementById("pages");ps.forEach(p=>{const li=document.createElement("li"),a=document.createElement("a");a.href="/p/"+p.id;a.textContent=p.title;const s=document.createElement("span");s.textContent=" /"+p.route+"/";li.append(a,s);u.append(li)})})</script></body></html>

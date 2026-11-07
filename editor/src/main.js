@@ -1,0 +1,215 @@
+import { EditorState, StateField, StateEffect } from "@codemirror/state";
+import { EditorView, Decoration, WidgetType, keymap, drawSelection, highlightSpecialChars } from "@codemirror/view";
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { markdown } from "@codemirror/lang-markdown";
+import { syntaxHighlighting, defaultHighlightStyle } from "@codemirror/language";
+import { scanBlocks, insertChart, removeBlock, moveBlock, directiveText } from "./blocks.js";
+
+const PAGE = location.pathname.split("/").filter(Boolean)[1];
+const $ = (s) => document.querySelector(s);
+const api = async (path, opt) => { const r = await fetch(path, opt); const j = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, body: j }; };
+const jsonOpt = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+let view, revision = "", info = { cards: {}, meta: null, errors: [], diagnostics: [] }, conflict = false, library = [];
+const setInfo = StateEffect.define();
+
+// ---------- thumbnails: poll the service until the headless-Chrome render is cached; failures show a retry affordance
+function loadThumb(key, box) {
+  let tries = 0, stopped = false; box.classList.remove("failed");
+  const attempt = async () => {
+    if (stopped || !box.isConnected) return;
+    const r = await fetch("/thumb/" + key + ".png");
+    if (r.ok) { const img = new Image(); img.alt = ""; img.src = URL.createObjectURL(await r.blob()); box.replaceChildren(img); return; }
+    const j = await r.json().catch(() => ({}));
+    if (j.state === "error" || ++tries > 60) {
+      box.classList.add("failed");
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Thumbnail failed. Retry";
+      b.onclick = async () => { await api("/api/thumb/" + key + "/retry", jsonOpt("POST", {})); box.textContent = ""; loadThumb(key, box); };
+      box.replaceChildren(b); return;
+    }
+    setTimeout(attempt, 900);
+  };
+  setTimeout(attempt, 60);   // widget DOM is attached after toDOM returns
+}
+
+// ---------- inline chart cards (block widgets that replace the directive line; the document stays plain text)
+class CardWidget extends WidgetType {
+  constructor(b, i) { super(); this.b = b; this.i = i; }
+  eq(o) { return o.b.from === this.b.from && JSON.stringify(o.i) === JSON.stringify(this.i) && o.b.window === this.b.window && o.b.id === this.b.id; }
+  get estimatedHeight() { return 190; }
+  ignoreEvent() { return true; }
+  toDOM(v) {
+    const b = this.b, i = this.i || {}, el = document.createElement("div"); el.className = "chart-card-inline";
+    el.dataset.chart = b.id; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Chart: " + (i.title || b.id));
+    const head = document.createElement("div"); head.className = "cc-head";
+    const t = document.createElement("strong"); t.textContent = i.title || b.id; head.append(t);
+    if (i.status && i.status !== "built") { const s = document.createElement("span"); s.className = "badge"; s.textContent = i.status.toUpperCase(); head.append(s); }
+    if (i.headline_status === "proposed") { const s = document.createElement("span"); s.className = "badge"; s.textContent = "PROPOSED HEADLINE"; head.append(s); }
+    const tools = document.createElement("span"); tools.className = "cc-tools";
+    const mk = (label, aria, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; x.setAttribute("aria-label", aria + " (" + (i.title || b.id) + ")"); x.onclick = fn; tools.append(x); return x; };
+    mk("Up", "Move chart up", () => act(v, b, "up")); mk("Down", "Move chart down", () => act(v, b, "down")); mk("Remove", "Remove this chart", () => act(v, b, "remove"));
+    head.append(tools); el.append(head);
+    const body = document.createElement("div"); body.className = "cc-body";
+    const th = document.createElement("div"); th.className = "cc-thumb"; th.textContent = i.status && i.status !== "built" ? "" : "Rendering preview...";
+    body.append(th);
+    const side = document.createElement("div"); side.className = "cc-side";
+    const id = document.createElement("div"); id.className = "cc-id"; id.textContent = b.collection + "/" + b.id; side.append(id);
+    if (i.status && i.status !== "built") { const p = document.createElement("p"); p.textContent = i.reason || "Not available in this build."; side.append(p); }
+    if (i.windows && i.windows.length) {
+      const lab = document.createElement("label"); lab.textContent = "Time window ";
+      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Time window for " + (i.title || b.id));
+      const o0 = new Option("Use chart default" + (i.default_window && !b.window ? " (" + labelOf(i, i.default_window) + ")" : ""), ""); sel.add(o0);
+      i.windows.forEach((w) => sel.add(new Option(w.label, w.id)));
+      if (b.window && !i.windows.some((w) => w.id === b.window)) sel.add(new Option(b.window + " (not available)", b.window));
+      sel.value = b.window || "";
+      sel.onchange = () => setWindow(v, b, sel.value); lab.append(sel); side.append(lab);
+      if (i.window_ok === false) { const p = document.createElement("p"); p.className = "warn"; p.textContent = i.window_reason + " Choose a valid window or use the chart default."; side.append(p); }
+    }
+    body.append(side); el.append(body);
+    if (i.thumb && (!i.status || i.status === "built")) loadThumb(i.thumb, th);
+    return el;
+  }
+}
+const labelOf = (i, id) => ((i.windows || []).find((w) => w.id === id) || {}).label || id;
+const keyOf = (b) => b.collection + "/" + b.id + "|" + (b.window || "");
+
+function build(state, infoNow) {
+  const ranges = [];
+  for (const b of scanBlocks(state.doc.toString())) {
+    if (b.kind !== "chart") continue;
+    ranges.push(Decoration.replace({ widget: new CardWidget(b, (infoNow.cards || {})[keyOf(b)]), block: true }).range(b.from, b.to));
+  }
+  return Decoration.set(ranges, true);
+}
+const cards = StateField.define({
+  create: (s) => ({ info, deco: build(s, info) }),
+  update(v, tr) {
+    let inf = v.info; for (const e of tr.effects) if (e.is(setInfo)) inf = e.value;
+    return tr.docChanged || inf !== v.info ? { info: inf, deco: build(tr.state, inf) } : v;
+  },
+  provide: (f) => [EditorView.decorations.from(f, (v) => v.deco), EditorView.atomicRanges.of((view) => view.state.field(f).deco)],
+});
+
+// ---------- block operations: each is ONE transaction so undo/redo restore text, order and caret
+function blocksOf(v) { const t = v.state.doc.toString(); return { t, bl: scanBlocks(t) }; }
+function act(v, b, what) {
+  const { t, bl } = blocksOf(v), idx = bl.findIndex((x) => x.from === b.from && x.kind === "chart"); if (idx < 0) return;
+  if (what === "remove") { const r = removeBlock(t, bl, idx); v.dispatch({ changes: r, selection: { anchor: r.from }, userEvent: "delete" }); }
+  else { const m = moveBlock(t, bl, idx, what === "up" ? -1 : 1); if (!m) return; v.dispatch({ changes: { from: m.from, to: m.to, insert: m.insert }, selection: { anchor: m.caretAt }, userEvent: "move" }); }
+  v.focus();
+}
+function setWindow(v, b, win) {
+  const { bl } = blocksOf(v), x = bl.find((q) => q.from === b.from && q.kind === "chart"); if (!x) return;
+  v.dispatch({ changes: { from: x.from, to: x.to, insert: directiveText(b.collection, b.id, win || null) }, userEvent: "input" });
+}
+function keyMove(dir) {
+  return (v) => {
+    const { t, bl } = blocksOf(v), pos = v.state.selection.main.head;
+    let idx = bl.findIndex((x) => pos >= x.from && pos <= x.to); if (idx < 0) idx = bl.findIndex((x) => x.from >= pos) - (dir > 0 ? 1 : 0);
+    const m = moveBlock(t, bl, idx, dir); if (!m) return true;
+    v.dispatch({ changes: { from: m.from, to: m.to, insert: m.insert }, selection: { anchor: m.caretAt }, scrollIntoView: true, userEvent: "move" }); return true;
+  };
+}
+function insertFromPicker(c) {
+  const sel = view.state.selection.main, r = insertChart(view.state.doc, sel.to, "jobs", c.id);
+  view.dispatch({ ...r, scrollIntoView: true, userEvent: "input.paste" }); view.focus();
+}
+
+// ---------- saving: Saving / Saved / Save failed, debounce, revision token
+let saveTimer, resolveTimer, saving = Promise.resolve(), dirty = false;
+const setSave = (cls, text) => { const s = $("#save-state"); s.className = cls; s.textContent = text; };
+function schedule() {
+  dirty = true; setSave("unsaved", "Unsaved changes");
+  clearTimeout(saveTimer); saveTimer = setTimeout(save, 700);
+  clearTimeout(resolveTimer); resolveTimer = setTimeout(refreshInfo, 450);
+}
+function save() {
+  if (conflict) return saving;
+  saving = saving.then(async () => {
+    if (!dirty) return;
+    const text = view.state.doc.toString(); dirty = false; setSave("saving", "Saving...");
+    try {
+      const r = await api("/api/page/" + PAGE + "/story", jsonOpt("PUT", { text, base_revision: revision }));
+      if (r.ok) { revision = r.body.revision; if (!dirty) setSave("saved", "Saved " + r.body.saved_at); else setSave("unsaved", "Unsaved changes"); }
+      else if (r.status === 409) { dirty = true; showConflict(r.body); }
+      else { dirty = true; setSave("failed", "Save failed: " + (r.body.error || r.status)); }
+    } catch (e) { dirty = true; setSave("failed", "Save failed (service unreachable). Your text is still in the editor."); }
+  });
+  return saving;
+}
+function showConflict(b) {
+  conflict = true; setSave("failed", "Save conflict");
+  const box = $("#conflict"); box.hidden = false;
+  box.innerHTML = "<p><strong>This story changed on disk</strong> (another tab or an external edit). Your unsaved text is still here and a copy was written to <code></code>.</p>";
+  box.querySelector("code").textContent = b.recovery;
+  const mk = (t, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = t; x.onclick = fn; box.append(x); };
+  mk("Load the disk version", () => { conflict = false; box.hidden = true; revision = b.revision; dirty = false; view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: b.text } }); dirty = false; setSave("saved", "Loaded disk version"); refreshInfo(); });
+  mk("Keep mine and overwrite", () => { conflict = false; box.hidden = true; revision = b.revision; dirty = true; save(); });
+}
+async function refreshInfo() {
+  const r = await api("/api/page/" + PAGE + "/resolve", jsonOpt("POST", { text: view.state.doc.toString() }));
+  if (r.ok) applyInfo(r.body);
+}
+function applyInfo(i) { info = i; view.dispatch({ effects: setInfo.of(i) }); renderStatus(); }
+
+function renderStatus() {
+  const m = info.meta, n = $("#notices"); n.replaceChildren();
+  $("#data-line").textContent = m ? "Data for " + m.reference_month + " · build " + m.build_id + " · built " + (m.built_at || "").replace("T", " ").replace("Z", " UTC") + " · edition " + (m.edition_id || "none (neutral titles)") : "No data build available";
+  const add = (cls, t) => { const p = document.createElement("p"); p.className = cls; p.textContent = t; n.append(p); };
+  (info.errors || []).forEach((e) => add("err", e));
+  (info.diagnostics || []).forEach((d) => add(d.level === "error" ? "err" : "warn", "Line " + d.line + ": " + d.message));
+  Object.entries(info.cards || {}).forEach(([k, c]) => {
+    if (c.status && c.status !== "built") add("warn", k.split("|")[0] + " is " + c.status.toUpperCase() + ": " + (c.reason || ""));
+    else if (c.window_ok === false) add("warn", k.split("|")[0] + ": " + c.window_reason);
+  });
+}
+
+// ---------- chart picker
+function renderPicker(filter) {
+  const q = (filter || "").toLowerCase().trim(), list = $("#picker-list"); list.replaceChildren();
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); loadThumb(e.target.dataset.thumb, e.target); } }), { root: list });
+  library.forEach((c) => { c.topics = [].concat(c.topics || []); });
+  library.filter((c) => !q || (c.title + " " + c.id + " " + (c.topics || []).join(" ")).toLowerCase().includes(q)).forEach((c) => {
+    const row = document.createElement("button"); row.type = "button"; row.className = "picker-row";
+    const ok = c.status === "built"; row.disabled = !ok;
+    const th = document.createElement("div"); th.className = "pk-thumb"; if (ok && c.thumb) { th.dataset.thumb = c.thumb; io.observe(th); }
+    const tx = document.createElement("div"); tx.className = "pk-text";
+    const t = document.createElement("div"); t.className = "pk-title"; t.textContent = c.title; tx.append(t);
+    const s = document.createElement("div"); s.className = "pk-meta"; s.textContent = c.id + (c.topics && c.topics.length ? " · " + c.topics.join(", ") : ""); tx.append(s);
+    const st = document.createElement("div"); st.className = "pk-status" + (ok ? "" : " bad"); st.textContent = ok ? "Built · last obs. " + (c.latest_observation || "n/a") : c.status.toUpperCase() + (c.reason ? ": " + c.reason.slice(0, 140) : ""); tx.append(st);
+    row.append(th, tx); row.onclick = () => insertFromPicker(c); list.append(row);
+  });
+  if (!list.children.length) list.textContent = "No charts match.";
+}
+
+// ---------- preview
+async function preview() {
+  const w = window.open("", "_blank"); clearTimeout(saveTimer); await save();
+  const r = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", { text: view.state.doc.toString(), base_revision: revision }));
+  if (r.ok) { revision = r.body.revision; if (w) w.location = r.body.url; else location.href = r.body.url; }
+  else { if (w) w.close(); if (r.status === 409) showConflict(r.body); else setSave("failed", "Preview failed: " + (r.body.error || r.status)); }
+}
+
+(async function init() {
+  const r = await api("/api/page/" + PAGE);
+  if (!r.ok) { document.body.textContent = "Unknown page."; return; }
+  revision = r.body.revision; info = r.body.info; $("#page-title").textContent = r.body.page.title; document.title = "Edit: " + r.body.page.title;
+  $("#chrome-warn").hidden = r.body.chrome;
+  view = new EditorView({
+    parent: $("#editor"),
+    state: EditorState.create({
+      doc: r.body.text,
+      extensions: [history(), drawSelection(), highlightSpecialChars(), markdown(), syntaxHighlighting(defaultHighlightStyle), EditorView.lineWrapping, cards,
+        keymap.of([{ key: "Alt-ArrowUp", run: keyMove(-1) }, { key: "Alt-ArrowDown", run: keyMove(1) }, ...defaultKeymap, ...historyKeymap]),
+        EditorView.contentAttributes.of({ "aria-label": "Story text (Markdown)", spellcheck: "true" }),
+        EditorView.updateListener.of((u) => { if (u.docChanged) schedule(); })],
+    }),
+  });
+  window.__view = view;   // exposed for local verification only
+  renderStatus(); setSave("saved", "Saved");
+  const lib = await api("/api/page/" + PAGE + "/library"); library = lib.body.charts || []; if (lib.body.error) { const p = document.createElement("p"); p.className = "err"; p.textContent = lib.body.error; $("#notices").append(p); }
+  renderPicker(""); $("#picker-search").addEventListener("input", (e) => renderPicker(e.target.value));
+  $("#preview-btn").onclick = preview;
+  window.addEventListener("beforeunload", (e) => { if (dirty || conflict) { e.preventDefault(); e.returnValue = ""; } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && dirty && !conflict) save(); });
+})();

@@ -52,5 +52,23 @@ class RegistryTests(unittest.TestCase):
         bad = copy.deepcopy(base); bad["pages"][0]["route"] = "../x"; self.assertRaises(ValueError, load, bad)
 
 
+class ParityTests(unittest.TestCase):
+    """The browser block scanner (editor/src/blocks.js) must agree with story.py on which lines are chart directives."""
+    CASES = ["A.\n\n{{chart jobs/x window=12m}}\n\n{{chart jobs/x}}\n\nB.",
+             "```\n{{chart jobs/in-code}}\n```\n\n    {{chart jobs/ind}}\n\n{{chart jobs/ok}}\n",
+             "{{chart jobs/x window=}}\n\ntext {{chart jobs/x}}\n\nabove\n{{chart jobs/z}}\nbelow\n\n{{chart jobs/last}}", ""]
+
+    def test_parity(self):
+        import json, shutil, subprocess
+        if not shutil.which("node"): self.skipTest("node not installed")
+        root = Path(__file__).resolve().parents[2]
+        js = ("import {scanBlocks} from '%s';" % (root / "editor/src/blocks.js").as_posix()
+              + "const c=JSON.parse(process.argv[1]);console.log(JSON.stringify(c.map(t=>scanBlocks(t).filter(b=>b.kind==='chart').map(b=>[b.id,b.window]))))")
+        out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js, json.dumps(self.CASES)], capture_output=True, text=True, check=True).stdout)
+        for case, got in zip(self.CASES, out):
+            want = [[c.chart_id, c.window] for c in parse(case).charts]
+            self.assertEqual(got, want, case)
+
+
 if __name__ == "__main__":
     unittest.main()

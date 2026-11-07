@@ -1,0 +1,35 @@
+# Working Questions editor
+
+Local authoring tool. Stories are plain Markdown with block-level chart directives; the editor never rewrites them.
+
+## One-time setup
+
+    python3 -m venv editor/.venv && editor/.venv/bin/pip install -r editor/requirements.txt
+
+Requires Google Chrome (or set `CHROME_BIN`) for chart thumbnails. After install nothing needs the network.
+The browser bundle `editor/web/app.js` is committed. Rebuild it only if `editor/src/` changes:
+`cd editor && npm install && npm run build`.
+
+## Run (from the repository root)
+
+    python3 -m editor                 # opens on 127.0.0.1:8767, next free port if busy; prints the real URL
+    python3 -m editor --page jobs     # same, linked to a page
+    python3 -m editor preview --page jobs [--out DIR]   # static preview without the browser editor
+    python3 -m editor seed --page jobs                  # one-time story seed from the curated edition (never overwrites)
+
+Tests: `editor/.venv/bin/python -m unittest editor.tests.test_story` and `Rscript jobs/tests/run_tests.R`.
+
+## Story format
+
+    {{chart <collection>/<chart-id> window=<id>}}      (own line; window optional, inherits the chart default)
+
+Supported Markdown: paragraphs, headings, emphasis, links, lists, blockquotes, code. Raw HTML and images are disabled.
+Malformed directives stay in the text and are reported.
+
+## Layout
+
+- `pages.yml`: registered pages (id, title, route, story path, allowed collections)
+- `adapters/jobs.py`: eligible-build selection, edition lookup, calls `jobs/scripts/resolve.R` (R owns headline and window resolution)
+- `assemble.py`: reader page shell (Python owns prose, mounts keyed by occurrence, draft vs published wording)
+- `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `site/renderer.js` and caches a PNG
+- `server.py`: loopback service with Host/Origin checks. Previews live in `.editor-work/` (ignored).

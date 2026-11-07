@@ -45,7 +45,7 @@ for (p in req$placements %||% list()) results[[p$occurrence]] <- resolve_one(p$c
 lib <- NULL
 if (isTRUE(req$library)) lib <- lapply(names(reg), function(id) { r <- bm$results[[id]]; ch <- reg[[id]]
   sp <- if (!is.null(r) && identical(r$status, "built")) jsonlite::fromJSON(file.path(bdir, "charts", id, "spec.json"), simplifyVector = FALSE) else NULL
-  list(id = id, title = ch$title_neutral, topics = unlist(ch$topics), tier = ch$tier, status = r$status %||% "absent",
+  list(id = id, title = ch$title_neutral, topics = as.list(unlist(ch$topics)), tier = ch$tier, status = r$status %||% "absent",
        reason = r$reason %||% ch$hold_reason, windows = lapply(sp$windows %||% list(), \(x) list(id = x$id, label = x$label)),
        latest_observation = r$summary$latest_observation) })
 out <- list(build_id = build_id, run_id = bm$run_id, built_at = bm$built_at, run_status = bm$run_status, run_note = bm$run_note,

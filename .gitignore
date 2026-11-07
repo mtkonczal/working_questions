@@ -39,3 +39,4 @@ __pycache__/
 /calendar/work/snapshots/*/raw/
 .editor-work/
 editor/.venv/
+editor/node_modules/

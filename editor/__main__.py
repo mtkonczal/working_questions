@@ -2,28 +2,48 @@
 
   preview --page jobs [--out DIR]   static preview of the saved story into DIR (default .editor-work/preview/<page>)
   seed --page jobs                  one-time story seed from the curated edition (never overwrites)
+  serve [--page jobs] [--port 8767]   local browser editor (loopback); python3 -m editor with no command also serves
   pointer --build <build-id>        write jobs/work/released.json for a validated build (used by release.sh)
 """
 import argparse
 import sys
 from pathlib import Path
 
-from . import registry
+
+
+def _ensure_venv():
+    """`python3 -m editor` from the repo root works without activating the venv: re-exec inside editor/.venv if needed."""
+    import importlib.util, os
+    venv_py = Path(__file__).resolve().parent / ".venv" / "bin" / "python"
+    if importlib.util.find_spec("markdown_it") is None or importlib.util.find_spec("yaml") is None:
+        if venv_py.exists() and Path(sys.executable).resolve() != venv_py.resolve():
+            os.execv(str(venv_py), [str(venv_py), "-m", "editor", *sys.argv[1:]])
+        sys.exit("Missing dependencies. One-time setup:  python3 -m venv editor/.venv && editor/.venv/bin/pip install -r editor/requirements.txt")
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m editor")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub = ap.add_subparsers(dest="cmd")
     for name in ("preview", "seed"):
         p = sub.add_parser(name); p.add_argument("--page", required=True); p.add_argument("--out")
+    p = sub.add_parser("serve"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767)
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0].startswith("--") and argv[0] not in ("-h", "--help"):
+        argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
+    if a.cmd != "pointer":
+        _ensure_venv()           # pointer uses only the standard library (release.sh may call it without the venv)
+        from . import registry
     if a.cmd == "pointer":
         from .adapters import jobs
         try:
             print(jobs.write_pointer(a.build)); return 0
         except jobs.BuildError as e:
             print(f"pointer NOT written: {e}", file=sys.stderr); return 1
+    if a.cmd == "serve":
+        from . import server
+        server.serve(a.port, a.page); return 0
     from . import service
     pages, _ = registry.load()
     if a.page not in pages:
