@@ -45,3 +45,5 @@ Malformed directives stay in the text and are reported.
 - **Publish** replaces the reader page only for the exact draft you previewed (refused if the draft or the data changed since). It stages a full
   candidate, validates it, adds immutable `assets/<hash>/`, then atomically replaces `index.html` (the commit point) and writes `status.json`
   (reference month, run/build IDs, content hash, time). The homepage and calendar read `status.json`; autosaves never touch it.
+
+For a whole Jobs briefing update, edit `content/updates/jobs/story.md`. Place each chart directive before its commentary and move the pair together to reorder the briefing. Preview against the eligible release and publish the reviewed revision through the editor. The chart definitions and release edition supply the data, units and headlines.

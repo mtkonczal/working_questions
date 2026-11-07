@@ -42,3 +42,17 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 .prose code{font-size:.92em;background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:1px 5px}
 .prose pre{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:12px;overflow:auto}
 .chart-card .cap.warn{color:var(--warn-ink)}
+
+/* Shared reader layout. The story controls the order of figures and prose. */
+.briefing{max-width:720px;margin:32px auto 0}
+.briefing h1{font-size:clamp(36px,5vw,54px);margin:0;line-height:1.08}
+.briefing .dateline{margin:6px 0 32px;font-size:15px}
+.briefing-figure{margin:0 0 14px}
+.briefing-figure h2{font:500 clamp(25px,3vw,32px)/1.2 var(--display);margin:0 0 8px;text-wrap:balance}
+.briefing-figure .sub,.briefing-figure .cap{font-size:13.5px;line-height:1.45;color:var(--muted);margin:5px 0}
+.briefing-figure .mount{display:flex;flex-direction:column}
+.briefing-figure .chart-figure{min-height:0}
+.briefing-figure .chart-controls{order:1}
+.briefing-figure .chart-figure svg{font-family:var(--body)!important}
+.briefing .prose{font-size:18px;line-height:1.55;max-width:64ch;margin:0 0 46px}
+.briefing-figure + .briefing-figure{margin-top:40px}

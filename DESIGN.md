@@ -97,3 +97,7 @@ filters on top, a month grid with per-day release counts beside an agenda groupe
 "Covered here" is shown by accent color, bold type and the words "Covered here"; uncovered releases are plain and
 equally clickable. The grid is a set of day buttons that filter the agenda, not a date picker. Events are native
 `details` elements. No decorative badges, dividers or gradients.
+
+## Figure-first reader pages
+
+The Python editor's reader template uses a single 720px column on the site background. A figure carries its serif headline, measure, plot, and source. Place the interpretation immediately after its chart directive in the story Markdown. Ordinary time series render at 260px tall with readable axis labels. Window controls, tooltips, and PNG downloads use the same resolved chart spec. Reader downloads include the headline on the site background. The chart library retains its wider exploratory layout.

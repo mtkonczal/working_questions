@@ -319,8 +319,13 @@
   }
 
   // PNG: header (title, subtitle, legend), the live SVG, and caption on one canvas.
-  function toPng(spec, svgNode, label, filename) {
+  function toPng(spec, svgNode, label, filename, container) {
+    var article = container.closest(".briefing");
+    var titleFont = article ? "32px " + tok("--display", "Georgia, serif") : "bold 22px " + FONT;
+    var titleStep = article ? 38 : 28;
     var clone = svgNode.cloneNode(true);
+    if (article) clone.style.fontFamily = tok("--body", FONT);
+    clone.querySelectorAll('g[aria-label="tip"]').forEach(function (tip) { tip.remove(); });
     var w = +clone.getAttribute("width"), h = +clone.getAttribute("height");
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     var img = new Image();
@@ -330,7 +335,7 @@
         words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = wd; } else cur = t; });
         if (cur) lines.push(cur); return lines; };
       var probe = document.createElement("canvas").getContext("2d");
-      probe.font = "bold 22px " + FONT; var titleLines = wrap(probe, spec.title, w - 32);
+      probe.font = titleFont; var titleLines = wrap(probe, spec.title, w - 32);
       probe.font = "14px " + FONT; var subLines = wrap(probe, spec.subtitle || "", w - 32);
       probe.font = "12px " + FONT;
       var capLines = wrap(probe, spec.caption + (label ? " Window: " + label + "." : ""), w - 32);
@@ -339,13 +344,13 @@
       probe.font = "bold 13px " + FONT;
       var legendRows = 1, lx = 16;
       legendItems.forEach(function (q) { var ww = 20 + probe.measureText(q.label).width + 22; if (lx + ww > w - 16 && lx > 16) { legendRows++; lx = 16; } lx += ww; });
-      var headH = 14 + titleLines.length * 28 + subLines.length * 19 + 30 + (legendRows - 1) * 20;
+      var headH = 14 + titleLines.length * titleStep + subLines.length * 19 + 30 + (legendRows - 1) * 20;
       var footH = 16 + capLines.length * 16 + 8;
       var c = document.createElement("canvas"); c.width = w * S; c.height = (h + headH + footH) * S;
       var g = c.getContext("2d"); g.scale(S, S);
-      g.fillStyle = CREAM; g.fillRect(0, 0, w, h + headH + footH);
-      var y0 = 14; g.fillStyle = NAVY; g.font = "bold 22px " + FONT;
-      titleLines.forEach(function (ln) { y0 += 28; g.fillText(ln, 16, y0 - 6); });
+      g.fillStyle = article ? tok("--bg", CREAM) : CREAM; g.fillRect(0, 0, w, h + headH + footH);
+      var y0 = 14; g.fillStyle = NAVY; g.font = titleFont;
+      titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, 16, y0 - 6); });
       g.font = "14px " + FONT;
       subLines.forEach(function (ln) { y0 += 19; g.fillText(ln, 16, y0 - 4); });
       var x = 16; g.font = "bold 13px " + FONT; y0 += 20;
@@ -423,7 +428,7 @@
         // a live hover tooltip must never be baked into the image
         c.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
         c.setAttribute("x", r.left - gr.left + PADX); c.setAttribute("y", r.top - gr.top); outer.appendChild(c); });
-      toPng(spec, outer, "", spec.id + ".png");
+      toPng(spec, outer, "", spec.id + ".png", container);
     });
     var t; global.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 120); });
     draw();
@@ -460,14 +465,14 @@
       spec.series.forEach(function (s) { marks.push(Plot.dot(rows, Plot.pointerX({ x: "month", y: s.key, fill: s.color, r: 5 }))); });
       marks.push(Plot.tip(rows, Plot.pointerX({ x: "month", y: "_y", title: function (d) {
         return [MF[d.month - 1]].concat(spec.series.map(function (s) { return s.label + ": " + fmtValue(d[s.key], ty); })).join("\n"); } })));
-      svg = Plot.plot({ width: width, height: Math.round(Math.max(300, Math.min(560, width * 0.56))), marginRight: 76, marginLeft: 48,
+      svg = Plot.plot({ width: width, height: container.closest(".briefing") ? 260 : Math.round(Math.max(300, Math.min(560, width * 0.56))), marginRight: 76, marginLeft: 48,
         style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
         x: { label: null, domain: [1, 12], ticks: 12, tickFormat: function (d) { return MN[d - 1]; } },
         y: { label: null, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false })); } },
         marks: marks });
       fig.replaceChildren(svg);
     }
-    dl.addEventListener("click", function () { toPng(spec, svg, "", spec.id + ".png"); });
+    dl.addEventListener("click", function () { toPng(spec, svg, "", spec.id + ".png", container); });
     var t; global.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 120); });
     draw();
     return { redraw: draw };
@@ -518,7 +523,7 @@
     }
     dl.addEventListener("click", function () {
       toPng({ id: spec.id, title: spec.title, subtitle: spec.subtitle, caption: spec.caption, series: spec.legend || [] },
-            outer, current.label, spec.id + "_" + current.id + ".png"); });
+            outer, current.label, spec.id + "_" + current.id + ".png", container); });
     var t; global.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 120); });
     draw();
     return { redraw: draw };
@@ -551,12 +556,12 @@
     var svg;
     function draw() {
       var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 900));
-      svg = buildPlot(spec, rows, windowStart(spec, rows, current), width);
+      svg = buildPlot(spec, rows, windowStart(spec, rows, current), width, { height: container.closest(".briefing") ? 260 : undefined });
       fig.replaceChildren(svg);
       btns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-w") === current.id); b.setAttribute("aria-pressed", b.getAttribute("data-w") === current.id); });
       if (current.id.indexOf("y") === 0 && current.id.length === 5) sel.value = current.id.slice(1);
     }
-    dl.addEventListener("click", function () { toPng(spec, svg, current.label, spec.id + "_" + current.id + ".png"); });
+    dl.addEventListener("click", function () { toPng(spec, svg, current.label, spec.id + "_" + current.id + ".png", container); });
     var t; global.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 120); });
     draw();
     return { redraw: draw };

@@ -54,7 +54,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     r["meta"]["sources"] = r.get("sources", [])           # every collection's period is displayed, not just the first
     out_dir.mkdir(parents=True, exist_ok=True)
     ver = assemble.copy_assets(out_dir)
-    home = assemble.relhome(out_dir)
+    home = assemble.relhome(page.out_dir if mode == "published" else out_dir)
     index = None
     # Library: neutral titles for every registered chart of the first collection that offers one (none => no library page).
     import copy

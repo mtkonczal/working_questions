@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 ASSET_FILES = [("theme.css", SITE / "theme.css"), ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"),
                ("d3-7.9.0.min.js", SITE / "vendor" / "d3-7.9.0.min.js"), ("plot-0.6.16.umd.min.js", SITE / "vendor" / "plot-0.6.16.umd.min.js")]
-VERSION = "1"   # bump to invalidate caches when assembly markup changes
+VERSION = "2"   # bump to invalidate caches when assembly markup changes
 
 
 def _md() -> MarkdownIt:
@@ -68,8 +68,9 @@ def _card(b: Chart, r: dict) -> str:
     if r.get("window_ok") is False:
         note = f'<p class="cap warn">{esc(r.get("window_reason") or "Saved window is not available.")} Showing the chart default.</p>'
     tag = '<span class="status">PROPOSED HEADLINE</span>' if r.get("headline_status") == "proposed" else ""
-    return (f'<section class="chart-card" id="c-{occ}"><h2>{esc(sp["title"])}{tag}</h2><p class="sub">{esc(sp.get("subtitle", ""))}</p>'
-            f'<div class="mount" data-occ="{occ}"></div>{note}<p class="cap">{esc(sp.get("caption", ""))}</p></section>')
+    return (f'<figure class="briefing-figure" id="c-{occ}"><figcaption><h2>{esc(sp["title"])}{tag}</h2>'
+            f'<p class="sub">{esc(sp.get("subtitle", ""))}</p></figcaption>'
+            f'<div class="mount" data-occ="{occ}"></div>{note}<p class="cap">{esc(sp.get("caption", ""))}</p></figure>')
 
 
 MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs").textContent);'
@@ -103,8 +104,8 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     dateline = (f"Data for {esc(meta['reference_month'])} (BLS). " if len(meta.get("sources") or []) <= 1 else
                 "Data periods: " + ", ".join(f"{esc(x['collection'])} {esc(x['reference_month'])}" for x in meta["sources"]) + ". ")
     dateline += f"{'Draft' if mode != 'published' else 'Published'} edition."
-    body = (f"<h1>{esc(page.title)}</h1><p class='dateline'>{dateline}</p>" + "\n".join(parts)
-            + f'<script id="specs" type="application/json">{_json(specs)}</script>')
+    body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + f"<p class='dateline'>{dateline}</p>" + "\n".join(parts)
+            + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     ed = esc(meta.get("edition_id") or "none (neutral titles)")
     tail = (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at")
             else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
