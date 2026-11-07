@@ -26,7 +26,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd")
     for name in ("preview", "seed"):
         p = sub.add_parser(name); p.add_argument("--page", required=True); p.add_argument("--out")
-    p = sub.add_parser("serve"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767)
+    p = sub.add_parser("serve"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0].startswith("--") and argv[0] not in ("-h", "--help"):
@@ -43,7 +43,7 @@ def main(argv=None) -> int:
             print(f"pointer NOT written: {e}", file=sys.stderr); return 1
     if a.cmd == "serve":
         from . import server
-        server.serve(a.port, a.page); return 0
+        server.serve(a.port, a.page, a.open); return 0
     from . import service
     pages, _ = registry.load()
     if a.page not in pages:

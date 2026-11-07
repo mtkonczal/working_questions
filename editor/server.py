@@ -362,11 +362,31 @@ def free_port(start: int) -> int:
     raise OSError("no free port")
 
 
-def serve(port: int = 8767, open_page: str | None = None):
+def _running():
+    """URL of an editor already running for this checkout, or None. Lets the launcher reuse it instead of starting a second."""
+    try:
+        info = json.loads((WORK / "server.json").read_text())
+        os.kill(info["pid"], 0)
+        import urllib.request
+        urllib.request.urlopen(f"http://127.0.0.1:{info['port']}/api/pages", timeout=1)
+        return info["port"]
+    except Exception:
+        return None
+
+
+def serve(port: int = 8767, open_page: str | None = None, open_browser: bool = False):
+    if open_browser and (live := _running()):
+        import webbrowser
+        url = f"http://127.0.0.1:{live}/" + (f"p/{open_page}" if open_page else "")
+        print(f"Editor already running: {url}"); webbrowser.open(url); return
     actual = free_port(port)
     srv = ThreadingHTTPServer(("127.0.0.1", actual), Handler)
     srv.state = State(actual)
     url = f"http://127.0.0.1:{actual}/" + (f"p/{open_page}" if open_page else "")
     print(f"Working Questions editor: {url}" + ("" if actual == port else f"  (port {port} was busy)"), flush=True)
+    WORK.mkdir(exist_ok=True); (WORK / "server.json").write_text(json.dumps({"pid": os.getpid(), "port": actual}))
+    if open_browser:
+        import webbrowser, threading
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: print("\nstopped")
