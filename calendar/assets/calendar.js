@@ -129,7 +129,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -654,7 +654,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -1032,7 +1032,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -1368,7 +1368,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -1872,7 +1872,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -2250,7 +2250,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -2670,7 +2670,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -3111,7 +3111,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -3531,7 +3531,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -3846,7 +3846,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -4245,7 +4245,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -4602,7 +4602,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "jobs/work/site-preview/index.html",
+      "analysis_url": "updates/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
     },
     {
@@ -4921,6 +4921,6 @@ window.CALENDAR_DATA =
       "analysis_label": null
     }
   ],
-  "content_hash": "ef6f1e5d1601a8817128c5fa82a496b2c8de7962a48fcb25fdb60644a4630425"
+  "content_hash": "73e77ff46f6750c463c88f2b36729cba5d02992947be727627c634c051ac7e67"
 }
 ;

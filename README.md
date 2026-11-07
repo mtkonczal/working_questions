@@ -14,7 +14,7 @@ Requires `BLS_KEY` in the environment (refresh only). Build and preview never to
 ## Working Questions homepage
 
 `index.html` (styles `site/home.css`, script `site/home.js`) is the local entry point. The Monthly data link opens the
-selected jobs briefing in `jobs/work/site-preview/`; the Calendar box lists upcoming releases from the saved
+current jobs briefing at `updates/jobs/index.html` (URL `/updates/jobs/`); the Calendar box lists upcoming releases from the saved
 calendar and links to `calendar/index.html`. Everything else is marked "On hold".
 
 - Edition: `jobs/work/editions/jobs-2026-10.yml` (status: **draft**, assessment not written)
@@ -26,8 +26,8 @@ Generate the briefing (offline; no data pull):
     Rscript jobs/scripts/preview.R \
       --build-id build-20261106T133612Z-967a \
       --edition jobs/work/editions/jobs-2026-10.yml \
-      --out jobs/work/site-preview \
-      --home-url ../../../index.html
+      --out updates/jobs \
+      --home-url ../../index.html
 
 Serve the repository root and open http://127.0.0.1:8766/:
 
