@@ -14,12 +14,14 @@ let lastPreview = null, view, revision = "", info = { cards: {}, meta: null, err
 const setInfo = StateEffect.define();
 
 // ---------- thumbnails: poll the service until the headless-Chrome render is cached; failures show a retry affordance
+const thumbUrls = new Map();   // key -> object URL, so a rebuilt card shows its image at once instead of refetching
 function loadThumb(key, box) {
   let tries = 0, stopped = false; box.classList.remove("failed");
+  if (thumbUrls.has(key)) { const img = new Image(); img.alt = ""; img.src = thumbUrls.get(key); box.replaceChildren(img); return; }
   const attempt = async () => {
     if (stopped || !box.isConnected) return;
     const r = await fetch("/thumb/" + key + ".png");
-    if (r.ok) { const img = new Image(); img.alt = ""; img.src = URL.createObjectURL(await r.blob()); box.replaceChildren(img); return; }
+    if (r.ok) { const u = URL.createObjectURL(await r.blob()); thumbUrls.set(key, u); const img = new Image(); img.alt = ""; img.src = u; box.replaceChildren(img); return; }
     const j = await r.json().catch(() => ({}));
     if (j.state === "error" || ++tries > 60) {
       box.classList.add("failed");
@@ -35,11 +37,13 @@ function loadThumb(key, box) {
 // ---------- inline chart cards (block widgets that replace the directive line; the document stays plain text)
 class CardWidget extends WidgetType {
   constructor(b, i) { super(); this.b = b; this.i = i; }
-  eq(o) { return o.b.from === this.b.from && JSON.stringify(o.i) === JSON.stringify(this.i) && o.b.window === this.b.window && o.b.id === this.b.id; }
+  eq(o) { return JSON.stringify(o.i) === JSON.stringify(this.i) && o.b.window === this.b.window && o.b.id === this.b.id; }
   get estimatedHeight() { return 190; }
   ignoreEvent() { return true; }
   toDOM(v) {
     const b = this.b, i = this.i || {}, el = document.createElement("div"); el.className = "chart-card-inline";
+    // eq() ignores document position so typing above a card does not rebuild it; resolve where it is NOW when a button is used.
+    const at = () => v.posAtDOM(el);
     el.dataset.chart = b.id; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Chart: " + (i.title || b.id));
     const head = document.createElement("div"); head.className = "cc-head";
     const t = document.createElement("strong"); t.textContent = i.title || b.id; head.append(t);
@@ -47,7 +51,7 @@ class CardWidget extends WidgetType {
     if (i.headline_status === "proposed") { const s = document.createElement("span"); s.className = "badge"; s.textContent = "PROPOSED HEADLINE"; head.append(s); }
     const tools = document.createElement("span"); tools.className = "cc-tools";
     const mk = (label, aria, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; x.setAttribute("aria-label", aria + " (" + (i.title || b.id) + ")"); x.onclick = fn; tools.append(x); return x; };
-    mk("Up", "Move chart up", () => act(v, b, "up")); mk("Down", "Move chart down", () => act(v, b, "down")); mk("Remove", "Remove this chart", () => act(v, b, "remove"));
+    mk("Up", "Move chart up", () => act(v, at(), "up")); mk("Down", "Move chart down", () => act(v, at(), "down")); mk("Remove", "Remove this chart", () => act(v, at(), "remove"));
     head.append(tools); el.append(head);
     const body = document.createElement("div"); body.className = "cc-body";
     const th = document.createElement("div"); th.className = "cc-thumb"; th.textContent = i.status && i.status !== "built" ? "" : "Rendering preview...";
@@ -62,7 +66,7 @@ class CardWidget extends WidgetType {
       i.windows.forEach((w) => sel.add(new Option(w.label, w.id)));
       if (b.window && !i.windows.some((w) => w.id === b.window)) sel.add(new Option(b.window + " (not available)", b.window));
       sel.value = b.window || "";
-      sel.onchange = () => setWindow(v, b, sel.value); lab.append(sel); side.append(lab);
+      sel.onchange = () => setWindow(v, at(), sel.value); lab.append(sel); side.append(lab);
       if (i.window_ok === false) { const p = document.createElement("p"); p.className = "warn"; p.textContent = i.window_reason + " Choose a valid window or use the chart default."; side.append(p); }
     }
     body.append(side); el.append(body);
@@ -92,15 +96,15 @@ const cards = StateField.define({
 
 // ---------- block operations: each is ONE transaction so undo/redo restore text, order and caret
 function blocksOf(v) { const t = v.state.doc.toString(); return { t, bl: scanBlocks(t) }; }
-function act(v, b, what) {
-  const { t, bl } = blocksOf(v), idx = bl.findIndex((x) => x.from === b.from && x.kind === "chart"); if (idx < 0) return;
+function act(v, from, what) {
+  const { t, bl } = blocksOf(v), idx = bl.findIndex((x) => x.from === from && x.kind === "chart"); if (idx < 0) return;
   if (what === "remove") { const r = removeBlock(t, bl, idx); v.dispatch({ changes: r, selection: { anchor: r.from }, userEvent: "delete" }); }
   else { const m = moveBlock(t, bl, idx, what === "up" ? -1 : 1); if (!m) return; v.dispatch({ changes: { from: m.from, to: m.to, insert: m.insert }, selection: { anchor: m.caretAt }, userEvent: "move" }); }
   v.focus();
 }
-function setWindow(v, b, win) {
-  const { bl } = blocksOf(v), x = bl.find((q) => q.from === b.from && q.kind === "chart"); if (!x) return;
-  v.dispatch({ changes: { from: x.from, to: x.to, insert: directiveText(b.collection, b.id, win || null) }, userEvent: "input" });
+function setWindow(v, from, win) {
+  const { bl } = blocksOf(v), x = bl.find((q) => q.from === from && q.kind === "chart"); if (!x) return;
+  v.dispatch({ changes: { from: x.from, to: x.to, insert: directiveText(x.collection, x.id, win || null) }, userEvent: "input" });
 }
 function keyMove(dir) {
   return (v) => {
