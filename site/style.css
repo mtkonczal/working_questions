@@ -33,3 +33,12 @@ ul.findings{margin:0 0 28px;padding-left:20px;max-width:46em}
 .library-filters select,.library-filters input{font:inherit;padding:7px 10px;border:1px solid var(--accent);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
 footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px;color:var(--muted);font-size:13px}
 @media (max-width:600px){.chart-card{padding:14px 12px}.chart-controls .dl{margin-left:0}}
+/* Story prose (editor pages) */
+.prose{max-width:46em;margin:0 0 20px}
+.prose p,.prose ul,.prose ol,.prose blockquote{margin:0 0 14px}
+.prose h2{font:500 26px/1.25 var(--display);margin:28px 0 10px}
+.prose h3{font:600 20px/1.3 var(--display);margin:22px 0 8px}
+.prose blockquote{border-left:3px solid var(--accent);padding-left:14px;color:var(--muted)}
+.prose code{font-size:.92em;background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:1px 5px}
+.prose pre{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:12px;overflow:auto}
+.chart-card .cap.warn{color:var(--warn-ink)}

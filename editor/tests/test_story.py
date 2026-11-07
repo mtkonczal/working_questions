@@ -1,0 +1,56 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from editor.story import parse, directive_text, Chart, Prose
+from editor import assemble, registry
+
+
+class StoryTests(unittest.TestCase):
+    def test_paragraph_two_charts_two_paragraphs(self):
+        p = parse("A.\n\n{{chart jobs/x window=12m}}\n\n{{chart jobs/x}}\n\nB.\n\nC.")
+        kinds = [type(b).__name__ for b in p.blocks]
+        self.assertEqual(kinds, ["Prose", "Chart", "Chart", "Prose"])
+        self.assertEqual([c.window for c in p.charts], ["12m", None])
+        self.assertEqual([c.occurrence for c in p.charts], ["o1", "o2"])   # same chart twice => distinct occurrences
+        self.assertEqual(p.diagnostics, [])
+
+    def test_blank_story_is_valid(self):
+        p = parse(""); self.assertEqual(p.blocks, []); self.assertEqual(p.diagnostics, [])
+
+    def test_code_fence_and_indent_are_literal(self):
+        p = parse("```\n{{chart jobs/x}}\n```\n\n    {{chart jobs/y}}\n")
+        self.assertEqual(p.charts, []); self.assertEqual(p.diagnostics, [])
+
+    def test_malformed_and_inline_directives_are_kept_and_reported(self):
+        p = parse("{{chart jobs/x window=}}\n\ntext {{chart jobs/x}}\n\nabove\n{{chart jobs/z}}\nbelow")
+        self.assertEqual(p.charts, [])
+        self.assertEqual(len(p.diagnostics), 2)                              # malformed + not-on-own-line
+        self.assertIn("{{chart jobs/x window=}}", p.blocks[0].text)          # source preserved, not dropped
+
+    def test_roundtrip_text(self):
+        self.assertEqual(directive_text("jobs", "a", "12m"), "{{chart jobs/a window=12m}}")
+        self.assertEqual(parse(directive_text("jobs", "a")).charts[0].chart_id, "a")
+
+    def test_prose_html_escaped_and_images_off(self):
+        h = assemble.render_prose("<script>x</script> ![i](http://a/b.png) [l](javascript:alert(1))")
+        self.assertNotIn("<script>", h); self.assertNotIn("<img", h); self.assertNotIn('href="javascript', h)
+
+
+class RegistryTests(unittest.TestCase):
+    def test_registered_pages_validate(self):
+        pages, colls = registry.load(); self.assertIn("jobs", pages); self.assertEqual(pages["jobs"].route, "updates/jobs")
+
+    def test_rejects_duplicate_and_bad_paths(self):
+        import tempfile, yaml
+        base = {"collections": {"jobs": {}}, "pages": [{"id": "a", "title": "A", "kind": "update", "route": "updates/a", "story": "content/a.md", "collections": ["jobs"]}]}
+        def load(cfg):
+            with tempfile.TemporaryDirectory() as td:
+                f = Path(td) / "p.yml"; f.write_text(yaml.safe_dump(cfg)); return registry.load(f)
+        import copy
+        dup = copy.deepcopy(base); dup["pages"].append(dict(dup["pages"][0])); self.assertRaises(ValueError, load, dup)
+        bad = copy.deepcopy(base); bad["pages"][0]["story"] = "../etc/passwd"; self.assertRaises(ValueError, load, bad)
+        bad = copy.deepcopy(base); bad["pages"][0]["route"] = "../x"; self.assertRaises(ValueError, load, bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

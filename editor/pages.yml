@@ -1,0 +1,11 @@
+# Registered pages. The editor exposes ONLY these. A page's id, URL route and chart collections are separate fields.
+# Adding a page = one entry here + a story file under content/ (+ an adapter only for a new data source).
+collections:
+  jobs: {adapter: jobs}
+pages:
+  - id: jobs
+    title: Jobs report briefing
+    kind: update
+    route: updates/jobs            # served at /updates/jobs/ (directory index)
+    story: content/updates/jobs/story.md
+    collections: [jobs]

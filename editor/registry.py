@@ -1,0 +1,53 @@
+"""Page registry (editor/pages.yml). Validates ids, routes and paths so the service can only touch registered pages."""
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+ROUTE_RE = re.compile(r"^(updates|questions)/[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$")
+
+
+@dataclass(frozen=True)
+class Page:
+    id: str
+    title: str
+    kind: str
+    route: str
+    story: str
+    collections: tuple
+
+    @property
+    def story_path(self) -> Path:
+        return ROOT / self.story
+
+    @property
+    def out_dir(self) -> Path:
+        return ROOT / self.route
+
+
+def _under(path: Path, base: Path) -> bool:
+    try:
+        path.resolve().relative_to(base.resolve()); return True
+    except ValueError:
+        return False
+
+
+def load(path: Path | None = None, root: Path = ROOT):
+    cfg = yaml.safe_load((path or ROOT / "editor" / "pages.yml").read_text())
+    collections = dict(cfg.get("collections") or {})
+    pages, ids, routes = {}, set(), set()
+    for p in cfg.get("pages") or []:
+        pid, route = p["id"], p["route"].strip("/")
+        if not ID_RE.match(pid): raise ValueError(f"bad page id {pid!r}")
+        if not ROUTE_RE.match(route): raise ValueError(f"page {pid}: route must be updates/<slug> or questions/<slug>")
+        if pid in ids or route in routes: raise ValueError(f"duplicate page id or route: {pid} / {route}")
+        story = root / p["story"]
+        if not _under(story, root / "content"): raise ValueError(f"page {pid}: story must live under content/")
+        for c in p["collections"]:
+            if c not in collections: raise ValueError(f"page {pid}: unknown collection {c!r}")
+        ids.add(pid); routes.add(route)
+        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]))
+    return pages, collections

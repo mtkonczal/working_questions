@@ -7,7 +7,7 @@
 
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!(file.exists(file.path(d, "README.md")) && dir.exists(file.path(d, "jobs")))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "shared/R/utils.R")); source(file.path(root, "jobs/R/registry.R"))
+source(file.path(root, "shared/R/utils.R")); source(file.path(root, "jobs/R/registry.R")); source(file.path(root, "jobs/R/story.R"))
 a <- commandArgs(trailingOnly = TRUE)
 getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
 build_id <- getarg("--build-id"); if (is.null(build_id)) stop("--build-id is required")
@@ -47,10 +47,7 @@ for (item in ed$charts) {
   # Release headline (Mike's editorial title) replaces the title; the neutral chart title moves into the
   # subtitle. Applied at preview time to the spec copy, so the page and the PNG download agree and no
   # data pull or rebuild is needed to change a headline.
-  neutral <- sp$title
-  if (!is.null(item$headline)) { sp$title <- item$headline; sp$subtitle <- paste0(neutral, ". ", sp$subtitle) }
-  if (!is.null(item$title)) sp$title <- item$title          # explicit overrides still win
-  if (!is.null(item$subtitle)) sp$subtitle <- item$subtitle
+  sp <- apply_edition_item(sp, item)
   tag <- if (!is.null(item$headline) && identical(item$headline_status %||% "proposed", "proposed"))
     '<span class="status">PROPOSED HEADLINE</span>' else ""
   specs[[id]] <- sp

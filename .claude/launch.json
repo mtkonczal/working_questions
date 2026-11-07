@@ -1,1 +1,33 @@
-{"version":"0.0.1","configurations":[{"name":"working-questions-root","runtimeExecutable":"python3","runtimeArgs":["-m","http.server","8766","--bind","127.0.0.1","--directory","."],"port":8766}]}
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "working-questions-root",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "."
+      ],
+      "port": 8766
+    },
+    {
+      "name": "working-questions-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "."
+      ],
+      "port": 8768
+    }
+  ]
+}
