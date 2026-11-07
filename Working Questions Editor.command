@@ -1,5 +1,6 @@
 #!/bin/bash
-# Double-click (or run) to start the Working Questions editor and open it in your browser.
-# If it is already running, this just opens the existing one. Close the Terminal window (or press Ctrl-C) to stop it.
+# Double-click to start the Working Questions editor and open it in your browser (the page list).
+# From a terminal:  "./Working Questions Editor.command" jobs   opens the Jobs page directly.
+# If it is already running this just opens the existing one. Close the window or press Ctrl-C to stop.
 cd "$(dirname "$0")" || exit 1
-exec python3 -m editor --page jobs --open
+exec python3 -m editor --open "$@"

@@ -12,8 +12,8 @@ The browser bundle `editor/web/app.js` is committed. Rebuild it only if `editor/
 
 ## Run (from the repository root)
 
-    python3 -m editor                 # opens on 127.0.0.1:8767, next free port if busy; prints the real URL
-    python3 -m editor --page jobs     # same, linked to a page
+    python3 -m editor --open          # page list in your browser (reuses a running editor); no --open just prints the URL
+    python3 -m editor --open jobs     # opens the Jobs page directly; the port is 8767, next free port if busy
     python3 -m editor preview --page jobs [--out DIR]   # static preview without the browser editor
     python3 -m editor seed --page jobs                  # one-time story seed from the curated edition (never overwrites)
 
