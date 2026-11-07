@@ -17,7 +17,8 @@ The browser bundle `editor/web/app.js` is committed. Rebuild it only if `editor/
     python3 -m editor preview --page jobs [--out DIR]   # static preview without the browser editor
     python3 -m editor seed --page jobs                  # one-time story seed from the curated edition (never overwrites)
 
-Tests: `editor/.venv/bin/python -m unittest editor.tests.test_story` and `Rscript jobs/tests/run_tests.R`.
+Tests: `editor/.venv/bin/python -m unittest discover -s editor/tests -t .` and `Rscript jobs/tests/run_tests.R`
+(the R suite has 5 Node-related errors that predate this work: `renderer.js` needs a DOM under Node 26).
 
 ## Story format
 
@@ -33,3 +34,14 @@ Malformed directives stay in the text and are reported.
 - `assemble.py`: reader page shell (Python owns prose, mounts keyed by occurrence, draft vs published wording)
 - `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `site/renderer.js` and caches a PNG
 - `server.py`: loopback service with Host/Origin checks. Previews live in `.editor-work/` (ignored).
+
+## Data, refresh and publish
+
+- **Which data.** `jobs/scripts/release.sh` writes `jobs/work/released.json` only after a complete, non-rehearsal run whose build hashes verify.
+  The editor re-validates it on every open and falls back to scanning builds (newest reference month, then build time). Opening a draft
+  adopts the newest eligible build; a build that arrives while it is open shows a banner and the draft stays pinned until "Refresh data".
+- **Headlines.** Same-month rebuild: the curated edition is copied to `.editor-work/editions/` for the new build; accepted headlines whose chart
+  spec changed become PROPOSED. New month: neutral titles; last month's headlines are not carried forward. The curated edition is never edited.
+- **Publish** replaces the reader page only for the exact draft you previewed (refused if the draft or the data changed since). It stages a full
+  candidate, validates it, adds immutable `assets/<hash>/`, then atomically replaces `index.html` (the commit point) and writes `status.json`
+  (reference month, run/build IDs, content hash, time). The homepage and calendar read `status.json`; autosaves never touch it.

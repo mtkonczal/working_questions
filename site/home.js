@@ -76,3 +76,14 @@
   bc.addEventListener('click', function () { setView(false); });
   bl.addEventListener('click', function () { setView(true); });
 })();
+
+// Published-briefing label. updates/jobs/status.json is written only by an explicit Publish; draft autosaves never touch it.
+// The baked label in index.html stays as the fallback (file:// open, missing file, fetch failure).
+(function () {
+  var el = document.querySelector('.releases li.live .status'); if (!el || !window.fetch) return;
+  fetch('updates/jobs/status.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+    if (!s || s.state !== 'published' || !/^\d{4}-\d{2}$/.test(s.reference_month)) return;
+    var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    el.textContent = M[+s.reference_month.slice(5) - 1] + ' ' + s.reference_month.slice(0, 4) + ' data \u00b7 Published briefing';
+  }).catch(function () {});
+})();

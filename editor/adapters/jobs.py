@@ -114,6 +114,32 @@ def find_edition(ref: BuildRef, root: Path = ROOT):
     return None
 
 
+def _spec_hash(root: Path, build_id, chart_id):
+    f = root / "jobs/work/builds" / str(build_id) / "charts" / chart_id / "spec.json"
+    return hashlib.sha256(f.read_bytes()).hexdigest() if BUILD_RE.match(str(build_id)) and f.is_file() else None
+
+
+def stage_effective_edition(ref: BuildRef, root: Path = ROOT):
+    """Same-month rebuild: the curated edition references an older build, so it cannot be used as is (its ID check stays intact).
+    Stage a COPY for the new build under .editor-work/editions/. Accepted headlines whose chart spec changed (or whose old build
+    is gone) are demoted to 'proposed' so they show as needing review. The curated edition is never modified."""
+    import yaml
+    cur = root / "jobs/work/editions" / f"jobs-{ref.reference_month}.yml"
+    if not cur.is_file():
+        return None, []
+    ed = yaml.safe_load(cur.read_text())
+    old = ed.get("build_id"); needs = []
+    for item in ed.get("charts") or []:
+        if item.get("headline") and item.get("headline_status") == "accepted":
+            a, b = _spec_hash(root, old, item["id"]), _spec_hash(root, ref.build_id, item["id"])
+            if a is None or a != b:
+                item["headline_status"] = "proposed"; item["review_note"] = f"figures changed after rebuild {old} -> {ref.build_id}; re-review"; needs.append(item["id"])
+    ed.update(build_id=ref.build_id, run_id=ref.run_id, status="draft", release_id=f"{ed.get('release_id', cur.stem)}-rebuild-{ref.build_id[-4:]}")
+    dest = root / ".editor-work" / "editions"; dest.mkdir(parents=True, exist_ok=True)
+    out = dest / f"{ref.build_id}.yml"; out.write_text(yaml.safe_dump(ed, sort_keys=False, allow_unicode=True))
+    return out, needs
+
+
 def resolve_build(root: Path = ROOT, min_reference_month: str | None = None) -> BuildRef:
     """Validated pointer jobs/work/released.json first; otherwise scan. Newest reference month, then build time, then id.
     Never accepts a regression below min_reference_month."""
@@ -140,6 +166,17 @@ def resolve_build(root: Path = ROOT, min_reference_month: str | None = None) -> 
     p = find_edition(ref, root)
     if p:
         ref.edition, ref.edition_id = str(p), _edition_field(p, "release_id")
+        return ref
+    try:
+        staged, needs = stage_effective_edition(ref, root)
+    except Exception as e:                        # a bad edition must not block writing; fall back to neutral titles
+        staged, needs = None, []; ref.notes.append(f"edition could not be staged ({e}); neutral titles in use")
+    if staged:
+        ref.edition, ref.edition_id = str(staged), _edition_field(staged, "release_id")
+        ref.notes.append(f"Rebuild for {ref.reference_month}: the curated edition was applied to build {ref.build_id}."
+                         + (f" {len(needs)} headline(s) whose figures changed are marked PROPOSED and need review." if needs else " No reviewed headline's figures changed."))
+    else:
+        ref.notes.append(f"No reviewed headlines exist for {ref.reference_month}. Charts use neutral titles; earlier months' headlines are not carried forward.")
     return ref
 
 

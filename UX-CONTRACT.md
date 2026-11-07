@@ -41,6 +41,7 @@ The four glass homepages reuse calendar(), release routes, and question routes. 
 | Capability | Canonical owner | Source of truth | Verification |
 | --- | --- | --- | --- |
 | Live destination | index.html Monthly data link | Selected edition `jobs/work/editions/jobs-2026-10.yml`, build `build-20261106T133612Z-967a`, generated to `updates/jobs/` (committed reader output; URL `/updates/jobs/`) | Link opens the briefing; briefing "Working Questions" link returns |
+| Published label | `updates/jobs/status.json`, written only by an explicit editor Publish | site/home.js, site/calendar.js fetch it; baked labels in index.html and calendar/config/coverage.csv are the fallback | Draft autosave leaves labels unchanged; Publish updates both |
 | Holds | index.html, site/home.css | DESIGN.md | Plain "On hold" text, no links, no pointer cursor |
 | Lab motion | site/home.js | DESIGN.md | Pause/resume toggles `aria-pressed`; hidden and static under reduced motion |
 

@@ -46,6 +46,11 @@ step "4/4 Assemble preview (offline)"
 OUT4=$(Rscript jobs/scripts/preview.R --build-id "$BUILD" 2>&1 | clean); echo "$OUT4" | tee -a "$LOG"; tick
 EDITION=$(echo "$OUT4" | grep -oE '/[^ ]+/jobs/work/editions/[^ ]+\.yml' | head -1)
 
+# Validated release pointer for the editor: written only for a complete, non-rehearsal run whose build manifest and hashes verify.
+if [[ "${STATUS:-}" == *complete* ]]; then
+  python3 -m editor pointer --build "$BUILD" 2>&1 | tee -a "$LOG" | sed 's/^/   /' | tail -2
+else echo "   NOTE: run status is '${STATUS:-unknown}', so jobs/work/released.json was NOT updated (editor keeps the last complete release)." | tee -a "$LOG"; fi
+
 printf 'run=%s\nrevisions_run=%s\nbuild=%s\nedition=%s\nreference_month=%s\nlog=%s\n' "$RUN" "${REV:-none}" "$BUILD" "${EDITION:-none}" "$REF" "$LOG" > jobs/work/latest.txt
 echo; echo "DONE in $(( $(date +%s) - t0 ))s. Built: $(echo "$OUT3" | grep -c ': built'), pending/held: $(echo "$OUT3" | grep -cE ': (PENDING|HELD)')."
 echo "Change report: jobs/work/builds/$BUILD/report.md"

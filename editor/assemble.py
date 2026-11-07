@@ -104,8 +104,11 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
                 f"{'Draft' if mode != 'published' else 'Published'} edition.")
     body = (f"<h1>{esc(page.title)}</h1><p class='dateline'>{dateline}</p>" + "\n".join(parts)
             + f'<script id="specs" type="application/json">{_json(specs)}</script>')
+    ed = esc(meta.get("edition_id") or "none (neutral titles)")
+    tail = (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at")
+            else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
     footer = (f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
-              f"Edition {esc(meta.get('edition_id') or 'none (neutral titles)')} ({esc(meta.get('edition_status') or 'n/a')}).")
+              + (f"Edition {ed}. " if mode == "published" else "") + tail)
     return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html", nav_library=library_href,
                   footer=footer, scripts=MOUNT_JS)
 

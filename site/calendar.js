@@ -129,8 +129,18 @@
     renderProvenance(); render();
   }
 
-  if (window.CALENDAR_DATA) init(window.CALENDAR_DATA);
-  else fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(function () {
+  // Published-briefing label from updates/jobs/status.json (written only by an explicit Publish); the baked label is the fallback.
+  function applyPublished() {
+    if (!window.fetch) return;
+    fetch(BASE + 'updates/jobs/status.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+      if (!s || s.state !== 'published' || !/^\d{4}-\d{2}$/.test(s.reference_month) || !state.data) return;
+      var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      state.data.events.forEach(function (e) { if (e.covered && e.analysis_url === 'updates/jobs/index.html') e.analysis_label = 'Latest available analysis: ' + M[+s.reference_month.slice(5) - 1] + ' ' + s.reference_month.slice(0, 4) + ' \u00b7 Published'; });
+      render();
+    }).catch(function () {});
+  }
+  if (window.CALENDAR_DATA) { init(window.CALENDAR_DATA); applyPublished(); }
+  else fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { init(d); applyPublished(); }).catch(function () {
     $('status').textContent = 'The saved calendar could not be loaded. Run calendar/scripts/build.R to create calendar/assets/calendar.js.';
   });
 })();

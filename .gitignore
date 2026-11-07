@@ -40,3 +40,4 @@ __pycache__/
 .editor-work/
 editor/.venv/
 editor/node_modules/
+/jobs/work/released.json

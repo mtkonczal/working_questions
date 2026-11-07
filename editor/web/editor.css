@@ -35,3 +35,5 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 .cc-id{font:12px ui-monospace,monospace;color:var(--muted);margin-bottom:6px}.cc-side label{font-size:13px;display:block}.cc-side select{margin-left:6px;padding:4px}
 .cc-side .warn{margin:6px 0}
 .pages{max-width:44em;margin:20px auto;padding:0 16px}.pages li{margin:8px 0}.pages span{color:var(--muted);font-size:13px}
+.notices .note{color:var(--ink);background:var(--surface);border-left:3px solid var(--accent);padding:3px 8px}
+#publish-btn{background:var(--accent);color:var(--surface)}

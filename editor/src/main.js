@@ -10,7 +10,7 @@ const $ = (s) => document.querySelector(s);
 const api = async (path, opt) => { const r = await fetch(path, opt); const j = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, body: j }; };
 const jsonOpt = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-let view, revision = "", info = { cards: {}, meta: null, errors: [], diagnostics: [] }, conflict = false, library = [];
+let lastPreview = null, view, revision = "", info = { cards: {}, meta: null, errors: [], diagnostics: [] }, conflict = false, library = [];
 const setInfo = StateEffect.define();
 
 // ---------- thumbnails: poll the service until the headless-Chrome render is cached; failures show a retry affordance
@@ -156,6 +156,7 @@ function renderStatus() {
   const m = info.meta, n = $("#notices"); n.replaceChildren();
   $("#data-line").textContent = m ? "Data for " + m.reference_month + " · build " + m.build_id + " · built " + (m.built_at || "").replace("T", " ").replace("Z", " UTC") + " · edition " + (m.edition_id || "none (neutral titles)") : "No data build available";
   const add = (cls, t) => { const p = document.createElement("p"); p.className = cls; p.textContent = t; n.append(p); };
+  (info.notes || []).forEach((t) => add("note", t));
   (info.errors || []).forEach((e) => add("err", e));
   (info.diagnostics || []).forEach((d) => add(d.level === "error" ? "err" : "warn", "Line " + d.line + ": " + d.message));
   Object.entries(info.cards || {}).forEach(([k, c]) => {
@@ -182,11 +183,48 @@ function renderPicker(filter) {
   if (!list.children.length) list.textContent = "No charts match.";
 }
 
+// ---------- publish (explicit, only the exact previewed draft) and data-change notices
+function setPub(published, extra) {
+  const e = $("#pub-state");
+  e.textContent = (published ? "Published: " + published.reference_month + " data, " + published.published_at.replace("T", " ").replace("Z", " UTC") + " (build " + published.build_id + "). " : "Not published yet, or showing the draft only. ") + (extra || "");
+}
+async function publish() {
+  if (dirty || !lastPreview || lastPreview.revision !== revision) { setPub(window.__published, "The draft changed since the last preview, so a fresh preview was opened. Review it, then click Publish."); return preview(); }
+  const prop = Object.entries(info.cards || {}).filter(([, c]) => c.headline_status === "proposed").map(([k]) => k.split("|")[0]);
+  const held = Object.entries(info.cards || {}).filter(([, c]) => c.status && c.status !== "built").map(([k, c]) => k.split("|")[0] + " (" + c.status + ")");
+  const msg = "Replace the current " + info.meta.reference_month + " briefing at this address with this draft?\n\nBuild " + info.meta.build_id +
+    (prop.length ? "\n\nHeadlines still marked PROPOSED: " + prop.join(", ") : "") + (held.length ? "\n\nCharts not available in this build: " + held.join(", ") : "");
+  if (!confirm(msg)) return;
+  const r = await api("/api/page/" + PAGE + "/publish", jsonOpt("POST", { token: lastPreview.token }));
+  if (r.ok) { window.__published = r.body.record; lastPreview = null; setPub(r.body.record, "Reader page updated."); }
+  else { const pr = (r.body.problems || []).map((p) => (p.line ? "line " + p.line + ": " : "") + p.message).join("; "); setPub(window.__published, "NOT published. " + r.body.error + (pr ? " " + pr : "")); if (r.body.reason === "data_changed") checkNewer(); }
+}
+function banner(id, html, buttons) {
+  const b = $(id); b.hidden = false; b.replaceChildren(); const p = document.createElement("p"); p.textContent = html; b.append(p);
+  buttons.forEach(([t, fn]) => { const x = document.createElement("button"); x.type = "button"; x.textContent = t; x.onclick = fn; b.append(x); });
+}
+function showChange(n) {
+  if (!n) return;
+  banner("#change", n.message, [["Dismiss", async () => { await api("/api/page/" + PAGE + "/ack", jsonOpt("POST", {})); $("#change").hidden = true; }]]);
+}
+async function checkNewer() {
+  const r = await api("/api/page/" + PAGE + "/latest"); const n = r.ok && Object.values(r.body.newer || {})[0];
+  if (!n || n.error) { $("#newer").hidden = true; return; }
+  banner("#newer", "A newer data build is available: " + n.old_reference_month + " (build " + n.old_build_id + ") -> " + n.reference_month + " (build " + n.build_id + "). Your draft stays pinned to the old data until you refresh.",
+    [["Refresh data", async () => {
+      const rr = await api("/api/page/" + PAGE + "/refresh", jsonOpt("POST", {})); $("#newer").hidden = true; if (rr.body.notice) showChange(rr.body.notice);
+      lastPreview = null; await refreshInfo(); const lib = await api("/api/page/" + PAGE + "/library"); library = lib.body.charts || []; renderPicker($("#picker-search").value);
+    }]]);
+}
+
 // ---------- preview
 async function preview() {
   const w = window.open("", "_blank"); clearTimeout(saveTimer); await save();
   const r = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", { text: view.state.doc.toString(), base_revision: revision }));
-  if (r.ok) { revision = r.body.revision; if (w) w.location = r.body.url; else location.href = r.body.url; }
+  if (r.ok) {
+    revision = r.body.revision; lastPreview = { token: r.body.url.split("/").filter(Boolean)[2], revision: r.body.revision, build_id: r.body.meta.build_id };
+    if (w) w.location = r.body.url; else location.href = r.body.url; setPub(null, "Preview ready. Review it, then click Publish.");
+  }
   else { if (w) w.close(); if (r.status === 409) showConflict(r.body); else setSave("failed", "Preview failed: " + (r.body.error || r.status)); }
 }
 
@@ -209,7 +247,8 @@ async function preview() {
   renderStatus(); setSave("saved", "Saved");
   const lib = await api("/api/page/" + PAGE + "/library"); library = lib.body.charts || []; if (lib.body.error) { const p = document.createElement("p"); p.className = "err"; p.textContent = lib.body.error; $("#notices").append(p); }
   renderPicker(""); $("#picker-search").addEventListener("input", (e) => renderPicker(e.target.value));
-  $("#preview-btn").onclick = preview;
+  $("#preview-btn").onclick = preview; $("#publish-btn").onclick = publish;
+  window.__published = r.body.published; setPub(r.body.published, ""); showChange(r.body.notice); checkNewer(); setInterval(checkNewer, 30000);
   window.addEventListener("beforeunload", (e) => { if (dirty || conflict) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && dirty && !conflict) save(); });
 })();

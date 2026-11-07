@@ -1,6 +1,9 @@
 """Orchestration: story text + registry + collection adapters -> reader files. Shared by the CLI and the (step 4) web service."""
+import hashlib
+import json
 import os
 import re
+import shutil
 from pathlib import Path
 
 from . import assemble, registry
@@ -15,7 +18,7 @@ def read_story(page) -> str:
     return page.story_path.read_text() if page.story_path.exists() else ""
 
 
-def resolve_page(page, text: str, min_reference_month: str | None = None) -> dict:
+def resolve_page(page, text: str, refs: dict | None = None, min_reference_month: str | None = None) -> dict:
     """Parse the story and resolve every placement against its collection's selected build. No files written."""
     parsed = parse(text)
     result = {"parsed": parsed, "meta": None, "resolved": {}, "errors": [], "builds": {}}
@@ -23,7 +26,7 @@ def resolve_page(page, text: str, min_reference_month: str | None = None) -> dic
         adapter = ADAPTERS[coll]
         mine = [c for c in parsed.charts if c.collection == coll]
         try:
-            ref = adapter.resolve_build(ROOT, min_reference_month)
+            ref = (refs or {}).get(coll) or adapter.resolve_build(ROOT, min_reference_month)
             out = adapter.run_resolver(ref, [{"occurrence": c.occurrence, "chart_id": c.chart_id, "window": c.window} for c in mine])
         except jobs_adapter.BuildError as e:
             result["errors"].append(f"{coll}: {e}")
@@ -41,12 +44,13 @@ def resolve_page(page, text: str, min_reference_month: str | None = None) -> dic
     return result
 
 
-def render_files(page, text: str, out_dir: Path, mode: str = "draft") -> dict:
+def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None) -> dict:
     """Write index.html, library.html and versioned assets into out_dir (created if needed). Returns a summary."""
-    r = resolve_page(page, text)
+    r = resolve_page(page, text, refs)
     if r["meta"] is None:
         raise jobs_adapter.BuildError("; ".join(r["errors"]) or "no data build available")
     ref = r["builds"]["jobs"]
+    r["meta"]["published_at"] = published_at
     out_dir.mkdir(parents=True, exist_ok=True)
     ver = assemble.copy_assets(out_dir)
     home = assemble.relhome(out_dir)
@@ -81,3 +85,56 @@ def seed_story(page, edition_path: Path) -> str:
     page.story_path.parent.mkdir(parents=True, exist_ok=True)
     page.story_path.write_text(text)
     return text
+
+
+def _atomic_copy(src: Path, dst: Path):
+    tmp = dst.with_name(f".{dst.name}.tmp"); shutil.copyfile(src, tmp); os.replace(tmp, dst)
+
+
+def validate_candidate(stage: Path, expect_charts: int):
+    """A complete candidate must have both pages, its asset directory, parseable specs and one mount per built chart."""
+    idx = (stage / "index.html").read_text()
+    m = re.search(r'<script id="specs" type="application/json">(.*?)</script>', idx, re.S)
+    if not m: raise ValueError("candidate has no spec block")
+    specs = json.loads(m.group(1).replace("<\\/", "</"))
+    mounts = len(re.findall(r'class="mount" data-occ="', idx))
+    if mounts != len(specs): raise ValueError(f"{mounts} mounts but {len(specs)} specs")
+    ver = re.search(r'assets/([0-9a-f]{10})/theme.css', idx).group(1)
+    for n in ("theme.css", "style.css", "renderer.js", "d3-7.9.0.min.js", "plot-0.6.16.umd.min.js"):
+        if not (stage / "assets" / ver / n).is_file(): raise ValueError(f"missing asset {n}")
+    if not (stage / "library.html").is_file(): raise ValueError("missing library.html")
+    return ver
+
+
+def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, out_dir: Path | None = None, _fail_before_entry: bool = False) -> dict:
+    """Stage a complete published-mode candidate, validate it, then activate. Commit point = atomic replace of index.html.
+    Assets are immutable (assets/<hash>/) and added first, so a failure at any earlier step leaves the previous page and its
+    assets untouched. status.json (read by the homepage and calendar) is written after the commit."""
+    import datetime, secrets
+    out_dir = out_dir or page.out_dir
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    stage = stage_root / secrets.token_hex(6)
+    try:
+        s = render_files(page, text, stage, mode="published", refs=refs, published_at=now)
+        ver = validate_candidate(stage, s["charts"])
+        out_dir.mkdir(parents=True, exist_ok=True); (out_dir / "assets").mkdir(exist_ok=True)
+        prev = None
+        try: prev = json.loads((out_dir / "status.json").read_text()).get("assets")
+        except Exception: pass
+        if not (out_dir / "assets" / ver).exists():
+            tmp = out_dir / "assets" / f".{ver}.tmp"; shutil.rmtree(tmp, ignore_errors=True)
+            shutil.copytree(stage / "assets" / ver, tmp); os.replace(tmp, out_dir / "assets" / ver)
+        _atomic_copy(stage / "library.html", out_dir / "library.html")
+        if _fail_before_entry: raise RuntimeError("injected failure before the commit point")
+        _atomic_copy(stage / "index.html", out_dir / "index.html")                    # COMMIT POINT
+        meta = s["meta"]
+        record = {"page": page.id, "state": "published", "reference_month": meta["reference_month"], "published_at": now, "run_id": meta["run_id"],
+                  "build_id": meta["build_id"], "edition_id": meta.get("edition_id"), "story_revision": story_revision, "assets": ver,
+                  "content_hash": hashlib.sha256((out_dir / "index.html").read_bytes()).hexdigest()}
+        tmp = out_dir / ".status.json.tmp"; tmp.write_text(json.dumps(record, indent=2) + "\n"); os.replace(tmp, out_dir / "status.json")
+        keep = {ver, prev}                                   # keep the previous generation for in-flight readers and recovery
+        for d in (out_dir / "assets").iterdir():
+            if d.is_dir() and not d.name.startswith(".") and d.name not in keep: shutil.rmtree(d, ignore_errors=True)
+        return record
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
