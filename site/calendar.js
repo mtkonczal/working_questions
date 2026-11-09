@@ -21,7 +21,7 @@
     return h + ':' + mi + ' ' + (pm ? 'p.m.' : 'a.m.');
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function today() { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; }
+  var today = releaseCalendarDate.today;
 
   function importedYears() {
     var s = {}; Object.keys(state.data.agencies).forEach(function (a) { state.data.agencies[a].years.forEach(function (y) { s[y] = true; }); });
@@ -49,6 +49,7 @@
         'aria-pressed': String(state.day === d), 'data-day': d,
         'aria-label': MONTHS[state.m - 1] + ' ' + d + ': ' + (c ? c + (c === 1 ? ' release' : ' releases') : 'no releases') + (cov[d] ? ', includes covered here' : '') },
         [el('span', { 'class': 'n', text: d }), el('span', { 'class': 'c', text: c ? String(c) : '' })]);
+      if (b.classList.contains('today')) b.setAttribute('aria-current', 'date');
       b.addEventListener('click', function () { var v = +this.getAttribute('data-day'); state.day = state.day === v ? null : v; render(); });
       tr.appendChild(el('td', {}, [b]));
     }
@@ -126,6 +127,10 @@
     $('clear-day').addEventListener('click', function () { state.day = null; render(); });
     $('covered-only').addEventListener('change', function () { state.covered = this.checked; render(); });
     Array.prototype.forEach.call(document.querySelectorAll('input[name=agency]'), function (r) { r.addEventListener('change', function () { state.agency = this.value; render(); }); });
+    releaseCalendarDate.onChange(function (current, previous) {
+      if (!state.day && state.y === previous.y && state.m === previous.m) { state.y = current.y; state.m = current.m; }
+      render();
+    });
     renderProvenance(); render();
   }
 

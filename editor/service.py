@@ -110,7 +110,7 @@ def validate_candidate(stage: Path, expect_charts: int):
     mounts = len(re.findall(r'class="mount" data-occ="', idx))
     if mounts != len(specs): raise ValueError(f"{mounts} mounts but {len(specs)} specs")
     ver = re.search(r'assets/([0-9a-f]{10})/theme.css', idx).group(1)
-    for n in ("theme.css", "style.css", "renderer.js", "d3-7.9.0.min.js", "plot-0.6.16.umd.min.js"):
+    for n in ("working-questions.svg", "theme.css", "style.css", "renderer.js", "d3-7.9.0.min.js", "plot-0.6.16.umd.min.js"):
         if not (stage / "assets" / ver / n).is_file(): raise ValueError(f"missing asset {n}")
     if 'href="library.html"' in idx and not (stage / "library.html").is_file(): raise ValueError("missing library.html")
     return ver

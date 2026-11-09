@@ -13,7 +13,7 @@ from .story import Chart, Prose, Parsed
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-ASSET_FILES = [("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"), ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"),
+ASSET_FILES = [("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"), ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"),
                ("d3-7.9.0.min.js", SITE / "vendor" / "d3-7.9.0.min.js"), ("plot-0.6.16.umd.min.js", SITE / "vendor" / "plot-0.6.16.umd.min.js")]
 VERSION = "2"   # bump to invalidate caches when assembly markup changes
 
@@ -81,11 +81,10 @@ MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs
 def _shell(*, title, body, ver, mode, home_href, nav_index, footer, scripts) -> str:
     banner = '<div class="banner rehearsal">DRAFT preview, not reviewed or published.</div>' if mode != "published" else ""
     robots = '<meta name="robots" content="noindex">' if mode != "published" else ""
-    home = f'<a class="home-link" href="{esc(home_href)}">Working Questions</a>' if home_href else ""
     a = f"assets/{ver}"
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
-            f'<header class="site"><div class="wrap"><a class="brand" href="{esc(nav_index)}">Mike Konczal</a><nav>{home}<a href="{esc(nav_index)}">Latest briefing</a>'
+            f'<header class="site"><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a><nav><a href="{esc(nav_index)}">Latest briefing</a>'
             f'</nav></div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
             f'<script src="{a}/d3-7.9.0.min.js"></script><script src="{a}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>{scripts}</body></html>')

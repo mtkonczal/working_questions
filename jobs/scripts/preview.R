@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # OFFLINE. Assembles a local draft page from a build + an editable edition file.
 # Usage: Rscript jobs/scripts/preview.R --build-id <build-id> [--edition jobs/work/editions/<release-id>.yml] [--out <dir>] [--home-url <relative-url>]
-# --home-url adds a "Working Questions" return link to the page header (presentation only; omitted by default).
+# --home-url overrides the masthead destination (defaults to the relative path to the homepage).
 # With no --edition, a draft edition file is generated (all built charts, registry order).
 # Editing titles/order in the edition file and re-running needs NO new data pull.
 
@@ -18,7 +18,6 @@ cfg <- yaml::read_yaml(file.path(root, "jobs/config.yml")); reg <- load_registry
 esc <- function(x) { x <- gsub("&", "&amp;", x, fixed = TRUE); x <- gsub("<", "&lt;", x, fixed = TRUE); gsub(">", "&gt;", x, fixed = TRUE) }
 esc_attr <- function(x) gsub("'", "&#39;", gsub('"', "&quot;", esc(x), fixed = TRUE), fixed = TRUE)
 home_url <- getarg("--home-url")
-home_link <- if (!is.null(home_url) && nzchar(home_url)) sprintf('<a class="home-link" href="%s">Working Questions</a>', esc_attr(home_url)) else ""
 built <- names(Filter(\(r) identical(r$status, "built"), bm$results))
 
 ed_path <- getarg("--edition")
@@ -33,7 +32,8 @@ if (is.null(ed_path)) {
 if (!identical(ed$build_id, build_id)) stop("Edition references build ", ed$build_id, ", not ", build_id)
 
 out <- getarg("--out") %||% file.path(root, "jobs/work/preview"); out <- normalizePath(out, mustWork = FALSE); dir.create(file.path(out, "assets"), recursive = TRUE, showWarnings = FALSE)
-for (f in c("renderer.js", "chartbook.js", "theme.css", "style.css", list.files(file.path(root, "site/vendor"), pattern = "\\.js$")))
+if (is.null(home_url) || !nzchar(home_url)) home_url <- fs::path_rel(file.path(root, "index.html"), start = out)
+for (f in c("working-questions.svg", "renderer.js", "chartbook.js", "theme.css", "style.css", list.files(file.path(root, "site/vendor"), pattern = "\\.js$")))
   file.copy(file.path(root, "site", if (grepl("\\.js$", f) && !f %in% c("renderer.js", "chartbook.js")) "vendor" else "", f), file.path(out, "assets", f), overwrite = TRUE)
 
 load_spec <- function(id) jsonlite::fromJSON(file.path(bdir, "charts", id, "spec.json"), simplifyVector = FALSE)
@@ -73,8 +73,8 @@ stamp_assets <- function(html) {
   }
   html
 }
-page <- function(title, body, extra_js = "") stamp_assets(sprintf('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>%s</title><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/style.css"></head><body>%s<header class="site"><div class="wrap"><a class="brand" href="index.html">Mike Konczal</a><nav>%s<a href="index.html">Latest briefing</a></nav></div></header><main class="wrap">%s</main><footer class="site"><div class="wrap">Data: BLS. Run <code>%s</code> (reference %s). Build <code>%s</code>. Edition %s (%s).</div></footer><script src="assets/d3-7.9.0.min.js"></script><script src="assets/plot-0.6.16.umd.min.js"></script><script src="assets/renderer.js"></script>%s</body></html>',
-  esc(title), banner, home_link, body, bm$run_id, "see manifest", build_id, esc(ed$release_id), esc(ed$status), extra_js))
+page <- function(title, body, extra_js = "") stamp_assets(sprintf('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>%s</title><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/style.css"></head><body>%s<header class="site"><div class="wrap"><a class="brand" href="%s"><img class="wordmark" src="assets/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a><nav><a href="index.html">Latest briefing</a></nav></div></header><main class="wrap">%s</main><footer class="site"><div class="wrap">Data: BLS. Run <code>%s</code> (reference %s). Build <code>%s</code>. Edition %s (%s).</div></footer><script src="assets/d3-7.9.0.min.js"></script><script src="assets/plot-0.6.16.umd.min.js"></script><script src="assets/renderer.js"></script>%s</body></html>',
+  esc(title), banner, esc_attr(home_url), body, bm$run_id, "see manifest", build_id, esc(ed$release_id), esc(ed$status), extra_js))
 mount_js <- sprintf('<script id="specs" type="application/json">%s</script><script>(function(){var S=JSON.parse(document.getElementById("specs").textContent);document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.id];if(s)JobsChart.render(m,s)})})()</script>', json)
 writeLines(page(ed$page_title, sprintf("<h1>%s</h1><p class='dateline'>Release %s. Draft edition; data reference from run %s.</p>%s%s%s", esc(ed$page_title), esc(ed$release_id), esc(bm$run_id), assess, findings, paste0(paste(cards, collapse = "\n"), '<p class="all-graphics-link"><a href="library.html">All graphics</a></p>')), mount_js), file.path(out, "index.html"))
 

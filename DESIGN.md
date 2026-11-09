@@ -88,7 +88,7 @@ Runtime ownership: **`site/theme.css` is the single source for site-wide formatt
 
 Five horizontal question rows stack top to bottom; Monthly data, Calendar, and Data Visualization Lab sit beneath them (stacked below 760px). No background circles, arrows, or study masthead.
 
-Held areas ("On hold") are semantic sections with ordinary cursors and no hover elevation. Only real links and the Lab's pause button get pointer and focus styling. The rotating GDP/GDI motif is decorative, lives only in the Lab, stops under reduced motion, and has a pause control (`site/home.js`). The motif does not imply the Lab is available.
+Held areas ("On hold") are semantic sections with ordinary cursors and no hover elevation. The Lab uses an animated clockwise two-sector circuit: the upper arrow carries spending from households to producers, and the lower arrow carries income back. The arrowheads circulate while labels stay still. Readers can pause the animation, and reduced motion starts with static arrows. Its caption connects the schematic to GDP and GDI.
 
 ## Release calendar
 
@@ -101,3 +101,7 @@ equally clickable. The grid is a set of day buttons that filter the agenda, not 
 ## Figure-first reader pages
 
 The Python editor's reader template uses a single 720px column on the site background. A figure carries its serif headline, measure, plot, and source. Place the interpretation immediately after its chart directive in the story Markdown. Write a single-line takeaway title and a single-line subtitle naming the measure and units. Put release statistics in the commentary. Ordinary time series render at 323px tall with readable axis labels. Window controls, tooltips, and PNG downloads use the same resolved chart spec. Each Jobs figure opens with its own editorial window. Its controls offer that default, Since December 2024, and Select start year. Download CSV exports the selected period from the frozen chart file. Download PNG renders the selected period in a 3:2 landscape layout for sharing from any device. The chart library retains its wider exploratory layout.
+
+## Publication masthead
+
+Crossover is the Working Questions masthead. The two unmarked chart lines precede the outlined Avenir Next title in `site/working-questions.svg`. The homepage uses the full masthead as its heading. The calendar, briefing, and chart library use the compact masthead as a link back to the homepage.

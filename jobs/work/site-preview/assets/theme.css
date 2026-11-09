@@ -22,3 +22,7 @@
   --chart-1:#2c3254; --chart-2:#70ad8f; --chart-3:#ff8361; --chart-paper:#f4f2e4;
   --chart-font:Helvetica,Arial,sans-serif;
 }
+
+.wordmark{display:block;width:100%;height:auto}
+.brand{display:block;width:218px;max-width:100%;cursor:pointer}
+.brand:hover .wordmark{opacity:.8}

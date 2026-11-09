@@ -4,7 +4,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-
 a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:4px} a:hover{color:var(--accent)} a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
 header.site{border-bottom:1px solid var(--rule);padding:18px 0}
-header.site .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+header.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 header.site .brand{font:500 20px var(--display);text-decoration:none}
 header.site nav a{margin-left:16px;font-size:14px}
 header.site .home-link{font-size:14px}

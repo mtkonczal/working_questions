@@ -236,6 +236,22 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path); p = u.path
         try:
             if p == "/": return self._file(WEB / "pages.html", "text/html")
+            # Reader previews link back to the public site. Keep the editor at / and
+            # serve only its public navigation targets and explicitly named assets.
+            if p in {"/index.html", "/calendar/index.html", "/calendar/assets/calendar.js",
+                     "/site/home.css", "/site/home.js", "/site/theme.css", "/site/calendar.css",
+                     "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg"}:
+                return self._file(ROOT / p[1:])
+            for page in self.st.pages.values():
+                prefix = f"/{page.route}/"
+                if p.startswith(prefix):
+                    name = p[len(prefix):] or "index.html"
+                    if name in {"index.html", "library.html", "status.json"}:
+                        return self._file(page.out_dir / name)
+                    asset = re.fullmatch(r"assets/[0-9a-f]{10}/([^/]+)", name)
+                    if asset and asset[1] in READER_ASSETS:
+                        return self._file(page.out_dir / name)
+                    return self._send(404, {"error": "not found"})
             if p.startswith("/p/") and re.fullmatch(r"/p/[a-z0-9-]+", p):
                 return self._file(WEB / "editor.html", "text/html") if p[3:] in self.st.pages else self._send(404, {"error": "unknown page"})
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
