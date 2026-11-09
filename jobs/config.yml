@@ -10,7 +10,7 @@ display:
     green: "#70ad8f"
     coral: "#ff8361"
     cream: "#f4f2e4"
-  byline: "Mike Konczal, Economic Security Project"
+  byline: "Mike Konczal"
   # Months whose missing value a line chart draws STRAIGHT ACROSS (display only; the data stays missing, tooltips say "No data").
   # Mike (2026-11-05): the missing October 2025 household survey and the November 2025 CPS flows it removes (flows compare
   # consecutive months). Every other gap stays a break.

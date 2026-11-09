@@ -35,7 +35,7 @@ echo "   run $RUN status: $STATUS  (current: $(echo "$OUT" | grep -cE ' current$
 step "2/4 Fetch CES revisions page (bls.gov scrape)"
 OUT2=$(Rscript jobs/scripts/refresh_revisions.R --reference-month "$REF" ${NOTEARG[@]+"${NOTEARG[@]}"} 2>&1 | clean); echo "$OUT2" | tee -a "$LOG"
 REV=$(echo "$OUT2" | grep -oE 'revrun-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4}' | head -1); tick
-AUX=(); if [[ -n "$REV" ]] && echo "$OUT2" | grep -q "status: complete"; then AUX=(--aux-run "$REV"); else echo "   WARNING: revisions run not complete. The revisions chart will be PENDING. Re-run this step later:  Rscript jobs/scripts/refresh_revisions.R --reference-month $REF" | tee -a "$LOG"; fi
+AUX=(); if [[ -n "$REV" ]] && echo "$OUT2" | grep -Eq "status: (complete|stale)"; then AUX=(--aux-run "$REV"); else echo "   WARNING: revisions run not complete. The revisions chart will be PENDING. Re-run this step later:  Rscript jobs/scripts/refresh_revisions.R --reference-month $REF" | tee -a "$LOG"; fi
 
 step "3/4 Build charts (offline)"
 OUT3=$(Rscript jobs/scripts/build.R --run-id "$RUN" ${AUX[@]+"${AUX[@]}"} 2>&1 | clean); echo "$OUT3" | tee -a "$LOG"
@@ -43,7 +43,8 @@ BUILD=$(echo "$OUT3" | grep -oE 'build-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4}' | tail -1
 if [[ -z "$BUILD" ]]; then echo "STOP: build failed. See $LOG"; exit 1; fi
 
 step "4/4 Assemble preview (offline)"
-OUT4=$(Rscript jobs/scripts/preview.R --build-id "$BUILD" 2>&1 | clean); echo "$OUT4" | tee -a "$LOG"; tick
+OUT4=$(Rscript jobs/scripts/preview.R --build-id "$BUILD" 2>&1); preview_status=$?; echo "$OUT4" | tee -a "$LOG"; tick
+if [[ $preview_status -ne 0 ]]; then echo "STOP: chartbook preview failed. See $LOG"; exit 1; fi
 EDITION=$(echo "$OUT4" | grep -oE '/[^ ]+/jobs/work/editions/[^ ]+\.yml' | head -1)
 
 # Validated release pointer for the editor: written only for a complete, non-rehearsal run whose build manifest and hashes verify.
@@ -54,7 +55,7 @@ else echo "   NOTE: run status is '${STATUS:-unknown}', so jobs/work/released.js
 printf 'run=%s\nrevisions_run=%s\nbuild=%s\nedition=%s\nreference_month=%s\nlog=%s\n' "$RUN" "${REV:-none}" "$BUILD" "${EDITION:-none}" "$REF" "$LOG" > jobs/work/latest.txt
 echo; echo "DONE in $(( $(date +%s) - t0 ))s. Built: $(echo "$OUT3" | grep -c ': built'), pending/held: $(echo "$OUT3" | grep -cE ': (PENDING|HELD)')."
 echo "Change report: jobs/work/builds/$BUILD/report.md"
-echo "Preview:       $ROOT/jobs/work/preview/index.html   (set NO_OPEN=1 to skip auto-open)"
+echo "Chartbook:     $ROOT/jobs/work/preview/library.html   (set NO_OPEN=1 to skip auto-open)"
 echo "IDs saved to:  jobs/work/latest.txt   Log: $LOG"
-[[ -z "${NO_OPEN:-}" ]] && command -v open >/dev/null && open "$ROOT/jobs/work/preview/index.html"
+[[ -z "${NO_OPEN:-}" ]] && command -v open >/dev/null && open "$ROOT/jobs/work/preview/library.html"
 exit 0

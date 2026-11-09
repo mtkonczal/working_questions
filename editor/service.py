@@ -57,16 +57,19 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     home = assemble.relhome(page.out_dir if mode == "published" else out_dir)
     index = None
     # Library: neutral titles for every registered chart of the first collection that offers one (none => no library page).
-    import copy
     lib_coll = next((c for c in page.collections if getattr(ADAPTERS[c], "HAS_LIBRARY", False) and c in r["builds"]), None)
     pairs = [("index.html", index)]
     if lib_coll:
-        lib_ref = copy.copy(r["builds"][lib_coll]); lib_ref.edition = None
-        listing = ADAPTERS[lib_coll].run_resolver(lib_ref, [], library=True, root=ROOT)["library"]
-        built = [c["id"] for c in listing if c["status"] == "built"]
-        lib = ADAPTERS[lib_coll].run_resolver(lib_ref, [{"occurrence": i, "chart_id": i} for i in built], root=ROOT)["results"]
-        library = assemble.build_library(page, r["meta"], listing, {k: v["spec"] for k, v in lib.items() if v.get("status") == "built"}, mode=mode, home_href=home, ver=ver)
+        ref = r["builds"][lib_coll]
+        body = ADAPTERS[lib_coll].run_resolver(ref, [], root=ROOT, chartbook=True)["chartbook"]
+        library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver)
         pairs.insert(0, ("library.html", library))
+    # Bundle the frozen build CSV so reader downloads also work on local file URLs.
+    for placement in r["parsed"].charts:
+        chart = r["resolved"].get(placement.occurrence, {})
+        read_csv = getattr(ADAPTERS.get(placement.collection), "chart_csv", None)
+        if read_csv and chart.get("status") == "built":
+            chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
     index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None)
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point
@@ -131,9 +134,23 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
         if not (out_dir / "assets" / ver).exists():
             tmp = out_dir / "assets" / f".{ver}.tmp"; shutil.rmtree(tmp, ignore_errors=True)
             shutil.copytree(stage / "assets" / ver, tmp); os.replace(tmp, out_dir / "assets" / ver)
-        if (stage / "library.html").is_file(): _atomic_copy(stage / "library.html", out_dir / "library.html")
         if _fail_before_entry: raise RuntimeError("injected failure before the commit point")
-        _atomic_copy(stage / "index.html", out_dir / "index.html")                    # COMMIT POINT
+        library = out_dir / "library.html"
+        updating_library = (stage / "library.html").is_file()
+        backup = stage / "previous-library.html"
+        if updating_library:
+            if library.is_file():
+                shutil.copyfile(library, backup)
+            _atomic_copy(stage / "library.html", library)
+        try:
+            _atomic_copy(stage / "index.html", out_dir / "index.html")
+        except OSError:
+            if updating_library:
+                if backup.exists():
+                    _atomic_copy(backup, library)
+                else:
+                    library.unlink(missing_ok=True)
+            raise
         meta = s["meta"]
         record = {"page": page.id, "state": "published", "reference_month": meta["reference_month"], "published_at": now, "run_id": meta["run_id"],
                   "build_id": meta["build_id"], "edition_id": meta.get("edition_id"), "story_revision": story_revision, "assets": ver,

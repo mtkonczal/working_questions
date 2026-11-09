@@ -24,7 +24,7 @@ normalize_revisions <- function(df) {
     dplyr::select(-non_na_count)
 }
 
-validate_revisions <- function(df, reference_month) {
+validate_revisions <- function(df, reference_month, sa_chart_only = FALSE) {
   out <- list()
   add <- function(level, check, msg) out[[length(out) + 1]] <<- data.frame(level = level, check = check, message = msg, stringsAsFactors = FALSE)
   need <- c("date", "year", "month_num", REV_NUM_COLS)
@@ -52,7 +52,10 @@ validate_revisions <- function(df, reference_month) {
   arith <- list(c("sa_rev_2nd_minus_1st", "sa_2nd", "sa_1st"), c("sa_rev_3rd_minus_2nd", "sa_3rd", "sa_2nd"), c("sa_rev_3rd_minus_1st", "sa_3rd", "sa_1st"),
                 c("nsa_rev_2nd_minus_1st", "nsa_2nd", "nsa_1st"), c("nsa_rev_3rd_minus_2nd", "nsa_3rd", "nsa_2nd"), c("nsa_rev_3rd_minus_1st", "nsa_3rd", "nsa_1st"))
   for (a in arith) { x <- df[[a[1]]] - (df[[a[2]]] - df[[a[3]]]); k <- which(!is.na(x) & abs(x) > REV_TOL)
-    if (length(k)) add("error", "revision_arithmetic", sprintf("%s differs from %s - %s by more than %d for %s", a[1], a[2], a[3], REV_TOL, paste(format(df$date[k], "%Y-%m"), collapse = ", "))) }
+    # An SA chart never uses NSA estimates. Keep their discrepancies visible
+    # without treating them as errors in the chart-specific check.
+    level <- if (sa_chart_only && startsWith(a[1], "nsa_")) "warn" else "error"
+    if (length(k)) add(level, "revision_arithmetic", sprintf("%s differs from %s - %s by more than %d for %s", a[1], a[2], a[3], REV_TOL, paste(format(df$date[k], "%Y-%m"), collapse = ", "))) }
   if (!length(out)) data.frame(level = character(), check = character(), message = character()) else do.call(rbind, out)
 }
 

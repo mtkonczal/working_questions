@@ -274,8 +274,9 @@ test_that("all G3 charts are current in the run; the known CPS gap is not flagge
 })
 
 test_that("stale or missing G3 inputs cannot be current (freshness rejection on real series IDs)", {
-  ref <- as.Date("2026-09-01"); ids <- c("CES6562000001", "LNS14000037")
-  stale <- long[long$series_id %in% ids & long$date <= as.Date("2026-07-01"), ]
+  ref <- as.Date(paste0(jsonlite::fromJSON(file.path(ROOT, "jobs/data/runs", RUN, "manifest.json"))$reference_month, "-01"))
+  ids <- c("CES6562000001", "LNS14000037")
+  stale <- long[long$series_id %in% ids & long$date <= ref %m-% months(2), ]
   f <- check_series(stale, ids, ref); expect_setequal(f$series_id[f$check == "stale"], ids)
   expect_true("missing_series" %in% check_series(long[long$series_id != "CES6562000001", ], "CES6562000001", ref)$check)
   known <- list(LNS14000037 = as.Date(cfg$known_gaps$cps))

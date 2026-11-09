@@ -51,7 +51,15 @@ for (id in names(reg)) {
   if (!is.null(ch$aux_source)) {   # G1 additive: chart depends on an auxiliary retained run
     ax <- aux[[ch$aux_source]]
     if (is.null(ax)) { results[[id]] <- list(status = "pending", reason = paste0("needs an auxiliary ", ch$aux_source, " run (--aux-run)")); next }
-    if (!identical(ax$manifest$status, "complete")) { results[[id]] <- list(status = "pending", reason = paste0("auxiliary run ", ax$manifest$run_id, " is ", ax$manifest$status, ": ",
+    # The archived run keeps its full-table verdict. For an SA-only chart,
+    # recheck a stale table against the series it uses, then reconcile to CES levels in build_chart.
+    usable <- identical(ax$manifest$status, "complete")
+    if (identical(ax$manifest$status, "stale") && identical(ch$seasonal, "SA") && !is.null(ax$revisions)) {
+      checks <- validate_revisions(ax$revisions, as.Date(paste0(run$reference_month, "-01")), sa_chart_only = TRUE)
+      usable <- !any(checks$level == "error")
+      if (usable) message(id, ": SA checks passed; full-table findings retained in ", ax$manifest$run_id)
+    }
+    if (!usable) { results[[id]] <- list(status = "pending", reason = paste0("auxiliary run ", ax$manifest$run_id, " is ", ax$manifest$status, ": ",
       paste(vapply(ax$manifest$findings, \(f) f$message %||% "", character(1)), collapse = " | "))); next }
     if (!identical(ax$manifest$reference_month, run$reference_month)) { results[[id]] <- list(status = "pending", reason = paste0("reference month mismatch: main run ", run$reference_month, ", ", ch$aux_source, " run ", ax$manifest$reference_month)); next }
   }

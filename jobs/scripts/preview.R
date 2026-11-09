@@ -33,8 +33,8 @@ if (is.null(ed_path)) {
 if (!identical(ed$build_id, build_id)) stop("Edition references build ", ed$build_id, ", not ", build_id)
 
 out <- getarg("--out") %||% file.path(root, "jobs/work/preview"); out <- normalizePath(out, mustWork = FALSE); dir.create(file.path(out, "assets"), recursive = TRUE, showWarnings = FALSE)
-for (f in c("renderer.js", "theme.css", "style.css", list.files(file.path(root, "site/vendor"), pattern = "\\.js$")))
-  file.copy(file.path(root, "site", if (grepl("\\.js$", f) && !f %in% c("renderer.js")) "vendor" else "", f), file.path(out, "assets", f), overwrite = TRUE)
+for (f in c("renderer.js", "chartbook.js", "theme.css", "style.css", list.files(file.path(root, "site/vendor"), pattern = "\\.js$")))
+  file.copy(file.path(root, "site", if (grepl("\\.js$", f) && !f %in% c("renderer.js", "chartbook.js")) "vendor" else "", f), file.path(out, "assets", f), overwrite = TRUE)
 
 load_spec <- function(id) jsonlite::fromJSON(file.path(bdir, "charts", id, "spec.json"), simplifyVector = FALSE)
 cards <- character(); specs <- list()
@@ -44,6 +44,7 @@ for (item in ed$charts) {
     cards <- c(cards, sprintf('<section class="chart-card pending"><h2>%s<span class="status">%s</span></h2><p>%s</p></section>',
       esc(reg[[id]]$title_neutral %||% id), toupper(res$status %||% "unknown"), esc(res$reason %||% "Not built in this run."))); next }
   sp <- load_spec(id)
+  sp$caption <- jobs_credit(reg[[id]], sp$caption)
   # Release headline (Mike's editorial title) replaces the title; the neutral chart title moves into the
   # subtitle. Applied at preview time to the spec copy, so the page and the PNG download agree and no
   # data pull or rebuild is needed to change a headline.
@@ -72,24 +73,14 @@ stamp_assets <- function(html) {
   }
   html
 }
-page <- function(title, body, extra_js = "") stamp_assets(sprintf('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>%s</title><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/style.css"></head><body>%s<header class="site"><div class="wrap"><a class="brand" href="index.html">Mike Konczal</a><nav>%s<a href="index.html">Latest briefing</a><a href="library.html">Chart library</a></nav></div></header><main class="wrap">%s</main><footer class="site"><div class="wrap">Data: BLS. Run <code>%s</code> (reference %s). Build <code>%s</code>. Edition %s (%s).</div></footer><script src="assets/d3-7.9.0.min.js"></script><script src="assets/plot-0.6.16.umd.min.js"></script><script src="assets/renderer.js"></script>%s</body></html>',
+page <- function(title, body, extra_js = "") stamp_assets(sprintf('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>%s</title><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/style.css"></head><body>%s<header class="site"><div class="wrap"><a class="brand" href="index.html">Mike Konczal</a><nav>%s<a href="index.html">Latest briefing</a></nav></div></header><main class="wrap">%s</main><footer class="site"><div class="wrap">Data: BLS. Run <code>%s</code> (reference %s). Build <code>%s</code>. Edition %s (%s).</div></footer><script src="assets/d3-7.9.0.min.js"></script><script src="assets/plot-0.6.16.umd.min.js"></script><script src="assets/renderer.js"></script>%s</body></html>',
   esc(title), banner, home_link, body, bm$run_id, "see manifest", build_id, esc(ed$release_id), esc(ed$status), extra_js))
 mount_js <- sprintf('<script id="specs" type="application/json">%s</script><script>(function(){var S=JSON.parse(document.getElementById("specs").textContent);document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.id];if(s)JobsChart.render(m,s)})})()</script>', json)
-writeLines(page(ed$page_title, sprintf("<h1>%s</h1><p class='dateline'>Release %s. Draft edition; data reference from run %s.</p>%s%s%s", esc(ed$page_title), esc(ed$release_id), esc(bm$run_id), assess, findings, paste(cards, collapse = "\n")), mount_js), file.path(out, "index.html"))
+writeLines(page(ed$page_title, sprintf("<h1>%s</h1><p class='dateline'>Release %s. Draft edition; data reference from run %s.</p>%s%s%s", esc(ed$page_title), esc(ed$release_id), esc(bm$run_id), assess, findings, paste0(paste(cards, collapse = "\n"), '<p class="all-graphics-link"><a href="library.html">All graphics</a></p>')), mount_js), file.path(out, "index.html"))
 
-# Library: every registered chart with its status; built charts render on demand.
-lib <- character()
-for (id in names(reg)) { ch <- reg[[id]]; res <- bm$results[[id]]
-  st <- if (!is.null(res)) res$status else "not in build"
-  last <- if (identical(st, "built")) res$summary$latest_observation else "n/a"
-  lib <- c(lib, sprintf('<section class="chart-card%s" data-topics="%s" data-status="%s"><h2>%s<span class="status">%s</span></h2><p class="sub">Last observation: %s. Tier: %s.</p>%s</section>',
-    if (st == "built") "" else " pending", esc(paste(unlist(ch$topics), collapse = " ")), st, esc(ch$title_neutral), toupper(st), last, ch$tier,
-    if (st == "built") sprintf('<div class="mount" data-id="%s"></div>', id) else sprintf("<p>%s</p>", esc(res$reason %||% ch$hold_reason %||% "Not built.")))) }
-lib_specs <- setNames(lapply(built, load_spec), built)
-lj <- gsub("</", "<\\/", jsonlite::toJSON(lib_specs, auto_unbox = TRUE, null = "null", na = "null", digits = NA), fixed = TRUE)
-topics <- sort(unique(unlist(lapply(reg, \(x) x$topics))))
-filters <- sprintf('<div class="library-filters"><select id="ft" aria-label="Filter by topic"><option value="">All topics</option>%s</select><select id="fs" aria-label="Filter by status"><option value="">All statuses</option><option>built</option><option>pending</option><option>held</option></select></div>',
-  paste0("<option>", esc(topics), "</option>", collapse = ""))
-lib_js <- sprintf('<script id="specs" type="application/json">%s</script><script>(function(){var S=JSON.parse(document.getElementById("specs").textContent);document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.id];if(s)JobsChart.render(m,s)});function f(){var t=document.getElementById("ft").value,s=document.getElementById("fs").value;document.querySelectorAll(".chart-card").forEach(function(c){var ok=(!t||c.dataset.topics.split(" ").indexOf(t)>-1)&&(!s||c.dataset.status===s);c.style.display=ok?"":"none"})}document.getElementById("ft").onchange=f;document.getElementById("fs").onchange=f})()</script>', lj)
-writeLines(page("Chart library", paste0("<h1>Chart library</h1><p class='dateline'>Every registered jobs chart and its status in this build.</p>", filters, paste(lib, collapse = "\n")), lib_js), file.path(out, "library.html"))
-cat("Preview written:", file.path(out, "index.html"), "\n")
+source(file.path(root, "jobs/R/chartbook.R"))
+run <- jsonlite::fromJSON(file.path(root, "jobs/data/runs", bm$run_id, "manifest.json"))
+body <- chartbook_body(root, bm, reg, run$reference_month)
+chart_js <- '<script>const specs = JSON.parse(document.getElementById("specs").textContent); document.querySelectorAll(".mount").forEach(m => JobsChart.render(m, specs[m.dataset.occ]));</script>'
+writeLines(page("All graphics", body, paste0(chart_js, '<script src="assets/chartbook.js"></script>')), file.path(out, "library.html"))
+cat("Chartbook written:", file.path(out, "library.html"), "\n")

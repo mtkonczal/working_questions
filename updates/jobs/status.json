@@ -2,11 +2,11 @@
   "page": "jobs",
   "state": "published",
   "reference_month": "2026-10",
-  "published_at": "2026-11-07T15:30:16Z",
+  "published_at": "2026-11-07T23:46:09Z",
   "run_id": "run-20261106T133604Z-339d",
-  "build_id": "build-20261106T133612Z-967a",
+  "build_id": "build-20261107T232019Z-6806",
   "edition_id": "jobs-2026-10",
-  "story_revision": "a51f732ed2acf0d4",
-  "assets": "f33d164d5d",
-  "content_hash": "3186f4b01f3471aab2c7ebb962d4129c7598feea0dccede9f85afe78e38840d8"
+  "story_revision": "f643e47716ffcedc",
+  "assets": "0b36c62c25",
+  "content_hash": "073da94ada3087e0f06ce2a00f088df49e72714dbd9b6da9d44cd7cee0fc121e"
 }

@@ -121,6 +121,15 @@ test_that("estimates that cannot exist yet are flagged (maturity conflation)", {
   expect_true(any(validate_revisions(d, M)$check == "maturity_conflict"))
 })
 
+test_that("an NSA discrepancy stays visible and cannot mask an SA discrepancy", {
+  d <- frozen_rev()
+  d$nsa_rev_2nd_minus_1st[d$date == as.Date("2026-07-01")] <- 999
+  expect_true("error" %in% validate_revisions(d, M)$level)
+  expect_identical(validate_revisions(d, M, sa_chart_only = TRUE)$level, "warn")
+  d$sa_rev_2nd_minus_1st[d$date == as.Date("2026-07-01")] <- 999
+  expect_true("error" %in% validate_revisions(d, M, sa_chart_only = TRUE)$level)
+})
+
 test_that("revision arithmetic, duplicates, columns and types are checked", {
   d <- frozen_rev(); d$sa_rev_2nd_minus_1st[d$date == as.Date("2026-07-01")] <- 999
   expect_true(any(validate_revisions(d, M)$check == "revision_arithmetic"))

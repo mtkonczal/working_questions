@@ -195,11 +195,15 @@ def write_pointer(build_id: str, root: Path = ROOT) -> dict:
     return data
 
 
-def run_resolver(ref: BuildRef, placements: list, library: bool = False, root: Path = ROOT) -> dict:
+def chart_csv(ref: BuildRef, chart_id: str) -> str:
+    return (ROOT / "jobs/work/builds" / ref.build_id / "charts" / chart_id / "data.csv").read_text()
+
+
+def run_resolver(ref: BuildRef, placements: list, library: bool = False, root: Path = ROOT, *, chartbook: bool = False) -> dict:
     """placements: [{"occurrence","chart_id","window"}]. One batch call to R."""
     with tempfile.TemporaryDirectory() as td:
         req, out = Path(td) / "req.json", Path(td) / "out.json"
-        req.write_text(json.dumps({"build_id": ref.build_id, "edition": ref.edition, "library": library, "placements": placements}))
+        req.write_text(json.dumps({"build_id": ref.build_id, "edition": ref.edition, "library": library, "chartbook": chartbook, "placements": placements}))
         r = subprocess.run(["Rscript", str(root / "jobs/scripts/resolve.R"), "--request", str(req), "--out", str(out)],
                            capture_output=True, text=True, cwd=root)
         if r.returncode != 0 or not out.exists():

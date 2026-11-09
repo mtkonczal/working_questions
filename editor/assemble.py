@@ -13,7 +13,7 @@ from .story import Chart, Prose, Parsed
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-ASSET_FILES = [("theme.css", SITE / "theme.css"), ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"),
+ASSET_FILES = [("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"), ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"),
                ("d3-7.9.0.min.js", SITE / "vendor" / "d3-7.9.0.min.js"), ("plot-0.6.16.umd.min.js", SITE / "vendor" / "plot-0.6.16.umd.min.js")]
 VERSION = "2"   # bump to invalidate caches when assembly markup changes
 
@@ -67,8 +67,9 @@ def _card(b: Chart, r: dict) -> str:
     note = ""
     if r.get("window_ok") is False:
         note = f'<p class="cap warn">{esc(r.get("window_reason") or "Saved window is not available.")} Showing the chart default.</p>'
+    figure_class = "briefing-figure wide" if len(sp.get("facets") or []) > 2 else "briefing-figure"
     tag = '<span class="status">PROPOSED HEADLINE</span>' if r.get("headline_status") == "proposed" else ""
-    return (f'<figure class="briefing-figure" id="c-{occ}"><figcaption><h2>{esc(sp["title"])}{tag}</h2>'
+    return (f'<figure class="{figure_class}" id="c-{occ}"><figcaption><h2>{esc(sp["title"])}{tag}</h2>'
             f'<p class="sub">{esc(sp.get("subtitle", ""))}</p></figcaption>'
             f'<div class="mount" data-occ="{occ}"></div>{note}<p class="cap">{esc(sp.get("caption", ""))}</p></figure>')
 
@@ -77,7 +78,7 @@ MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs
             'document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.occ];if(s)JobsChart.render(m,s)})})()</script>')
 
 
-def _shell(*, title, body, ver, mode, home_href, nav_index, nav_library, footer, scripts) -> str:
+def _shell(*, title, body, ver, mode, home_href, nav_index, footer, scripts) -> str:
     banner = '<div class="banner rehearsal">DRAFT preview, not reviewed or published.</div>' if mode != "published" else ""
     robots = '<meta name="robots" content="noindex">' if mode != "published" else ""
     home = f'<a class="home-link" href="{esc(home_href)}">Working Questions</a>' if home_href else ""
@@ -85,7 +86,7 @@ def _shell(*, title, body, ver, mode, home_href, nav_index, nav_library, footer,
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
             f'<header class="site"><div class="wrap"><a class="brand" href="{esc(nav_index)}">Mike Konczal</a><nav>{home}<a href="{esc(nav_index)}">Latest briefing</a>'
-            f'{f"<a href=" + chr(34) + esc(nav_library) + chr(34) + ">Chart library</a>" if nav_library else ""}</nav></div></header><main class="wrap">{body}</main>'
+            f'</nav></div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
             f'<script src="{a}/d3-7.9.0.min.js"></script><script src="{a}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>{scripts}</body></html>')
 
@@ -106,6 +107,8 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     dateline += f"{'Draft' if mode != 'published' else 'Published'} edition."
     body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + f"<p class='dateline'>{dateline}</p>" + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
+    if library_href:
+        body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">All graphics</a></p>'
     ed = esc(meta.get("edition_id") or "none (neutral titles)")
     tail = (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at")
             else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
@@ -115,34 +118,14 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     else:
         data = f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
     footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
-    return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html", nav_library=library_href,
+    return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html",
                   footer=footer, scripts=MOUNT_JS)
 
 
-def build_library(page, meta: dict, listing: list, specs: dict, *, mode: str, home_href: str, ver: str) -> str:
-    cards = []
-    for ch in listing:
-        st = ch["status"]
-        if st == "built" and ch["id"] in specs:
-            inner = f'<div class="mount" data-occ="{esc(ch["id"])}"></div>'
-        else:
-            inner = f'<p>{esc(ch.get("reason") or "Not built.")}</p>'
-        last = ch.get("latest_observation") or "n/a"
-        cards.append(f'<section class="chart-card{"" if st == "built" else " pending"}" data-topics="{esc(" ".join(ch.get("topics") or []))}" data-status="{esc(st)}">'
-                     f'<h2>{esc(ch["title"])}<span class="status">{esc(st.upper())}</span></h2>'
-                     f'<p class="sub">Last observation: {esc(last)}. Tier: {esc(ch.get("tier") or "")}.</p>{inner}</section>')
-    topics = sorted({t for ch in listing for t in (ch.get("topics") or [])})
-    filters = ('<div class="library-filters"><select id="ft" aria-label="Filter by topic"><option value="">All topics</option>'
-               + "".join(f"<option>{esc(t)}</option>" for t in topics)
-               + '</select><select id="fs" aria-label="Filter by status"><option value="">All statuses</option><option>built</option><option>pending</option><option>held</option></select></div>')
-    body = (f"<h1>Chart library</h1><p class='dateline'>Every registered jobs chart and its status in build {esc(meta['build_id'])}.</p>{filters}"
-            + "\n".join(cards) + f'<script id="specs" type="application/json">{_json(specs)}</script>')
-    js = MOUNT_JS + ('<script>(function(){function f(){var t=document.getElementById("ft").value,s=document.getElementById("fs").value;'
-                     'document.querySelectorAll(".chart-card").forEach(function(c){var ok=(!t||c.dataset.topics.split(" ").indexOf(t)>-1)&&(!s||c.dataset.status===s);c.style.display=ok?"":"none"})}'
-                     'document.getElementById("ft").onchange=f;document.getElementById("fs").onchange=f})()</script>')
+def build_library(meta, body, *, mode, home_href, ver):
     footer = f"Data: BLS. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
-    return _shell(title="Chart library", body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html", nav_library="library.html",
-                  footer=footer, scripts=js)
+    return _shell(title="All graphics", body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html",
+                  footer=footer, scripts=MOUNT_JS + f'<script src="assets/{ver}/chartbook.js"></script>')
 
 
 def relhome(out_dir: Path) -> str:

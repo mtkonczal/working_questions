@@ -1,16 +1,16 @@
 # Jobs release runbook
 
-Run everything from the `Dashboard_project` root. `BLS_KEY` must be in the environment for refresh only.
+Run everything from the `working_questions` root. `BLS_KEY` must be in the environment for refresh only.
 
 ## Release day (one command)
 
 ```sh
-# From the Dashboard_project folder. Reference month = the DATA month; release date = BLS publication day.
+# From the working_questions folder. Reference month = the DATA month; release date = BLS publication day.
 jobs/scripts/release.sh 2026-10 2026-11-06
 ```
 
 It runs fetch, revisions scrape, build and preview in order, times each step, saves the IDs to
-`jobs/work/latest.txt`, writes a log under `jobs/work/release_logs/`, and opens the preview page. It prints a short
+`jobs/work/latest.txt`, writes a log under `jobs/work/release_logs/`, and opens the full local chartbook at `jobs/work/preview/library.html`. It prints a short
 summary at the end: charts built, and charts pending or held. The change report is at
 `jobs/work/builds/<build-id>/report.md`. Each step is still an ordinary script and can be run alone (below).
 
@@ -33,7 +33,13 @@ Rscript jobs/scripts/build.R --run-id <run-id> --aux-run <revrun-id>            
 Rscript jobs/scripts/preview.R --build-id <build-id>                                # offline; draft page + edition
 ```
 
-## Editing the lineup and titles (no new data pull)
+## Curate and publish
+
+Read the chartbook, then open `Working Questions Editor.command` to edit the Jobs briefing.
+Choose its figures and revise the analysis. Publishing the briefing also publishes the full
+chartbook from the same build. The briefing links to **All graphics** at the bottom.
+
+### Edition preview (no new data pull)
 
 Open `jobs/work/editions/<release-id>.yml`. Reorder or remove entries under `charts:`, add `title:` /
 `subtitle:` overrides per chart, write `assessment:` and `findings:`. Re-run step 3 with

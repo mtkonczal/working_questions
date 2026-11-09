@@ -31,6 +31,10 @@ resolve_one <- function(id, window) {
   if (is.null(res)) return(list(status = "absent", reason = "Not in this build.", title = reg[[id]]$title_neutral))
   if (!identical(res$status, "built")) return(list(status = res$status, reason = res$reason %||% "Not built in this run.", title = reg[[id]]$title_neutral %||% id))
   sp <- jsonlite::fromJSON(file.path(bdir, "charts", id, "spec.json"), simplifyVector = FALSE)
+  sp$caption <- jobs_credit(reg[[id]], sp$caption)
+  if (length(sp$windows)) {
+    sp$windows <- c(list(list(id = "dec2024", label = "Since December 2024", start = "2024-12-01")), sp$windows)
+  }
   item <- items[[id]]
   sp <- apply_edition_item(sp, item)
   w <- apply_window(sp, window)
@@ -50,5 +54,10 @@ if (isTRUE(req$library)) lib <- lapply(names(reg), function(id) { r <- bm$result
        latest_observation = r$summary$latest_observation) })
 out <- list(build_id = build_id, run_id = bm$run_id, built_at = bm$built_at, run_status = bm$run_status, run_note = bm$run_note,
   edition_id = ed$release_id, edition_status = ed$status, results = results, library = lib)
+if (isTRUE(req$chartbook)) {
+  source(file.path(root, "jobs/R/chartbook.R"))
+  run <- jsonlite::fromJSON(file.path(root, "jobs/data/runs", bm$run_id, "manifest.json"))
+  out$chartbook <- chartbook_body(root, bm, reg, run$reference_month)
+}
 tmp <- paste0(getarg("--out"), ".tmp"); writeLines(jsonlite::toJSON(out, auto_unbox = TRUE, null = "null", na = "null", digits = NA), tmp)
 invisible(file.rename(tmp, getarg("--out")))

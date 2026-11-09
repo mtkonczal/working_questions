@@ -160,10 +160,18 @@ build_chart <- function(long, chart, cfg, run, aux = NULL) {
     paste0(pc$focus_year, " has averaged ", fmt_k(pc$ytd_avg), "k jobs a month, against ", fmt_k(pc$prior_avg), "k a month in ", pc$prior_year, ".") else NULL
   hist_rows <- pc$rev_available |> dplyr::filter(date >= as.Date("2011-01-01"))
   latest_month <- max(ces_level$date[!is.na(ces_level$CES0000000001)])
+  # These are cumulative changes in current-vintage levels, distinct from
+  # the three successive estimates of a single month's change in the bars.
+  dates <- seq(latest_month, by = "-1 month", length.out = 4)
+  levels <- ces_level$CES0000000001[match(dates, ces_level$date)]
+  spans <- if (all(is.finite(levels))) sprintf(
+    "Net change through %s: %s over one month, %s over two months and %s over three months.",
+    format(latest_month, "%B %Y"), fmt_k(1000 * (levels[1] - levels[2])),
+    fmt_k(1000 * (levels[1] - levels[3])), fmt_k(1000 * (levels[1] - levels[4])))
   rev_dir <- if (pc$rev_sum < 0) "revised down" else "revised up"
   spec <- list(
     schema = 1L, id = chart$id, type = "grouped_column", title = chart$title_neutral,
-    subtitle = paste(c("Total nonfarm payrolls, change in thousands, seasonally adjusted.", pace), collapse = " "),
+    subtitle = paste(c("Total nonfarm payrolls, change in thousands, seasonally adjusted.", spans, pace), collapse = " "),
     caption = paste0("BLS, Current Employment Statistics, seasonally adjusted. First, second and third estimates are as published in successive ",
       "releases, so they differ from today's revised monthly change. The pace comparison uses current published levels, not first estimates. ",
       cfg$display$byline, "."),

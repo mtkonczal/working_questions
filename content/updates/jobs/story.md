@@ -1,6 +1,10 @@
 {{chart jobs/jobs-unemployment-rate window=12m}}
 
-Employers added 165,000 payroll jobs in October. In the household survey, the unemployment rate slipped from 4.18% in September to 4.14% in October. That small decline was enough to move the published rate from 4.2% to 4.1% after rounding.
+In the household survey, the unemployment rate slipped from 4.18% in September to 4.14% in October. That small decline was enough to move the published rate from 4.2% to 4.1% after rounding.
+
+{{chart jobs/jobs-payroll-revisions}}
+
+Employers added 165,000 jobs in October’s first estimate. September’s gain was revised from 29,000 to 60,000 and August’s from 133,000 to 186,000, adding 84,000 jobs to the previous two months’ combined gain. With those revisions, payrolls grew by 225,000 over the two months through October and 411,000 over three months.
 
 {{chart jobs/jobs-diffusion-index window=1y}}
 
@@ -17,6 +21,10 @@ Between December 2024 and October 2026, payroll employment rose by 809,000 jobs 
 {{chart jobs/jobs-health-care-cumulative}}
 
 Over that same stretch, health care and social assistance added 1.10 million jobs. Employment in all other industries combined fell by 126,200, leaving the sector responsible for more than the entire net payroll gain. This industry breakdown overlaps with the previous chart because women hold jobs in health care too.
+
+{{chart jobs/jobs-blue-collar-trend}}
+
+Construction employment was about 309,000 jobs below the path implied by its December 2022 to December 2024 trend. Manufacturing ran about 101,000 jobs above its own trend, partly offsetting the gaps elsewhere. Across all five industries, employment was about 318,000 below the projected total in October.
 
 {{chart jobs/jobs-wage-momentum window=1y}}
 
