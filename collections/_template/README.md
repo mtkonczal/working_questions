@@ -36,6 +36,6 @@ Nothing in `editor/`, `public/` or `collections/_shared/` needs editing. Copy th
        collections: [<name>]
        library_title: All <NAME> graphics
    ```
-   Then create `content/releases/<name>/story.md`. The release's directory page `public/releases/<name>/index.html` (every published edition, newest first) is generated on publish and by `rebuild-site`; nothing to add by hand.
+   Then create `content/releases/<name>/story.md`. The release's redirect `public/releases/<name>/index.html` (to the newest edition) and the edition dropdown on its published pages are generated on publish and by `rebuild-site`; nothing to add by hand.
 
 Tests live in `collections/<name>/tests/` and must run offline against saved runs and builds. `data/runs/`, `work/builds/` and `work/preview/` are git-ignored by the repo-wide `collections/*/` patterns.

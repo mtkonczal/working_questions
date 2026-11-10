@@ -123,14 +123,12 @@ class PublishTests(unittest.TestCase):
         pub = self.tmp / "public/releases"
         idx = json.loads((pub / "index.json").read_text())["collections"]["jobs"]
         self.assertEqual((idx["latest"], idx["months"]), ("2026-10", ["2026-10"]))
-        d = (pub / "jobs/index.html").read_text()                                      # the directory of editions, not a redirect
-        self.assertNotIn("http-equiv", d); self.assertNotIn("d3-7.9.0", d); self.assertNotIn("renderer.js", d)
-        self.assertIn('<a href="2026-10/index.html">October 2026</a>', d); self.assertIn('<a href="2026-10/library.html">All graphics</a>', d)
-        self.assertIn("Last published", d); self.assertEqual(d.count("Latest"), 1)
-        ver = json.loads((pub / "jobs/2026-10/status.json").read_text())["assets"]
-        self.assertIn(f'../../assets/{ver}/theme.css', d); self.assertIn('href="../../index.html"', d)
-        self.assertIn('<a href="../index.html">All editions</a>', (pub / "jobs/2026-10/index.html").read_text())
-        self.assertIn('<a href="../index.html">All editions</a>', (pub / "jobs/2026-10/library.html").read_text())
+        d = (pub / "jobs/index.html").read_text()                                      # a redirect to the newest month, not a page
+        self.assertIn('http-equiv="refresh" content="0; url=2026-10/index.html"', d); self.assertIn('<a href="2026-10/index.html">', d)
+        page = (pub / "jobs/2026-10/index.html").read_text()
+        self.assertNotIn("Previous edition", page); self.assertNotIn("Next edition", page); self.assertNotIn("All editions", page)   # no footer edition links
+        self.assertNotIn("<select", page)                                                # one month: no visible control...
+        self.assertIn('data-edition-months="2026-10"', page); self.assertIn("/editions.js", page)   # ...but the script may add one later
 
     def test_republishing_a_month_leaves_other_months_alone_and_links_previous(self):
         old = self.tmp / "public/releases/jobs/2026-09"; old.mkdir(parents=True)
@@ -138,13 +136,26 @@ class PublishTests(unittest.TestCase):
         (self.tmp / "content/releases/jobs/2026-09").mkdir(parents=True); (self.tmp / "content/releases/jobs/2026-09/edition.json").write_text("{}")
         self.publish(); self.publish(self.text + "\nMore.\n", "rev2")
         self.assertEqual((old / "index.html").read_text(), "old page")
-        idx = (self.month_dir() / "index.html").read_text()
-        self.assertIn('Previous edition: <a href="../2026-09/index.html">September 2026</a>', idx); self.assertNotIn("Next edition", idx)
+        for kind in ("index.html", "library.html"):
+            h = (self.month_dir() / kind).read_text()
+            self.assertIn('<select class="edition-select" aria-label="Edition">', h)
+            self.assertIn('<option value="2026-10" selected>October 2026 (latest)</option><option value="2026-09">September 2026</option>', h)   # newest first, own month selected, (latest) on the newest only
+            self.assertEqual(h.count("(latest)"), 1); self.assertIn(f'data-edition-kind="{kind}"', h)
+            self.assertNotIn("Previous edition", h); self.assertNotIn("Next edition", h); self.assertNotIn("All editions", h)
+        self.assertLess(h.index('class="edition-select"'), h.index("</header>")); self.assertLess(h.index('class="brand"'), h.index('class="edition-select"'))
         self.assertEqual(json.loads((self.tmp / "public/releases/index.json").read_text())["collections"]["jobs"]["months"], ["2026-10", "2026-09"])
-        d = (self.tmp / "public/releases/jobs/index.html").read_text()      # directory lists both months, newest first, Latest on the newest only
-        self.assertLess(d.index("October 2026"), d.index("September 2026")); self.assertEqual(d.count("Latest"), 1)
-        self.assertIn('<a href="2026-09/index.html">September 2026</a>', d); self.assertNotIn("2026-09/library.html", d)   # that month has no library page
-        self.assertLess(d.index("Latest"), d.index("September 2026"))
+        self.assertIn("url=2026-10/index.html", (self.tmp / "public/releases/jobs/index.html").read_text())
+        # a newer month moves the redirect; the older page is not rewritten
+        before = (self.month_dir() / "index.html").read_bytes()
+        (self.tmp / "public/releases/jobs/2026-11").mkdir(); (self.tmp / "public/releases/jobs/2026-11/status.json").write_text(json.dumps({"published_at": "2026-12-05T00:00:00Z"}))
+        from editor import editions; editions.refresh_indexes(self.tmp / "public")
+        self.assertIn("url=2026-11/index.html", (self.tmp / "public/releases/jobs/index.html").read_text())
+        self.assertEqual((self.month_dir() / "index.html").read_bytes(), before)
+
+    def test_draft_output_has_no_dropdown(self):
+        out = self.tmp / "draft"; self.service.render_files(self.page, self.text, out, mode="draft", refs=self.refs)
+        for n in ("index.html", "library.html"):
+            h = (out / n).read_text(); self.assertNotIn("edition-select", h); self.assertNotIn("data-edition", h); self.assertNotIn("editions.js", h)
 
     def test_rebuild_site_regenerates_pages_from_the_frozen_edition_alone(self):
         self.publish(); out = self.month_dir()

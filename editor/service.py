@@ -70,7 +70,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
 
     draft:     assets/<hash>/ (everything, vendor libraries included) is copied next to the pages, so a preview is self-contained.
     published: out_dir is a staging folder. Its pages reference the site-level public/assets/<hash>/ and public/site/vendor/ by paths
-               relative to their FINAL home, public/releases/<slug>/<YYYY-MM>/, and carry previous/next edition links."""
+               relative to their FINAL home, public/releases/<slug>/<YYYY-MM>/, and carry the edition dropdown data."""
     if png_titles is None:
         png_titles = read_png_titles(page)
     r = resolve_page(page, text, refs)
@@ -95,10 +95,11 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         asset_href = os.path.relpath(pub / "assets" / ver, final).replace(os.sep, "/")
         vendor_href = os.path.relpath(pub / "site" / "vendor", final).replace(os.sep, "/")
         home = os.path.relpath(pub / "index.html", final).replace(os.sep, "/")
-        nav = editions.neighbors(sorted(set(editions.months(editions.editions_dir(page, content_root))) | {month}), month)
+        known = sorted(set(editions.months(editions.editions_dir(page, content_root))) | {month}, reverse=True)   # frozen months, newest first
+        ed_info = {"slug": slug, "months": known, "current": month}
     else:
         ver = assemble.copy_assets(out_dir)
-        asset_href = vendor_href = nav = None
+        asset_href = vendor_href = ed_info = None
         home = assemble.relhome(out_dir)
     index = None
     # Library: neutral titles for every registered chart of the first collection that offers one (none => no library page).
@@ -108,7 +109,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         ref = r["builds"][lib_coll]
         body = ADAPTERS[lib_coll].run_resolver(ref, [], root=ROOT, chartbook=True)["chartbook"]
         library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver, title=page.library_title, png_titles=png_titles, editor_page=page.id if editor_preview else None,
-                                         rehearsal=bool(r["meta"].get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, nav=nav)
+                                         rehearsal=bool(r["meta"].get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, editions=ed_info and {**ed_info, "kind": "library.html"})
         pairs.insert(0, ("library.html", library))
     # Bundle the frozen build CSV so reader downloads also work on local file URLs.
     for placement in r["parsed"].charts:
@@ -117,7 +118,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         if read_csv and chart.get("status") == "built":
             chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
     index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
-                                    asset_href=asset_href, vendor_href=vendor_href, nav=nav)
+                                    asset_href=asset_href, vendor_href=vendor_href, editions=ed_info and {**ed_info, "kind": "index.html"})
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point
         tmp = out_dir / f".{name}.tmp"
@@ -245,7 +246,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     """Publish reference month YYYY-MM of a releases/<slug> page. Stage a complete candidate, validate it, then activate:
       public/releases/<slug>/<YYYY-MM>/{index.html, library.html, status.json}   (commit point = atomic replace of index.html)
       content/releases/<slug>/<YYYY-MM>/                                          the frozen edition (see editions.py)
-      public/releases/<slug>/index.html (the directory of editions) and public/releases/index.json
+      public/releases/<slug>/index.html (the redirect to the newest edition) and public/releases/index.json
     Republishing a month overwrites that month only; a new month never touches an older one. Assets are immutable and added first,
     so a failure at any earlier step leaves the previous page and its assets untouched. status.json is written after the commit."""
     import datetime, secrets
@@ -276,14 +277,14 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
         month_dir = public_root / page.route / month
         _activate(stage, public_root, month_dir, ver, record, _fail_before_entry)
         editions.place_frozen(frozen, editions.editions_dir(page, content_root) / month)
-        editions.refresh_indexes(public_root, {slug: page.title}, {slug: page.library_title})
+        editions.refresh_indexes(public_root, {slug: page.title})
         return record
     finally:
         shutil.rmtree(stage, ignore_errors=True)
 
 
 def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Path | None = None) -> dict:
-    """Regenerate every published reader page from the frozen editions, then rewrite the directory pages and releases/index.json and delete
+    """Regenerate every published reader page from the frozen editions, then rewrite the redirects and releases/index.json and delete
     public/assets/<hash>/ folders no page references. Published times come from edition.json, never from the clock, so a rebuild is
     reproducible. Chart data come from each edition's own build/ (hashes verified). Nothing under content/ is modified.
     NOT self-contained: the resolver also reads the current working tree, namely the CURRENT collections/<name>/charts/*.yml (seq, section, title_neutral and, for jobs, the series and seasonal fields that jobs_credit turns into the caption), the CURRENT collections/<name>/config.yml library labels, collections/jobs/R/hooks.R, and public/site/ and assemble.py for markup and assets. A later edit to any of
@@ -315,5 +316,5 @@ def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Pat
                 _activate(stage, public_root, public_root / page.route / month, ver, status)
             done.append(f"{slug}/{month}")
     titles = {editions.release_slug(p): p.title for p in pages.values() if editions.release_slug(p)}
-    editions.refresh_indexes(public_root, titles, {editions.release_slug(p): p.library_title for p in pages.values() if editions.release_slug(p)})
+    editions.refresh_indexes(public_root, titles)
     return {"rebuilt": done, "pruned_assets": editions.prune_assets(public_root)}

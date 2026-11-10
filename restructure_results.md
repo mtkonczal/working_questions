@@ -187,6 +187,9 @@ Other things a person should know
 
 ## Restructure 7: root index and edition directories
 
+**Superseded by Restructure 8 for the directory page and the footer "All editions"/previous/next links** (both removed). The root `index.html`, the
+`releases/<coll>/index.html` link form and the calendar rebuild from Restructure 7 stay.
+
 Commit: see the table row below (added in the same commit; the hash is in `git log`).
 
 | Phase | Commit | Message |
@@ -223,3 +226,44 @@ Judgment calls
   `library_titles` map, and when `titles` is given only the named slugs get their directory page rewritten (so publishing one release does not
   relabel another).
 - Directory page footer text is "Published editions of <title>." (the shell requires a footer).
+
+## Restructure 8: latest edition first, edition dropdown
+
+Commit: the commit that adds this section (`git log --oneline -1 -- restructure_results.md`); hash reported to t5.
+
+| Phase | Commit | Message |
+|---|---|---|
+| 8 | the commit adding this section | Restructure 8: latest edition first, edition dropdown |
+
+Changes
+- `public/releases/<coll>/index.html` is a redirect again (meta refresh plus plain link to `<newest>/index.html`), written by `editions.refresh_indexes` on publish and
+  rebuild-site. `assemble.build_directory`, the footer previous/next/"All editions" links (`_edition_nav`, `editions.neighbors`) and their assertions are gone.
+  Homepage, calendar, `coverage.csv` links are unchanged (`releases/<coll>/index.html`); `index.json` labelling untouched.
+- Header dropdown on published edition and library pages: `<select class="edition-select" aria-label="Edition">`, months newest first ("October 2026 (latest)"), own month
+  selected, navigates to `../<YYYY-MM>/index.html` or `library.html` of the same kind; absent with fewer than two months; not rendered for drafts.
+  Styled like the chart controls' select (`public/site/style.css`); one flex row in the existing header, `margin-left:auto`.
+- `public/site/editions.js` (new, in `SHARED_ASSET_FILES`, so it lives in `public/assets/<hash>/`; new hash `3e5b9a78bc`, the old one was pruned by `rebuild-site`).
+  The page bakes `data-edition-slug/-months/-current/-kind` on `<header class="site">`; on load the script fetches `../../index.json`, and on success re-renders the
+  options and re-applies the hide rule (creating the select if a second month now exists); on failure (file://) the baked list stays. The months baked at render
+  time come from frozen editions (`content/releases/<slug>/`) plus the month being rendered, never the clock.
+
+Counts and comparisons
+- Editor 34 OK (33 + 1 new test, `test_draft_output_has_no_dropdown`; directory-page assertions replaced in two existing tests). CPI R at baseline, jobs 103/0/0,
+  calendar 53/0. Draft previews match the goldens (index and library, both pages).
+- Published October pages vs `published-cpi/` and `published-jobs/` (specs identical; HTML identical under the Phase 0 rule) differ only by: the `data-edition-*`
+  attributes on `<header class="site">`; for CPI the `<select>` (October 2026 (latest), September 2026) inside the header; and the extra `<script src=".../editions.js">`
+  tag. Asset hrefs differ in value only (blanked by the rule). No footer text differs any more: the Restructure 7 footer sentences are gone.
+- Browser, served and file:// (headless Chrome, a harness page driving the select inside an iframe): `releases/cpi/index.html` lands on October; CPI October briefing lists
+  `October 2026 (latest)`, `September 2026`, selecting September loads the September briefing with September selected, selecting October returns; same for the CPI library
+  (September library 16 mounts with charts, October 19); jobs briefing and library show no select; every mount contains an SVG; 0 console errors in both modes.
+  An older page built alone (baked one month, select removed by hand in a scratch copy) gained the dropdown from an `index.json` listing more months. Root `index.html`
+  served from the repo root reaches the homepage, whose Jobs and CPI rows are `releases/<coll>/index.html`.
+- Screenshots looked at: CPI October header at 1100px (select top right, wordmark unmoved) and in a true 390px frame (headless Chrome clamps its own window width, so I used a
+  390px iframe): wordmark and select share one row.
+
+Judgment calls
+- At <=480px, only on pages that have the select, the wordmark shrinks from 218px to 150px so the header stays one row (otherwise the select wraps below and the page shifts).
+  Desktop is unchanged. Uses `:has()` in `style.css`.
+- The select shows only when two or more months exist. A baked select is removed, and a missing one created, by `editions.js` after the refresh.
+- If `index.json` does not list the page's own month, the baked list is kept (no refresh), rather than selecting something wrong.
+- `editions.js` is loaded only on published edition and library pages; the homepage, calendar and drafts are untouched.

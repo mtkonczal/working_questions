@@ -6,6 +6,8 @@ a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:4px
 header.site{border-bottom:1px solid var(--rule);padding:18px 0}
 header.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 header.site nav a{margin-left:16px;font-size:14px}
+.edition-select{font:600 13.5px inherit;font-family:inherit;padding:6px 11px;border:1px solid var(--accent);background:transparent;color:var(--ink);border-radius:var(--radius);cursor:pointer;margin-left:auto;max-width:100%}
+@media (max-width:480px){header.site .wrap:has(.edition-select){flex-wrap:nowrap;gap:10px}header.site .wrap:has(.edition-select) .brand{flex:0 1 150px;width:150px}.edition-select{padding:5px 8px;font-size:12.5px}}
 .banner{background:var(--warn-bg);color:var(--warn-ink);font-weight:700;padding:8px 16px;text-align:center;font-size:14px}
 h1{font-family:var(--display);font-weight:500;font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:28px 0 6px}
 .dateline{color:var(--muted);font-size:14px;margin:0 0 18px}

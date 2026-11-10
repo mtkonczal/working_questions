@@ -1,0 +1,34 @@
+// Edition dropdown in the site header of published edition and library pages.
+// The page bakes the months known when it was rendered (data-edition-months). On load this refreshes the list from releases/index.json,
+// relative to the page, so an older edition built before a newer month existed still offers it. If the fetch fails (file://) the baked list stays.
+// Fewer than two months: no control at all (a baked one is removed; one is created when a second month appears).
+(function () {
+  var h = document.querySelector('header.site[data-edition-slug]'); if (!h) return;
+  var wrap = h.querySelector('.wrap'); if (!wrap) return;
+  var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var slug = h.getAttribute('data-edition-slug'), cur = h.getAttribute('data-edition-current'), kind = h.getAttribute('data-edition-kind');
+  var ok = function (m) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(m); };
+  function bind(sel) { sel.addEventListener('change', function () { if (ok(sel.value)) location.href = '../' + sel.value + '/' + kind; }); }
+  function render(months) {
+    var sel = wrap.querySelector('select.edition-select');
+    if (months.length < 2) { if (sel) sel.parentNode.removeChild(sel); return; }
+    if (!sel) {
+      sel = document.createElement('select'); sel.className = 'edition-select'; sel.setAttribute('aria-label', 'Edition');
+      bind(sel); wrap.appendChild(sel);
+    }
+    while (sel.firstChild) sel.removeChild(sel.firstChild);
+    months.forEach(function (m, i) {
+      var o = document.createElement('option'); o.value = m;
+      o.textContent = M[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + (i === 0 ? ' (latest)' : '');
+      if (m === cur) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+  var first = wrap.querySelector('select.edition-select'); if (first) bind(first);
+  if (!window.fetch) return;
+  fetch('../../index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
+    var c = idx && idx.collections && idx.collections[slug];
+    var months = c && Array.isArray(c.months) ? c.months.filter(ok) : null;
+    if (months && months.indexOf(cur) !== -1) render(months);
+  }).catch(function () {});
+})();

@@ -6,7 +6,7 @@
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
   rebuild-site                      regenerate every published page in public/ from the frozen editions in content/releases/, rewrite the
-                                    directory pages and releases/index.json, delete unreferenced public/assets/<hash>/ (offline, reproducible)
+                                    redirects and releases/index.json, delete unreferenced public/assets/<hash>/ (offline, reproducible)
 """
 import argparse
 import sys

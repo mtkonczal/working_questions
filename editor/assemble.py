@@ -16,7 +16,7 @@ from .story import Chart, Prose, Parsed
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "public" / "site"
 SHARED_ASSET_FILES = [("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"),
-                      ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js")]
+                      ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"), ("editions.js", SITE / "editions.js")]
 VENDOR_FILES = [("d3-7.9.0.min.js", SITE / "vendor" / "d3-7.9.0.min.js"), ("plot-0.6.16.umd.min.js", SITE / "vendor" / "plot-0.6.16.umd.min.js")]
 ASSET_FILES = SHARED_ASSET_FILES + VENDOR_FILES        # a draft preview copies all of these next to itself
 VERSION = "3"   # bump to invalidate caches when assembly markup changes
@@ -91,17 +91,17 @@ MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs
             'document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.occ];if(s)JobsChart.render(m,s)})})()</script>')
 
 
-def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=False, asset_href=None, vendor_href=None, libs=True) -> str:
+def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=False, asset_href=None, vendor_href=None, libs=True, editions=None) -> str:
     banner = ('<div class="banner rehearsal">DRAFT preview, not reviewed or published.' + (" REHEARSAL data: a practice pull, not a release vintage." if rehearsal else "") + "</div>") if mode != "published" else ""
     robots = '<meta name="robots" content="noindex">' if mode != "published" else ""
     a = asset_href or f"assets/{ver}"          # draft: assets next to the page; published: the site-level public/assets/<hash>/
     v = vendor_href or a                       # published pages load d3 and Plot straight from public/site/vendor/
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
-            f'<header class="site"><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>'
+            f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>{edition_select(editions)}'
             f'</div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
-            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + f'{scripts}</body></html>')
+            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions else '') + f'{scripts}</body></html>')
 
 
 def _date(stamp):
@@ -115,22 +115,6 @@ def _last_updated(stamp):
     return f'<p class="dateline">Last updated <time datetime="{date.isoformat()}">{date:%B} {date.day}, {date.year}</time></p>'
 
 
-def build_directory(title: str, rows: list, *, asset_href: str, home_href: str, library_label: str = "All graphics") -> str:
-    """The page at public/releases/<slug>/index.html: every published edition, newest first. rows: [{"month","published_at","library"}].
-    Same shell as the edition pages; no charts, so d3, Plot and renderer.js are not loaded."""
-    items = []
-    for i, r in enumerate(rows):
-        when = ""
-        if r.get("published_at"):
-            d = _date(r["published_at"]); when = f' · Last published <time datetime="{d.isoformat()}">{d:%B} {d.day}, {d.year}</time>'
-        lib = f' · <a href="{esc(r["month"])}/library.html">{esc(library_label)}</a>' if r.get("library") else ""
-        latest = " · <strong>Latest</strong>" if i == 0 else ""
-        items.append(f'<li><a href="{esc(r["month"])}/index.html">{esc(month_label(r["month"]))}</a>{when}{lib}{latest}</li>')
-    body = f'<article class="briefing"><h1>{esc(title)}</h1><ul class="editions">' + "".join(items) + "</ul></article>"
-    return _shell(title=title, body=body, ver="", mode="published", home_href=home_href, footer=f"Published editions of {esc(title)}.", scripts="",
-                  asset_href=asset_href, libs=False)
-
-
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
@@ -138,20 +122,27 @@ def month_label(ym: str) -> str:
     return f"{MONTHS[int(ym[5:7]) - 1]} {ym[:4]}"
 
 
-def _edition_nav(nav) -> str:
-    """Previous and next published editions as plain text links in the footer. nav: {"prev": (YYYY-MM, href), "next": (YYYY-MM, href)}."""
-    out = []
-    for key, label in (("prev", "Previous edition"), ("next", "Next edition")):
-        if nav and nav.get(key):
-            ym, href = nav[key]
-            out.append(f'{label}: <a href="{esc(href)}">{esc(month_label(ym))}</a>.')
-    if nav and nav.get("all"):
-        out.append(f'<a href="{esc(nav["all"])}">All editions</a>.')
-    return (" " + " ".join(out)) if out else ""
+def edition_attrs(ed) -> str:
+    """Data attributes on <header class="site"> read by editions.js (published pages only). ed: {"slug","months" (newest first),"current","kind"}."""
+    if not ed:
+        return ""
+    return (f' data-edition-slug="{esc(ed["slug"])}" data-edition-months="{esc(",".join(ed["months"]))}" '
+            f'data-edition-current="{esc(ed["current"])}" data-edition-kind="{esc(ed["kind"])}"')
+
+
+def edition_select(ed) -> str:
+    """Edition dropdown for the site header: every published month, newest first, the page's own month selected, the newest marked (latest).
+    Navigates to the same kind of page (index.html or library.html) of the chosen month. None when there is nothing to choose between;
+    editions.js refreshes the list from releases/index.json and re-applies that rule."""
+    if not ed or len(ed["months"]) < 2:
+        return ""
+    opts = "".join(f'<option value="{esc(m)}"{" selected" if m == ed["current"] else ""}>{esc(month_label(m))}{" (latest)" if i == 0 else ""}</option>'
+                   for i, m in enumerate(ed["months"]))
+    return f'<select class="edition-select" aria-label="Edition">{opts}</select>'
 
 
 def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
-                   asset_href=None, vendor_href=None, nav=None) -> str:
+                   asset_href=None, vendor_href=None, editions=None) -> str:
     """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
     parts, specs = [], {}
     md = _md()
@@ -182,16 +173,16 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
         data = "Sources: " + "; ".join(f"{esc(x['collection'])} {esc(x['reference_month'])} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
     else:
         data = f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
-    footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail + _edition_nav(nav)
+    footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
     return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href,
-                  footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href)
+                  footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 
-def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False, png_titles=None, editor_page=None, asset_href=None, vendor_href=None, nav=None):
-    footer = f"Data: BLS. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})." + _edition_nav(nav)
+def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False, png_titles=None, editor_page=None, asset_href=None, vendor_href=None, editions=None):
+    footer = f"Data: BLS. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
     editor_script = (f'<script src="/static/editor/png-title.js" data-editor-page="{esc(editor_page)}"></script>' if editor_page else "")
     return _shell(title=title, body=body, ver=ver, mode=mode, home_href=home_href,
-                  footer=footer, scripts=editor_script + f'<script id="png-titles" type="application/json">{_json(png_titles or {})}</script>' + MOUNT_JS + f'<script src="{asset_href or f"assets/{ver}"}/chartbook.js"></script>', rehearsal=rehearsal, asset_href=asset_href, vendor_href=vendor_href)
+                  footer=footer, scripts=editor_script + f'<script id="png-titles" type="application/json">{_json(png_titles or {})}</script>' + MOUNT_JS + f'<script src="{asset_href or f"assets/{ver}"}/chartbook.js"></script>', rehearsal=rehearsal, asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 
 def relhome(out_dir: Path) -> str:

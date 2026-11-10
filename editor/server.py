@@ -252,12 +252,12 @@ class Handler(BaseHTTPRequestHandler):
                      "/site/home.css", "/site/home.js", "/site/theme.css", "/site/calendar.css",
                      "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg"}:
                 return self._file(ROOT / "public" / p[1:])
-            # Published reader pages. Allow-listed shapes only: the releases index, a release's directory page, an edition's three files,
+            # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
             # the shared asset directory and the vendor libraries.
             if p == "/releases/index.json":
                 return self._file(PUBLIC / "releases/index.json")
             m = re.fullmatch(r"/releases/([a-z0-9][a-z0-9-]*)/(\d{4}-\d{2}/)?(index\.html|library\.html|status\.json)?", p)
-            if m and ((m.group(2) or "") or (m.group(3) or "index.html") == "index.html"):     # the release folder serves only its directory page
+            if m and ((m.group(2) or "") or (m.group(3) or "index.html") == "index.html"):     # the release folder serves only its redirect
                 return self._file(PUBLIC / "releases" / m.group(1) / (m.group(2) or "") / (m.group(3) or "index.html"))
             m = re.fullmatch(r"/assets/([0-9a-f]{10})/([^/]+)", p)
             if m and m.group(2) in READER_ASSETS:

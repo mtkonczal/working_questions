@@ -65,7 +65,7 @@ requires a usable analysis page in this repository (a path under `public/`, e.g.
 family, so the link reads "Latest available analysis: <period> · <status>". Changing the file needs only a rebuild from
 the same snapshots.
 
-Currently covered: BLS Employment Situation (`releases/jobs/index.html`) and Consumer Price Index (`releases/cpi/index.html`). Those links go to each release's directory of published editions. The label shown to readers comes from `public/releases/index.json` at page load; the period and status in the CSV are the fallback.
+Currently covered: BLS Employment Situation (`releases/jobs/index.html`) and Consumer Price Index (`releases/cpi/index.html`). Those links redirect to each release's newest edition. The label shown to readers comes from `public/releases/index.json` at page load; the period and status in the CSV are the fallback.
 
 ## Version control
 
