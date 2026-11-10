@@ -283,9 +283,11 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
 
 
 def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Path | None = None) -> dict:
-    """Regenerate every published reader page from the frozen editions alone, then rewrite the redirects and releases/index.json and delete
+    """Regenerate every published reader page from the frozen editions, then rewrite the redirects and releases/index.json and delete
     public/assets/<hash>/ folders no page references. Published times come from edition.json, never from the clock, so a rebuild is
-    reproducible. Chart data come from each edition's own build/ (hashes verified). Nothing under content/ is modified."""
+    reproducible. Chart data come from each edition's own build/ (hashes verified). Nothing under content/ is modified.
+    NOT self-contained: the resolver also reads the current working tree, namely the CURRENT collections/<name>/charts/*.yml (seq, section, title_neutral and, for jobs, the series and seasonal fields that jobs_credit turns into the caption), the CURRENT collections/<name>/config.yml library labels, collections/jobs/R/hooks.R, and public/site/ and assemble.py for markup and assets. A later edit to any of
+    these changes older editions on the next rebuild (open decision: freeze a registry and config snapshot into each edition)."""
     import tempfile
     from .adapters.base import BuildRef, verify_hashes
     public_root = public_root or ROOT / "public"

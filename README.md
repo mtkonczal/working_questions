@@ -1,7 +1,7 @@
 # Working Questions
 
 Economics release briefings and charts, built from saved BLS and BEA data. Each month's analysis is written in a local editor, published as a
-static page with a permanent URL, and frozen in the repository so the site can be regenerated from saved files alone.
+static page with a permanent URL, and frozen in the repository so the site can be regenerated without the saved runs and builds.
 
 ## The model
 
@@ -62,9 +62,9 @@ exactly what a collection supplies, and add one entry to `editor/pages.yml`.
 
     python3 -m editor rebuild-site
 
-Regenerates every published page in `public/` from `content/releases/` alone (offline; published times come from each edition's
+Regenerates every published page in `public/` from `content/releases/` (offline; published times come from each edition's
 `edition.json`, so a rebuild is reproducible), rewrites the redirects and `releases/index.json`, and deletes `public/assets/<hash>/` folders no
-page references. Run it after changing anything under `public/site/` that published pages load, so every edition picks up the change.
+page references. A rebuild is not fully self-contained: it also reads the current chart YAMLs (`seq`, `section`, titles, and for jobs the series and seasonal fields behind the caption credit), each `config.yml` library labels, `collections/jobs/R/hooks.R` and `public/site/`, so editing those changes older editions on the next rebuild. Run it after changing anything under `public/site/` that published pages load, so every edition picks up the change.
 
 ## Tests
 

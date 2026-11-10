@@ -6,8 +6,9 @@ An EDITION is one published month of a release page. It is frozen under content/
   edition.json      the status record (reference month, run and build ids, first and last published times, story revision, ...)
   headlines.yml     the edition file the adapter used, when it used one
   build/            the build's manifest.json and charts/ plus a fresh SHA256SUMS over exactly those copied files
-Everything the reader pages need can be regenerated from this folder alone (service.rebuild_site), so the site never depends on
-collections/*/work/builds/ or data/runs/. Readers see public/releases/<slug>/<YYYY-MM>/, a redirect at public/releases/<slug>/ and
+The site no longer depends on collections/*/work/builds/ or data/runs/: chart data, specs, manifest, story and headlines are regenerated
+from this folder (service.rebuild_site). It is NOT self-contained, though. Rebuilding also reads, from the working tree: the CURRENT collections/<name>/charts/*.yml (seq, section, title_neutral and, for jobs, the series and seasonal fields that jobs_credit turns into the caption), the CURRENT collections/<name>/config.yml library labels, collections/jobs/R/hooks.R, and public/site/ and assemble.py for markup and assets.
+Editing any of those changes an older edition the next time the site is rebuilt. Readers see public/releases/<slug>/<YYYY-MM>/, a redirect at public/releases/<slug>/ and
 public/releases/index.json. Nothing here reads the clock: published times come from the record.
 """
 import hashlib

@@ -52,8 +52,8 @@ Malformed directives stay in the text and are reported.
   the redirect `public/releases/<slug>/index.html` and `public/releases/index.json` (title, latest month, last published time and months, newest
   first), which the homepage and calendar read. Republishing a month overwrites that month only; a new month never touches an older one.
   Each page's footer links the previous and next editions; an older edition gains its "next" link the next time it is rebuilt.
-- **`rebuild-site`** re-renders every frozen edition into `public/` using only `content/releases/` (hashes verified; published times come from
-  `edition.json`, never the clock, so a rebuild is reproducible), rewrites the indexes, and deletes `public/assets/<hash>/` folders no page
+- **`rebuild-site`** re-renders every frozen edition into `public/` using `content/releases/` for story, headlines and chart data (hashes verified), plus the current working tree for the chart YAMLs (`seq`, `section`, titles, jobs caption credit fields), `config.yml` library labels, `collections/jobs/R/hooks.R` and `public/site/`, so later edits to those change older editions on rebuild. Published times come from `edition.json`, never the clock, so a rebuild is reproducible. Itd times come from
+  rewrites the indexes, and deletes `public/assets/<hash>/` folders no page
   references. Only this command prunes assets. Preview the site with `python3 -m http.server --directory public`.
 
 For Jobs and CPI, start each section of the story with a Markdown level-two heading (`##`). Write its paragraphs, then insert its charts in reading order. Each figure keeps the measure, units and source. **Show title above this chart** adds `show-title` to that placement, after any window setting.
