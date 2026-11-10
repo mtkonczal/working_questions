@@ -33,7 +33,7 @@ Malformed directives stay in the text and are reported.
 - `pages.yml`: registered collections (an entry with no `adapter:` key gets the plain `CollectionAdapter`; a new release needs no Python) and pages (id, title, route `releases/<slug>`, story path, allowed collections)
 - `adapters/base.py` (`CollectionAdapter`, shared) with `adapters/jobs.py` and `adapters/cpi.py` as small subclasses: eligible-build selection, edition lookup, calls `collections/_shared/scripts/resolve.R --collection <name>` (R owns headline and window resolution)
 - `assemble.py`: reader page shell (Python owns prose, mounts keyed by occurrence, draft vs published wording)
-- `editions.py`: frozen editions (`content/releases/<slug>/<YYYY-MM>/`), `public/releases/index.json`, the per-release redirect and asset pruning
+- `editions.py`: frozen editions (`content/releases/<slug>/<YYYY-MM>/`), `public/releases/index.json`, the per-release directory page of editions and asset pruning
 - `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `public/site/renderer.js` and caches a PNG
 - `server.py`: loopback service with Host/Origin checks. Previews live in `.editor-work/` (ignored).
 
@@ -49,7 +49,7 @@ Malformed directives stay in the text and are reported.
   `public/releases/<slug>/<YYYY-MM>/index.html` (the commit point) and writes that month's `status.json` (reference month, run/build IDs,
   content hash, times). It then freezes the edition in `content/releases/<slug>/<YYYY-MM>/` (`story.md`, `png-titles.json`, `edition.json`,
   `headlines.yml` when an edition file was used, and `build/` with the build's `manifest.json`, `charts/` and a fresh `SHA256SUMS`) and rewrites
-  the redirect `public/releases/<slug>/index.html` and `public/releases/index.json` (title, latest month, last published time and months, newest
+  the directory page `public/releases/<slug>/index.html` (every published month, newest first, marked Latest, with that month's last published date and library link; same shell and shared assets as the edition pages, no charts) and `public/releases/index.json` (title, latest month, last published time and months, newest
   first), which the homepage and calendar read. Republishing a month overwrites that month only; a new month never touches an older one.
   Each page's footer links the previous and next editions; an older edition gains its "next" link the next time it is rebuilt.
 - **`rebuild-site`** re-renders every frozen edition into `public/` using `content/releases/` for story, headlines and chart data (hashes verified), plus the current working tree for the chart YAMLs (`seq`, `section`, titles, jobs caption credit fields), `config.yml` library labels, `collections/jobs/R/hooks.R` and `public/site/`, so later edits to those change older editions on rebuild. Published times come from `edition.json`, never the clock, so a rebuild is reproducible. Itd times come from

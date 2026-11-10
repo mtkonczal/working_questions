@@ -129,7 +129,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -150,7 +150,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -654,7 +654,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -675,7 +675,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -1032,7 +1032,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -1074,7 +1074,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -1368,7 +1368,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -1452,7 +1452,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -1872,7 +1872,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -1893,7 +1893,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -2250,7 +2250,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -2334,7 +2334,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -2670,7 +2670,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -2754,7 +2754,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -3111,7 +3111,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -3132,7 +3132,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -3531,7 +3531,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -3594,7 +3594,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -3846,7 +3846,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -3909,7 +3909,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -4245,7 +4245,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -4266,7 +4266,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -4602,7 +4602,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Employment Situation",
-      "analysis_url": "releases/jobs/",
+      "analysis_url": "releases/jobs/index.html",
       "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
@@ -4686,7 +4686,7 @@ window.CALENDAR_DATA =
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
       "covered": true,
       "display_name": "Consumer Price Index",
-      "analysis_url": "releases/cpi/",
+      "analysis_url": "releases/cpi/index.html",
       "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
@@ -4921,6 +4921,6 @@ window.CALENDAR_DATA =
       "analysis_label": null
     }
   ],
-  "content_hash": "ac3bc166fd453d8430dbc1f5802926409f22a688e04b6ded3d889a3d8c41f550"
+  "content_hash": "6ab5c2929e3ab9fe9b50461012dc4c7b434e1c8b4184d9c37a37f28b42901bed"
 }
 ;

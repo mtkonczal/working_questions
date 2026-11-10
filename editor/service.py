@@ -245,7 +245,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     """Publish reference month YYYY-MM of a releases/<slug> page. Stage a complete candidate, validate it, then activate:
       public/releases/<slug>/<YYYY-MM>/{index.html, library.html, status.json}   (commit point = atomic replace of index.html)
       content/releases/<slug>/<YYYY-MM>/                                          the frozen edition (see editions.py)
-      public/releases/<slug>/index.html (redirect to the latest month) and public/releases/index.json
+      public/releases/<slug>/index.html (the directory of editions) and public/releases/index.json
     Republishing a month overwrites that month only; a new month never touches an older one. Assets are immutable and added first,
     so a failure at any earlier step leaves the previous page and its assets untouched. status.json is written after the commit."""
     import datetime, secrets
@@ -276,14 +276,14 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
         month_dir = public_root / page.route / month
         _activate(stage, public_root, month_dir, ver, record, _fail_before_entry)
         editions.place_frozen(frozen, editions.editions_dir(page, content_root) / month)
-        editions.refresh_indexes(public_root, {slug: page.title})
+        editions.refresh_indexes(public_root, {slug: page.title}, {slug: page.library_title})
         return record
     finally:
         shutil.rmtree(stage, ignore_errors=True)
 
 
 def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Path | None = None) -> dict:
-    """Regenerate every published reader page from the frozen editions, then rewrite the redirects and releases/index.json and delete
+    """Regenerate every published reader page from the frozen editions, then rewrite the directory pages and releases/index.json and delete
     public/assets/<hash>/ folders no page references. Published times come from edition.json, never from the clock, so a rebuild is
     reproducible. Chart data come from each edition's own build/ (hashes verified). Nothing under content/ is modified.
     NOT self-contained: the resolver also reads the current working tree, namely the CURRENT collections/<name>/charts/*.yml (seq, section, title_neutral and, for jobs, the series and seasonal fields that jobs_credit turns into the caption), the CURRENT collections/<name>/config.yml library labels, collections/jobs/R/hooks.R, and public/site/ and assemble.py for markup and assets. A later edit to any of
@@ -315,5 +315,5 @@ def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Pat
                 _activate(stage, public_root, public_root / page.route / month, ver, status)
             done.append(f"{slug}/{month}")
     titles = {editions.release_slug(p): p.title for p in pages.values() if editions.release_slug(p)}
-    editions.refresh_indexes(public_root, titles)
+    editions.refresh_indexes(public_root, titles, {editions.release_slug(p): p.library_title for p in pages.values() if editions.release_slug(p)})
     return {"rebuilt": done, "pruned_assets": editions.prune_assets(public_root)}

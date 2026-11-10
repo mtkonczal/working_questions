@@ -123,7 +123,14 @@ class PublishTests(unittest.TestCase):
         pub = self.tmp / "public/releases"
         idx = json.loads((pub / "index.json").read_text())["collections"]["jobs"]
         self.assertEqual((idx["latest"], idx["months"]), ("2026-10", ["2026-10"]))
-        self.assertIn("2026-10/index.html", (pub / "jobs/index.html").read_text())     # redirect to the latest edition
+        d = (pub / "jobs/index.html").read_text()                                      # the directory of editions, not a redirect
+        self.assertNotIn("http-equiv", d); self.assertNotIn("d3-7.9.0", d); self.assertNotIn("renderer.js", d)
+        self.assertIn('<a href="2026-10/index.html">October 2026</a>', d); self.assertIn('<a href="2026-10/library.html">All graphics</a>', d)
+        self.assertIn("Last published", d); self.assertEqual(d.count("Latest"), 1)
+        ver = json.loads((pub / "jobs/2026-10/status.json").read_text())["assets"]
+        self.assertIn(f'../../assets/{ver}/theme.css', d); self.assertIn('href="../../index.html"', d)
+        self.assertIn('<a href="../index.html">All editions</a>', (pub / "jobs/2026-10/index.html").read_text())
+        self.assertIn('<a href="../index.html">All editions</a>', (pub / "jobs/2026-10/library.html").read_text())
 
     def test_republishing_a_month_leaves_other_months_alone_and_links_previous(self):
         old = self.tmp / "public/releases/jobs/2026-09"; old.mkdir(parents=True)
@@ -134,6 +141,10 @@ class PublishTests(unittest.TestCase):
         idx = (self.month_dir() / "index.html").read_text()
         self.assertIn('Previous edition: <a href="../2026-09/index.html">September 2026</a>', idx); self.assertNotIn("Next edition", idx)
         self.assertEqual(json.loads((self.tmp / "public/releases/index.json").read_text())["collections"]["jobs"]["months"], ["2026-10", "2026-09"])
+        d = (self.tmp / "public/releases/jobs/index.html").read_text()      # directory lists both months, newest first, Latest on the newest only
+        self.assertLess(d.index("October 2026"), d.index("September 2026")); self.assertEqual(d.count("Latest"), 1)
+        self.assertIn('<a href="2026-09/index.html">September 2026</a>', d); self.assertNotIn("2026-09/library.html", d)   # that month has no library page
+        self.assertLess(d.index("Latest"), d.index("September 2026"))
 
     def test_rebuild_site_regenerates_pages_from_the_frozen_edition_alone(self):
         self.publish(); out = self.month_dir()

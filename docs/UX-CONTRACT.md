@@ -54,7 +54,7 @@ The four glass homepages reuse calendar(), release routes, and question routes. 
 
 | Capability | Canonical owner | Source of truth | Verification |
 | --- | --- | --- | --- |
-| Live destination | public/index.html Monthly data link | The latest published edition of each release: `releases/<collection>/` redirects to `releases/<collection>/<YYYY-MM>/` (committed reader output in `public/releases/`, frozen source in `content/releases/<collection>/<YYYY-MM>/`) | Link opens the briefing; briefing "Working Questions" link returns |
+| Live destination | public/index.html Monthly data link | The directory of published editions of each release, `releases/<collection>/index.html`, which links each `releases/<collection>/<YYYY-MM>/` (committed reader output in `public/releases/`, frozen source in `content/releases/<collection>/<YYYY-MM>/`) | Link opens the briefing; briefing "Working Questions" link returns |
 | Published label | `public/releases/index.json`, rewritten only by an explicit editor Publish (or `rebuild-site`) | public/site/home.js, public/site/calendar.js fetch it; baked labels in public/index.html and calendar/config/coverage.csv are the fallback | Draft autosave leaves labels unchanged; Publish updates both |
 | Holds | public/index.html, public/site/home.css | DESIGN.md | Plain "On hold" text, no links, no pointer cursor |
 | Lab motion | public/site/home.js | DESIGN.md | Pause/resume toggles `aria-pressed`; hidden and static under reduced motion |

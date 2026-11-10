@@ -184,3 +184,42 @@ Other things a person should know
   `collections/<name>/config.yml` library labels and `collections/jobs/R/hooks.R`, plus `public/site/` and `editor/assemble.py` for markup and assets.
   Editing any of them changes older editions on the next rebuild. Options: freeze a registry and config snapshot into each edition, or accept the
   dependence. Not implemented (review fix 6 only corrected the wording in `editor/editions.py`, `editor/service.py`, `README.md`, `editor/README.md`).
+
+## Restructure 7: root index and edition directories
+
+Commit: see the table row below (added in the same commit; the hash is in `git log`).
+
+| Phase | Commit | Message |
+|---|---|---|
+| 7 | the commit that adds this section (`git log -1 --format=%h -- restructure_results.md` at that commit) | Restructure 7: root index and edition directories |
+
+Changes
+- Root `index.html`: meta refresh plus plain link to `public/index.html`; README says what it is.
+- `public/releases/<slug>/index.html` is now a directory page written by `editions.refresh_indexes` (so `publish` and `rebuild-site` keep it current),
+  built with `assemble._shell` (new `libs=False` flag omits d3, Plot and renderer.js) via `assemble.build_directory`. Rows newest first: month link to
+  `<YYYY-MM>/index.html`, last published date from that month's `status.json` (New York date, as the briefing's dateline), link to `library.html` when
+  the file exists, "Latest" on the newest. Asset directory = the `assets` hash in the newest edition's `status.json`, so `prune_assets` keeps it.
+  `releases/index.json` is unchanged in shape. The redirect function was removed.
+- Edition and library footers gain "All editions" (`../index.html`) after previous/next, same style. Drafts do not get it.
+- Homepage rows, `coverage.csv` and the calendar JSON now use `releases/<coll>/index.html`; `home.js` and `calendar.js` match that form.
+  Calendar rebuilt offline from the same two snapshots (new `calendar/work/builds/build-20261110T164238Z-6ab5/`). Baked labels untouched.
+- Editor server still serves `/releases/<slug>/` and `/releases/<slug>/index.html` (200 for cpi and jobs, checked live).
+
+Counts and comparisons
+- Editor 33 OK (same count; the redirect assertion was replaced and directory assertions added to two existing tests: newest first, links,
+  "Latest" once and on the newest, library link only when the file exists, a second month appears after a publish, All editions on edition and
+  library pages, no d3/renderer on the directory). CPI R same as baseline, jobs 103/0/0, calendar 53/0. Draft previews match the goldens (index and library, both).
+- Published October pages vs `published-cpi/` and `published-jobs/` (specs identical; HTML identical under the Phase 0 rule) differ by exactly these
+  inserted sentences and nothing else: CPI index and library: ` Previous edition: <a>September 2026</a>. <a>All editions</a>.`; jobs index and
+  library: ` <a>All editions</a>.`
+- Browser, served (`http.server --directory public`, plus the repo root on a second port) and from file://: root index reaches the homepage; homepage
+  Jobs and CPI rows open the directory pages; every row (index and library) opens and its "All editions" returns to that directory (2 jobs rows, 4 CPI
+  rows); calendar analysis links are explicit `index.html`; served homepage and calendar labels still come from `releases/index.json` (October);
+  0 console errors. From file:// `fetch` is blocked, so the homepage shows its baked labels (CPI still says September; unchanged by decision).
+  I looked at a screenshot of the CPI directory page: site header with home link, title, two rows with Latest on October, plain footer. No console errors.
+
+Judgment calls
+- The library link text on a directory row is the page's `library_title` ("All CPI graphics", "All graphics"); `refresh_indexes` takes an optional
+  `library_titles` map, and when `titles` is given only the named slugs get their directory page rewritten (so publishing one release does not
+  relabel another).
+- Directory page footer text is "Published editions of <title>." (the shell requires a footer).

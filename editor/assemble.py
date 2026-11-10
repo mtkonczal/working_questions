@@ -91,7 +91,7 @@ MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs
             'document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.occ];if(s)JobsChart.render(m,s)})})()</script>')
 
 
-def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=False, asset_href=None, vendor_href=None) -> str:
+def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=False, asset_href=None, vendor_href=None, libs=True) -> str:
     banner = ('<div class="banner rehearsal">DRAFT preview, not reviewed or published.' + (" REHEARSAL data: a practice pull, not a release vintage." if rehearsal else "") + "</div>") if mode != "published" else ""
     robots = '<meta name="robots" content="noindex">' if mode != "published" else ""
     a = asset_href or f"assets/{ver}"          # draft: assets next to the page; published: the site-level public/assets/<hash>/
@@ -101,14 +101,34 @@ def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=Fals
             f'<header class="site"><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>'
             f'</div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
-            f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>{scripts}</body></html>')
+            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + f'{scripts}</body></html>')
+
+
+def _date(stamp):
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date()
 
 
 def _last_updated(stamp):
     if not stamp:
         return ""
-    date = datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date()
+    date = _date(stamp)
     return f'<p class="dateline">Last updated <time datetime="{date.isoformat()}">{date:%B} {date.day}, {date.year}</time></p>'
+
+
+def build_directory(title: str, rows: list, *, asset_href: str, home_href: str, library_label: str = "All graphics") -> str:
+    """The page at public/releases/<slug>/index.html: every published edition, newest first. rows: [{"month","published_at","library"}].
+    Same shell as the edition pages; no charts, so d3, Plot and renderer.js are not loaded."""
+    items = []
+    for i, r in enumerate(rows):
+        when = ""
+        if r.get("published_at"):
+            d = _date(r["published_at"]); when = f' · Last published <time datetime="{d.isoformat()}">{d:%B} {d.day}, {d.year}</time>'
+        lib = f' · <a href="{esc(r["month"])}/library.html">{esc(library_label)}</a>' if r.get("library") else ""
+        latest = " · <strong>Latest</strong>" if i == 0 else ""
+        items.append(f'<li><a href="{esc(r["month"])}/index.html">{esc(month_label(r["month"]))}</a>{when}{lib}{latest}</li>')
+    body = f'<article class="briefing"><h1>{esc(title)}</h1><ul class="editions">' + "".join(items) + "</ul></article>"
+    return _shell(title=title, body=body, ver="", mode="published", home_href=home_href, footer=f"Published editions of {esc(title)}.", scripts="",
+                  asset_href=asset_href, libs=False)
 
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -125,6 +145,8 @@ def _edition_nav(nav) -> str:
         if nav and nav.get(key):
             ym, href = nav[key]
             out.append(f'{label}: <a href="{esc(href)}">{esc(month_label(ym))}</a>.')
+    if nav and nav.get("all"):
+        out.append(f'<a href="{esc(nav["all"])}">All editions</a>.')
     return (" " + " ".join(out)) if out else ""
 
 

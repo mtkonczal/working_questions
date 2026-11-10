@@ -8,7 +8,7 @@ An EDITION is one published month of a release page. It is frozen under content/
   build/            the build's manifest.json and charts/ plus a fresh SHA256SUMS over exactly those copied files
 The site no longer depends on collections/*/work/builds/ or data/runs/: chart data, specs, manifest, story and headlines are regenerated
 from this folder (service.rebuild_site). It is NOT self-contained, though. Rebuilding also reads, from the working tree: the CURRENT collections/<name>/charts/*.yml (seq, section, title_neutral and, for jobs, the series and seasonal fields that jobs_credit turns into the caption), the CURRENT collections/<name>/config.yml library labels, collections/jobs/R/hooks.R, and public/site/ and assemble.py for markup and assets.
-Editing any of those changes an older edition the next time the site is rebuilt. Readers see public/releases/<slug>/<YYYY-MM>/, a redirect at public/releases/<slug>/ and
+Editing any of those changes an older edition the next time the site is rebuilt. Readers see public/releases/<slug>/<YYYY-MM>/, a directory of editions at public/releases/<slug>/ and
 public/releases/index.json. Nothing here reads the clock: published times come from the record.
 """
 import hashlib
@@ -44,7 +44,7 @@ def neighbors(known: list, month: str) -> dict:
     """Previous and next edition relative to `month`, as page-relative links (a page lives at .../<YYYY-MM>/index.html)."""
     prev = [m for m in known if m < month]
     nxt = [m for m in known if m > month]
-    nav = {}
+    nav = {"all": "../index.html"}                      # the directory of editions
     if prev: nav["prev"] = (prev[-1], f"../{prev[-1]}/index.html")
     if nxt: nav["next"] = (nxt[0], f"../{nxt[0]}/index.html")
     return nav
@@ -106,16 +106,11 @@ def _atomic_write(path: Path, text: str) -> None:
     tmp = path.with_name(f".{path.name}.tmp"); tmp.write_text(text); os.replace(tmp, path)
 
 
-def redirect_html(month: str) -> str:
-    from .assemble import month_label
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>Latest edition</title><meta http-equiv="refresh" content="0; url={month}/index.html"></head>'
-            f'<body><p><a href="{month}/index.html">Latest edition: {month_label(month)}</a></p></body></html>\n')
-
-
-def refresh_indexes(public_root: Path, titles: dict | None = None) -> dict:
-    """Rewrite public/releases/<slug>/index.html (redirect to the latest edition) and public/releases/index.json for every release
-    that has a published month. `titles` maps slug -> page title; a slug not named keeps the title already in index.json."""
+def refresh_indexes(public_root: Path, titles: dict | None = None, library_titles: dict | None = None) -> dict:
+    """Rewrite public/releases/index.json and each release's directory page public/releases/<slug>/index.html (every published edition,
+    newest first) for every release that has a published month. `titles` maps slug -> page title; a slug not named keeps the title already in
+    index.json, and when `titles` is given only the named slugs get their directory page rewritten. Dates come from each status.json."""
+    from .assemble import build_directory
     rel = public_root / "releases"
     old = (read_json(rel / "index.json") or {}).get("collections", {})
     out = {}
@@ -127,7 +122,11 @@ def refresh_indexes(public_root: Path, titles: dict | None = None) -> dict:
         status = read_json(d / latest / "status.json") or {}
         out[d.name] = {"title": (titles or {}).get(d.name) or old.get(d.name, {}).get("title") or d.name,
                        "latest": latest, "last_published_at": status.get("published_at"), "months": list(reversed(published))}
-        _atomic_write(d / "index.html", redirect_html(latest))
+        if titles is None or d.name in titles:
+            rows = [{"month": m, "published_at": (read_json(d / m / "status.json") or {}).get("published_at"), "library": (d / m / "library.html").is_file()} for m in reversed(published)]
+            ver = status.get("assets")        # the asset directory the newest edition uses, so prune_assets keeps it
+            _atomic_write(d / "index.html", build_directory(out[d.name]["title"], rows, asset_href=f"../../assets/{ver}", home_href="../../index.html",
+                                                            library_label=(library_titles or {}).get(d.name, "All graphics")))
     if out or rel.is_dir():
         rel.mkdir(parents=True, exist_ok=True)
         _atomic_write(rel / "index.json", json.dumps({"collections": out}, indent=2, ensure_ascii=False) + "\n")

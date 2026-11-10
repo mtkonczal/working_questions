@@ -86,7 +86,7 @@
 })();
 
 // Published-briefing labels. releases/index.json is rewritten by every explicit Publish and by rebuild-site; draft autosaves never touch it.
-// Each live release row links to releases/<collection>/ and is labelled from that collection's latest month.
+// Each live release row links to releases/<collection>/index.html (the directory of editions) and is labelled from that collection's latest month.
 // The baked labels in index.html stay as the fallback (file:// open, missing file, fetch failure).
 (function () {
   var rows = document.querySelectorAll('.releases li.live'); if (!rows.length || !window.fetch) return;
@@ -94,7 +94,7 @@
     if (!idx || !idx.collections) return;
     var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     rows.forEach(function (li) {
-      var a = li.querySelector('a'), el = li.querySelector('.status'), m = a && /^releases\/([a-z0-9-]+)\/$/.exec(a.getAttribute('href') || '');
+      var a = li.querySelector('a'), el = li.querySelector('.status'), m = a && /^releases\/([a-z0-9-]+)\/index\.html$/.exec(a.getAttribute('href') || '');
       var c = m && idx.collections[m[1]];
       if (!c || !el || !/^\d{4}-\d{2}$/.test(c.latest)) return;
       el.textContent = M[+c.latest.slice(5) - 1] + ' ' + c.latest.slice(0, 4) + ' data \u00b7 Published briefing';

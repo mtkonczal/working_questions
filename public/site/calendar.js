@@ -135,14 +135,14 @@
   }
 
   // Published-briefing labels from releases/index.json (rewritten by every explicit Publish); the baked label is the fallback.
-  // An event whose analysis_url is releases/<collection>/ is labelled from that collection's latest published month.
+  // An event whose analysis_url is releases/<collection>/index.html is labelled from that collection's latest published month.
   function applyPublished() {
     if (!window.fetch) return;
     fetch(BASE + 'releases/index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
       if (!idx || !idx.collections || !state.data) return;
       var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
       state.data.events.forEach(function (e) {
-        var m = e.covered && /^releases\/([a-z0-9-]+)\/$/.exec(e.analysis_url || ''), c = m && idx.collections[m[1]];
+        var m = e.covered && /^releases\/([a-z0-9-]+)\/index\.html$/.exec(e.analysis_url || ''), c = m && idx.collections[m[1]];
         if (c && /^\d{4}-\d{2}$/.test(c.latest)) e.analysis_label = 'Latest available analysis: ' + M[+c.latest.slice(5) - 1] + ' ' + c.latest.slice(0, 4) + ' \u00b7 Published';
       });
       render();
