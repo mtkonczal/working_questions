@@ -17,3 +17,5 @@ legacy:
   script: 10_flows_4_types.R
   outputs: [10_u_to_nlf.png]
   note: "Display from 2022-01. Legacy also saved a dashed lm-trend variant (10_u_to_nlf_trend.png): not migrated (fitted trend is a separate empirical choice)."
+section: '10'
+seq: 26

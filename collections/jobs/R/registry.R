@@ -5,15 +5,8 @@
 #   id, title_neutral, topics[], tier (core|reserve|archive), refresh
 #   (every_release|on_request|frozen), method_version, status (migrated|held),
 #   hold_reason, source (api), series: [{id, start_year, label}], calc: file name
-#   under collections/jobs/R/calculations/, legacy: {script, outputs, note}
-
-load_registry <- function(root) {
-  files <- list.files(file.path(root, "collections", "jobs", "charts"), pattern = "\\.yml$", full.names = TRUE)
-  reg <- lapply(files, yaml::read_yaml)
-  names(reg) <- vapply(reg, \(x) x$id, character(1))
-  stopifnot(!anyDuplicated(names(reg)))
-  reg
-}
+#   under collections/jobs/R/calculations/, legacy: {script, outputs, note}, section, seq (library placement)
+#   load_registry(root, "jobs") lives in collections/_shared/R/registry.R.
 
 # Charts eligible for the routine pull: migrated and refreshed every release.
 active_charts <- function(reg) {

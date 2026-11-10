@@ -19,3 +19,21 @@ breadth_threshold: 0.03
 known_gaps:
   index_months: ["2025-10-01"]
   weight_base_months: ["2025-10-01", "2025-11-01"]
+
+# "All graphics" page (collections/_shared/R/chartbook.R). Each chart YAML names its `section` (a key below) and `seq`.
+# Keys are quoted so YAML keeps them strings.
+library:
+  title: All CPI graphics
+  dateline_label: CPI
+  sections:
+    '01': What is driving inflation
+    '02': Core momentum
+    '03': Goods and services components
+    '04': Food and energy
+    '05': Distribution and breadth
+    '06': Real wages
+
+# Editor adapter (editor/adapters/base.py). A CPI rehearsal pull may be previewed, never published.
+editor:
+  library_title: All CPI graphics
+  allow_rehearsal_preview: true

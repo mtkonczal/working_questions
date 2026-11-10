@@ -20,3 +20,5 @@ legacy:
   script: 11_unemployment_durations.R
   outputs: [11_durations.png]
   note: "Matches script 11 (2024 average, display from 2022), NOT draw_u_duration() in graphic_scripts.R (2019 average, display from 2017). See jobs/decisions/g4.md."
+section: '11'
+seq: 27

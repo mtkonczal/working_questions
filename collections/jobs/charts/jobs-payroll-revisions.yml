@@ -17,3 +17,5 @@ legacy:
   script: 01_initial_tweet.R
   outputs: [01_initial_tweet.png (left panel), tweet.txt (revision sentence)]
   note: "Left panel of the legacy combined chart. Revisions from the BLS cesnaicsrev page (99_download_jobs_revisions.py). Pace statement uses current-vintage CES levels (Dec-over-Dec/12 vs YTD), not first prints."
+section: '01'
+seq: 20

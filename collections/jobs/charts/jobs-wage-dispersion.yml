@@ -12,3 +12,5 @@ legacy:
   outputs: [14_wage_dispersion.png]
   data_files: [data/14_wage_dispersion_latest.csv]
   note: "Verbatim copy retained in jobs/support/legacy_snapshot/ for reference only."
+section: '14'
+seq: 31

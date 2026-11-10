@@ -18,3 +18,5 @@ legacy:
   script: 02_unrate_jobs.R
   outputs: [02f_sahm_rule.png]
   note: "Unemployment rate = unemployed level / labor force level (unrounded). Helper make_Sahm from graphic_scripts.R (row-based rollapply). Display filter year > 2022."
+section: '02'
+seq: 22

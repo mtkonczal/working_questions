@@ -19,3 +19,5 @@ legacy:
   script: 08_immigration_unrate.R
   outputs: [08_native_by_month_manual.png]
   note: "Rate = unemployed / labor force from NSA levels (exact ratio). Legacy plots only the native rate by calendar month, one line per year 2023..latest. Foreign-born rate is computed in the legacy frame but never plotted; no foreign-born chart exists to migrate."
+section: '08'
+seq: 18

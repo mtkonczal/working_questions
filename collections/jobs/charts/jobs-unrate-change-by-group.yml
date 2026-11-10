@@ -34,3 +34,5 @@ legacy:
   script: 12_where_unrate_increased.R
   outputs: [12_where_unrate_increased.png]
   note: "Latest observation minus December 2024. Facets alphabetical by group (Age, Education, Gender, Overall, Race/Ethnicity). Age/education sorted by rank, others by change."
+section: '12'
+seq: 30

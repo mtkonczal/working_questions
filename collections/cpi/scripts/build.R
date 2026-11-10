@@ -6,7 +6,7 @@
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); for (f in c("snapshot", "registry", "calc", "charts", "checks", "review", "review_html")) source(file.path(root, "collections/cpi/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/registry.R")); for (f in c("snapshot", "calc", "charts", "checks", "review", "review_html")) source(file.path(root, "collections/cpi/R", paste0(f, ".R")))
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 a <- commandArgs(trailingOnly = TRUE); getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
@@ -17,7 +17,7 @@ if (!dir.exists(run_dir)) stop("Run not found: ", run_id)
 bad <- verify_run_hashes(run_dir); if (length(bad)) stop("Run integrity check FAILED for: ", paste(bad, collapse = ", "))
 cfg <- yaml::read_yaml(file.path(root, "collections/cpi/config.yml")); run <- load_run(root, run_id); man <- run$manifest; cpi <- run$cpi
 ref <- as.Date(paste0(man$reference_month, "-01"))
-reg <- load_registry(root)
+reg <- load_registry(root, "cpi")
 if (!is.null(getarg("--charts"))) { w <- strsplit(getarg("--charts"), ",")[[1]]; if (length(setdiff(w, names(reg)))) stop("Unknown chart(s): ", paste(setdiff(w, names(reg)), collapse = ", ")); reg <- reg[w] }
 
 present <- setNames(vapply(man$inputs, \(x) isTRUE(x$present), logical(1)), vapply(man$inputs, \(x) x$input, ""))

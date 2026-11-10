@@ -5,11 +5,11 @@
 
 suppressPackageStartupMessages({ library(testthat); library(dplyr); library(tidyr); library(lubridate); library(zoo); library(tibble) })
 ROOT <- Sys.getenv("DASH_ROOT", unset = normalizePath(file.path(dirname(sys.frame(1)$ofile %||% "."), "../../..")))
-source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
+source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/_shared/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
 load_calc <- function(f) { e <- new.env(parent = globalenv()); sys.source(file.path(ROOT, "collections/jobs/R/calculations", f), e); e }
 DIF <- load_calc("diffusion_index.R"); SAH <- load_calc("sahm_rule.R"); TAB <- load_calc("jobs_table.R")
 SNAP <- file.path(ROOT, "collections/jobs/support/legacy_snapshot")
-cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); reg <- load_registry(ROOT)
+cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); reg <- load_registry(ROOT, "jobs")
 
 # Newest complete run whose manifest requested every series in `ids`.
 g2_run <- function(ids) {

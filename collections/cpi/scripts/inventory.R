@@ -2,9 +2,9 @@
 # Regenerates collections/cpi/INVENTORY.md from the chart registry and a build's metadata (series IDs are resolved from the saved run, not typed in).
 # Usage: Rscript collections/cpi/scripts/inventory.R [--build-id <build-id>]
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)]); d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) d <- dirname(d); d })()
-source(file.path(root, "collections/cpi/R/registry.R")); a <- commandArgs(trailingOnly = TRUE)
+source(file.path(root, "collections/_shared/R/registry.R")); a <- commandArgs(trailingOnly = TRUE)
 bid <- if ("--build-id" %in% a) a[which(a == "--build-id") + 1] else tail(sort(list.files(file.path(root, "collections/cpi/work/builds"), pattern = "^build-")), 1)
-reg <- load_registry(root); bm <- jsonlite::fromJSON(file.path(root, "collections/cpi/work/builds", bid, "manifest.json"), simplifyVector = FALSE)
+reg <- load_registry(root, "cpi"); bm <- jsonlite::fromJSON(file.path(root, "collections/cpi/work/builds", bid, "manifest.json"), simplifyVector = FALSE)
 cell <- function(x) gsub("\\|", "/", paste(unlist(x), collapse = ", "))
 rows <- vapply(names(reg), function(id) { ch <- reg[[id]]; mp <- file.path(root, "collections/cpi/work/builds", bid, "charts", id, "metadata.json")
   md <- if (file.exists(mp)) jsonlite::fromJSON(mp, simplifyVector = FALSE) else NULL

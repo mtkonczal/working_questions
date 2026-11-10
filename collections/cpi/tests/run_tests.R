@@ -2,7 +2,7 @@
 # CPI rules that must hold every month. Offline. Run: Rscript collections/cpi/tests/run_tests.R
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr); library(testthat) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)]); d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) d <- dirname(d); d })()
-source(file.path(root, "collections/_shared/R/utils.R")); for (f in c("snapshot", "registry", "calc", "charts", "checks", "review")) source(file.path(root, "collections/cpi/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/registry.R")); for (f in c("snapshot", "calc", "charts", "checks", "review")) source(file.path(root, "collections/cpi/R", paste0(f, ".R")))
 cfg <- yaml::read_yaml(file.path(root, "collections/cpi/config.yml"))
 
 mk <- function(item_code, item_name, seasonal, dates, values, weight = 100, effect = NA_real_) {
@@ -71,7 +71,7 @@ test_that("a saved run reloads, verifies, and a later month is PENDING, never cu
   rid <- tail(runs, 1); run <- load_run(root, rid); expect_length(verify_run_hashes(run$dir), 0)
   ref <- as.Date(paste0(run$manifest$reference_month, "-01")); later <- seq_months(ref, 1)
   ctx <- make_context(run$cpi, cfg, root, later)                 # ask for a month the data do not contain
-  reg <- load_registry(root)
+  reg <- load_registry(root, "cpi")
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
     res <- tryCatch(BUILDERS[[ch$calc]](ctx, ch), error = function(e) conditionMessage(e))
     expect_true(is.character(res), info = paste(id, "must not build for a month beyond the data")) }

@@ -31,3 +31,4 @@ source:
   - graphics/energy_contribution_headline.png
   note: Stale title 'Energy On Par With March 2022 Increases' replaced. Source uses custom fills (red/blue); the page uses the standard palette.
 seq: 8
+section: '04'

@@ -7,13 +7,13 @@
 
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/jobs/R/registry.R")); source(file.path(root, "collections/jobs/R/story.R"))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/registry.R")); source(file.path(root, "collections/jobs/R/registry.R")); source(file.path(root, "collections/_shared/R/story.R")); source(file.path(root, "collections/jobs/R/hooks.R"))   # hooks.R: jobs_credit
 a <- commandArgs(trailingOnly = TRUE)
 getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
 build_id <- getarg("--build-id"); if (is.null(build_id)) stop("--build-id is required")
 bdir <- file.path(root, "collections/jobs/work/builds", build_id); if (!dir.exists(bdir)) stop("Build not found: ", build_id)
 bm <- jsonlite::fromJSON(file.path(bdir, "manifest.json"), simplifyVector = FALSE)
-cfg <- yaml::read_yaml(file.path(root, "collections/jobs/config.yml")); reg <- load_registry(root)
+cfg <- yaml::read_yaml(file.path(root, "collections/jobs/config.yml")); reg <- load_registry(root, "jobs")
 
 esc <- function(x) { x <- gsub("&", "&amp;", x, fixed = TRUE); x <- gsub("<", "&lt;", x, fixed = TRUE); gsub(">", "&gt;", x, fixed = TRUE) }
 esc_attr <- function(x) gsub("'", "&#39;", gsub('"', "&quot;", esc(x), fixed = TRUE), fixed = TRUE)
@@ -78,9 +78,9 @@ page <- function(title, body, extra_js = "") stamp_assets(sprintf('<!doctype htm
 mount_js <- sprintf('<script id="specs" type="application/json">%s</script><script>(function(){var S=JSON.parse(document.getElementById("specs").textContent);document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.id];if(s)JobsChart.render(m,s)})})()</script>', json)
 writeLines(page(ed$page_title, sprintf("<h1>%s</h1><p class='dateline'>Release %s. Draft edition; data reference from run %s.</p>%s%s%s", esc(ed$page_title), esc(ed$release_id), esc(bm$run_id), assess, findings, paste0(paste(cards, collapse = "\n"), '<p class="all-graphics-link"><a href="library.html">All graphics</a></p>')), mount_js), file.path(out, "index.html"))
 
-source(file.path(root, "collections/jobs/R/chartbook.R"))
+source(file.path(root, "collections/_shared/R/chartbook.R"))
 run <- jsonlite::fromJSON(file.path(root, "collections/jobs/data/runs", bm$run_id, "manifest.json"))
-body <- chartbook_body(root, bm, reg, run$reference_month)
+body <- chartbook_body(root, bm, reg, run$reference_month, "jobs")
 chart_js <- '<script>const specs = JSON.parse(document.getElementById("specs").textContent); document.querySelectorAll(".mount").forEach(m => JobsChart.render(m, specs[m.dataset.occ]));</script>'
 writeLines(page("All graphics", body, paste0(chart_js, '<script src="assets/chartbook.js"></script>')), file.path(out, "library.html"))
 cat("Chartbook written:", file.path(out, "library.html"), "\n")

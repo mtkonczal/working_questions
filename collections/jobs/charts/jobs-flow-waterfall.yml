@@ -10,3 +10,5 @@ source: api
 legacy:
   script: 10b_flows_deep_dive.R
   outputs: [10b_2_waterfall.png]
+section: '10b'
+seq: 7

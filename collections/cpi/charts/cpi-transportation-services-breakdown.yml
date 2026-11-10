@@ -35,3 +35,4 @@ source:
   - graphics/g_ts.png
   note: 'Stale title replaced. ''Motor vehicle fees'' is not a cu.item name in this run: the source drops it silently; the caption reports it.'
 seq: 10
+section: '03'

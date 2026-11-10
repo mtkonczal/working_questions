@@ -7,7 +7,7 @@ suppressPackageStartupMessages({ library(testthat); library(dplyr); library(tidy
 find_root <- function() { d <- Sys.getenv("DASH_ROOT", unset = getwd()); d <- normalizePath(d)
   while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("root not found"); d <- p }; d }
 ROOT <- find_root()
-source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
+source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/_shared/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
 source(file.path(ROOT, "collections/jobs/R/sources/ces_revisions.R")); source(file.path(ROOT, "collections/jobs/R/calculations/headline_revisions.R"))
 
 SNAP <- file.path(ROOT, "collections/jobs/support/legacy_snapshot")
@@ -149,7 +149,7 @@ test_that("latest 1st/2nd/3rd estimates reconcile to the current-vintage CES lev
 })
 
 test_that("build_chart returns PENDING rather than a chart when the sources disagree or the feed is missing", {
-  cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); ch <- load_registry(ROOT)[["jobs-payroll-revisions"]]
+  cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); ch <- load_registry(ROOT, "jobs")[["jobs-payroll-revisions"]]
   long <- FIX[FIX$series_id == "CES0000000001", ]
   expect_error(build_chart(long, ch, cfg, NULL, aux = NULL), "^PENDING:")
   long$value[long$date == M] <- long$value[long$date == M] + 40
@@ -158,7 +158,7 @@ test_that("build_chart returns PENDING rather than a chart when the sources disa
 
 # ---- Chart content --------------------------------------------------------------------------------------------
 test_that("spec carries first/second/third ESTIMATES distinct from today's revised monthly change", {
-  cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); ch <- load_registry(ROOT)[["jobs-payroll-revisions"]]
+  cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); ch <- load_registry(ROOT, "jobs")[["jobs-payroll-revisions"]]
   out <- build_chart(FIX[FIX$series_id == "CES0000000001", ], ch, cfg, NULL, aux = list(revisions = frozen_rev(), manifest = list(run_id = "frozen")))
   rows <- do.call(rbind, lapply(out$spec$data, \(r) data.frame(date = as.Date(r$date), a = r$sa_1st %||% NA, b = r$sa_2nd %||% NA, c = r$sa_3rd %||% NA)))
   fz <- frozen_rev(); j <- match(rows$date, fz$date)
@@ -171,7 +171,7 @@ test_that("spec carries first/second/third ESTIMATES distinct from today's revis
 })
 
 test_that("unemployment chart: missing CPS month stays a null row; rate is the unrounded ratio of levels", {
-  cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); ch <- load_registry(ROOT)[["jobs-unemployment-rate"]]
+  cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); ch <- load_registry(ROOT, "jobs")[["jobs-unemployment-rate"]]
   out <- build_chart(FIX[FIX$series_id %in% c("LNS13000000", "LNS11000000"), ], ch, cfg, NULL)
   oct <- Filter(\(r) r$date == "2025-10-01", out$spec$data); expect_length(oct, 1); expect_null(oct[[1]]$unrate)
   last <- out$spec$data[[length(out$spec$data)]]

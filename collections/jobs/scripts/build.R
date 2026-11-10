@@ -7,7 +7,7 @@
 suppressPackageStartupMessages({ library(dplyr); library(tidyr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/jobs/R/registry.R")); source(file.path(root, "collections/jobs/R/checks.R"))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/registry.R")); source(file.path(root, "collections/jobs/R/registry.R")); source(file.path(root, "collections/jobs/R/checks.R"))
 
 a <- commandArgs(trailingOnly = TRUE); run_id <- a[which(a == "--run-id") + 1]
 if (!length(run_id) || is.na(run_id)) stop("--run-id is required")
@@ -24,7 +24,7 @@ cfg <- yaml::read_yaml(file.path(root, "collections/jobs/config.yml"))
 run <- jsonlite::fromJSON(file.path(run_dir, "manifest.json"), simplifyVector = FALSE)
 long <- read.csv(file.path(run_dir, "series_long.csv"), stringsAsFactors = FALSE)
 long$date <- as.Date(long$date); long$value <- as.numeric(long$value)
-reg <- load_registry(root)
+reg <- load_registry(root, "jobs")
 want <- a[which(a == "--charts") + 1]   # optional: build only these chart IDs (comma-separated)
 if (length(want) && !is.na(want)) { w <- strsplit(want, ",")[[1]]; if (length(setdiff(w, names(reg)))) stop("Unknown chart(s): ", paste(setdiff(w, names(reg)), collapse = ", ")); reg <- reg[w] }
 

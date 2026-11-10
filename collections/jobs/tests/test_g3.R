@@ -6,7 +6,7 @@
 suppressPackageStartupMessages({ library(testthat); library(dplyr); library(tidyr); library(lubridate); library(scales) })
 ROOT <- Sys.getenv("DASH_ROOT")
 if (!nzchar(ROOT)) stop("DASH_ROOT must be set (collections/jobs/tests/run_tests.R does this)")
-source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
+source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/_shared/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
 
 G3_IDS <- c("jobs-industry-composition", "jobs-gender-monthly", "jobs-gender-12m", "jobs-gender-cumulative",
             "jobs-health-care-12m", "jobs-health-care-cumulative", "jobs-blue-collar-trend",
@@ -23,7 +23,7 @@ g3_run_id <- function() {
 RUN <- g3_run_id()
 long <- read.csv(file.path(ROOT, "collections/jobs/data/runs", RUN, "series_long.csv"), stringsAsFactors = FALSE)
 long$date <- as.Date(long$date); long$value <- as.numeric(long$value)
-cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); reg <- load_registry(ROOT)
+cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml")); reg <- load_registry(ROOT, "jobs")
 
 # Emulates blsR::get_n_series_table(tidy = TRUE): int year, int month, one column per series; a column is numeric
 # unless it contains the API's "-" no-data marker, in which case it stays character (shape confirmed against a live

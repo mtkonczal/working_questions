@@ -7,13 +7,13 @@
 suppressPackageStartupMessages({ library(testthat); library(dplyr); library(tidyr); library(lubridate); library(stringr) })
 ROOT <- Sys.getenv("DASH_ROOT", unset = getwd())
 if (basename(ROOT) == "jobs") ROOT <- dirname(ROOT)      # tolerate a root finder that stops at collections/jobs/README.md
-source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
+source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R")); source(file.path(ROOT, "collections/_shared/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
 for (f in c("unemployment_reasons", "wage_momentum", "unemployment_duration", "unrate_change_by_group")) {
   e <- new.env(parent = globalenv()); source(file.path(ROOT, "collections/jobs/R/calculations", paste0(f, ".R")), local = e); assign(f, e)
 }
 G4_IDS <- c("jobs-unemployment-reasons", "jobs-wage-momentum", "jobs-unemployment-duration", "jobs-unrate-change-by-group")
 SNAP <- file.path(ROOT, "collections/jobs/support/legacy_snapshot")
-reg <- load_registry(ROOT)
+reg <- load_registry(ROOT, "jobs")
 
 # Latest retained run in which all four G4 charts were current.
 g4_run <- function() {

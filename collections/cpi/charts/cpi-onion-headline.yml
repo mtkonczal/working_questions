@@ -20,3 +20,4 @@ source:
   script: 01_three_six_and_onion.R::onion_chart_headline
   outputs: [graphics/01_onion_headline.png]
   note: Published monthly effects times 12; rest of core services is services less energy services minus shelter. Arithmetic 2017-19 baselines match the source. Independent seasonal adjustment can leave a small headline residual.
+section: '01'

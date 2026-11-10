@@ -17,3 +17,5 @@ legacy:
   script: 03_lfp_epop.R
   outputs: [03a_prime_age_lfp.png, 03b_prime_age_epop.png, 03c_prime_age_lfp_epop.png]
   note: "Benchmark = 2019 average (history needed from 2019). Display start 2022-01. Missing months kept as NA, never dropped."
+section: '03'
+seq: 21

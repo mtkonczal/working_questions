@@ -22,3 +22,5 @@ legacy:
   script: 04_health_care_gender.R
   outputs: [graphics/04_gender_cumulative.png]
   note: "Baseline month = term_start minus one month = 2024-12-01 (legacy share_base_date). Levels differenced from the baseline. Shares are shares of a NET change and can exceed 100%."
+section: '04'
+seq: 10

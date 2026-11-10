@@ -4,7 +4,7 @@
 suppressPackageStartupMessages({ library(testthat); library(dplyr); library(tidyr); library(lubridate) })
 ROOT <- Sys.getenv("DASH_ROOT", unset = normalizePath(file.path(dirname(sys.frame(1)$ofile %||% "."), "../../..")))
 source(file.path(ROOT, "collections/_shared/R/utils.R")); source(file.path(ROOT, "collections/jobs/R/checks.R"))
-source(file.path(ROOT, "collections/jobs/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/calculations/prime_age.R"))
+source(file.path(ROOT, "collections/_shared/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/calculations/prime_age.R"))
 
 # Newest BLS-API run that actually contains the prime-age series. Other charts'"'"' dev runs
 # (pulled with --charts) legitimately lack them, so "newest run" is the wrong rule.
@@ -120,14 +120,14 @@ test_that("no credentials appear anywhere in a run", {
 # ---- Offline determinism ---------------------------------------------------
 test_that("building twice from the same run gives identical chart specs", {
   run <- load_run_long(latest_run()); cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml"))
-  ch <- load_registry(ROOT)[["jobs-prime-age"]]
+  ch <- load_registry(ROOT, "jobs")[["jobs-prime-age"]]
   a <- build_chart(run, ch, cfg, NULL); b <- build_chart(run, ch, cfg, NULL)
   expect_identical(jsonlite::toJSON(a$spec, auto_unbox = TRUE, digits = NA), jsonlite::toJSON(b$spec, auto_unbox = TRUE, digits = NA))
 })
 
 test_that("a chart spec carries the exact series values (data.csv agrees with spec.json)", {
   run <- load_run_long(latest_run()); cfg <- yaml::read_yaml(file.path(ROOT, "collections/jobs/config.yml"))
-  out <- build_chart(run, load_registry(ROOT)[["jobs-prime-age"]], cfg, NULL)
+  out <- build_chart(run, load_registry(ROOT, "jobs")[["jobs-prime-age"]], cfg, NULL)
   sp <- vapply(out$spec$data, \(r) if (is.null(r$lfpr)) NA_real_ else r$lfpr, numeric(1))
   expect_equal(sp, out$csv$lfpr_pct, tolerance = 1e-9)
 })

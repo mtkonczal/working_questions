@@ -1,7 +1,7 @@
 suppressPackageStartupMessages({library(dplyr);library(tidyr);library(readr)})
 root <- getwd()
-source('shared/R/utils.R')
-for(f in c('snapshot','registry','calc','charts')) source(file.path('cpi/R',paste0(f,'.R')))
+source('collections/_shared/R/utils.R'); source('collections/_shared/R/registry.R')
+for(f in c('snapshot','calc','charts')) source(file.path('collections/cpi/R',paste0(f,'.R')))
 run_id <- 'run-20261110T133246Z-19a4'
 run <- load_run(root,run_id); ref <- as.Date('2026-10-01')
 cfg <- yaml::read_yaml('cpi/config.yml'); ctx <- make_context(run$cpi,cfg,root,ref)
@@ -16,7 +16,7 @@ print(x |> left_join(mp |> select(item_name,category),by='item_name') |> group_b
 cat('Matched series without change:\n');print(d |> filter(item_name %in% mp$item_name,is.na(Pchange1)) |> select(item_name,item_code,weight,value,value_published,Pchange1))
 cat('Missing list names:\n');print(mp |> anti_join(d,by='item_name') |> select(item_name,weight,category),n=50)
 # BLS table hierarchy: descendants follow their parent until a same/higher-level row.
-lut <- read_tsv(file.path('cpi/data/runs',run_id,'raw/cu.item'),show_col_types=FALSE) |> arrange(sort_sequence)
+lut <- read_tsv(file.path('collections/cpi/data/runs',run_id,'raw/cu.item'),show_col_types=FALSE) |> arrange(sort_sequence)
 parents <- list()
 for(i in seq_len(nrow(lut))) if(lut$item_code[i] %in% x$item_code && i<nrow(lut)) {
  j <- i+1L
@@ -31,8 +31,8 @@ allmonths <- ctx$sa |> filter(item_name %in% mp$item_name,!is.na(Pchange1),date>
 cat('Coverage range:\n');print(allmonths |> filter(weighted_n>0) |> summarise(min=min(coverage),max=max(coverage),n_min=min(n),n_max=max(n)))
 cat('Missing-weight months:\n');print(allmonths |> filter(weighted_n==0))
 cat('October interpolated current-month indices:',sum(x$interpolated %in% TRUE),'\n')
-write_csv(x |> select(date,series_id,item_code,item_name,weight,Pchange1,Pchange1a,hot),'cpi/work/audits/weighted_breadth_2026-10_items.csv')
-write_csv(allmonths,'cpi/work/audits/weighted_breadth_coverage.csv')
+write_csv(x |> select(date,series_id,item_code,item_name,weight,Pchange1,Pchange1a,hot),'collections/cpi/work/audits/weighted_breadth_2026-10_items.csv')
+write_csv(allmonths,'collections/cpi/work/audits/weighted_breadth_coverage.csv')
 # Classify missing current SA categories against current NSA rows and item metadata.
 u <- us_series(run$cpi,'U') |> filter(date==ref)
 miss <- mp |> anti_join(d,by='item_name')
@@ -44,6 +44,6 @@ cat('Historical SA category missing this month:\n');print(ctx$sa |> filter(item_
 cat('OER share of covered weight:',100*x$weight[x$item_code=='SEHC01']/sum(x$weight),'share of hot weight:',100*x$weight[x$item_code=='SEHC01']/sum(x$weight[x$hot]),'\n')
 cat('Historical all-NA or partial-weight observations:\n');print(allmonths |> filter(weighted_n>0, weighted_n<n))
 # Check table-based source timing: I rows dated October carry September RI.
-asp <- read_tsv(file.path('cpi/data/runs',run_id,'raw/cu.aspect'),show_col_types=FALSE,col_types=cols(.default=col_character()))
+asp <- read_tsv(file.path('collections/cpi/data/runs',run_id,'raw/cu.aspect'),show_col_types=FALSE,col_types=cols(.default=col_character()))
 aspect <- asp |> mutate(series_id=trimws(series_id),aspect_type=trimws(aspect_type),period=trimws(period)) |> filter(series_id=='CUUR0000SEHC01',year=='2026',period=='M10',aspect_type=='I')
 print(aspect)

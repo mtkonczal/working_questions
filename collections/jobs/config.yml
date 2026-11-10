@@ -23,3 +23,34 @@ known_gaps:
 known_gaps_by_prefix:
   LNS17: ["2025-11-01"]
   LNS18: ["2025-11-01"]
+
+# "All graphics" page (collections/_shared/R/chartbook.R). Each chart YAML names its `section` (a key below) and `seq`.
+# Keys are quoted so YAML keeps them strings.
+library:
+  title: All graphics
+  dateline_label: Jobs report
+  sections:
+    '01': Headline figures
+    '02': Breadth and recession indicators
+    '03': Participation
+    '04': Industry and gender
+    '05': Goods-producing jobs
+    '07': Youth unemployment
+    '08': Nativity
+    '09': Unemployment and earnings
+    '10': Worker flows
+    10b: Gross flows
+    10c: Unemployment dynamics
+    10d: Labor force transitions
+    10e: Transition probabilities
+    '11': Unemployment duration
+    '12': Unemployment by group
+    '13': Cyclical industries
+    '14': Wage dispersion
+    '15': Job openings
+    '16': Employment summary
+
+# Editor adapter (editor/adapters/base.py). A jobs rehearsal pull is rejected outright.
+editor:
+  library_title: All graphics
+  allow_rehearsal_preview: false

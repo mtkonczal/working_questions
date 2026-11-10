@@ -12,3 +12,5 @@ legacy:
   outputs: [13_cyclical_industries.png]
   data_files: [data/13_cyclical_industry_coefs_latest_jobs.csv]
   note: "Verbatim copy retained in jobs/support/legacy_snapshot/ for reference only."
+section: '13'
+seq: 1

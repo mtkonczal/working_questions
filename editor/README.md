@@ -31,7 +31,7 @@ Malformed directives stay in the text and are reported.
 ## Layout
 
 - `pages.yml`: registered pages (id, title, route, story path, allowed collections)
-- `adapters/jobs.py`: eligible-build selection, edition lookup, calls `collections/jobs/scripts/resolve.R` (R owns headline and window resolution)
+- `adapters/base.py` (`CollectionAdapter`, shared) with `adapters/jobs.py` and `adapters/cpi.py` as small subclasses: eligible-build selection, edition lookup, calls `collections/_shared/scripts/resolve.R --collection <name>` (R owns headline and window resolution)
 - `assemble.py`: reader page shell (Python owns prose, mounts keyed by occurrence, draft vs published wording)
 - `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `site/renderer.js` and caches a PNG
 - `server.py`: loopback service with Host/Origin checks. Previews live in `.editor-work/` (ignored).

@@ -24,3 +24,4 @@ source:
   - graphics/g5_ridgeline.png
   note: Uses cpi/support/mediancpi_component_table.csv; 7 of its 44 component names are not in this run's cu.item.
 seq: 11
+section: '05'

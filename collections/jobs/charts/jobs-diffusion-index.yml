@@ -16,3 +16,5 @@ legacy:
   script: 02_unrate_jobs.R
   outputs: [02d_diffusion_index.png]
   note: "Display start 2018-01; 3-month right-aligned mean computed over calendar months. 50% is the neutral line. Index above 50 is NOT a majority gaining (unchanged count half)."
+section: '02'
+seq: 2

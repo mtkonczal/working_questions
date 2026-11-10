@@ -83,8 +83,8 @@ test_that("no chart spec starts with empty rows, and no caption names an implaus
       expect_true(first_has, label = paste(sp$id, "first row has a value")) } } })
 
 test_that("retired charts are outside the live registry, so they are never pulled, built or shown", {
-  source(file.path(ROOT, "collections/jobs/R/registry.R"))
-  reg <- load_registry(ROOT)
+  source(file.path(ROOT, "collections/_shared/R/registry.R")); source(file.path(ROOT, "collections/jobs/R/registry.R"))
+  reg <- load_registry(ROOT, "jobs")
   for (id in c("jobs-tub-unemployment", "jobs-tub-laborforce")) {
     expect_false(id %in% names(reg), info = id)
     expect_true(file.exists(file.path(ROOT, "collections/jobs/retired_charts", paste0(id, ".yml"))), info = id)   # restorable

@@ -10,3 +10,5 @@ source: api
 legacy:
   script: 10c_flows_bathtub.R
   outputs: [10c_4_water_line.png]
+section: '10c'
+seq: 25

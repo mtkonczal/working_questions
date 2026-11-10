@@ -22,3 +22,5 @@ legacy:
   script: 04_health_care_gender.R
   outputs: [graphics/04_health_care_cumulative.png]
   note: "Baseline 2024-12-01 (legacy share_base_date). Shares are shares of a NET change and can exceed 100%."
+section: '04'
+seq: 13

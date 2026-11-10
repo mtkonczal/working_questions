@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import assemble, registry, service, thumbs as thumbs_mod
-from .adapters import jobs as jobs_adapter
+from .adapters.base import BuildError
 from .story import parse
 
 ROOT = registry.ROOT
@@ -46,7 +46,7 @@ class State:
         if refresh or page.id not in self.pins:
             try:
                 self.pins[page.id] = {c: service.ADAPTERS[c].resolve_build() for c in page.collections}
-            except jobs_adapter.BuildError:
+            except BuildError:
                 self.pins.pop(page.id, None); return {}      # no eligible build: the story stays editable and the failure is shown
         return self.pins[page.id]
 
@@ -56,7 +56,7 @@ class State:
         for c in page.collections:
             try:
                 cur = service.ADAPTERS[c].resolve_build()
-            except jobs_adapter.BuildError as e:
+            except BuildError as e:
                 out[c] = {"error": str(e)}; continue
             old = pinned.get(c)
             if old and cur.build_id != old.build_id:
@@ -394,9 +394,9 @@ class Handler(BaseHTTPRequestHandler):
         if not page: return
         try:
             pins = self.st.pin(page)
-            if not pins: raise jobs_adapter.BuildError("no eligible build found")
+            if not pins: raise BuildError("no eligible build found")
             coll, ref = next(iter(pins.items())); self._send(200, self.st.library(ref, coll))
-        except jobs_adapter.BuildError as e:
+        except BuildError as e:
             self._send(200, {"charts": [], "error": str(e)})
 
     def _get_thumb(self, key, q):

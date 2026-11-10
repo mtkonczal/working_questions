@@ -12,3 +12,5 @@ legacy:
   script: 15_openings_vs_unemployed.R
   outputs: [15_openings_vs_unemployed.png]
   note: "Pulls with pull_start_year = chart start - 1; uses LNS13000000 plus JOLTS openings."
+section: '15'
+seq: 19

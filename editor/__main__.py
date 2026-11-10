@@ -57,7 +57,7 @@ def main(argv=None) -> int:
         import yaml
         adapter = service.ADAPTERS[page.collections[0]]
         ref = adapter.resolve_build()
-        d = registry.ROOT / page.collections[0] / "briefing_default.yml"
+        d = registry.ROOT / "collections" / page.collections[0] / "briefing_default.yml"
         ids = (yaml.safe_load(d.read_text()) or {}).get("charts", []) if d.exists() else []
         print(service.rollover_story(page, ref, ids)); return 0
     if a.cmd == "seed":

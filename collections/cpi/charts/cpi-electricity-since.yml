@@ -25,3 +25,4 @@ source:
   - graphics/electricity.png
   note: Base month December 2024 is the source's choice; it is a parameter, not a neutral default. Stale title 'Price of Electricity is Increasing Fast' replaced.
 seq: 16
+section: '04'

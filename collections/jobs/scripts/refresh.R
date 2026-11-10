@@ -7,7 +7,7 @@ suppressPackageStartupMessages({ library(dplyr); library(tidyr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found above ", f); d <- p }; d })()
 source(file.path(root, "collections/_shared/R/utils.R"))
-source(file.path(root, "collections/jobs/R/registry.R"))
+source(file.path(root, "collections/_shared/R/registry.R")); source(file.path(root, "collections/jobs/R/registry.R"))
 source(file.path(root, "collections/jobs/R/sources/bls_api.R"))
 source(file.path(root, "collections/jobs/R/checks.R"))
 
@@ -22,7 +22,7 @@ if (is.null(args[["reference-month"]])) stop("--reference-month YYYY-MM is requi
 ref <- as.Date(paste0(args[["reference-month"]], "-01"))
 cfg <- yaml::read_yaml(file.path(root, "collections/jobs/config.yml"))
 
-reg <- active_charts(load_registry(root))
+reg <- active_charts(load_registry(root, "jobs"))
 if (!is.null(args[["charts"]])) {   # restrict the pull to named charts (comma-separated IDs)
   want <- strsplit(args[["charts"]], ",")[[1]]; miss <- setdiff(want, names(reg))
   if (length(miss)) stop("Not an active chart: ", paste(miss, collapse = ", "))

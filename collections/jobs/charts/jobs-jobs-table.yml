@@ -46,3 +46,5 @@ legacy:
   script: 16_jobs_chart.R
   outputs: [jobs_chart.png]
   note: "gt table, not a time-series chart. Targeted 30-series API pull (not the CES flat file)."
+section: '16'
+seq: 16

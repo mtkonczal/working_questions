@@ -26,3 +26,5 @@ legacy:
   helper: "unemployment_rate_by_type() in scripts/graphic_scripts.R (lines 336-484)"
   outputs: [09a_u_by_type.png]
   note: "Four panels in a 2×2 grid, each with its own y-scale. Dashed lines = 2024 mean per category. Title in legacy asserts an interpretation; not carried over."
+section: '09'
+seq: 29

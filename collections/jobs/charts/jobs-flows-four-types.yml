@@ -21,3 +21,5 @@ legacy:
   script: 10_flows_4_types.R
   outputs: [10_flows_unrate.png]
   note: "Divides by CURRENT labor force (LNS11000000), as legacy. Distinct from origin-stock hazards. Display from 2024-01. UE and UN sign-flipped (outflows). Marginal inflows ignored (disclosed in caption)."
+section: '10'
+seq: 8

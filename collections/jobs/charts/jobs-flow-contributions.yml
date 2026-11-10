@@ -31,3 +31,5 @@ legacy:
   script: scripts/flows_data.R + 10b_flows_deep_dive.R
   outputs: [10b_3_contrib_bars.png]
   note: "Exact decomposition; LF reconstructed as E + U (retained). Remainder = E-to-N + N-to-E + population/sample margin. Display = last 12 contiguous readings. Source-quality checks enforced in calc (completeness, flow-vs-stock reconciliation, identity, residual size)."
+section: '10b'
+seq: 3

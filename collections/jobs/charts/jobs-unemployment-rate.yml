@@ -17,3 +17,5 @@ legacy:
   script: 01_initial_tweet.R
   outputs: [01_initial_tweet.png (right panel)]
   note: "Right panel of the legacy combined chart. Rate = LNS13000000 / LNS11000000 (computed from levels, unrounded), as in load_headline_jobs_data()."
+section: '01'
+seq: 28

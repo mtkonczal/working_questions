@@ -22,3 +22,5 @@ legacy:
   script: 04_health_care_gender.R
   outputs: [graphics/04_health_care_12m.png]
   note: "12-month change in levels (row-lag 12). Display from 2023-01-01. Shares are shares of a NET change and can exceed 100% when all other jobs fall."
+section: '04'
+seq: 12

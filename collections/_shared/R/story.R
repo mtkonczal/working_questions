@@ -1,22 +1,18 @@
 # Shared, offline chart-placement resolution. ONE implementation of headline and window resolution,
-# used by preview.R (legacy edition-only page) and resolve.R (editor thumbnails, preview and publish).
+# used by every collection's resolver (editor thumbnails, preview and publish) and by jobs/scripts/preview.R.
 # Nothing here fetches data, recalculates a series, or modifies a build: it only edits a COPY of a saved spec.
 
-# Use the registry's survey inputs and adjustment status for reader-facing credits.
-# Keep the methodological caption in the frozen spec for reproducibility.
-jobs_credit <- function(chart, fallback) {
-  families <- unique(vapply(chart$series, function(series) {
-    if (!is.null(series$family)) return(toupper(series$family))
-    if (grepl("^CE[SU]", series$id)) return("CES")
-    if (grepl("^LN[SU]", series$id)) return("CPS")
-    ""
-  }, character(1)))
-  adjustment <- c(SA = "seasonally adjusted", NSA = "not seasonally adjusted")[chart$seasonal]
-  if (!length(families) || any(!nzchar(families)) || length(adjustment) != 1L || is.na(adjustment)) {
-    return(sub(", Economic Security Project", "", fallback, fixed = TRUE))
-  }
-  paste0("BLS ", paste(families, collapse = " and "), ", ", adjustment, ". Mike Konczal.")
+# Optional per-collection hooks: collections/<name>/R/hooks.R may define
+#   resolve_hook(sp, chart)  applied to a spec copy BEFORE edition and window resolution (resolver only)
+#   library_hook(sp, chart)  applied to a spec copy on the "All graphics" page (chartbook only)
+# Either may be absent. Returns list(resolve = fn|NULL, library = fn|NULL). Hooks never touch a build on disk.
+load_hooks <- function(root, collection) {
+  f <- file.path(root, "collections", collection, "R", "hooks.R")
+  if (!file.exists(f)) return(list(resolve = NULL, library = NULL))
+  env <- new.env(parent = globalenv()); sys.source(f, envir = env)
+  list(resolve = get0("resolve_hook", envir = env, inherits = FALSE), library = get0("library_hook", envir = env, inherits = FALSE))
 }
+
 
 # Release headline replaces the title (the neutral title moves into the subtitle); explicit title/subtitle win.
 apply_edition_item <- function(sp, item) {

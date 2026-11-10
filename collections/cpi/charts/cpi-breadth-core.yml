@@ -26,3 +26,4 @@ source:
   - graphics/three_percent_growth_both.png
   note: Unweighted count, as in the source. Stale title replaced. Items matched by name against cpi/support/most_prices.csv.
 seq: 12
+section: '05'

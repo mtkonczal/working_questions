@@ -17,5 +17,5 @@
 - **Two annualization conventions.** The three-part core onion keeps the source rule (compound the monthly contribution); the five-part headline onion multiplies the published effect by 12. The same component (e.g. shelter) therefore differs slightly between the two charts. Pick one convention for both, or keep the source rules?
 - **Ridgeline** is HELD: the shared renderer has no density chart. Options: add a ridgeline type to `site/renderer.js`, or leave it off the page.
 - **`cpi/support/` copies** of two source CSVs (most_prices, mediancpi) are pinned from `BLS-CPI-Inflation-Analysis` commit `b9691f1` (sha256 `21b8cbce...23b4` and `6220055d...50db`; every build records the hash of the files it used under `code_sha256`). They will drift from the source repo unless you decide which copy is canonical.
-- `jobs/R/story.R` is reused for headline/window resolution (`apply_edition_item`, `apply_window`). A later move to `shared/R/` would remove the cross-dependency.
+- `collections/_shared/R/story.R` holds the headline/window resolution (`apply_edition_item`, `apply_window`) used by every collection (moved there from `jobs/R/story.R` in the November 2026 restructure, which removed the cross-dependency).
 - The contact address for BLS downloads must be supplied in `BLS_CONTACT_EMAIL` each run (not stored in the repo, not added to `~/.Renviron` here).

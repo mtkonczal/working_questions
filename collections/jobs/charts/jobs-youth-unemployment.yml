@@ -19,3 +19,5 @@ legacy:
   script: 07_young_unrate.R
   outputs: [07_young_unemployment_gender.png]
   note: "Legacy hid 2020-2021 for display; now plotted in full (hide_years: [] ; set [2020, 2021] to restore). Raw values are never altered. Labels at Dec 2019 and the latest month preserved."
+section: '07'
+seq: 33

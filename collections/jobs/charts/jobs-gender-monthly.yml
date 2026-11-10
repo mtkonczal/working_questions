@@ -22,3 +22,5 @@ legacy:
   script: 04_health_care_gender.R
   outputs: [graphics/04_gender_bar.png]
   note: "Added only in the UNCOMMITTED working tree of 04_health_care_gender.R (see legacy_snapshot/04_health_care_gender.R.uncommitted.diff). Men = total nonfarm change minus women change. Display start and term-start marker 2025-01 preserved."
+section: '04'
+seq: 11

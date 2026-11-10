@@ -4,7 +4,7 @@
 # The original files are parsed and only their function definitions are evaluated (no downloads, no plotting, no ggsave).
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr); library(lubridate); library(stringr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)]); d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) d <- dirname(d); d })()
-source(file.path(root, "collections/_shared/R/utils.R")); for (f in c("snapshot", "registry", "calc", "charts")) source(file.path(root, "collections/cpi/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/registry.R")); for (f in c("snapshot", "calc", "charts")) source(file.path(root, "collections/cpi/R", paste0(f, ".R")))
 a <- commandArgs(trailingOnly = TRUE); getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
 src <- getarg("--source-repo") %||% normalizePath(file.path(root, "..", "BLS-CPI-Inflation-Analysis"), mustWork = FALSE)
 if (!dir.exists(src)) { cat("SKIP: source repo not found at", src, "\n"); quit(status = 0) }

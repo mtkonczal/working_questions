@@ -82,7 +82,7 @@ class KnownGapDraft(unittest.TestCase):
                 {"input": k, "required": True, "present": k != "effect_12m_nsa"}
                 for k in ["index_sa", "index_nsa", "weight_1m", "effect_1m_sa", "effect_12m_nsa"]]}
             (r / "manifest.json").write_text(json.dumps(run))
-            with patch.object(cpi, "verify_hashes"):
+            with patch.object(cpi.ADAPTER, "verify_hashes"):
                 draft = cpi.validate_build(b.name, root)
                 self.assertTrue(draft.preview_only)
                 self.assertIn("DRAFT ONLY", draft.notes[0])

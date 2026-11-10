@@ -1,5 +1,6 @@
 """Orchestration: story text + registry + collection adapters -> reader files. Shared by the CLI and the (step 4) web service."""
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -7,11 +8,23 @@ import shutil
 from pathlib import Path
 
 from . import assemble, registry
-from .adapters import jobs as jobs_adapter, cpi as cpi_adapter
+from .adapters.base import BuildError, CollectionAdapter
 from .story import Chart, directive_text, parse
 
 ROOT = registry.ROOT
-ADAPTERS = {"jobs": jobs_adapter, "cpi": cpi_adapter}
+
+
+def build_adapters(collections: dict) -> dict:
+    """One adapter per collection in editor/pages.yml. An entry with an `adapter:` key loads editor/adapters/<key>.py (a subclass with
+    that collection's special rules); an entry without one gets the plain CollectionAdapter. That is the path a new release takes."""
+    out = {}
+    for name, spec in collections.items():
+        key = (spec or {}).get("adapter")
+        out[name] = importlib.import_module(f".adapters.{key}", __package__).ADAPTER if key else CollectionAdapter(name)
+    return out
+
+
+ADAPTERS = build_adapters(registry.load()[1])
 
 
 def read_story(page) -> str:
@@ -33,7 +46,7 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
         try:
             ref = (refs or {}).get(coll) or adapter.resolve_build(ROOT, min_reference_month)
             out = adapter.run_resolver(ref, [{"occurrence": c.occurrence, "chart_id": c.chart_id, "window": c.window} for c in mine])
-        except jobs_adapter.BuildError as e:
+        except BuildError as e:
             result["errors"].append(f"{coll}: {e}")
             for c in mine:
                 result["resolved"][c.occurrence] = {"status": "unavailable", "reason": f"No eligible {coll} build: {e}"}
@@ -57,7 +70,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         png_titles = read_png_titles(page)
     r = resolve_page(page, text, refs)
     if r["meta"] is None:
-        raise jobs_adapter.BuildError("; ".join(r["errors"]) or "no data build available")
+        raise BuildError("; ".join(r["errors"]) or "no data build available")
     prior = prior_publication if prior_publication is not None else (_read_json(page.out_dir / "status.json") or {})
     same_month = prior.get("reference_month") == r["meta"]["reference_month"]
     first = (prior.get("first_published_at") or prior.get("published_at")) if same_month else None
@@ -182,9 +195,9 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for coll, ref in (refs or {}).items():       # a rehearsal pull is practice data: previewable, never publishable
         if getattr(ref, "preview_only", False):
-            raise jobs_adapter.BuildError(f"{coll} build {ref.build_id} is DRAFT ONLY; validation review is required before publication")
+            raise BuildError(f"{coll} build {ref.build_id} is DRAFT ONLY; validation review is required before publication")
         if getattr(ref, "rehearsal", False):
-            raise jobs_adapter.BuildError(f"{coll} build {ref.build_id} is a REHEARSAL build and cannot be published")
+            raise BuildError(f"{coll} build {ref.build_id} is a REHEARSAL build and cannot be published")
     stage = stage_root / secrets.token_hex(6)
     try:
         prior = _read_json(out_dir / "status.json") or {}

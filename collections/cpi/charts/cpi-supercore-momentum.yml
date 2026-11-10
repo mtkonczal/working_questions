@@ -27,3 +27,4 @@ source:
   - graphics/supercore.png
   note: Stale title 'Supercore Low in Recent Months' replaced by a neutral title. No baseline line (commented out in the source). Filled table, as in the source.
 seq: 3
+section: '02'
