@@ -1,6 +1,6 @@
 # Dashboard_project
 
-Self-contained economics release dashboard. See `Jobs Day implementation.md` for the
+Self-contained economics release dashboard. See `docs/Jobs Day implementation.md` for the
 specification and `jobs/README.md` for the release-day runbook.
 
 Entry points (run from this directory):
@@ -43,7 +43,7 @@ Port 8765 serves `dashboard_mockups/` only. This is a local preview, not a publi
 ## Changing the look of the whole site
 
 Edit `site/theme.css` (colors, fonts, radius, chart colors). The homepage reads it directly. Jobs pages read a copy in
-their `assets/`, so after editing re-run the `preview.R` command above (no data pull). See `DESIGN.md`.
+their `assets/`, so after editing re-run the `preview.R` command above (no data pull). See `docs/DESIGN.md`.
 
 ## Release calendar
 

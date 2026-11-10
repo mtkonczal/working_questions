@@ -21,7 +21,7 @@ The working homepage is root `index.html`, with `site/home.css`, `site/home.js`,
 
 Use these working files, not the invented dates or router in `dashboard_mockups/`. Preserve the jobs pipeline and other homepage sections. This plan supersedes the calendar hold only when implementation is complete; it does not activate other held areas.
 
-Read `README.md`, `DESIGN.md`, and `UX-CONTRACT.md` before implementation. Apply the repository's frontend design skills when implementing the interface, and visually verify the rendered result.
+Read `README.md`, `docs/DESIGN.md`, and `docs/UX-CONTRACT.md` before implementation. Apply the repository's frontend design skills when implementing the interface, and visually verify the rendered result.
 
 ## 1. Confirm and capture the official sources
 
@@ -122,7 +122,7 @@ Deliver in three reviewable steps:
 
 1. **Data import:** implement both adapters, capture the current year's schedules, normalize and validate them, and inspect a sample against each official source. Verify full-year scope rather than assuming feed completeness.
 2. **Offline build and coverage mapping:** generate the static event file; verify stable identity, change reports, coverage labels, valid local links, and retention of the last good output on failure.
-3. **Site integration:** connect the homepage and full calendar; inspect desktop/mobile layouts, keyboard navigation, filters, simultaneous releases, TBA entries, and year boundaries. Update `README.md`, `DESIGN.md`, and `UX-CONTRACT.md` to describe the actual delivered behavior.
+3. **Site integration:** connect the homepage and full calendar; inspect desktop/mobile layouts, keyboard navigation, filters, simultaneous releases, TBA entries, and year boundaries. Update `README.md`, `docs/DESIGN.md`, and `docs/UX-CONTRACT.md` to describe the actual delivered behavior.
 
 Meaningful parser fixtures should include rescheduling, missing time, TBA, multiple events at the same time, GDP estimate stages, unmatched release types, truncated responses, and a changed source layout. Test Eastern-time handling across daylight saving. Fixture tests and offline builds must not access the network.
 
