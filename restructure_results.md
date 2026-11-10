@@ -1,7 +1,7 @@
 # Restructure results
 
-Executed 2026-11-10 from `restructure_next.md`, Phase 0 through Phase 5, on branch `restructure`. This file is not committed (the
-phase commits are the only commits after the snapshot); it sits untracked at the repo root.
+Executed 2026-11-10 from `restructure_next.md`, Phase 0 through Phase 5, on branch `restructure`. This file is committed at the repo root: it
+was first added by commit 8166a49 (the review fix), and updated by the commit that follows it.
 
 ## Commits
 
@@ -13,8 +13,9 @@ phase commits are the only commits after the snapshot); it sits untracked at the
 | 3 | `ff17fc6` | Restructure 3: shared contract |
 | 4 | `a82ad5e` | Restructure 4: public site and frozen editions |
 | 5 | `c1dfb1c` | Restructure 5: docs |
+| 6 | `8166a49` | Restructure 6: review fix, frozen edition wording (also first added this file) |
 
-Nothing was pushed. `main` is at the snapshot commit `405b3e3`, so `git diff main...restructure` shows the five phases alone.
+Nothing was pushed. `main` is at the snapshot commit `405b3e3`, so `git diff main...restructure` shows the five phases, the review fix, and this file.
 
 ## Test counts per phase against baseline
 
