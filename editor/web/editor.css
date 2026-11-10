@@ -25,7 +25,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 .pk-thumb,.cc-thumb{background:var(--bg);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;text-align:center;overflow:hidden}
 .pk-thumb{width:96px;height:60px}.pk-thumb img,.cc-thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .pk-title{font-weight:700;font-size:13.5px;line-height:1.25}.pk-meta{font-size:11.5px;color:var(--muted)}.pk-status{font-size:11.5px}.pk-status.bad{color:var(--warn-ink)}
-.chart-card-inline{border:1px solid var(--accent);border-radius:var(--radius);background:var(--bg);margin:10px 0;padding:10px}
+.chart-card-inline{border:1px solid var(--accent);border-radius:var(--radius);background:var(--bg);margin:0;padding:10px}
 .cc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.cc-head strong{flex:1 1 200px;font-size:15px}
 .badge{font-size:11px;font-weight:700;border:1px solid var(--rule);border-radius:99px;padding:1px 8px;color:var(--muted)}
 .cc-tools{display:flex;gap:6px}
@@ -41,3 +41,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 .section-hint{font-size:14px;color:var(--muted)}
 .cc-side>button{margin:8px 0}
 .picker-title-edit{margin:0 0 8px;font-size:12px}
+
+/* Block widgets must have no vertical margins: CodeMirror measures their height. */
+#editor .cm-content{padding:14px 16px 96px;max-width:46em}
+#add-paragraph{margin:10px 0 90px;padding:7px 12px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--accent);border-radius:var(--radius);cursor:pointer}
+#add-paragraph:hover{background:var(--bg)}
+#publish-btn{min-width:8.5em}
+#publish-btn:disabled{cursor:wait;opacity:.75}
+#publish-feedback{position:fixed;z-index:20;bottom:16px;left:16px;right:16px;max-width:46em;padding:12px 16px;color:var(--ink);background:var(--surface);border:2px solid var(--accent);font-size:15px}
+#publish-feedback[hidden]{display:none}
+#publish-feedback[data-state="error"]{background:var(--warn-bg)}
+#publish-message{font-weight:600}
+#published-link{display:inline-block;margin-left:8px;text-decoration:underline}
+#published-link[hidden]{display:none}
+#publish-confirm-details{white-space:pre-line}

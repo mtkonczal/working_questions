@@ -181,6 +181,8 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     out_dir = out_dir or page.out_dir
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for coll, ref in (refs or {}).items():       # a rehearsal pull is practice data: previewable, never publishable
+        if getattr(ref, "preview_only", False):
+            raise jobs_adapter.BuildError(f"{coll} build {ref.build_id} is DRAFT ONLY; validation review is required before publication")
         if getattr(ref, "rehearsal", False):
             raise jobs_adapter.BuildError(f"{coll} build {ref.build_id} is a REHEARSAL build and cannot be published")
     stage = stage_root / secrets.token_hex(6)

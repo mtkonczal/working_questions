@@ -69,6 +69,47 @@ class Registered(unittest.TestCase):
         self.assertIn("REHEARSAL", str(cm.exception))
 
 
+class KnownGapDraft(unittest.TestCase):
+    def test_known_annual_gap_can_be_edited_but_not_published(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            b = root / "cpi/work/builds/build-20261110T140151Z-4344"; b.mkdir(parents=True)
+            r = root / "cpi/data/runs/run-20261110T133246Z-19a4"; r.mkdir(parents=True)
+            (root / "cpi/config.yml").write_text('known_gaps:\n  index_months: ["2025-10-01"]\n')
+            (b / "manifest.json").write_text(json.dumps({"build_id": b.name, "run_id": r.name, "run_status": "stale"}))
+            run = {"reference_month": "2026-10", "status": "stale", "inputs": [
+                {"input": k, "required": True, "present": k != "effect_12m_nsa"}
+                for k in ["index_sa", "index_nsa", "weight_1m", "effect_1m_sa", "effect_12m_nsa"]]}
+            (r / "manifest.json").write_text(json.dumps(run))
+            with patch.object(cpi, "verify_hashes"):
+                draft = cpi.validate_build(b.name, root)
+                self.assertTrue(draft.preview_only)
+                self.assertIn("DRAFT ONLY", draft.notes[0])
+                page = registry.load()[0]["cpi"]
+                with self.assertRaisesRegex(jobs.BuildError, "DRAFT ONLY"):
+                    service.publish(page, "", {"cpi": draft}, "rev", root / "stage", root / "public")
+                checks = ["T6 relative importance", "T7 relative importance", "T6 1-month percent change",
+                          "T7 12-month percent change", "T6 effect on all items", "T7 effect on all items",
+                          "T6 median standard error", "T7 median standard error"]
+                review = {"run_id": r.name, "reference_month": "2026-10", "all_items_ri_ok": True,
+                          "reconciliation": {"mismatches": [], "summary": [
+                              {"check": k, "n": 0 if k == "T7 effect on all items" else 10,
+                               "pass": k != "T7 effect on all items"} for k in checks]}}
+                (b / "review.json").write_text(json.dumps(review))
+                self.assertFalse(cpi.validate_build(b.name, root).preview_only)
+                review["reconciliation"]["summary"][0]["pass"] = False
+                (b / "review.json").write_text(json.dumps(review))
+                self.assertTrue(cpi.validate_build(b.name, root).preview_only)
+                # A missing current-month input still fails, as does an unknown gap.
+                run["inputs"][0]["present"] = False
+                (r / "manifest.json").write_text(json.dumps(run))
+                with self.assertRaises(jobs.BuildError): cpi.validate_build(b.name, root)
+                run["inputs"][0]["present"] = True; run["reference_month"] = "2026-11"
+                (r / "manifest.json").write_text(json.dumps(run))
+                with self.assertRaises(jobs.BuildError): cpi.validate_build(b.name, root)
+
+
 class RealBuild(unittest.TestCase):
     def setUp(self):
         try: self.ref = cpi.resolve_build()

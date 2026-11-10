@@ -1,7 +1,7 @@
 {
-  "reference_month": "2026-09",
-  "build_id": "build-20261109T224919Z-ec51",
-  "rehearsal": true,
-  "rolled_from": null,
-  "rolled_at": "2026-11-09T22:52:46Z"
+  "reference_month": "2026-10",
+  "build_id": "build-20261110T140151Z-4344",
+  "rehearsal": false,
+  "rolled_from": "2026-09",
+  "rolled_at": "2026-11-10T13:56:19Z"
 }

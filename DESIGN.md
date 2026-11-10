@@ -102,6 +102,12 @@ equally clickable. The grid is a set of day buttons that filter the agenda, not 
 
 The Python editor's reader template uses a single 720px column on the site background. Jobs and CPI sections use a level-two subhead followed by commentary and full-width stacked figures. Each figure identifies its measure and units in a 17px subtitle, with its source in a 13.5px caption. PNG exports use a 14px subtitle at the logical canvas size. Its headline is hidden by default. An optional per-placement headline uses the PNG title. The download panel inherits the current subhead, allows a persistent chart override in the editor and accepts one-time edits, including a blank title. Put release statistics in the commentary. Ordinary time series render at 323px tall with readable axis labels. Window controls, tooltips, and PNG downloads use the same resolved chart spec. Each Jobs figure opens with its own editorial window. Its controls offer that default, Since December 2024, and Select start year. Download CSV exports the selected period from the frozen chart file. Download PNG renders the selected period in a 3:2 landscape layout for sharing from any device. The chart library retains its wider exploratory layout.
 
+## Working Questions editor feedback and text entry
+
+`editor/src/main.js` owns shared Jobs/CPI publication feedback. `editor/web/editor.css` consumes the site theme tokens. A persistent viewport status reports publishing, success with Eastern time and a reader-page link, or failure; it does not move the editing surface or take focus. The Publish button has a stable width and blocks repeat activation while busy. `editor/web/editor.html` owns its polite live region and the app-owned review dialog.
+
+CodeMirror chart block widgets have no vertical margins, and asynchronous thumbnails request a layout measurement. The content area has bottom padding; Add paragraph focuses an existing final blank line or inserts a new paragraph as one undoable edit. Merely opening the editor does not add returns to the story.
+
 ## Publication masthead
 
 Crossover is the Working Questions masthead. The two unmarked chart lines precede the outlined Avenir Next title in `site/working-questions.svg`. The homepage uses the full masthead as its heading. The calendar, briefing, and chart library use the compact masthead as a link back to the homepage.

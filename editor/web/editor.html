@@ -10,8 +10,10 @@
 <div id="change" class="conflict" role="status" hidden></div>
 <div id="newer" class="conflict" role="status" hidden></div>
 <div id="notices" class="notices"></div>
-<main class="ed-grid"><section aria-label="Story"><p class="section-hint">Start each section with <code>##</code> and a subhead. Add the commentary, then its charts.</p><div id="editor"></div></section>
+<main class="ed-grid"><section aria-label="Story"><p class="section-hint">Start each section with <code>##</code> and a subhead. Add the commentary, then its charts.</p><div id="editor"></div><button id="add-paragraph" type="button">Add paragraph</button></section>
 <aside class="picker" aria-label="Chart picker"><h2>Charts</h2>
 <input id="picker-search" type="search" placeholder="Search by title or ID" aria-label="Search charts by title or ID" autocomplete="off">
 <div id="picker-list" class="picker-list" role="list"></div></aside></main>
+<div id="publish-feedback" role="status" aria-live="polite" aria-atomic="true" hidden><span id="publish-message"></span> <a id="published-link" target="_blank" rel="noopener" hidden>View published page</a></div>
+<dialog id="publish-confirm" class="title-dialog"><form method="dialog"><h2>Review before publishing</h2><p id="publish-confirm-details"></p><button value="cancel" autofocus>Keep editing</button><button value="publish">Publish anyway</button></form></dialog>
 <script src="/static/editor/png-title.js"></script><script src="/static/editor/app.js"></script></body></html>

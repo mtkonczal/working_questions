@@ -1,5 +1,17 @@
 # Dashboard prototype behavior
 
+## Working Questions authoring editor
+
+Scope: `editor/`, distinct from the dashboard mockups below. Sources: `editor/README.md` (save/preview/publish lifecycle) and Mike's request for visible publication feedback and reliable final-paragraph editing.
+
+| Capability | Canonical owner | Behavior | Verification |
+| --- | --- | --- | --- |
+| Publication status | `editor/src/main.js` publishFeedback; `editor/web/editor.html` live region | Shared Jobs/CPI pending, confirmed success with Eastern time and reader link, persistent failure; no automatic dismissal or focus theft | Browser success/failure and duplicate-click checks |
+| Publication commit | `editor/server.py` State.publish; `editor/service.py` publish | Preserve exact-preview/revision checks; announce success only after server confirmation | Existing Python publication tests |
+| Final-paragraph editing | CodeMirror plus `editor/src/main.js` Add paragraph | No widget vertical margins; remeasure async thumbnails; bottom padding; explicit undoable paragraph insertion | Pointer, keyboard, no-final-newline and narrow-layout checks |
+
+Publication retains the saved draft on error. A connection failure after submission says completion could not be confirmed and directs the user to check the reader page before retrying. While busy, repeated Publish activation is blocked without changing button width.
+
 Scope: local, buildless JavaScript exploration, not production publication. Visual intent: DESIGN.md.
 
 ## Evidence

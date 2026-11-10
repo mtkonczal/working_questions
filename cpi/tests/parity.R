@@ -62,6 +62,18 @@ o3 <- base %>% filter(item_name %in% c("Services less energy services", "Shelter
 m3 <- read.csv(file.path(bd, "charts/cpi-onion-core/data.csv")) %>% mutate(date = as.Date(date)) %>% filter(date == ref)
 ok("core onion: 3 parts equal source Wchange1a", max(abs(m3$Shelter - 100 * o3$Shelter), abs(m3$Rest.of.core.services - 100 * o3$rest), abs(m3$Core.goods - 100 * o3$`Commodities less food and energy commodities`)) < 1e-3)
 
+# ---- five-part headline onion: source published effects times 12, including missing-month coverage
+o5 <- base %>% filter(item_name %in% c("Food", "Energy", "Commodities less food and energy commodities", "Shelter", "Services less energy services")) %>%
+  select(date, item_name, effect_1m) %>% pivot_wider(names_from = item_name, values_from = effect_1m) %>%
+  transmute(date, Food = 12 * Food, Energy = 12 * Energy, `Core goods` = 12 * `Commodities less food and energy commodities`,
+    `Rest of core services` = 12 * (`Services less energy services` - Shelter), Shelter = 12 * Shelter)
+m5 <- read.csv(file.path(bd, "charts/cpi-onion-headline/data.csv"), check.names = FALSE) %>% mutate(date = as.Date(date))
+j5 <- inner_join(o5, m5, by = "date", suffix = c("_b", "_m"))
+parts5 <- setdiff(names(o5), "date")
+ok("headline onion: all five published effects and missing months match source rule", nrow(j5) == nrow(m5) &&
+  all(vapply(parts5, \(k) { x <- j5[[paste0(k, "_b")]]; y <- j5[[paste0(k, "_m")]]
+    identical(is.na(x), is.na(y)) && all(abs(x - y) < 1e-9, na.rm = TRUE) }, logical(1))))
+
 # ---- custom basket: original subtract_cpi_items()
 for (spec in list(list(id = "cpi-core-services-breakdown", base = "Services less energy services", sub = c("Shelter", "Medical care services", "Transportation services"), add = "Food away from home", start = "2022-01-01", rest = "Rest of Variable"),
                   list(id = "cpi-core-goods-breakdown", base = "Commodities less food and energy commodities", sub = "Transportation commodities less motor fuel", add = NA, start = "2018-01-01", rest = "Core goods ex autos"))) {

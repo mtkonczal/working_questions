@@ -57,6 +57,12 @@ contains the reference month; every figure with its status and basket denominato
 
 ## Tests
 
+### Real wage supplements
+
+The two real-hourly-earnings charts use a frozen, dated export from the source CPI repository in `cpi/support/real_wages_2026-11-10.csv`, with source commit, series IDs and SHA-256 in the adjacent JSON. Both worker groups use CPI-U, matching the source; production-worker results therefore differ from BLS's CPI-W-deflated convention. October 2025 CPI is interpolated as in the source, so October 2026 year-over-year growth is an estimate.
+
+The cumulative chart uses December 2024 as its baseline and starts there, per Mike's request (the source uses January 2025); the year-over-year chart starts in 2024. The latter retains source-export year-over-year results for 2024 (whose 2023 denominator levels are not in the export) and checks calendar-matched ratios independently wherever both months are present. Every supplemental CPI value must match the selected CPI snapshot exactly. Builds never download wages. For a later release, import that release's dated export and provenance, then update both registry `params.input` values; a stale wage export is marked pending rather than carried forward as current.
+
 ```sh
 Rscript cpi/tests/run_tests.R                  # rules: calendar lags, gap handling, stale inputs, offline replay, October 2026 year-over-year
 Rscript cpi/tests/parity.R                     # the original source functions vs these figures, on the same saved run

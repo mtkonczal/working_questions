@@ -1,0 +1,24 @@
+id: cpi-real-wages-yoy
+title_neutral: Real hourly earnings growth, year over year
+topics: [wages, purchasing-power]
+tier: reserve
+refresh: every_release
+status: migrated
+order: '06'
+seq: 21
+calc: real_wages
+needs: [index]
+seasonal: SA
+units: percent change over 12 months
+basket: Private nonfarm all employees; production and nonsupervisory employees
+denominator: Each group's average hourly earnings divided by CPI-U, 12 months earlier
+horizon: 12 months
+weight_column: none
+params:
+  input: real_wages_2026-11-10.csv
+  mode: yoy
+  display_start: '2024-01-01'
+source:
+  script: 9_real_wages_yoy.R
+  outputs: [graphics/real_wages_yoy.png]
+  note: Both groups use CPI-U, including production workers; not the BLS CPI-W convention. October 2025 CPI is geometrically interpolated, making October 2026 year-over-year growth an estimate. Source-export 2024 YoY results retained; calendar ratios independently checked for 2025 onward.

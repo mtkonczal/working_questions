@@ -1,0 +1,22 @@
+id: cpi-onion-headline
+title_neutral: What is driving headline inflation (five-part onion)
+topics: [headline, contributions]
+tier: core
+refresh: every_release
+status: migrated
+order: '01'
+seq: 0
+calc: onion5
+needs: [index, effect]
+seasonal: SA
+units: annualized percentage points
+basket: Food + Energy + Core goods + Shelter + Rest of core services
+denominator: All items
+horizon: 1 month, published effect multiplied by 12
+weight_column: effect_1m
+params:
+  display_start: '2017-01-01'
+source:
+  script: 01_three_six_and_onion.R::onion_chart_headline
+  outputs: [graphics/01_onion_headline.png]
+  note: Published monthly effects times 12; rest of core services is services less energy services minus shelter. Arithmetic 2017-19 baselines match the source. Independent seasonal adjustment can leave a small headline residual.

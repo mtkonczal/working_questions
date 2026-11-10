@@ -1,7 +1,7 @@
 # "All CPI graphics": every recurring figure in one page, grouped by topic. Reads only the selected build's frozen specs.
 chartbook_body <- function(root, bm, reg, reference_month) {
   labels <- c("01" = "What is driving inflation", "02" = "Core momentum", "03" = "Goods and services components", "04" = "Food and energy",
-              "05" = "Distribution and breadth")
+              "05" = "Distribution and breadth", "06" = "Real wages")
   escape <- function(x) { x <- gsub("&", "&amp;", x, fixed = TRUE); x <- gsub("<", "&lt;", x, fixed = TRUE); gsub(">", "&gt;", x, fixed = TRUE) }
   sections <- list(); specs <- list(); unavailable <- character()
   for (id in names(bm$results)[order(vapply(names(bm$results), \(i) reg[[i]]$seq %||% 999, 0))]) {   # source-script order (cpi/charts/*.yml seq)

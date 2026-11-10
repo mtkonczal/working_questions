@@ -11,7 +11,7 @@ make_context <- function(cpi, cfg, root, ref) {
   if (!"value_interp" %in% names(sa)) sa <- interpolate_index(sa)
   sa$value_published <- sa$value; sa$value <- sa$value_interp
   sa <- add_changes(sa)
-  list(cfg = cfg, ref = ref, sa = sa, sa_raw = sa,       # sa_raw kept as an alias: every figure now uses the interpolated series
+  list(cfg = cfg, root = root, ref = ref, sa = sa, sa_raw = sa,       # sa_raw kept as an alias: every figure now uses the interpolated series
        nsa = add_changes(us_series(cpi, "U")[!is.na(us_series(cpi, "U")$date), ]),
        support = list(most_prices = readr::read_csv(file.path(root, "cpi/support/most_prices.csv"), show_col_types = FALSE),
                       median = readr::read_csv(file.path(root, "cpi/support/mediancpi_component_table.csv"), show_col_types = FALSE)))
@@ -99,6 +99,41 @@ build_onion3 <- function(ctx, ch) {
     y = list(suffix = " pp", decimals = 1, signed = TRUE),
     windows = std_windows("Max (2018)"), default_window = "3y", data = rows_of(out, parts))
   list(spec = spec, csv = out, summary = list(latest_observation = format(ctx$ref, "%Y-%m"), denominator = sprintf("all items; core = %.1f%% of basket", core_w), core_contribution_pp = round(sum(unlist(last[parts])), 3)))
+}
+
+# Five-part source rule: published monthly effects (percentage points) times 12.
+# Keep this separate from onion3's compounded weighted-index calculation.
+build_onion5 <- function(ctx, ch) {
+  cfg <- ctx$cfg; cl <- pal(cfg)
+  items <- c("Food", "Energy", "Commodities less food and energy commodities", "Shelter", "Services less energy services")
+  wide <- ctx$sa |> dplyr::filter(item_name %in% items) |>
+    dplyr::select(date, item_name, effect_1m) |>
+    tidyr::pivot_wider(names_from = item_name, values_from = effect_1m)
+  out <- data.frame(date = wide$date, Food = 12 * wide$Food, Energy = 12 * wide$Energy,
+    `Core goods` = 12 * wide[[items[3]]], Shelter = 12 * wide$Shelter,
+    `Rest of core services` = 12 * (wide[[items[5]]] - wide$Shelter), check.names = FALSE)
+  out <- out[order(out$date), ]
+  out <- out[out$date >= as.Date(ch$params$display_start), ]
+  parts <- c("Food", "Energy", "Core goods", "Shelter", "Rest of core services")
+  last <- out[out$date == ctx$ref, ]
+  if (nrow(last) != 1 || anyNA(last[parts])) stop("Published monthly effects are missing for the reference month.")
+  base <- out[out$date >= as.Date(cfg$baseline$start) & out$date <= as.Date(cfg$baseline$end), ]
+  means <- vapply(parts, \(k) mean(base[[k]], na.rm = TRUE), 0)
+  colors <- c(Food = cl$gold, Energy = cl$pink, `Core goods` = cl$navy, Shelter = cl$coral, `Rest of core services` = cl$green)
+  headline <- ctx$sa[ctx$sa$item_name == "All items", c("date", "Pchange1")]
+  check <- merge(out, headline, by = "date")
+  residual <- rowSums(check[parts]) / 12 - 100 * check$Pchange1
+  if (any(abs(residual) > 0.2, na.rm = TRUE)) warning("Five-part onion residual exceeds source tolerance of 0.2 monthly percentage points.")
+  spec <- list(schema = 1L, id = ch$id, type = "column", facet_type = "column", title = ch$title_neutral,
+    subtitle = "Contribution to all-items inflation, annualized percentage points.",
+    caption = credit(cfg, " Published effects unavailable for shutdown months."),
+    series = lapply(parts, \(k) list(key = k, label = k, color = unname(colors[k]))),
+    facets = lapply(parts, \(k) list(id = k, label = k, series = list(list(key = k, label = k, color = unname(colors[k]))),
+      ref_lines = list(list(value = round(means[[k]], 4), label = "2017-19 mean", color = cl$gold)))),
+    y = list(suffix = " pp", decimals = 1, signed = TRUE), windows = std_windows("Max (2017)"),
+    default_window = "3y", data = rows_of(out, parts))
+  list(spec = spec, csv = out, summary = list(latest_observation = format(ctx$ref, "%Y-%m"), denominator = "all items",
+    parts_sum_pp = round(sum(last[parts]), 3), latest_monthly_residual_pp = residual[check$date == ctx$ref]))
 }
 
 # ---- custom-basket stacked contributions (original subtract_cpi_items rule; Wchange1a) ------------------------------------------------
@@ -194,17 +229,26 @@ build_since <- function(ctx, ch) {
   list(spec = spec, csv = out, summary = list(latest_observation = format(ctx$ref, "%Y-%m"), since_pct = round(last$pct, 3)))
 }
 
-BUILDERS <- list(momentum = build_momentum, onion3 = build_onion3, contrib = build_contrib,
+BUILDERS <- list(momentum = build_momentum, onion3 = build_onion3, onion5 = build_onion5, contrib = build_contrib,
                  breadth = build_breadth, negative_share = build_negative_share, since = build_since)
+source(file.path(root, "cpi/R/real_wages.R"))
+BUILDERS$real_wages <- build_real_wages
 
 # ---- series resolution (for metadata and the inventory) ---------------------------------------------------------------------------------------
 chart_item_names <- function(ctx, ch) {
   p <- ch$params
   switch(ch$calc, onion3 = c("Commodities less food and energy commodities", "Shelter", "Services less energy services", "All items less food and energy"),
+    onion5 = c("Food", "Energy", "Commodities less food and energy commodities", "Shelter", "Services less energy services"),
+    real_wages = "All items",
     breadth = basket_items(ctx, p$scope), negative_share = basket_items(ctx, "all"), ridgeline = ctx$support$median$Component,
     unique(c(p$item_name, p$base_item, unlist(p$subtract), unlist(p$add_on), unlist(p$items))))
 }
 series_for_chart <- function(ctx, ch) {
+  if (identical(ch$calc, "real_wages")) {
+    provenance <- jsonlite::fromJSON(file.path(ctx$root, "cpi/support", sub("\\.csv$", ".json", ch$params$input)))
+    return(list(series_id = c(provenance$deflator, provenance$earnings_series),
+      item_names = c("All items", "All Employees", "Production and Nonsupervisory Workers"), unmatched = character()))
+  }
   nm <- chart_item_names(ctx, ch); nm <- nm[!is.na(nm)]
   lut <- unique(ctx$sa[, c("item_name", "series_id")])
   hit <- lut[lut$item_name %in% nm, ]; hit <- hit[!duplicated(hit$item_name), ]
