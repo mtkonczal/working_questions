@@ -1,3 +1,5 @@
+> Paths in this document predate the November 2026 restructure (`collections/`, `public/`, `content/releases/`); see the root `README.md` for the current layout.
+
 # Dashboard prototype behavior
 
 ## Working Questions authoring editor
@@ -48,22 +50,22 @@ US English; schedule copy uses Eastern time. Native links/buttons, visible focus
 
 The four glass homepages reuse calendar(), release routes, and question routes. The Lab link opens a placeholder workspace; visualizations are explicitly deferred. Calendar agenda details appear after selecting a day in the compact glass variant.
 
-## Root homepage (`index.html`)
+## Root homepage (`public/index.html`)
 
 | Capability | Canonical owner | Source of truth | Verification |
 | --- | --- | --- | --- |
-| Live destination | index.html Monthly data link | Selected edition `jobs/work/editions/jobs-2026-10.yml`, build `build-20261106T133612Z-967a`, generated to `updates/jobs/` (committed reader output; URL `/updates/jobs/`) | Link opens the briefing; briefing "Working Questions" link returns |
-| Published label | `updates/jobs/status.json`, written only by an explicit editor Publish | site/home.js, site/calendar.js fetch it; baked labels in index.html and calendar/config/coverage.csv are the fallback | Draft autosave leaves labels unchanged; Publish updates both |
-| Holds | index.html, site/home.css | DESIGN.md | Plain "On hold" text, no links, no pointer cursor |
-| Lab motion | site/home.js | DESIGN.md | Pause/resume toggles `aria-pressed`; hidden and static under reduced motion |
+| Live destination | public/index.html Monthly data link | The latest published edition of each release: `releases/<collection>/` redirects to `releases/<collection>/<YYYY-MM>/` (committed reader output in `public/releases/`, frozen source in `content/releases/<collection>/<YYYY-MM>/`) | Link opens the briefing; briefing "Working Questions" link returns |
+| Published label | `public/releases/index.json`, rewritten only by an explicit editor Publish (or `rebuild-site`) | public/site/home.js, public/site/calendar.js fetch it; baked labels in public/index.html and calendar/config/coverage.csv are the fallback | Draft autosave leaves labels unchanged; Publish updates both |
+| Holds | public/index.html, public/site/home.css | DESIGN.md | Plain "On hold" text, no links, no pointer cursor |
+| Lab motion | public/site/home.js | DESIGN.md | Pause/resume toggles `aria-pressed`; hidden and static under reduced motion |
 
 The homepage label "October 2026 data · Draft briefing" is edited by hand when an edition is selected; there is no automatic "latest" discovery. The homepage makes no data API requests.
 
-## Release calendar (`calendar/index.html`, homepage Calendar box)
+## Release calendar (`public/calendar/index.html`, homepage Calendar box)
 
 | Capability | Canonical owner | Source of truth | Verification |
 | --- | --- | --- | --- |
-| Events | site/calendar.js, site/home.js | `calendar/assets/calendar.json` (built by `calendar/scripts/build.R`) | Counts match the build output; no agency requests |
+| Events | public/site/calendar.js, public/site/home.js | `public/calendar/assets/calendar.json` (built by `calendar/scripts/build.R`) | Counts match the build output; no agency requests |
 | Covered label | calendar.json `covered`, `analysis_label` | `calendar/config/coverage.csv` | Link opens an existing page; label names period and status |
 | Filters | calendar.js | Agency radios, "Covered here only" checkbox; all releases by default | Status line reports counts and empty results |
 | Month/day | calendar.js | Previous/Next/This month buttons; day buttons filter the agenda | Transient, not citation state |

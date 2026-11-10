@@ -1,3 +1,5 @@
+> Paths in this document predate the November 2026 restructure (`collections/`, `public/`, `content/releases/`); see the root `README.md` for the current layout.
+
 # November dashboard operating plan
 
 **Superseded implementation architecture:** Mike subsequently required a self-contained project with sibling `jobs/`, `cpi/`, and `pce/` folders. See [Jobs Day implementation.md](Jobs%20Day%20implementation.md) for the current coding handoff, selected chart scope, and acceptance tests. The external-repository adapter architecture and earlier lineup below are historical proposals, not instructions to implement. The editorial workflow remains relevant.

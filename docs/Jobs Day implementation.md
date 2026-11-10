@@ -1,3 +1,5 @@
+> Paths in this document predate the November 2026 restructure (`collections/`, `public/`, `content/releases/`); see the root `README.md` for the current layout.
+
 # Jobs Day implementation
 
 Implementation handoff for coding models. Prepared November 5, 2026 for Mike Konczal.

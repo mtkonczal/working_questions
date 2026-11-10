@@ -25,6 +25,8 @@ components:
   button:
     rounded: "6px"
 ---
+
+> Paths in this document predate the November 2026 restructure (`collections/`, `public/`, `content/releases/`); see the root `README.md` for the current layout.
 # Dashboard design exploration
 
 ## Overview
@@ -84,7 +86,7 @@ The glass dashboard title is “Working Questions”, followed by “Mike Koncza
 
 Glass horizon (`dashboard_mockups/index.html#glass-wide`) is the chosen foundation for the root `index.html`. The twelve mockups stay in `dashboard_mockups/` as exploration only. The earlier candidate comparison above does not apply to the root homepage.
 
-Runtime ownership: **`site/theme.css` is the single source for site-wide formatting** (page/surface/ink/muted/accent/rule colors, the 46% `--glass` surface, display and body font stacks, `--radius`, banner colors, and the `--chart-*` series colors and font). `site/home.css` (homepage layout) and `site/style.css` (jobs briefing and chart library layout) contain no colors or font names, only `var(--...)`. `site/renderer.js` reads the `--chart-*` variables when it draws, so charts and PNG downloads follow the theme too. `jobs/scripts/preview.R` copies `theme.css` into each generated page's `assets/` and links it before `style.css`. To restyle the whole site, edit `theme.css` and regenerate the jobs pages; to add a subpage, link `theme.css` first and use the variables. Layout rules (spacing, grid, breakpoints) stay in the per-area stylesheet.
+Runtime ownership: **`public/site/theme.css` is the single source for site-wide formatting** (page/surface/ink/muted/accent/rule colors, the 46% `--glass` surface, display and body font stacks, `--radius`, banner colors, and the `--chart-*` series colors and font). `site/home.css` (homepage layout) and `site/style.css` (jobs briefing and chart library layout) contain no colors or font names, only `var(--...)`. `site/renderer.js` reads the `--chart-*` variables when it draws, so charts and PNG downloads follow the theme too. `jobs/scripts/preview.R` copies `theme.css` into each generated page's `assets/` and links it before `style.css`. To restyle the whole site, edit `theme.css` and regenerate the jobs pages; to add a subpage, link `theme.css` first and use the variables. Layout rules (spacing, grid, breakpoints) stay in the per-area stylesheet.
 
 Five horizontal question rows stack top to bottom; Monthly data, Calendar, and Data Visualization Lab sit beneath them (stacked below 760px). No background circles, arrows, or study masthead.
 
@@ -92,7 +94,7 @@ Held areas ("On hold") are semantic sections with ordinary cursors and no hover 
 
 ## Release calendar
 
-`calendar/index.html` uses `site/theme.css` and `site/calendar.css` (variables only). Layout: month navigation and
+`public/calendar/index.html` uses `public/site/theme.css` and `public/site/calendar.css` (variables only). Layout: month navigation and
 filters on top, a month grid with per-day release counts beside an agenda grouped by date (stacked below 900px).
 "Covered here" is shown by accent color, bold type and the words "Covered here"; uncovered releases are plain and
 equally clickable. The grid is a set of day buttons that filter the agenda, not a date picker. Events are native
@@ -110,4 +112,4 @@ CodeMirror chart block widgets have no vertical margins, and asynchronous thumbn
 
 ## Publication masthead
 
-Crossover is the Working Questions masthead. The two unmarked chart lines precede the outlined Avenir Next title in `site/working-questions.svg`. The homepage uses the full masthead as its heading. The calendar, briefing, and chart library use the compact masthead as a link back to the homepage.
+Crossover is the Working Questions masthead. The two unmarked chart lines precede the outlined Avenir Next title in `public/site/working-questions.svg`. The homepage uses the full masthead as its heading. The calendar, briefing, and chart library use the compact masthead as a link back to the homepage.

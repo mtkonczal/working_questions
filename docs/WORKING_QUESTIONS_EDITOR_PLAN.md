@@ -1,3 +1,5 @@
+> Paths in this document predate the November 2026 restructure (`collections/`, `public/`, `content/releases/`); see the root `README.md` for the current layout.
+
 # Working Questions Editor
 ## Implementation plan for the current briefings and question pages
 

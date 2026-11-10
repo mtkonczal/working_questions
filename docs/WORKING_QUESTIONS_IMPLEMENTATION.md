@@ -1,3 +1,5 @@
+> Paths in this document predate the November 2026 restructure (`collections/`, `public/`, `content/releases/`); see the root `README.md` for the current layout.
+
 # Working Questions: first working index
 
 ## Objective

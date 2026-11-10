@@ -1,3 +1,5 @@
+> Paths in this document predate the November 2026 restructure (`collections/`, `public/`, `content/releases/`); see the root `README.md` for the current layout.
+
 # CPI release plan
 
 November 9, 2026. Implementation plan for an editable CPI briefing, a private release review, and a separate full graphics page in Working Questions.
