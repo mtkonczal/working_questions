@@ -8,12 +8,12 @@ pages:
     title: Job Reports Briefing
     kind: update
     route: updates/jobs            # served at /updates/jobs/ (directory index)
-    story: content/updates/jobs/story.md
+    story: content/releases/jobs/story.md
     collections: [jobs]
   - id: cpi
     title: CPI Briefing
     kind: update
     route: updates/cpi             # served at /updates/cpi/ (directory index); the full chartbook is updates/cpi/library.html
-    story: content/updates/cpi/story.md
+    story: content/releases/cpi/story.md
     collections: [cpi]
     library_title: All CPI graphics

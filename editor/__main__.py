@@ -4,7 +4,7 @@
   seed --page jobs                  one-time story seed from the curated edition (never overwrites)
   rollover --page cpi               new reference month: archive the story, keep section order and chart IDs, blank the prose; same month: no change
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
-  pointer --build <build-id>        write jobs/work/released.json for a validated build (used by release.sh)
+  pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
 """
 import argparse
 import sys

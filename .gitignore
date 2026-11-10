@@ -21,17 +21,8 @@ renv/staging/
 __pycache__/
 *.py[cod]
 
-# Downloaded release vintages: preserve separately; not disposable
-/jobs/data/runs/
-
-# Generated dashboard outputs; keep editable jobs/work/editions/
-/jobs/work/builds/
-/jobs/work/preview/
-/jobs/work/release_logs/
-/jobs/work/latest.txt
 
 # Temporary experiments and recordings
-/jobs/scratch/
 /tmp/
 /dashboard_graphics_research/codex_run.log
 
@@ -40,11 +31,12 @@ __pycache__/
 .editor-work/
 editor/.venv/
 editor/node_modules/
-/jobs/work/released.json
 
-# CPI: saved BLS vintages are not disposable (back up with the code); builds and previews are regenerable
-/cpi/data/runs/
-/cpi/work/builds/
-/cpi/work/preview/
-/cpi/work/release_logs/
-/cpi/work/latest.txt
+# Collections: saved vintages are not disposable (back up with the code); builds and previews are regenerable
+/collections/*/data/runs/
+/collections/*/work/builds/
+/collections/*/work/preview/
+/collections/*/work/release_logs/
+/collections/*/work/latest.txt
+/collections/*/work/released.json
+/collections/*/scratch/

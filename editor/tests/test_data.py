@@ -9,13 +9,13 @@ REAL_ROOT = Path(__file__).resolve().parents[2]
 
 
 def mk_build(root: Path, bid, run, month, *, status="complete", note=None, run_status="complete", spec=None, corrupt=False):
-    b = root / "jobs/work/builds" / bid; (b / "charts/a").mkdir(parents=True)
+    b = root / "collections/jobs/work/builds" / bid; (b / "charts/a").mkdir(parents=True)
     (b / "charts/a/spec.json").write_text(json.dumps(spec or {"title": "A"}))
     (b / "manifest.json").write_text(json.dumps({"build_id": bid, "run_id": run, "run_status": status, "run_note": note, "built_at": "2026-11-0%sT00:00:00Z" % bid[-1], "results": {}}))
     lines = [f"{hashlib.sha256((b / n).read_bytes()).hexdigest()} {n}" for n in ("manifest.json", "charts/a/spec.json")]
     (b / "SHA256SUMS").write_text("\n".join(lines) + "\n")
     if corrupt: (b / "charts/a/spec.json").write_text("{}")
-    r = root / "jobs/data/runs" / run; r.mkdir(parents=True, exist_ok=True)
+    r = root / "collections/jobs/data/runs" / run; r.mkdir(parents=True, exist_ok=True)
     (r / "manifest.json").write_text(json.dumps({"status": run_status, "reference_month": month}))
 
 
@@ -39,14 +39,14 @@ class SelectionTests(unittest.TestCase):
 
     def test_stale_or_absolute_pointer_falls_back_to_scan_with_a_note(self):
         mk_build(self.root, bid(1), rid(1), "2026-10")
-        (self.root / "jobs/work").mkdir(parents=True, exist_ok=True)
-        (self.root / "jobs/work/released.json").write_text(json.dumps({"build": "/Users/old/Dashboard_project/jobs/work/builds/x", "run": "r", "reference_month": "2026-10"}))
+        (self.root / "collections/jobs/work").mkdir(parents=True, exist_ok=True)
+        (self.root / "collections/jobs/work/released.json").write_text(json.dumps({"build": "/Users/old/Dashboard_project/jobs/work/builds/x", "run": "r", "reference_month": "2026-10"}))
         ref = jobs.resolve_build(self.root); self.assertEqual((ref.build_id, ref.source), (bid(1), "scan")); self.assertTrue(ref.notes)
 
     def test_valid_pointer_is_used_and_must_agree_with_manifests(self):
         mk_build(self.root, bid(1), rid(1), "2026-10"); jobs.write_pointer(bid(1), self.root)
         self.assertEqual(jobs.resolve_build(self.root).source, "pointer")
-        p = self.root / "jobs/work/released.json"; d = json.loads(p.read_text()); d["reference_month"] = "2026-12"; p.write_text(json.dumps(d))
+        p = self.root / "collections/jobs/work/released.json"; d = json.loads(p.read_text()); d["reference_month"] = "2026-12"; p.write_text(json.dumps(d))
         self.assertEqual(jobs.resolve_build(self.root).source, "scan")
 
     def test_no_regression_below_minimum_month(self):
@@ -64,9 +64,9 @@ class EditionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             mk_build(root, bid(1), rid(1), "2026-10", spec={"title": "old"}); mk_build(root, bid(2), rid(2), "2026-10", spec={"title": "NEW"})
-            (root / "jobs/work/builds" / bid(1) / "charts/b").mkdir(); (root / "jobs/work/builds" / bid(2) / "charts/b").mkdir()
-            for b in (1, 2): (root / "jobs/work/builds" / bid(b) / "charts/b/spec.json").write_text('{"same":1}')
-            ed = root / "jobs/work/editions"; ed.mkdir(parents=True)
+            (root / "collections/jobs/work/builds" / bid(1) / "charts/b").mkdir(); (root / "collections/jobs/work/builds" / bid(2) / "charts/b").mkdir()
+            for b in (1, 2): (root / "collections/jobs/work/builds" / bid(b) / "charts/b/spec.json").write_text('{"same":1}')
+            ed = root / "collections/jobs/work/editions"; ed.mkdir(parents=True)
             cur = {"release_id": "jobs-2026-10", "build_id": bid(1), "run_id": rid(1), "status": "draft", "charts": [
                 {"id": "a", "headline": "H-a", "headline_status": "accepted"}, {"id": "b", "headline": "H-b", "headline_status": "accepted"}]}
             (ed / "jobs-2026-10.yml").write_text(yaml.safe_dump(cur)); before = (ed / "jobs-2026-10.yml").read_text()
@@ -79,12 +79,12 @@ class EditionTests(unittest.TestCase):
     def test_month_rollover_uses_neutral_titles_and_says_so(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t); mk_build(root, bid(1), rid(1), "2026-11")
-            (root / "jobs/work/editions").mkdir(parents=True)
-            (root / "jobs/work/editions/jobs-2026-10.yml").write_text("release_id: jobs-2026-10\nbuild_id: x\ncharts: []\n")
+            (root / "collections/jobs/work/editions").mkdir(parents=True)
+            (root / "collections/jobs/work/editions/jobs-2026-10.yml").write_text("release_id: jobs-2026-10\nbuild_id: x\ncharts: []\n")
             ref = jobs.resolve_build(root); self.assertIsNone(ref.edition); self.assertTrue(any("neutral" in n for n in ref.notes))
 
 
-@unittest.skipUnless((REAL_ROOT / "jobs/work/builds/build-20261106T133612Z-967a/manifest.json").exists(), "real October build not present")
+@unittest.skipUnless((REAL_ROOT / "collections/jobs/work/builds/build-20261106T133612Z-967a/manifest.json").exists(), "real October build not present")
 class PublishTests(unittest.TestCase):
     def setUp(self):
         from editor import registry, service

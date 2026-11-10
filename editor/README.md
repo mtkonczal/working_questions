@@ -14,7 +14,7 @@ The browser bundle `editor/web/app.js` is committed. Rebuild it only if `editor/
 
     python3 -m editor --open          # page list in your browser (reuses a running editor); no --open just prints the URL
     python3 -m editor --open jobs     # opens the Jobs page directly; the port is 8767, next free port if busy
-    python3 -m editor --open cpi      # the CPI briefing (see cpi/README.md for the release runbook)
+    python3 -m editor --open cpi      # the CPI briefing (see collections/cpi/README.md for the release runbook)
     python3 -m editor preview --page jobs [--out DIR]   # static preview without the browser editor
     python3 -m editor seed --page jobs                  # one-time story seed from the curated edition (never overwrites)
 
@@ -31,14 +31,14 @@ Malformed directives stay in the text and are reported.
 ## Layout
 
 - `pages.yml`: registered pages (id, title, route, story path, allowed collections)
-- `adapters/jobs.py`: eligible-build selection, edition lookup, calls `jobs/scripts/resolve.R` (R owns headline and window resolution)
+- `adapters/jobs.py`: eligible-build selection, edition lookup, calls `collections/jobs/scripts/resolve.R` (R owns headline and window resolution)
 - `assemble.py`: reader page shell (Python owns prose, mounts keyed by occurrence, draft vs published wording)
 - `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `site/renderer.js` and caches a PNG
 - `server.py`: loopback service with Host/Origin checks. Previews live in `.editor-work/` (ignored).
 
 ## Data, refresh and publish
 
-- **Which data.** `jobs/scripts/release.sh` writes `jobs/work/released.json` only after a complete, non-rehearsal run whose build hashes verify.
+- **Which data.** `collections/jobs/scripts/release.sh` writes `collections/jobs/work/released.json` only after a complete, non-rehearsal run whose build hashes verify.
   The editor re-validates it on every open and falls back to scanning builds (newest reference month, then build time). Opening a draft
   adopts the newest eligible build; a build that arrives while it is open shows a banner and the draft stays pinned until "Refresh data".
 - **Headlines.** Same-month rebuild: the curated edition is copied to `.editor-work/editions/` for the new build; accepted headlines whose chart

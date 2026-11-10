@@ -1,7 +1,7 @@
 """CPI collection adapter. Mirrors adapters/jobs.py (same BuildRef/BuildError, same resolver contract) over cpi/ paths.
 
 Differences from jobs: a REHEARSAL build is eligible for preview (that is what the rehearsal is for) but is flagged, and the
-publish path refuses it. Spec resolution is owned by R (cpi/scripts/resolve.R). No network, no recalculation, no build edits.
+publish path refuses it. Spec resolution is owned by R (collections/cpi/scripts/resolve.R). No network, no recalculation, no build edits.
 """
 import hashlib
 import json
@@ -23,7 +23,7 @@ def validate_build(build_id: str, root: Path = ROOT) -> BuildRef:
     """Raises BuildError unless the build is intact and its run is complete. Rehearsal builds pass but are flagged (BuildRef.rehearsal)."""
     if not BUILD_RE.match(build_id or ""):
         raise BuildError(f"invalid build id {build_id!r}")
-    bdir = root / "cpi/work/builds" / build_id
+    bdir = root / "collections/cpi/work/builds" / build_id
     mpath = bdir / "manifest.json"
     if not mpath.is_file():
         raise BuildError(f"missing manifest for {build_id}")
@@ -34,7 +34,7 @@ def validate_build(build_id: str, root: Path = ROOT) -> BuildRef:
     run_id = m.get("run_id", "")
     if not RUN_RE.match(run_id):
         raise BuildError("invalid run id in manifest")
-    rpath = root / "cpi/data/runs" / run_id / "manifest.json"
+    rpath = root / "collections/cpi/data/runs" / run_id / "manifest.json"
     if not rpath.is_file():
         raise BuildError(f"run manifest not available locally for {run_id}")
     run = _json(rpath)
@@ -45,7 +45,7 @@ def validate_build(build_id: str, root: Path = ROOT) -> BuildRef:
     preview_only = False
     if m.get("run_status") != "complete":
         import yaml
-        cfg = yaml.safe_load((root / "cpi/config.yml").read_text())
+        cfg = yaml.safe_load((root / "collections/cpi/config.yml").read_text())
         month = run["reference_month"]
         denominator = f"{int(month[:4]) - 1:04d}{month[4:]}-01"
         gaps = {str(x) for x in cfg.get("known_gaps", {}).get("index_months", [])}
@@ -86,7 +86,7 @@ def validate_build(build_id: str, root: Path = ROOT) -> BuildRef:
 
 def _scan(root: Path):
     ok, rejected = [], []
-    for d in sorted((root / "cpi/work/builds").glob("build-*")):
+    for d in sorted((root / "collections/cpi/work/builds").glob("build-*")):
         try:
             ok.append(validate_build(d.name, root))
         except BuildError as e:
@@ -95,19 +95,19 @@ def _scan(root: Path):
 
 
 def find_edition(ref: BuildRef, root: Path = ROOT):
-    p = root / "cpi/work/editions" / f"cpi-{ref.reference_month}.yml"
+    p = root / "collections/cpi/work/editions" / f"cpi-{ref.reference_month}.yml"
     return p if p.is_file() and _edition_field(p, "build_id") == ref.build_id else None
 
 
 def _spec_hash(root: Path, build_id, chart_id):
-    f = root / "cpi/work/builds" / str(build_id) / "charts" / chart_id / "spec.json"
+    f = root / "collections/cpi/work/builds" / str(build_id) / "charts" / chart_id / "spec.json"
     return hashlib.sha256(f.read_bytes()).hexdigest() if BUILD_RE.match(str(build_id)) and f.is_file() else None
 
 
 def stage_effective_edition(ref: BuildRef, root: Path = ROOT):
     """Same-month rebuild: stage a COPY of the curated edition for the new build; accepted headlines whose chart spec changed become PROPOSED."""
     import yaml
-    cur = root / "cpi/work/editions" / f"cpi-{ref.reference_month}.yml"
+    cur = root / "collections/cpi/work/editions" / f"cpi-{ref.reference_month}.yml"
     if not cur.is_file():
         return None, []
     ed = yaml.safe_load(cur.read_text()); old = ed.get("build_id"); needs = []
@@ -146,14 +146,14 @@ def resolve_build(root: Path = ROOT, min_reference_month: str | None = None) -> 
 
 
 def chart_csv(ref: BuildRef, chart_id: str) -> str:
-    return (ROOT / "cpi/work/builds" / ref.build_id / "charts" / chart_id / "data.csv").read_text()
+    return (ROOT / "collections/cpi/work/builds" / ref.build_id / "charts" / chart_id / "data.csv").read_text()
 
 
 def run_resolver(ref: BuildRef, placements: list, library: bool = False, root: Path = ROOT, *, chartbook: bool = False) -> dict:
     with tempfile.TemporaryDirectory() as td:
         req, out = Path(td) / "req.json", Path(td) / "out.json"
         req.write_text(json.dumps({"build_id": ref.build_id, "edition": ref.edition, "library": library, "chartbook": chartbook, "placements": placements}))
-        r = subprocess.run(["Rscript", str(root / "cpi/scripts/resolve.R"), "--request", str(req), "--out", str(out)], capture_output=True, text=True, cwd=root)
+        r = subprocess.run(["Rscript", str(root / "collections/cpi/scripts/resolve.R"), "--request", str(req), "--out", str(out)], capture_output=True, text=True, cwd=root)
         if r.returncode != 0 or not out.exists():
             raise BuildError("resolver failed: " + (r.stderr.strip().splitlines() or ["unknown error"])[-1])
         return _json(out)

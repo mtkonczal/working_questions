@@ -8,7 +8,7 @@ from editor import registry, server, service
 from editor.adapters import jobs
 
 REAL = Path(__file__).resolve().parents[2]
-HAVE_BUILD = (REAL / "jobs/work/builds/build-20261106T133612Z-967a/manifest.json").exists()
+HAVE_BUILD = (REAL / "collections/jobs/work/builds/build-20261106T133612Z-967a/manifest.json").exists()
 
 
 class FxAdapter:

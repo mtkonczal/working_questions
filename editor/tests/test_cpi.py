@@ -10,7 +10,7 @@ REAL = Path(__file__).resolve().parents[2]
 PAGES = """
 collections: {cpi: {adapter: cpi}}
 pages:
-  - {id: cpi, title: CPI briefing, kind: update, route: updates/cpi, story: content/updates/cpi/story.md, collections: [cpi], library_title: All CPI graphics}
+  - {id: cpi, title: CPI briefing, kind: update, route: updates/cpi, story: content/releases/cpi/story.md, collections: [cpi], library_title: All CPI graphics}
 """
 
 
@@ -38,7 +38,7 @@ class Rollover(unittest.TestCase):
         new = story.read_text()
         self.assertEqual([l for l in new.split("\n") if l.strip()], ["# Inflation", "{{chart cpi/cpi-core-momentum window=1y}}", "## Drivers", "{{chart cpi/cpi-onion-headline}}"])
         self.assertNotIn("September", new); self.assertNotIn("Energy did it", new)       # assessment and captions start blank
-        arch = self.root / "content/updates/cpi/archive/story-2026-09.md"
+        arch = self.root / "content/releases/cpi/archive/story-2026-09.md"
         self.assertIn("My September take.", arch.read_text())                            # nothing is lost
         self.assertEqual(json.loads((self.page.story_path.parent / "edition.json").read_text())["reference_month"], "2026-10")
         story.write_text(new + "\nOctober prose.\n")
@@ -74,9 +74,9 @@ class KnownGapDraft(unittest.TestCase):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            b = root / "cpi/work/builds/build-20261110T140151Z-4344"; b.mkdir(parents=True)
-            r = root / "cpi/data/runs/run-20261110T133246Z-19a4"; r.mkdir(parents=True)
-            (root / "cpi/config.yml").write_text('known_gaps:\n  index_months: ["2025-10-01"]\n')
+            b = root / "collections/cpi/work/builds/build-20261110T140151Z-4344"; b.mkdir(parents=True)
+            r = root / "collections/cpi/data/runs/run-20261110T133246Z-19a4"; r.mkdir(parents=True)
+            (root / "collections/cpi/config.yml").write_text('known_gaps:\n  index_months: ["2025-10-01"]\n')
             (b / "manifest.json").write_text(json.dumps({"build_id": b.name, "run_id": r.name, "run_status": "stale"}))
             run = {"reference_month": "2026-10", "status": "stale", "inputs": [
                 {"input": k, "required": True, "present": k != "effect_12m_nsa"}
