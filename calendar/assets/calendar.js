@@ -130,7 +130,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:consumer-price-index:december-2025",
@@ -148,10 +148,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:december-2025",
@@ -655,7 +655,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:consumer-price-index:january-2026",
@@ -673,10 +673,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:january-2026",
@@ -1033,7 +1033,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:county-employment-and-wages:third-quarter-2025",
@@ -1072,10 +1072,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:february-2026",
@@ -1369,7 +1369,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:state-employment-and-unemployment-monthly:january-2026",
@@ -1450,10 +1450,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:march-2026",
@@ -1873,7 +1873,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:consumer-price-index:april-2026",
@@ -1891,10 +1891,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:april-2026",
@@ -2251,7 +2251,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:annual-update",
@@ -2332,10 +2332,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:may-2026",
@@ -2671,7 +2671,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:may-2026",
@@ -2752,10 +2752,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:june-2026",
@@ -3112,7 +3112,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:consumer-price-index:july-2026",
@@ -3130,10 +3130,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:july-2026",
@@ -3532,7 +3532,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:employer-costs-for-employee-compensation:june-2026",
@@ -3592,10 +3592,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:august-2026",
@@ -3847,7 +3847,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:august-2026",
@@ -3907,10 +3907,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:september-2026",
@@ -4246,7 +4246,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bls:consumer-price-index:october-2026",
@@ -4264,10 +4264,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:october-2026",
@@ -4603,7 +4603,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Situation",
       "analysis_url": "updates/jobs/index.html",
-      "analysis_label": "Latest available analysis: October 2026 <c2><b7> Draft"
+      "analysis_label": "Latest available analysis: October 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:october-2026",
@@ -4684,10 +4684,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Consumer Price Index",
+      "analysis_url": "updates/cpi/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:real-earnings:november-2026",
@@ -4921,6 +4921,6 @@ window.CALENDAR_DATA =
       "analysis_label": null
     }
   ],
-  "content_hash": "73e77ff46f6750c463c88f2b36729cba5d02992947be727627c634c051ac7e67"
+  "content_hash": "04036a8561637dd6caf89ca2c313b8aee80b8006826b0d2e86a282b1e0f71a3e"
 }
 ;

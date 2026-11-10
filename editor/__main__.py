@@ -2,6 +2,7 @@
 
   preview --page jobs [--out DIR]   static preview of the saved story into DIR (default .editor-work/preview/<page>)
   seed --page jobs                  one-time story seed from the curated edition (never overwrites)
+  rollover --page cpi               new reference month: archive the story, keep section order and chart IDs, blank the prose; same month: no change
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
   pointer --build <build-id>        write jobs/work/released.json for a validated build (used by release.sh)
 """
@@ -24,12 +25,12 @@ def _ensure_venv():
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m editor")
     sub = ap.add_subparsers(dest="cmd")
-    for name in ("preview", "seed"):
+    for name in ("preview", "seed", "rollover"):
         p = sub.add_parser(name); p.add_argument("--page", required=True); p.add_argument("--out")
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "serve", "pointer", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
     if a.cmd != "pointer":
@@ -52,6 +53,13 @@ def main(argv=None) -> int:
     if a.page not in pages:
         print(f"unknown page {a.page!r}; registered: {', '.join(pages)}", file=sys.stderr); return 2
     page = pages[a.page]
+    if a.cmd == "rollover":
+        import yaml
+        adapter = service.ADAPTERS[page.collections[0]]
+        ref = adapter.resolve_build()
+        d = registry.ROOT / page.collections[0] / "briefing_default.yml"
+        ids = (yaml.safe_load(d.read_text()) or {}).get("charts", []) if d.exists() else []
+        print(service.rollover_story(page, ref, ids)); return 0
     if a.cmd == "seed":
         from .adapters import jobs
         ref = jobs.resolve_build()

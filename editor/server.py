@@ -110,21 +110,24 @@ class State:
         p = d / f"{page.id}-{time.strftime('%Y%m%dT%H%M%S')}.md"; p.write_text(text); return str(p.relative_to(ROOT))
 
     # ---- chart info
-    def library(self, ref):
+    def library(self, ref, collection="jobs"):
         ref = ref  # pinned build for this draft
-        c = self.library_cache.get(ref.build_id)
+        ck = f"{collection}:{ref.build_id}"
+        c = self.library_cache.get(ck)
         if c: return c
         import copy
+        adapter = service.ADAPTERS[collection]
         lib_ref = copy.copy(ref); lib_ref.edition = None          # neutral titles in the picker
-        listing = jobs_adapter.run_resolver(lib_ref, [], library=True)["library"]
+        listing = adapter.run_resolver(lib_ref, [], library=True)["library"]
         built = [x["id"] for x in listing if x["status"] == "built"]
-        res = jobs_adapter.run_resolver(lib_ref, [{"occurrence": i, "chart_id": i} for i in built])["results"]
+        res = adapter.run_resolver(lib_ref, [{"occurrence": i, "chart_id": i} for i in built])["results"]
         for x in listing:
+            x["collection"] = collection                           # the picker inserts {{chart <collection>/<id>}}
             r = res.get(x["id"])
             if r and r.get("status") == "built":
                 key = thumbs_mod.thumb_key(ref.build_id, r["spec"]); self.thumbs.register(key, r["spec"]); x["thumb"] = key
-        self.library_cache[ref.build_id] = {"charts": listing}
-        return self.library_cache[ref.build_id]
+        self.library_cache[ck] = {"charts": listing}
+        return self.library_cache[ck]
 
     def card_info(self, page, text: str):
         """Resolve each distinct (chart, window) used by the story. Returns info keyed by 'collection/chart|window'."""
@@ -359,7 +362,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             pins = self.st.pin(page)
             if not pins: raise jobs_adapter.BuildError("no eligible build found")
-            self._send(200, self.st.library(next(iter(pins.values()))))
+            coll, ref = next(iter(pins.items())); self._send(200, self.st.library(ref, coll))
         except jobs_adapter.BuildError as e:
             self._send(200, {"charts": [], "error": str(e)})
 

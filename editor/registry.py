@@ -19,6 +19,7 @@ class Page:
     story: str
     collections: tuple
     root: Path = ROOT
+    library_title: str = "All graphics"       # heading and link text of the page's chartbook (pages.yml: library_title)
 
     @property
     def story_path(self) -> Path:
@@ -50,5 +51,5 @@ def load(path: Path | None = None, root: Path = ROOT):
         for c in p["collections"]:
             if c not in collections: raise ValueError(f"page {pid}: unknown collection {c!r}")
         ids.add(pid); routes.add(route)
-        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root)
+        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"))
     return pages, collections

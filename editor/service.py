@@ -7,11 +7,11 @@ import shutil
 from pathlib import Path
 
 from . import assemble, registry
-from .adapters import jobs as jobs_adapter
+from .adapters import jobs as jobs_adapter, cpi as cpi_adapter
 from .story import Chart, directive_text, parse
 
 ROOT = registry.ROOT
-ADAPTERS = {"jobs": jobs_adapter}
+ADAPTERS = {"jobs": jobs_adapter, "cpi": cpi_adapter}
 
 
 def read_story(page) -> str:
@@ -38,6 +38,7 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
         result.setdefault("sources", []).append({"collection": coll, "reference_month": ref.reference_month, "build_id": ref.build_id, "run_id": ref.run_id})
         result["meta"] = result["meta"] or {"reference_month": ref.reference_month, "build_id": ref.build_id, "run_id": ref.run_id,
                                             "edition_id": out.get("edition_id"), "edition_status": out.get("edition_status"), "built_at": ref.built_at}
+        if getattr(ref, "rehearsal", False): result["meta"]["rehearsal"] = True
     for c in parsed.charts:
         if c.collection not in page.collections:
             result["resolved"][c.occurrence] = {"status": "unknown", "reason": f"Collection '{c.collection}' is not allowed on page '{page.id}'."}
@@ -62,7 +63,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     if lib_coll:
         ref = r["builds"][lib_coll]
         body = ADAPTERS[lib_coll].run_resolver(ref, [], root=ROOT, chartbook=True)["chartbook"]
-        library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver)
+        library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver, title=page.library_title, rehearsal=bool(r["meta"].get("rehearsal")))
         pairs.insert(0, ("library.html", library))
     # Bundle the frozen build CSV so reader downloads also work on local file URLs.
     for placement in r["parsed"].charts:
@@ -70,7 +71,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         read_csv = getattr(ADAPTERS.get(placement.collection), "chart_csv", None)
         if read_csv and chart.get("status") == "built":
             chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
-    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None)
+    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title)
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point
         tmp = out_dir / f".{name}.tmp"
@@ -95,6 +96,51 @@ def seed_story(page, edition_path: Path) -> str:
     page.story_path.parent.mkdir(parents=True, exist_ok=True)
     page.story_path.write_text(text)
     return text
+
+
+def story_edition_path(page) -> Path:
+    return page.story_path.with_name("edition.json")
+
+
+def _read_json(p: Path):
+    try: return json.loads(p.read_text())
+    except Exception: return None
+
+
+def rollover_story(page, ref, default_ids: list | None = None) -> dict:
+    """Editorial rollover for a page that follows a monthly release (CPI).
+
+    Same reference month as the story's edition marker: nothing changes (in-progress prose survives every rebuild of that edition).
+    New month: archive the story, then write a fresh one that keeps the previous section order, chart IDs and windows
+    (chart directives and Markdown headings) with ALL other prose blank. First time with no story: seed from default_ids.
+    Never overwrites an archive. A rehearsal build rolls over like any other, so the rehearsal story is archived, not lost."""
+    marker = story_edition_path(page); cur = _read_json(marker)
+    coll = page.collections[0]
+    def write_marker(rolled_from):
+        rec = {"reference_month": ref.reference_month, "build_id": ref.build_id, "rehearsal": bool(getattr(ref, "rehearsal", False)), "rolled_from": rolled_from,
+               "rolled_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        page.story_path.parent.mkdir(parents=True, exist_ok=True); marker.write_text(json.dumps(rec, indent=2) + "\n"); return rec
+    if cur and cur.get("reference_month") == ref.reference_month and page.story_path.exists():
+        return {"action": "preserved", "reference_month": ref.reference_month}
+    if not page.story_path.exists():
+        ids = default_ids or []
+        page.story_path.parent.mkdir(parents=True, exist_ok=True)
+        page.story_path.write_text("\n\n".join(directive_text(coll, i) for i in ids) + ("\n" if ids else ""))
+        write_marker(None); return {"action": "seeded", "charts": len(ids), "reference_month": ref.reference_month}
+    old = page.story_path.read_text(); parsed = parse(old)
+    tag = (cur or {}).get("reference_month") or "unknown"
+    arch = page.story_path.parent / "archive"; arch.mkdir(exist_ok=True)
+    dest = arch / f"story-{tag}.md"; n = 2
+    while dest.exists(): dest = arch / f"story-{tag}-{n}.md"; n += 1
+    dest.write_text(old)
+    parts = []
+    for b in parsed.blocks:
+        if isinstance(b, Chart): parts.append(directive_text(b.collection, b.chart_id, b.window))
+        else:
+            heads = [ln for ln in b.text.split("\n") if ln.startswith("#")]
+            if heads: parts.append("\n".join(heads))
+    page.story_path.write_text("\n\n".join(parts) + ("\n" if parts else ""))
+    write_marker(tag); return {"action": "rolled", "archived_to": str(dest.relative_to(page.root)), "charts": len(parsed.charts), "reference_month": ref.reference_month, "rolled_from": tag}
 
 
 def _atomic_copy(src: Path, dst: Path):
@@ -123,6 +169,9 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     import datetime, secrets
     out_dir = out_dir or page.out_dir
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for coll, ref in (refs or {}).items():       # a rehearsal pull is practice data: previewable, never publishable
+        if getattr(ref, "rehearsal", False):
+            raise jobs_adapter.BuildError(f"{coll} build {ref.build_id} is a REHEARSAL build and cannot be published")
     stage = stage_root / secrets.token_hex(6)
     try:
         s = render_files(page, text, stage, mode="published", refs=refs, published_at=now)

@@ -1,2 +1,3 @@
 agency,release_type,display_name,analysis_url,analysis_period,analysis_status
-BLS,employment-situation,Employment Situation,updates/jobs/index.html,October 2026,Draft
+BLS,employment-situation,Employment Situation,updates/jobs/index.html,October 2026,Published
+BLS,consumer-price-index,Consumer Price Index,updates/cpi/index.html,September 2026,Published

@@ -41,3 +41,10 @@ __pycache__/
 editor/.venv/
 editor/node_modules/
 /jobs/work/released.json
+
+# CPI: saved BLS vintages are not disposable (back up with the code); builds and previews are regenerable
+/cpi/data/runs/
+/cpi/work/builds/
+/cpi/work/preview/
+/cpi/work/release_logs/
+/cpi/work/latest.txt

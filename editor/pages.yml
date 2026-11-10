@@ -2,6 +2,7 @@
 # Adding a page = one entry here + a story file under content/ (+ an adapter only for a new data source).
 collections:
   jobs: {adapter: jobs}
+  cpi: {adapter: cpi}
 pages:
   - id: jobs
     title: Jobs report briefing
@@ -9,3 +10,10 @@ pages:
     route: updates/jobs            # served at /updates/jobs/ (directory index)
     story: content/updates/jobs/story.md
     collections: [jobs]
+  - id: cpi
+    title: CPI briefing
+    kind: update
+    route: updates/cpi             # served at /updates/cpi/ (directory index); the full chartbook is updates/cpi/library.html
+    story: content/updates/cpi/story.md
+    collections: [cpi]
+    library_title: All CPI graphics

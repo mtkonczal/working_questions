@@ -1,0 +1,27 @@
+id: cpi-breadth-all
+title_neutral: 'Breadth: share of all listed items rising at 3% or more'
+topics:
+- breadth
+tier: reserve
+refresh: every_release
+status: migrated
+order: '05'
+calc: breadth
+needs:
+- index
+seasonal: SA
+units: percent (annualized) or percentage points
+basket: All items listed in most_prices.csv (lowest == 1)
+denominator: Items in basket with a 1-month change that month (count)
+horizon: 1 month, annualized, threshold 3%
+weight_column: none (unweighted)
+params:
+  scope: all
+  scope_label: all listed
+  weighted: false
+source:
+  script: 5_percent_3p_growth.R
+  outputs:
+  - graphics/three_percent_growth_all_items.png
+  note: Unweighted count, as in the source.
+seq: 13

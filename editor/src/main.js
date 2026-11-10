@@ -115,7 +115,7 @@ function keyMove(dir) {
   };
 }
 function insertFromPicker(c) {
-  const sel = view.state.selection.main, r = insertChart(view.state.doc, sel.to, "jobs", c.id);
+  const sel = view.state.selection.main, r = insertChart(view.state.doc, sel.to, c.collection || "jobs", c.id);
   view.dispatch({ ...r, scrollIntoView: true, userEvent: "input.paste" }); view.focus();
 }
 

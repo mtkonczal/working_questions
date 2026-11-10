@@ -1,3 +1,5 @@
+# Force a UTF-8 character locale so labels containing "·" are written as UTF-8 (Rscript can start in the C locale).
+invisible(suppressWarnings(Sys.setlocale("LC_CTYPE", "en_US.UTF-8")))
 # Offline build: selected validated snapshots + coverage config -> static calendar.json. No network.
 
 COVERAGE_COLS <- c("agency", "release_type", "display_name", "analysis_url", "analysis_period", "analysis_status")

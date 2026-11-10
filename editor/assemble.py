@@ -78,8 +78,8 @@ MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs
             'document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.occ];if(s)JobsChart.render(m,s)})})()</script>')
 
 
-def _shell(*, title, body, ver, mode, home_href, nav_index, footer, scripts) -> str:
-    banner = '<div class="banner rehearsal">DRAFT preview, not reviewed or published.</div>' if mode != "published" else ""
+def _shell(*, title, body, ver, mode, home_href, nav_index, footer, scripts, rehearsal=False) -> str:
+    banner = ('<div class="banner rehearsal">DRAFT preview, not reviewed or published.' + (" REHEARSAL data: a practice pull, not a release vintage." if rehearsal else "") + "</div>") if mode != "published" else ""
     robots = '<meta name="robots" content="noindex">' if mode != "published" else ""
     a = f"assets/{ver}"
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
@@ -90,7 +90,7 @@ def _shell(*, title, body, ver, mode, home_href, nav_index, footer, scripts) -> 
             f'<script src="{a}/d3-7.9.0.min.js"></script><script src="{a}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>{scripts}</body></html>')
 
 
-def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html") -> str:
+def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics") -> str:
     """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
     parts, specs = [], {}
     for b in parsed.blocks:
@@ -107,7 +107,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + f"<p class='dateline'>{dateline}</p>" + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
-        body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">All graphics</a></p>'
+        body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'
     ed = esc(meta.get("edition_id") or "none (neutral titles)")
     tail = (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at")
             else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
@@ -118,13 +118,13 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
         data = f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
     footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
     return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html",
-                  footer=footer, scripts=MOUNT_JS)
+                  footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")))
 
 
-def build_library(meta, body, *, mode, home_href, ver):
+def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False):
     footer = f"Data: BLS. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
-    return _shell(title="All graphics", body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html",
-                  footer=footer, scripts=MOUNT_JS + f'<script src="assets/{ver}/chartbook.js"></script>')
+    return _shell(title=title, body=body, ver=ver, mode=mode, home_href=home_href, nav_index="index.html",
+                  footer=footer, scripts=MOUNT_JS + f'<script src="assets/{ver}/chartbook.js"></script>', rehearsal=rehearsal)
 
 
 def relhome(out_dir: Path) -> str:

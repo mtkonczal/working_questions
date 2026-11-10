@@ -1,0 +1,3 @@
+# Default figure selection and order for a NEW CPI briefing story (used only when no story exists yet).
+# Order follows the source repo: onions first. After that the story file is the source of truth.
+charts: [cpi-onion-core, cpi-core-momentum, cpi-supercore-momentum, cpi-core-goods-breakdown, cpi-core-services-breakdown, cpi-food-energy, cpi-breadth-weighted]

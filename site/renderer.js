@@ -23,6 +23,7 @@
  *   [G3 additive] y.tip_decimals: decimals for tooltips only. opts.height on buildPlot (used by facet panels).
  *   [G3 additive] type "month_lines": data [{month:1..12, <key>}], one line per series over calendar months (seasonal
  *     overlay); label_keys:[key] labels that series' last point; no date windows; null = gap.
+ *   [CPI additive] facet_type:"column" draws each facet panel as columns (default "line"); facet ref_lines still apply.
  *   [G3 additive] facets: [{id,label,series:[{key,label,color,dash?}]}] + legend:[{label,color,dash?}] draws small-multiple
  *     line panels with free y scales sharing one date window; composed into ONE svg so PNG download works.
  * Requires globals d3 and Plot (vendored). No network access.
@@ -566,7 +567,7 @@
       outer.style.overflow = "visible";
       spec.facets.forEach(function (f, i) {
         var cx = (i % cols) * (pw + gap), cy = Math.floor(i / cols) * (ph + head + 8);
-        var sub = { type: "line", series: f.series, y: spec.y, ref_lines: f.ref_lines, bridge_dates: spec.bridge_dates, show_latest: true, data: spec.data };
+        var sub = { type: spec.facet_type || "line", series: f.series, y: spec.y, ref_lines: f.ref_lines, bridge_dates: spec.bridge_dates, show_latest: true, data: spec.data };
         var p = buildPlot(sub, rows, start, pw, { height: ph, panel: true, compact: wrapTitles });
         p.setAttribute("x", cx); p.setAttribute("y", cy + head);
         // Unpainted space in a nested SVG targets its parent rather than the panel's pointer handler.

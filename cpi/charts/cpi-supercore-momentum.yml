@@ -1,0 +1,29 @@
+id: cpi-supercore-momentum
+title_neutral: 'Supercore CPI: 1-, 3- and 6-month change'
+topics:
+- core
+- momentum
+tier: core
+refresh: every_release
+status: migrated
+order: '02'
+calc: momentum
+needs:
+- index
+seasonal: SA
+units: percent (annualized) or percentage points
+basket: All items less food, shelter, energy, and used cars and trucks (SA0L12E4)
+denominator: n/a (index growth)
+horizon: 1, 3, 6 months, calendar-matched, annualized
+weight_column: none
+params:
+  item_name: All items less food, shelter, energy, and used cars and trucks
+  table: sa
+  baseline: false
+  display_start: '2018-01-01'
+source:
+  script: 0_run_analysis.R (three_six_graphic, 'Graphic 1b')
+  outputs:
+  - graphics/supercore.png
+  note: Stale title 'Supercore Low in Recent Months' replaced by a neutral title. No baseline line (commented out in the source). Filled table, as in the source.
+seq: 3

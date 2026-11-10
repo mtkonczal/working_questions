@@ -1,0 +1,28 @@
+id: cpi-onion-core
+title_neutral: What is driving core inflation (three-part onion)
+topics:
+- core
+- contributions
+tier: core
+refresh: every_release
+status: migrated
+order: '01'
+calc: onion3
+needs:
+- index
+- weight
+seasonal: SA
+units: percent (annualized) or percentage points
+basket: Core goods + Shelter + Rest of core services
+denominator: All items (core is about 79% of the basket)
+horizon: 1 month, annualized by compounding
+weight_column: weight (observation-month relative importance)
+params:
+  display_start: '2018-01-01'
+source:
+  script: 0_run_analysis.R / scripts/02_general_graphic_scripts.R::onion_chart ('Graphic 2')
+  outputs:
+  - graphics/g2_onion_chart.png
+  note: Stale title 'CPI Services High in April' replaced by a neutral title. Three facet panels (free y axes) with each part's 2018-19 geometric mean, as in the
+    source. Compounded annualization is the source rule.
+seq: 1
