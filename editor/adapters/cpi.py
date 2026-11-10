@@ -42,7 +42,7 @@ def validate_build(build_id: str, root: Path = ROOT) -> BuildRef:
     run = _json(rpath)
     if not MONTH_RE.match(run.get("reference_month") or ""):
         raise BuildError("run has no reference month")
-    ref = BuildRef(build_id, run_id, run["reference_month"], m.get("built_at", ""))
+    ref = BuildRef(build_id, run_id, run["reference_month"], m.get("built_at", ""), retrieved_at=run.get("retrieved_utc"))
     ref.rehearsal = bool(m.get("rehearsal"))
     return ref
 

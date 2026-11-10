@@ -31,6 +31,19 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(directive_text("jobs", "a", "12m"), "{{chart jobs/a window=12m}}")
         self.assertEqual(parse(directive_text("jobs", "a")).charts[0].chart_id, "a")
 
+    def test_each_placement_inherits_its_own_section(self):
+        import json, re
+        page = registry.load()[0]["jobs"]
+        text = "## First *section*\n\n{{chart jobs/a}}\n\n## Second section\n\n{{chart jobs/a show-title}}\n\n{{chart jobs/b}}"
+        parsed = parse(text)
+        resolved = {c.occurrence: {"status": "built", "spec": {"title": c.chart_id}} for c in parsed.charts}
+        page_html = assemble.build_briefing(page, parsed, {"reference_month": "2026-10", "run_id": "r", "build_id": "b"},
+                                            resolved, mode="draft", home_href="/", ver="test", png_titles={"b": "Saved title"})
+        specs = json.loads(re.search(r'<script id="specs" type="application/json">(.*?)</script>', page_html)[1])
+        self.assertEqual([s["png_title"] for s in specs.values()], ["First section", "Second section", "Saved title"])
+        self.assertEqual(page_html.count("<figcaption><h3>"), 1)
+        self.assertIn("<h3>Second section</h3>", page_html)
+
     def test_prose_html_escaped_and_images_off(self):
         h = assemble.render_prose("<script>x</script> ![i](http://a/b.png) [l](javascript:alert(1))")
         self.assertNotIn("<script>", h); self.assertNotIn("<img", h); self.assertNotIn('href="javascript', h)

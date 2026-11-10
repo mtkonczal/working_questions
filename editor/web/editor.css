@@ -37,3 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 .pages{max-width:44em;margin:20px auto;padding:0 16px}.pages li{margin:8px 0}.pages span{color:var(--muted);font-size:13px}
 .notices .note{color:var(--ink);background:var(--surface);border-left:3px solid var(--accent);padding:3px 8px}
 #publish-btn{background:var(--accent);color:var(--surface)}
+
+.section-hint{font-size:14px;color:var(--muted)}
+.cc-side>button{margin:8px 0}
+.picker-title-edit{margin:0 0 8px;font-size:12px}

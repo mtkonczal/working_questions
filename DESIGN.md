@@ -98,9 +98,9 @@ filters on top, a month grid with per-day release counts beside an agenda groupe
 equally clickable. The grid is a set of day buttons that filter the agenda, not a date picker. Events are native
 `details` elements. No decorative badges, dividers or gradients.
 
-## Figure-first reader pages
+## Text-first reader pages
 
-The Python editor's reader template uses a single 720px column on the site background. A figure carries its serif headline, measure, plot, and source. Place the interpretation immediately after its chart directive in the story Markdown. Write a single-line takeaway title and a single-line subtitle naming the measure and units. Put release statistics in the commentary. Ordinary time series render at 323px tall with readable axis labels. Window controls, tooltips, and PNG downloads use the same resolved chart spec. Each Jobs figure opens with its own editorial window. Its controls offer that default, Since December 2024, and Select start year. Download CSV exports the selected period from the frozen chart file. Download PNG renders the selected period in a 3:2 landscape layout for sharing from any device. The chart library retains its wider exploratory layout.
+The Python editor's reader template uses a single 720px column on the site background. Jobs and CPI sections use a level-two subhead followed by commentary and full-width stacked figures. Each figure identifies its measure and units in a 17px subtitle, with its source in a 13.5px caption. PNG exports use a 14px subtitle at the logical canvas size. Its headline is hidden by default. An optional per-placement headline uses the PNG title. The download panel inherits the current subhead, allows a persistent chart override in the editor and accepts one-time edits, including a blank title. Put release statistics in the commentary. Ordinary time series render at 323px tall with readable axis labels. Window controls, tooltips, and PNG downloads use the same resolved chart spec. Each Jobs figure opens with its own editorial window. Its controls offer that default, Since December 2024, and Select start year. Download CSV exports the selected period from the frozen chart file. Download PNG renders the selected period in a 3:2 landscape layout for sharing from any device. The chart library retains its wider exploratory layout.
 
 ## Publication masthead
 

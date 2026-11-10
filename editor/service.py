@@ -18,6 +18,11 @@ def read_story(page) -> str:
     return page.story_path.read_text() if page.story_path.exists() else ""
 
 
+def read_png_titles(page):
+    path = page.story_path.with_name("png-titles.json")
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def resolve_page(page, text: str, refs: dict | None = None, min_reference_month: str | None = None) -> dict:
     """Parse the story and resolve every placement against its collection's selected build. No files written."""
     parsed = parse(text)
@@ -37,7 +42,7 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
         result["resolved"].update(out["results"])
         result.setdefault("sources", []).append({"collection": coll, "reference_month": ref.reference_month, "build_id": ref.build_id, "run_id": ref.run_id})
         result["meta"] = result["meta"] or {"reference_month": ref.reference_month, "build_id": ref.build_id, "run_id": ref.run_id,
-                                            "edition_id": out.get("edition_id"), "edition_status": out.get("edition_status"), "built_at": ref.built_at}
+                                            "edition_id": out.get("edition_id"), "edition_status": out.get("edition_status"), "built_at": ref.built_at, "retrieved_at": ref.retrieved_at}
         if getattr(ref, "rehearsal", False): result["meta"]["rehearsal"] = True
     for c in parsed.charts:
         if c.collection not in page.collections:
@@ -46,12 +51,18 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
     return result
 
 
-def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None) -> dict:
+def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None, png_titles=None, editor_preview=False, prior_publication=None) -> dict:
     """Write index.html, library.html and versioned assets into out_dir (created if needed). Returns a summary."""
+    if png_titles is None:
+        png_titles = read_png_titles(page)
     r = resolve_page(page, text, refs)
     if r["meta"] is None:
         raise jobs_adapter.BuildError("; ".join(r["errors"]) or "no data build available")
-    r["meta"]["published_at"] = published_at
+    prior = prior_publication if prior_publication is not None else (_read_json(page.out_dir / "status.json") or {})
+    same_month = prior.get("reference_month") == r["meta"]["reference_month"]
+    first = (prior.get("first_published_at") or prior.get("published_at")) if same_month else None
+    r["meta"]["first_published_at"] = first or published_at
+    r["meta"]["published_at"] = published_at or (prior.get("published_at") if same_month else None)
     r["meta"]["sources"] = r.get("sources", [])           # every collection's period is displayed, not just the first
     out_dir.mkdir(parents=True, exist_ok=True)
     ver = assemble.copy_assets(out_dir)
@@ -63,7 +74,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     if lib_coll:
         ref = r["builds"][lib_coll]
         body = ADAPTERS[lib_coll].run_resolver(ref, [], root=ROOT, chartbook=True)["chartbook"]
-        library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver, title=page.library_title, rehearsal=bool(r["meta"].get("rehearsal")))
+        library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver, title=page.library_title, png_titles=png_titles, editor_page=page.id if editor_preview else None, rehearsal=bool(r["meta"].get("rehearsal")))
         pairs.insert(0, ("library.html", library))
     # Bundle the frozen build CSV so reader downloads also work on local file URLs.
     for placement in r["parsed"].charts:
@@ -71,7 +82,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         read_csv = getattr(ADAPTERS.get(placement.collection), "chart_csv", None)
         if read_csv and chart.get("status") == "built":
             chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
-    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title)
+    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles)
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point
         tmp = out_dir / f".{name}.tmp"
@@ -135,7 +146,7 @@ def rollover_story(page, ref, default_ids: list | None = None) -> dict:
     dest.write_text(old)
     parts = []
     for b in parsed.blocks:
-        if isinstance(b, Chart): parts.append(directive_text(b.collection, b.chart_id, b.window))
+        if isinstance(b, Chart): parts.append(directive_text(b.collection, b.chart_id, b.window, b.show_title))
         else:
             heads = [ln for ln in b.text.split("\n") if ln.startswith("#")]
             if heads: parts.append("\n".join(heads))
@@ -162,7 +173,7 @@ def validate_candidate(stage: Path, expect_charts: int):
     return ver
 
 
-def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, out_dir: Path | None = None, _fail_before_entry: bool = False) -> dict:
+def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, out_dir: Path | None = None, _fail_before_entry: bool = False, png_titles=None) -> dict:
     """Stage a complete published-mode candidate, validate it, then activate. Commit point = atomic replace of index.html.
     Assets are immutable (assets/<hash>/) and added first, so a failure at any earlier step leaves the previous page and its
     assets untouched. status.json (read by the homepage and calendar) is written after the commit."""
@@ -174,12 +185,11 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
             raise jobs_adapter.BuildError(f"{coll} build {ref.build_id} is a REHEARSAL build and cannot be published")
     stage = stage_root / secrets.token_hex(6)
     try:
-        s = render_files(page, text, stage, mode="published", refs=refs, published_at=now)
+        prior = _read_json(out_dir / "status.json") or {}
+        s = render_files(page, text, stage, mode="published", refs=refs, published_at=now, png_titles=png_titles, prior_publication=prior)
         ver = validate_candidate(stage, s["charts"])
         out_dir.mkdir(parents=True, exist_ok=True); (out_dir / "assets").mkdir(exist_ok=True)
-        prev = None
-        try: prev = json.loads((out_dir / "status.json").read_text()).get("assets")
-        except Exception: pass
+        prev = prior.get("assets")
         if not (out_dir / "assets" / ver).exists():
             tmp = out_dir / "assets" / f".{ver}.tmp"; shutil.rmtree(tmp, ignore_errors=True)
             shutil.copytree(stage / "assets" / ver, tmp); os.replace(tmp, out_dir / "assets" / ver)
@@ -201,7 +211,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
                     library.unlink(missing_ok=True)
             raise
         meta = s["meta"]
-        record = {"page": page.id, "state": "published", "reference_month": meta["reference_month"], "published_at": now, "run_id": meta["run_id"],
+        record = {"page": page.id, "state": "published", "reference_month": meta["reference_month"], "first_published_at": meta["first_published_at"], "published_at": now, "run_id": meta["run_id"],
                   "build_id": meta["build_id"], "edition_id": meta.get("edition_id"), "story_revision": story_revision, "assets": ver,
                   "content_hash": hashlib.sha256((out_dir / "index.html").read_bytes()).hexdigest()}
         tmp = out_dir / ".status.json.tmp"; tmp.write_text(json.dumps(record, indent=2) + "\n"); os.replace(tmp, out_dir / "status.json")

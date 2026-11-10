@@ -47,4 +47,6 @@ Malformed directives stay in the text and are reported.
   candidate, validates it, adds immutable `assets/<hash>/`, then atomically replaces `index.html` (the commit point) and writes `status.json`
   (reference month, run/build IDs, content hash, time). The homepage and calendar read `status.json`; autosaves never touch it.
 
-For a whole Jobs briefing update, edit `content/updates/jobs/story.md`. Place each chart directive before its commentary and move the pair together to reorder the briefing. Preview against the eligible release and publish the reviewed revision through the editor. The chart definitions and release edition supply the data, units and headlines.
+For Jobs and CPI, start each section of the story with a Markdown level-two heading (`##`). Write its paragraphs, then insert its charts in reading order. Each figure keeps the measure, units and source. **Show title above this chart** adds `show-title` to that placement, after any window setting.
+
+**Download PNG** opens a title field. It inherits the current section subhead, or the chart title when there is no subhead. Use **Edit PNG title** on a story card, in the chart picker or in the local preview’s graphics library to save an override across editions. Clear the override to restore inheritance. Saved overrides live beside the story in `png-titles.json`. A title entered at download time applies to that image only. An empty download field exports without a title.

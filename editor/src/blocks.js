@@ -1,10 +1,10 @@
 // Block scanner for the story source. Mirrors editor/story.py (same directive grammar, fences and own-line rule) but returns
 // character offsets so the editor can decorate, move and remove blocks as ordinary text transactions.
-export const DIRECTIVE = /^\{\{chart\s+([a-z0-9][a-z0-9_-]*)\/([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s+window=([A-Za-z0-9_-]+))?\s*\}\}\s*$/;
+export const DIRECTIVE = /^\{\{chart\s+([a-z0-9][a-z0-9_-]*)\/([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s+window=([A-Za-z0-9_-]+))?(\s+show-title)?\s*\}\}\s*$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
-export function directiveText(collection, id, window) {
-  return "{{chart " + collection + "/" + id + (window ? " window=" + window : "") + "}}";
+export function directiveText(collection, id, window, showTitle = false) {
+  return "{{chart " + collection + "/" + id + (window ? " window=" + window : "") + (showTitle ? " show-title" : "") + "}}";
 }
 
 // -> [{kind:"chart"|"prose", from, to, collection?, id?, window?}]  `to` is the end of the block's last line (no newline).
@@ -26,7 +26,7 @@ export function scanBlocks(text) {
     const indented = raw.startsWith("    ") || raw.startsWith("\t");
     if (!indented && raw.trimStart().startsWith("{{chart")) {
       const d = DIRECTIVE.exec(raw), prevBlank = i === 0 || !lines[i - 1].trim(), nextBlank = i === lines.length - 1 || !lines[i + 1].trim();
-      if (d && prevBlank && nextBlank) { close(); blocks.push({ kind: "chart", from, to, collection: d[1], id: d[2], window: d[3] || null }); return; }
+      if (d && prevBlank && nextBlank) { close(); blocks.push({ kind: "chart", from, to, collection: d[1], id: d[2], window: d[3] || null, showTitle: Boolean(d[4]) }); return; }
     }
     if (!cur) cur = { kind: "prose", from, to };
     cur.to = to;

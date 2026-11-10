@@ -17,7 +17,7 @@ ul.findings{margin:0 0 28px;padding-left:20px;max-width:46em}
 .chart-card .sub{margin:0 0 10px;color:var(--muted);font-size:14.5px}
 .chart-card .cap{margin:8px 0 0;color:var(--muted);font-size:12.5px}
 .chart-card .status{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:99px;padding:2px 9px;margin-left:8px;color:var(--muted);vertical-align:middle}
-.chart-controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 10px}   /* x-axis tick labels overflow the SVG by ~10px; 20px leaves ~10px clear */
+.chart-controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 10px}
 .chart-controls button,.chart-controls select,.chart-downloads a{font:600 13.5px inherit;font-family:inherit;padding:6px 11px;border:1px solid var(--accent);background:transparent;color:var(--ink);border-radius:var(--radius);cursor:pointer}
 .chart-controls button.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .chart-controls .dl{margin-left:auto}
@@ -47,16 +47,17 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 .briefing .dateline{margin:6px 0 32px;font-size:15px}
 .briefing-figure{margin:0 0 14px}
 .briefing-figure h2{font:500 clamp(21px,2.6vw,30px)/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
-.briefing-figure .sub,.briefing-figure .cap{font-size:13.5px;line-height:1.45;color:var(--muted);margin:5px 0}
+.briefing-figure .sub{font-size:17px;line-height:1.4;color:var(--ink);margin:6px 0 8px}
+.briefing-figure .cap{font-size:13.5px;line-height:1.45;color:var(--muted);margin:5px 0}
 .briefing-figure .mount{display:flex;flex-direction:column}
 .briefing-figure .chart-figure{min-height:0}
 .briefing-figure .chart-controls{order:1}
 .briefing-figure .chart-figure svg{font-family:var(--body)!important}
-.briefing .prose{font-size:18px;line-height:1.55;max-width:64ch;margin:0 0 46px}
+.briefing .prose{font-size:18px;line-height:1.55;max-width:64ch;margin:0 0 20px}
 .briefing-figure + .briefing-figure{margin-top:40px}
 
 @media(min-width:820px){
-  .briefing-figure.wide .mount{position:relative;left:50%;width:min(960px,calc(100vw - 64px));transform:translateX(-50%)}
+  .chartbook .briefing-figure.wide .mount{position:relative;left:50%;width:min(960px,calc(100vw - 64px));transform:translateX(-50%)}
 }
 .chart-downloads a{font:13.5px var(--body);text-decoration:none}
 .chart-downloads a:hover{text-decoration:underline}
@@ -91,3 +92,6 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 .chartbook details{color:var(--muted);font-size:14px}
 .chartbook summary{cursor:pointer}
 .all-graphics-link{font-size:14px;margin-top:32px}
+
+.briefing .prose h2{margin-top:42px}
+.briefing-figure figcaption h3{font:600 19px/1.3 var(--body);margin:0 0 4px}

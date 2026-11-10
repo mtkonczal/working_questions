@@ -1,6 +1,24 @@
 // Both ways of browsing use the frozen figures in their displayed topic order.
 (() => {
   const book = document.querySelector(".chartbook");
+  const editorPage = document.querySelector("[data-editor-page]")?.dataset.editorPage;
+  if (book && editorPage && window.editPngTitle) {
+    const chartSpecs = JSON.parse(document.getElementById("specs").textContent);
+    book.querySelectorAll("section .mount").forEach(mount => {
+      const spec = chartSpecs[mount.dataset.occ];
+      if (!spec) return;
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.textContent = "Edit PNG title";
+      edit.onclick = () => window.editPngTitle(editorPage, spec.id, spec.title);
+      mount.after(edit);
+    });
+    document.addEventListener("png-title-saved", event => {
+      const node = document.getElementById("png-titles");
+      const overrides = JSON.parse(node.textContent);
+      overrides[event.detail.id] = event.detail.title;
+      node.textContent = JSON.stringify(overrides);
+    });
+  }
   const viewer = book?.querySelector(".chartbook-viewer");
   if (!viewer) return;
   const specs = JSON.parse(document.getElementById("specs").textContent);

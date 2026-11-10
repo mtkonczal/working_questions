@@ -36,6 +36,8 @@ class BuildRef:
     source: str = "scan"                # "pointer" | "scan"
     notes: list = field(default_factory=list)
 
+    retrieved_at: str | None = None
+
     def public(self):
         return {k: v for k, v in self.__dict__.items() if k != "edition"}
 
@@ -88,7 +90,7 @@ def validate_build(build_id: str, root: Path = ROOT) -> BuildRef:
         raise BuildError("run has no reference month")
     if run.get("status") != "complete":
         raise BuildError("data run did not complete")
-    return BuildRef(build_id, run_id, run["reference_month"], m.get("built_at", ""))
+    return BuildRef(build_id, run_id, run["reference_month"], m.get("built_at", ""), retrieved_at=run.get("finished_at"))
 
 
 def _scan(root: Path):

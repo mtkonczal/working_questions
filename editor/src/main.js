@@ -37,7 +37,7 @@ function loadThumb(key, box) {
 // ---------- inline chart cards (block widgets that replace the directive line; the document stays plain text)
 class CardWidget extends WidgetType {
   constructor(b, i) { super(); this.b = b; this.i = i; }
-  eq(o) { return JSON.stringify(o.i) === JSON.stringify(this.i) && o.b.window === this.b.window && o.b.id === this.b.id; }
+  eq(o) { return JSON.stringify(o.i) === JSON.stringify(this.i) && o.b.showTitle === this.b.showTitle && o.b.window === this.b.window && o.b.id === this.b.id; }
   get estimatedHeight() { return 190; }
   ignoreEvent() { return true; }
   toDOM(v) {
@@ -66,9 +66,23 @@ class CardWidget extends WidgetType {
       i.windows.forEach((w) => sel.add(new Option(w.label, w.id)));
       if (b.window && !i.windows.some((w) => w.id === b.window)) sel.add(new Option(b.window + " (not available)", b.window));
       sel.value = b.window || "";
-      sel.onchange = () => setWindow(v, at(), sel.value); lab.append(sel); side.append(lab);
+      sel.onchange = () => updateChart(v, at(), {window: sel.value}); lab.append(sel); side.append(lab);
       if (i.window_ok === false) { const p = document.createElement("p"); p.className = "warn"; p.textContent = i.window_reason + " Choose a valid window or use the chart default."; side.append(p); }
     }
+    const titleButton = document.createElement("button");
+    titleButton.type = "button"; titleButton.textContent = "Edit PNG title";
+    titleButton.onclick = () => window.editPngTitle(PAGE, b.id, i.title || b.id);
+    const label = document.createElement("label");
+    const show = document.createElement("input");
+    show.type = "checkbox"; show.checked = b.showTitle;
+    show.onchange = () => updateChart(v, at(), {showTitle: show.checked});
+    label.append(show, " Show title above this chart");
+    if (i.png_title_override) {
+      const saved = document.createElement("p");
+      saved.textContent = "PNG title: " + i.png_title_override;
+      side.append(saved);
+    }
+    side.append(titleButton, label);
     body.append(side); el.append(body);
     if (i.thumb && (!i.status || i.status === "built")) loadThumb(i.thumb, th);
     return el;
@@ -102,9 +116,10 @@ function act(v, from, what) {
   else { const m = moveBlock(t, bl, idx, what === "up" ? -1 : 1); if (!m) return; v.dispatch({ changes: { from: m.from, to: m.to, insert: m.insert }, selection: { anchor: m.caretAt }, userEvent: "move" }); }
   v.focus();
 }
-function setWindow(v, from, win) {
+function updateChart(v, from, changes) {
   const { bl } = blocksOf(v), x = bl.find((q) => q.from === from && q.kind === "chart"); if (!x) return;
-  v.dispatch({ changes: { from: x.from, to: x.to, insert: directiveText(x.collection, x.id, win || null) }, userEvent: "input" });
+  const updated = {...x, ...changes};
+  v.dispatch({ changes: { from: x.from, to: x.to, insert: directiveText(x.collection, x.id, updated.window, updated.showTitle) }, userEvent: "input" });
 }
 function keyMove(dir) {
   return (v) => {
@@ -183,6 +198,13 @@ function renderPicker(filter) {
     const s = document.createElement("div"); s.className = "pk-meta"; s.textContent = c.id + (c.topics && c.topics.length ? " · " + c.topics.join(", ") : ""); tx.append(s);
     const st = document.createElement("div"); st.className = "pk-status" + (ok ? "" : " bad"); st.textContent = ok ? "Built · last obs. " + (c.latest_observation || "n/a") : c.status.toUpperCase() + (c.reason ? ": " + c.reason.slice(0, 140) : ""); tx.append(st);
     row.append(th, tx); row.onclick = () => insertFromPicker(c); list.append(row);
+    if (ok) {
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.className = "picker-title-edit"; edit.textContent = "Edit PNG title";
+      edit.setAttribute("aria-label", "Edit PNG title for " + c.title);
+      edit.onclick = () => window.editPngTitle(PAGE, c.id, c.title);
+      list.append(edit);
+    }
   });
   if (!list.children.length) list.textContent = "No charts match.";
 }
@@ -255,6 +277,8 @@ async function preview() {
   renderStatus(); setSave("saved", "Saved");
   const lib = await api("/api/page/" + PAGE + "/library"); library = lib.body.charts || []; if (lib.body.error) { const p = document.createElement("p"); p.className = "err"; p.textContent = lib.body.error; $("#notices").append(p); }
   renderPicker(""); $("#picker-search").addEventListener("input", (e) => renderPicker(e.target.value));
+  document.addEventListener("png-title-saved", refreshInfo);
+  $("#preview-btn").disabled = $("#publish-btn").disabled = false;
   $("#preview-btn").onclick = preview; $("#publish-btn").onclick = publish;
   window.__published = r.body.published; setPub(r.body.published, ""); showChange(r.body.notice); checkNewer(); setInterval(checkNewer, 30000);
   window.addEventListener("beforeunload", (e) => { if (dirty || conflict) { e.preventDefault(); e.returnValue = ""; } });

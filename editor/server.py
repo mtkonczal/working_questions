@@ -133,12 +133,13 @@ class State:
         """Resolve each distinct (chart, window) used by the story. Returns info keyed by 'collection/chart|window'."""
         r = service.resolve_page(page, text, self.pin(page))
         info = {}
+        titles = service.read_png_titles(page)
         for c in r["parsed"].charts:
             res = r["resolved"].get(c.occurrence, {})
             k = f"{c.collection}/{c.chart_id}|{c.window or ''}"
             entry = {"status": res.get("status"), "reason": res.get("reason"), "title": res.get("title"), "windows": res.get("windows", []),
                      "default_window": res.get("default_window"), "window_ok": res.get("window_ok", True), "window_reason": res.get("window_reason"),
-                     "headline_status": res.get("headline_status")}
+                     "headline_status": res.get("headline_status"), "png_title_override": titles.get(c.chart_id, "")}
             if res.get("status") == "built":
                 ref = r["builds"][c.collection]; tk = thumbs_mod.thumb_key(ref.build_id, res["spec"])
                 self.thumbs.register(tk, res["spec"]); entry["thumb"] = tk
@@ -167,16 +168,20 @@ class State:
         problems += [{"line": 0, "message": f"{k.split('|')[0]}: {c.get('window_reason')}"} for k, c in info["cards"].items() if c.get("window_ok") is False]
         if problems:
             return 409, {"reason": "blocked", "error": "Fix these before publishing.", "problems": problems}
-        record = service.publish(page, text, pinned, rec["story_revision"], WORK / "stage")
+        titles = service.read_png_titles(page)
+        if titles != rec.get("png_titles", {}):
+            return 409, {"reason": "titles_changed", "error": "A PNG title changed. Preview again before publishing."}
+        record = service.publish(page, text, pinned, rec["story_revision"], WORK / "stage", png_titles=titles)
         return 200, {"record": record}
 
     def preview(self, page, text: str, revision: str):
         token = secrets.token_hex(6)
         out = WORK / "preview" / page.id / token
         refs = self.pin(page)
-        s = service.render_files(page, text, out, mode="draft", refs=refs)
+        titles = service.read_png_titles(page)
+        s = service.render_files(page, text, out, mode="draft", refs=refs, png_titles=titles, editor_preview=True)
         (out / "story.md").write_text(text)
-        (out / "preview.json").write_text(json.dumps({"page": page.id, "story_revision": revision, "meta": s["meta"], "assets": s["assets"], "build_id": s["meta"]["build_id"],
+        (out / "preview.json").write_text(json.dumps({"page": page.id, "png_titles": titles, "story_revision": revision, "meta": s["meta"], "assets": s["assets"], "build_id": s["meta"]["build_id"],
                                                       "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
         # keep only the newest few previews; an open preview stays pinned to its own directory
         dirs = sorted((WORK / "preview" / page.id).iterdir(), key=lambda d: d.stat().st_mtime)
@@ -260,12 +265,17 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
             if p.startswith("/static/editor/"):
                 n = p.rsplit("/", 1)[1]
-                return self._file(WEB / n) if n in ("app.js", "editor.css", "app.js.map") else self._send(404, {"error": "not found"})
+                return self._file(WEB / n) if n in ("app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
                 n = p.rsplit("/", 1)[1]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
             if p == "/api/pages":
                 return self._send(200, [{"id": x.id, "title": x.title, "route": x.route, "kind": x.kind} for x in self.st.pages.values()])
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/png-titles", p)
+            if m:
+                page = self._page(m.group(1))
+                if page: self._send(200, service.read_png_titles(page))
+                return
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)", p)
             if m: return self._get_page(m.group(1))
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)/latest", p)
@@ -291,6 +301,29 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         if not self._guard(True): return
+        m = re.fullmatch(r"/api/page/([a-z0-9-]+)/png-titles/([A-Za-z0-9][A-Za-z0-9_.-]*)", urlparse(self.path).path)
+        if m:
+            page = self._page(m.group(1))
+            if not page: return
+            try:
+                data = self._json()
+                key = m.group(2)
+                title = data["title"].strip()
+                with self.st.lock:
+                    titles = service.read_png_titles(page)
+                    if titles.get(key, "") != data["previous"]:
+                        return self._send(409, {"error": "This title changed in another editor. Reopen the field to review it."})
+                    if title:
+                        titles[key] = title
+                    else:
+                        titles.pop(key, None)
+                    path = page.story_path.with_name("png-titles.json")
+                    tmp = path.with_suffix(".tmp")
+                    tmp.write_text(json.dumps(titles, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
+                    os.replace(tmp, path)
+                return self._send(200, titles)
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
         m = re.fullmatch(r"/api/page/([a-z0-9-]+)/story", urlparse(self.path).path)
         if not m: return self._send(404, {})
         page = self._page(m.group(1))

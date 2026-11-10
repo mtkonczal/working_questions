@@ -10,7 +10,7 @@ directive but is malformed stays in the prose as literal text and is reported (n
 import re
 from dataclasses import dataclass, field
 
-DIRECTIVE = re.compile(r"^\{\{chart\s+([a-z0-9][a-z0-9_-]*)/([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s+window=([A-Za-z0-9_-]+))?\s*\}\}\s*$")
+DIRECTIVE = re.compile(r"^\{\{chart\s+([a-z0-9][a-z0-9_-]*)/([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s+window=([A-Za-z0-9_-]+))?(\s+show-title)?\s*\}\}\s*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 
 
@@ -21,6 +21,7 @@ class Chart:
     window: str | None
     line: int            # 1-based source line
     occurrence: str = ""
+    show_title: bool = False
 
 
 @dataclass
@@ -39,8 +40,8 @@ class Parsed:
         return [b for b in self.blocks if isinstance(b, Chart)]
 
 
-def directive_text(collection: str, chart_id: str, window: str | None = None) -> str:
-    return "{{chart %s/%s%s}}" % (collection, chart_id, f" window={window}" if window else "")
+def directive_text(collection: str, chart_id: str, window: str | None = None, show_title: bool = False) -> str:
+    return "{{chart %s/%s%s%s}}" % (collection, chart_id, f" window={window}" if window else "", " show-title" if show_title else "")
 
 
 def parse(text: str) -> Parsed:
@@ -75,7 +76,7 @@ def parse(text: str) -> Parsed:
             next_blank = i == len(lines) or not lines[i].strip()
             if d and prev_blank and next_blank:
                 flush()
-                out.blocks.append(Chart(d.group(1), d.group(2), d.group(3), i))
+                out.blocks.append(Chart(d.group(1), d.group(2), d.group(3), i, show_title=bool(d.group(4))))
                 buf_start = i + 1
                 continue
             why = ("directive must be on its own line, with a blank line above and below" if d

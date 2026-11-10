@@ -308,6 +308,8 @@
     var lastDate = view.length ? latestDataDate(view, series.concat(spec.overlay_lines || [])) : null;
     var xTicks = lastDate ? axisTicks(view[0].date, lastDate, width) : null;   // latest-anchored (see dateBreaksGg)
     var conf = {
+      // Month and year occupy two lines, both of which must fit inside the exported SVG.
+      marginBottom: opts.compact ? 40 : 46,
       width: width, height: height, marginRight: spec.show_latest ? 64 : 20, marginLeft: Math.max(48, 16 + 7.4 * fmtValue(-8.88, Object.assign({}, y, { signed: false })).length),   // [G5 additive] fit long tick labels
       style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
       x: { label: null, type: spec.type === "line" ? "utc" : "band", ticks: spec.type === "line" && xTicks ? xTicks : undefined, tickFormat: spec.type === "line" ? AXIS_LABEL : undefined },
@@ -320,7 +322,6 @@
       conf.style.fontSize = "11px";
     }
     if (spec.type === "grouped_column") {
-      conf.marginBottom = 42;
       conf.x = { axis: null, domain: series.map(function (s) { return s.label; }), paddingInner: 0.08 };
       var tickStep = Math.max(1, Math.ceil(fxDomain.length * 40 / (width - 70)));
       conf.fx = { label: null, axis: "bottom", padding: 0.18, domain: fxDomain,
@@ -364,7 +365,7 @@
     var headH = 14 + titleLines.length * titleStep + subLines.length * 19 + 30 + (legendRows - 1) * 20;
     var footH = 16 + capLines.length * 16 + 8;
     if (exportPlot) {
-      h = w * 2 / 3 - headH - footH;
+      h = Math.max(240, w * 2 / 3 - headH - footH);
       svgNode = exportPlot(w, h);
     }
     var clone = svgNode.cloneNode(true);
@@ -400,6 +401,32 @@
     Object.keys(attrs || {}).forEach(function (k) { if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
     (children || []).forEach(function (c) { e.appendChild(c); });
     return e;
+  }
+
+  function choosePngTitle(button, spec, download) {
+    button.addEventListener("click", function () {
+      var overrides = document.getElementById("png-titles");
+      var saved = overrides && JSON.parse(overrides.textContent)[spec.id];
+      var input = el("input", {type: "text"});
+      input.value = saved || spec.png_title || spec.title;
+      var cancel = el("button", {type: "button", text: "Cancel"});
+      var form = el("form", {}, [el("label", {text: "PNG title"}, [input]),
+        cancel, el("button", {type: "submit", text: "Download PNG"})]);
+      var dialog = el("dialog", {class: "title-dialog", "aria-label": "Download PNG"}, [form]);
+      document.body.append(dialog);
+      dialog.showModal();
+      var rect = button.getBoundingClientRect();
+      dialog.style.left = Math.max(8, Math.min(innerWidth - dialog.offsetWidth - 8, rect.right - dialog.offsetWidth)) + "px";
+      dialog.style.top = Math.max(8, Math.min(innerHeight - dialog.offsetHeight - 8, rect.bottom + 4)) + "px";
+      input.focus(); input.select();
+      cancel.onclick = function () { dialog.close(); };
+      dialog.onclose = function () { dialog.remove(); button.focus(); };
+      form.onsubmit = function (event) {
+        event.preventDefault();
+        dialog.close();
+        download(Object.assign({}, spec, {title: input.value.trim()}));
+      };
+    });
   }
 
   function addDownloads(bar, png, spec, getStart) {
@@ -474,7 +501,7 @@
         return svg;
       });
     }
-    dl.addEventListener("click", function () {
+    choosePngTitle(dl, spec, function (exportSpec) {
       // Compose every panel into one SVG at its on-page position, then reuse the shared PNG path.
       var gr = grid.getBoundingClientRect(), NS = "http://www.w3.org/2000/svg";
       var outer = document.createElementNS(NS, "svg");
@@ -484,7 +511,7 @@
         // a live hover tooltip must never be baked into the image
         c.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
         c.setAttribute("x", r.left - gr.left + PADX); c.setAttribute("y", r.top - gr.top); outer.appendChild(c); });
-      toPng(spec, outer, spec.id + ".png", container);
+      toPng(exportSpec, outer, spec.id + ".png", container);
     });
     return responsiveChart(draw);
   }
@@ -526,7 +553,7 @@
         marks: marks });
       fig.replaceChildren(svg);
     }
-    dl.addEventListener("click", function () { toPng(spec, svg, spec.id + ".png", container); });
+    choosePngTitle(dl, spec, function (exportSpec) { toPng(exportSpec, svg, spec.id + ".png", container); });
     return responsiveChart(draw);
   }
 
@@ -593,8 +620,8 @@
       btns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-w") === current.id); b.setAttribute("aria-pressed", b.getAttribute("data-w") === current.id); });
       if (current.id.indexOf("y") === 0 && current.id.length === 5) sel.value = current.id.slice(1);
     }
-    dl.addEventListener("click", function () {
-      toPng({ id: spec.id, title: spec.title, subtitle: spec.subtitle, caption: spec.caption, series: spec.legend || [] },
+    choosePngTitle(dl, spec, function (exportSpec) {
+      toPng({ id: spec.id, title: exportSpec.title, subtitle: spec.subtitle, caption: spec.caption, series: spec.legend || [] },
             outer, spec.id + "_" + current.id + ".png", container, container.closest(".briefing") ? panelPlot : null); });
     return responsiveChart(draw);
   }
@@ -651,7 +678,7 @@
       btns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-w") === current.id); b.setAttribute("aria-pressed", b.getAttribute("data-w") === current.id); });
       if (current.id.indexOf("y") === 0 && current.id.length === 5) sel.value = current.id.slice(1);
     }
-    dl.addEventListener("click", function () { toPng(spec, svg, spec.id + "_" + current.id + ".png", container,
+    choosePngTitle(dl, spec, function (exportSpec) { toPng(exportSpec, svg, spec.id + "_" + current.id + ".png", container,
         container.closest(".briefing") ? function (width, height) {
           return buildPlot(spec, rows, windowStart(spec, rows, current), width, {height: height});
         } : null); });

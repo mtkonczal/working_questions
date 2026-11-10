@@ -2,7 +2,7 @@
 <title>Edit story</title><link rel="stylesheet" href="/static/reader/theme.css"><link rel="stylesheet" href="/static/editor/editor.css"></head>
 <body>
 <header class="ed-head"><div class="ed-title"><a href="/">Pages</a><h1 id="page-title">Loading...</h1></div>
-<div class="ed-actions"><span id="save-state" role="status" aria-live="polite" class="saved">Saved</span><button id="preview-btn" type="button">Preview</button><button id="publish-btn" type="button">Publish</button></div></header>
+<div class="ed-actions"><span id="save-state" role="status" aria-live="polite" class="saved">Saved</span><button id="preview-btn" disabled type="button">Preview</button><button id="publish-btn" disabled type="button">Publish</button></div></header>
 <p id="pub-state" class="ed-data" role="status"></p>
 <p id="data-line" class="ed-data" role="note"></p>
 <p id="chrome-warn" class="err" hidden>Chrome was not found, so chart thumbnails cannot be generated. Set CHROME_BIN. You can still write and insert charts.</p>
@@ -10,8 +10,8 @@
 <div id="change" class="conflict" role="status" hidden></div>
 <div id="newer" class="conflict" role="status" hidden></div>
 <div id="notices" class="notices"></div>
-<main class="ed-grid"><section aria-label="Story"><div id="editor"></div></section>
+<main class="ed-grid"><section aria-label="Story"><p class="section-hint">Start each section with <code>##</code> and a subhead. Add the commentary, then its charts.</p><div id="editor"></div></section>
 <aside class="picker" aria-label="Chart picker"><h2>Charts</h2>
 <input id="picker-search" type="search" placeholder="Search by title or ID" aria-label="Search charts by title or ID" autocomplete="off">
 <div id="picker-list" class="picker-list" role="list"></div></aside></main>
-<script src="/static/editor/app.js"></script></body></html>
+<script src="/static/editor/png-title.js"></script><script src="/static/editor/app.js"></script></body></html>
