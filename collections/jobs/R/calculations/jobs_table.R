@@ -56,7 +56,7 @@ jobs_table_calc <- function(long, meta, last_month = NULL) {
                        wage_blank_structural = wage_structural))
 }
 
-# Table spec (type "table"): PROPOSED schema for a future renderer, not supported by site/renderer.js today.
+# Table spec (type "table"): PROPOSED schema for a future renderer, not supported by public/site/renderer.js today.
 build_chart <- function(long, chart, cfg, run) {
   meta <- do.call(rbind, lapply(chart$series, function(s) data.frame(series_id = s$id, industry = s$industry,
     level = s$level, data_type = s$data_type, stringsAsFactors = FALSE)))

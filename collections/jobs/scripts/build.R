@@ -37,7 +37,7 @@ build_id <- new_id("build"); bdir <- file.path(root, "collections/jobs/work/buil
 create_immutable_dir(bdir)
 code_files <- c(list.files(file.path(root, "collections/jobs/R"), recursive = TRUE, full.names = TRUE),
                 list.files(file.path(root, "collections/jobs/charts"), full.names = TRUE),
-                file.path(root, "collections/jobs/config.yml"), file.path(root, "site/renderer.js"),
+                file.path(root, "collections/jobs/config.yml"), file.path(root, "public/site/renderer.js"),
                 list.files(file.path(root, "collections/jobs/python"), pattern = "\\.(py|txt)$", full.names = TRUE))
 code_hash <- vapply(code_files, sha256_file, character(1))
 names(code_hash) <- sub(paste0(root, "/"), "", code_files, fixed = TRUE)

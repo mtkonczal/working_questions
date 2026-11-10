@@ -7,7 +7,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import assemble, registry
+from . import assemble, editions, registry
 from .adapters.base import BuildError, CollectionAdapter
 from .story import Chart, directive_text, parse
 
@@ -64,22 +64,42 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
     return result
 
 
-def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None, png_titles=None, editor_preview=False, prior_publication=None) -> dict:
-    """Write index.html, library.html and versioned assets into out_dir (created if needed). Returns a summary."""
+def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None, png_titles=None, editor_preview=False, prior_publication=None,
+                 public_root: Path | None = None, content_root: Path | None = None) -> dict:
+    """Write index.html, library.html and the asset directory into out_dir (created if needed). Returns a summary.
+
+    draft:     assets/<hash>/ (everything, vendor libraries included) is copied next to the pages, so a preview is self-contained.
+    published: out_dir is a staging folder. Its pages reference the site-level public/assets/<hash>/ and public/site/vendor/ by paths
+               relative to their FINAL home, public/releases/<slug>/<YYYY-MM>/, and carry previous/next edition links."""
     if png_titles is None:
         png_titles = read_png_titles(page)
     r = resolve_page(page, text, refs)
     if r["meta"] is None:
         raise BuildError("; ".join(r["errors"]) or "no data build available")
-    prior = prior_publication if prior_publication is not None else (_read_json(page.out_dir / "status.json") or {})
-    same_month = prior.get("reference_month") == r["meta"]["reference_month"]
-    first = (prior.get("first_published_at") or prior.get("published_at")) if same_month else None
+    month = r["meta"]["reference_month"]
+    published = mode == "published"
+    pub = public_root or page.root / "public"
+    release_dir = (public_root / page.route) if public_root else page.out_dir          # public/releases/<slug>
+    # The record of the month being published: first and last published times (rebuilds and republishing keep the original first time).
+    prior = prior_publication if prior_publication is not None else (_read_json(release_dir / month / "status.json") or {})
+    first = prior.get("first_published_at") or prior.get("published_at")
     r["meta"]["first_published_at"] = first or published_at
-    r["meta"]["published_at"] = published_at or (prior.get("published_at") if same_month else None)
+    r["meta"]["published_at"] = published_at or prior.get("published_at")
     r["meta"]["sources"] = r.get("sources", [])           # every collection's period is displayed, not just the first
     out_dir.mkdir(parents=True, exist_ok=True)
-    ver = assemble.copy_assets(out_dir)
-    home = assemble.relhome(page.out_dir if mode == "published" else out_dir)
+    if published:
+        slug = editions.release_slug(page)
+        if not slug: raise BuildError(f"page {page.id}: only releases/<slug> pages are published as editions")
+        ver = assemble.copy_assets(out_dir, shared=True)
+        final = pub / page.route / month
+        asset_href = os.path.relpath(pub / "assets" / ver, final).replace(os.sep, "/")
+        vendor_href = os.path.relpath(pub / "site" / "vendor", final).replace(os.sep, "/")
+        home = os.path.relpath(pub / "index.html", final).replace(os.sep, "/")
+        nav = editions.neighbors(sorted(set(editions.months(editions.editions_dir(page, content_root))) | {month}), month)
+    else:
+        ver = assemble.copy_assets(out_dir)
+        asset_href = vendor_href = nav = None
+        home = assemble.relhome(out_dir)
     index = None
     # Library: neutral titles for every registered chart of the first collection that offers one (none => no library page).
     lib_coll = next((c for c in page.collections if getattr(ADAPTERS[c], "HAS_LIBRARY", False) and c in r["builds"]), None)
@@ -87,7 +107,8 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     if lib_coll:
         ref = r["builds"][lib_coll]
         body = ADAPTERS[lib_coll].run_resolver(ref, [], root=ROOT, chartbook=True)["chartbook"]
-        library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver, title=page.library_title, png_titles=png_titles, editor_page=page.id if editor_preview else None, rehearsal=bool(r["meta"].get("rehearsal")))
+        library = assemble.build_library(ref.public(), body, mode=mode, home_href=home, ver=ver, title=page.library_title, png_titles=png_titles, editor_page=page.id if editor_preview else None,
+                                         rehearsal=bool(r["meta"].get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, nav=nav)
         pairs.insert(0, ("library.html", library))
     # Bundle the frozen build CSV so reader downloads also work on local file URLs.
     for placement in r["parsed"].charts:
@@ -95,13 +116,14 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         read_csv = getattr(ADAPTERS.get(placement.collection), "chart_csv", None)
         if read_csv and chart.get("status") == "built":
             chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
-    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles)
+    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
+                                    asset_href=asset_href, vendor_href=vendor_href, nav=nav)
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point
         tmp = out_dir / f".{name}.tmp"
         tmp.write_text(content); os.replace(tmp, out_dir / name)
     return {"out": str(out_dir), "meta": r["meta"], "diagnostics": r["parsed"].diagnostics, "assets": ver,
-            "charts": len(r["parsed"].charts), "errors": r["errors"]}
+            "charts": len(r["parsed"].charts), "errors": r["errors"], "builds": r["builds"]}
 
 
 def seed_story(page, edition_path: Path) -> str:
@@ -171,8 +193,10 @@ def _atomic_copy(src: Path, dst: Path):
     tmp = dst.with_name(f".{dst.name}.tmp"); shutil.copyfile(src, tmp); os.replace(tmp, dst)
 
 
-def validate_candidate(stage: Path, expect_charts: int):
-    """A complete candidate must have both pages, its asset directory, parseable specs and one mount per built chart."""
+def validate_candidate(stage: Path, expect_charts: int, public_root: Path | None = None):
+    """A complete candidate must have both pages, its shared asset directory, parseable specs and one mount per built chart.
+    The vendor libraries it references are loaded from public/site/vendor/, so they must exist there."""
+    public_root = public_root or ROOT / "public"
     idx = (stage / "index.html").read_text()
     m = re.search(r'<script id="specs" type="application/json">(.*?)</script>', idx, re.S)
     if not m: raise ValueError("candidate has no spec block")
@@ -180,59 +204,114 @@ def validate_candidate(stage: Path, expect_charts: int):
     mounts = len(re.findall(r'class="mount" data-occ="', idx))
     if mounts != len(specs): raise ValueError(f"{mounts} mounts but {len(specs)} specs")
     ver = re.search(r'assets/([0-9a-f]{10})/theme.css', idx).group(1)
-    for n in ("working-questions.svg", "theme.css", "style.css", "renderer.js", "d3-7.9.0.min.js", "plot-0.6.16.umd.min.js"):
+    for n, _ in assemble.SHARED_ASSET_FILES:
         if not (stage / "assets" / ver / n).is_file(): raise ValueError(f"missing asset {n}")
+    for n, _ in assemble.VENDOR_FILES:
+        if not (public_root / "site" / "vendor" / n).is_file(): raise ValueError(f"missing vendor library {n}")
     if 'href="library.html"' in idx and not (stage / "library.html").is_file(): raise ValueError("missing library.html")
     return ver
 
 
-def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, out_dir: Path | None = None, _fail_before_entry: bool = False, png_titles=None) -> dict:
-    """Stage a complete published-mode candidate, validate it, then activate. Commit point = atomic replace of index.html.
-    Assets are immutable (assets/<hash>/) and added first, so a failure at any earlier step leaves the previous page and its
-    assets untouched. status.json (read by the homepage and calendar) is written after the commit."""
+def _activate(stage: Path, public_root: Path, month_dir: Path, ver: str, record: dict, _fail_before_entry: bool = False) -> None:
+    """Add the shared assets (immutable, added first), then replace library.html and, as the commit point, index.html; status.json last.
+    A failure before the commit point leaves the previous pages untouched."""
+    assets = public_root / "assets"; assets.mkdir(parents=True, exist_ok=True)
+    if not (assets / ver).exists():
+        tmp = assets / f".{ver}.tmp"; shutil.rmtree(tmp, ignore_errors=True)
+        shutil.copytree(stage / "assets" / ver, tmp); os.replace(tmp, assets / ver)
+    if _fail_before_entry: raise RuntimeError("injected failure before the commit point")
+    month_dir.mkdir(parents=True, exist_ok=True)
+    library = month_dir / "library.html"
+    updating_library = (stage / "library.html").is_file()
+    backup = stage / "previous-library.html"
+    if updating_library:
+        if library.is_file():
+            shutil.copyfile(library, backup)
+        _atomic_copy(stage / "library.html", library)
+    try:
+        _atomic_copy(stage / "index.html", month_dir / "index.html")
+    except OSError:
+        if updating_library:
+            if backup.exists():
+                _atomic_copy(backup, library)
+            else:
+                library.unlink(missing_ok=True)
+        raise
+    tmp = month_dir / ".status.json.tmp"; tmp.write_text(json.dumps(record, indent=2) + "\n"); os.replace(tmp, month_dir / "status.json")
+
+
+def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None,
+            _fail_before_entry: bool = False, png_titles=None) -> dict:
+    """Publish reference month YYYY-MM of a releases/<slug> page. Stage a complete candidate, validate it, then activate:
+      public/releases/<slug>/<YYYY-MM>/{index.html, library.html, status.json}   (commit point = atomic replace of index.html)
+      content/releases/<slug>/<YYYY-MM>/                                          the frozen edition (see editions.py)
+      public/releases/<slug>/index.html (redirect to the latest month) and public/releases/index.json
+    Republishing a month overwrites that month only; a new month never touches an older one. Assets are immutable and added first,
+    so a failure at any earlier step leaves the previous page and its assets untouched. status.json is written after the commit."""
     import datetime, secrets
-    out_dir = out_dir or page.out_dir
+    public_root = public_root or ROOT / "public"
+    slug = editions.release_slug(page)
+    if not slug:
+        raise BuildError(f"page {page.id}: only releases/<slug> pages are published as editions (route {page.route})")
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for coll, ref in (refs or {}).items():       # a rehearsal pull is practice data: previewable, never publishable
         if getattr(ref, "preview_only", False):
             raise BuildError(f"{coll} build {ref.build_id} is DRAFT ONLY; validation review is required before publication")
         if getattr(ref, "rehearsal", False):
             raise BuildError(f"{coll} build {ref.build_id} is a REHEARSAL build and cannot be published")
+    titles = png_titles if png_titles is not None else read_png_titles(page)
     stage = stage_root / secrets.token_hex(6)
     try:
-        prior = _read_json(out_dir / "status.json") or {}
-        s = render_files(page, text, stage, mode="published", refs=refs, published_at=now, png_titles=png_titles, prior_publication=prior)
-        ver = validate_candidate(stage, s["charts"])
-        out_dir.mkdir(parents=True, exist_ok=True); (out_dir / "assets").mkdir(exist_ok=True)
-        prev = prior.get("assets")
-        if not (out_dir / "assets" / ver).exists():
-            tmp = out_dir / "assets" / f".{ver}.tmp"; shutil.rmtree(tmp, ignore_errors=True)
-            shutil.copytree(stage / "assets" / ver, tmp); os.replace(tmp, out_dir / "assets" / ver)
-        if _fail_before_entry: raise RuntimeError("injected failure before the commit point")
-        library = out_dir / "library.html"
-        updating_library = (stage / "library.html").is_file()
-        backup = stage / "previous-library.html"
-        if updating_library:
-            if library.is_file():
-                shutil.copyfile(library, backup)
-            _atomic_copy(stage / "library.html", library)
-        try:
-            _atomic_copy(stage / "index.html", out_dir / "index.html")
-        except OSError:
-            if updating_library:
-                if backup.exists():
-                    _atomic_copy(backup, library)
-                else:
-                    library.unlink(missing_ok=True)
-            raise
-        meta = s["meta"]
-        record = {"page": page.id, "state": "published", "reference_month": meta["reference_month"], "first_published_at": meta["first_published_at"], "published_at": now, "run_id": meta["run_id"],
-                  "build_id": meta["build_id"], "edition_id": meta.get("edition_id"), "story_revision": story_revision, "assets": ver,
-                  "content_hash": hashlib.sha256((out_dir / "index.html").read_bytes()).hexdigest()}
-        tmp = out_dir / ".status.json.tmp"; tmp.write_text(json.dumps(record, indent=2) + "\n"); os.replace(tmp, out_dir / "status.json")
-        keep = {ver, prev}                                   # keep the previous generation for in-flight readers and recovery
-        for d in (out_dir / "assets").iterdir():
-            if d.is_dir() and not d.name.startswith(".") and d.name not in keep: shutil.rmtree(d, ignore_errors=True)
+        s = render_files(page, text, stage, mode="published", refs=refs, published_at=now, png_titles=titles, public_root=public_root, content_root=content_root)
+        ver = validate_candidate(stage, s["charts"], public_root)
+        if len(s["builds"]) != 1:
+            raise BuildError("a release edition freezes exactly one collection's build")
+        coll, ref = next(iter(s["builds"].items()))
+        meta = s["meta"]; month = meta["reference_month"]
+        record = {"page": page.id, "collection": coll, "state": "published", "reference_month": month, "first_published_at": meta["first_published_at"], "published_at": now,
+                  "run_id": meta["run_id"], "build_id": meta["build_id"], "edition_id": meta.get("edition_id"), "story_revision": story_revision, "assets": ver,
+                  "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest(), "built_at": ref.built_at, "retrieved_at": ref.retrieved_at}
+        frozen = editions.stage_frozen(stage / "_frozen", text=text, png_titles=titles, record=record, source_build_dir=ADAPTERS[coll].build_dir(ref),
+                                       headlines=Path(ref.edition) if ref.edition else None)
+        month_dir = public_root / page.route / month
+        _activate(stage, public_root, month_dir, ver, record, _fail_before_entry)
+        editions.place_frozen(frozen, editions.editions_dir(page, content_root) / month)
+        editions.refresh_indexes(public_root, {slug: page.title})
         return record
     finally:
         shutil.rmtree(stage, ignore_errors=True)
+
+
+def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Path | None = None) -> dict:
+    """Regenerate every published reader page from the frozen editions alone, then rewrite the redirects and releases/index.json and delete
+    public/assets/<hash>/ folders no page references. Published times come from edition.json, never from the clock, so a rebuild is
+    reproducible. Chart data come from each edition's own build/ (hashes verified). Nothing under content/ is modified."""
+    import tempfile
+    from .adapters.base import BuildRef, verify_hashes
+    public_root = public_root or ROOT / "public"
+    done = []
+    for page in pages.values():
+        slug = editions.release_slug(page)
+        if not slug: continue
+        ed_dir = editions.editions_dir(page, content_root)
+        for month in editions.months(ed_dir):
+            fz = ed_dir / month
+            rec = json.loads((fz / "edition.json").read_text())
+            verify_hashes(fz / "build")
+            ref = BuildRef(rec["build_id"], rec["run_id"], rec["reference_month"], rec.get("built_at", ""), edition_id=rec.get("edition_id"),
+                           retrieved_at=rec.get("retrieved_at"), dir=str(fz / "build"))
+            ref.edition = str(fz / "headlines.yml") if (fz / "headlines.yml").is_file() else None
+            ref.rehearsal = False; ref.preview_only = False
+            text = (fz / "story.md").read_text(); titles = _read_json(fz / "png-titles.json") or {}
+            with tempfile.TemporaryDirectory() as td:
+                stage = Path(td) / "stage"
+                s = render_files(page, text, stage, mode="published", refs={rec["collection"]: ref}, published_at=rec["published_at"], png_titles=titles,
+                                 prior_publication={"first_published_at": rec.get("first_published_at"), "published_at": rec["published_at"]},
+                                 public_root=public_root, content_root=content_root)
+                ver = validate_candidate(stage, s["charts"], public_root)
+                status = {**rec, "assets": ver, "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest()}
+                _activate(stage, public_root, public_root / page.route / month, ver, status)
+            done.append(f"{slug}/{month}")
+    titles = {editions.release_slug(p): p.title for p in pages.values() if editions.release_slug(p)}
+    editions.refresh_indexes(public_root, titles)
+    return {"rebuilt": done, "pruned_assets": editions.prune_assets(public_root)}

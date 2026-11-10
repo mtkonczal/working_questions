@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Build the static calendar from explicitly selected, validated snapshots. Offline: no network, no agency requests.
 # Usage: Rscript calendar/scripts/build.R --snapshot-id snap-...-bls-2026,snap-...-bea-2026 [--accept-review]
-# Agency-years not named here are kept from the current assets/calendar.json (so a one-agency refresh is safe).
+# Agency-years not named here are kept from the current public/calendar/assets/calendar.json (so a one-agency refresh is safe).
 # The output file is replaced only after the generated file validates; on any failure the last good calendar stays.
 
 cal <- (function() { f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)); normalizePath(dirname(dirname(f[1]))) })()
@@ -11,8 +11,8 @@ suppressMessages(for (f in c("R/util.R", "R/sources/bls.R", "R/sources/bea.R", "
 args <- parse_args()
 ids <- strsplit(args[["snapshot-id"]] %||% "", ",")[[1]]
 if (!length(ids)) stop("Pass --snapshot-id <id[,id...]> (printed by import.R)")
-root <- dirname(cal)
-out_path <- args$out %||% file.path(cal, "assets", "calendar.json")
+root <- file.path(dirname(cal), "public")   # analysis_url values are relative to the public site
+out_path <- args$out %||% file.path(root, "calendar", "assets", "calendar.json")
 snap_root <- args[["snapshot-root"]] %||% file.path(cal, "work", "snapshots")
 cov_path <- args$coverage %||% file.path(cal, "config", "coverage.csv")
 accept_review <- isTRUE(args[["accept-review"]])

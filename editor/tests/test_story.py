@@ -51,11 +51,11 @@ class StoryTests(unittest.TestCase):
 
 class RegistryTests(unittest.TestCase):
     def test_registered_pages_validate(self):
-        pages, colls = registry.load(); self.assertIn("jobs", pages); self.assertEqual(pages["jobs"].route, "updates/jobs")
+        pages, colls = registry.load(); self.assertIn("jobs", pages); self.assertEqual(pages["jobs"].route, "releases/jobs")
 
     def test_rejects_duplicate_and_bad_paths(self):
         import tempfile, yaml
-        base = {"collections": {"jobs": {}}, "pages": [{"id": "a", "title": "A", "kind": "update", "route": "updates/a", "story": "content/a.md", "collections": ["jobs"]}]}
+        base = {"collections": {"jobs": {}}, "pages": [{"id": "a", "title": "A", "kind": "update", "route": "releases/a", "story": "content/a.md", "collections": ["jobs"]}]}
         def load(cfg):
             with tempfile.TemporaryDirectory() as td:
                 f = Path(td) / "p.yml"; f.write_text(yaml.safe_dump(cfg)); return registry.load(f)

@@ -7,7 +7,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-ROUTE_RE = re.compile(r"^(updates|questions)/[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$")
+ROUTE_RE = re.compile(r"^(releases|questions)/[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$")
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class Page:
 
     @property
     def out_dir(self) -> Path:
-        return self.root / self.route
+        return self.root / "public" / self.route
 
 
 def _under(path: Path, base: Path) -> bool:
@@ -44,7 +44,7 @@ def load(path: Path | None = None, root: Path = ROOT):
     for p in cfg.get("pages") or []:
         pid, route = p["id"], p["route"].strip("/")
         if not ID_RE.match(pid): raise ValueError(f"bad page id {pid!r}")
-        if not ROUTE_RE.match(route): raise ValueError(f"page {pid}: route must be updates/<slug> or questions/<slug>")
+        if not ROUTE_RE.match(route): raise ValueError(f"page {pid}: route must be releases/<slug> or questions/<slug>")
         if pid in ids or route in routes: raise ValueError(f"duplicate page id or route: {pid} / {route}")
         story = root / p["story"]
         if not _under(story, root / "content"): raise ValueError(f"page {pid}: story must live under content/")

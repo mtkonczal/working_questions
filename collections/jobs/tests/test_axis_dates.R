@@ -10,8 +10,8 @@ skip_if(!requireNamespace("tidyusmacro", quietly = TRUE), "tidyusmacro not insta
 run_js <- function(body) {
   f <- tempfile(fileext = ".js")
   writeLines(sprintf('
-    const d3 = require("%s/site/vendor/d3-7.9.0.min.js"); global.d3 = d3; global.window = global;
-    require("%s/site/renderer.js"); const J = window.JobsChart;
+    const d3 = require("%s/public/site/vendor/d3-7.9.0.min.js"); global.d3 = d3; global.window = global;
+    require("%s/public/site/renderer.js"); const J = window.JobsChart;
     const iso = (d) => d.toISOString().slice(0, 10); const U = (s) => new Date(s + "T00:00:00Z");
     %s', ROOT, ROOT, body), f)
   jsonlite::fromJSON(system2("node", f, stdout = TRUE))

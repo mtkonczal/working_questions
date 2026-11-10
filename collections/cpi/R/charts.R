@@ -1,5 +1,5 @@
 # CPI chart calculations. Each builder takes a context (saved run, already filtered/transformed) and a registry entry and returns
-# list(spec, csv, summary). Specs use the shared renderer (site/renderer.js, schema 1); values are in display units.
+# list(spec, csv, summary). Specs use the shared renderer (public/site/renderer.js, schema 1); values are in display units.
 # A builder that cannot honestly produce a figure calls stop(); build.R records that as PENDING with the message, never as current.
 
 pal <- function(cfg) cfg$display$palette

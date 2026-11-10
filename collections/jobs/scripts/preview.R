@@ -32,9 +32,9 @@ if (is.null(ed_path)) {
 if (!identical(ed$build_id, build_id)) stop("Edition references build ", ed$build_id, ", not ", build_id)
 
 out <- getarg("--out") %||% file.path(root, "collections/jobs/work/preview"); out <- normalizePath(out, mustWork = FALSE); dir.create(file.path(out, "assets"), recursive = TRUE, showWarnings = FALSE)
-if (is.null(home_url) || !nzchar(home_url)) home_url <- fs::path_rel(file.path(root, "index.html"), start = out)
-for (f in c("working-questions.svg", "renderer.js", "chartbook.js", "theme.css", "style.css", list.files(file.path(root, "site/vendor"), pattern = "\\.js$")))
-  file.copy(file.path(root, "site", if (grepl("\\.js$", f) && !f %in% c("renderer.js", "chartbook.js")) "vendor" else "", f), file.path(out, "assets", f), overwrite = TRUE)
+if (is.null(home_url) || !nzchar(home_url)) home_url <- fs::path_rel(file.path(root, "public", "index.html"), start = out)
+for (f in c("working-questions.svg", "renderer.js", "chartbook.js", "theme.css", "style.css", list.files(file.path(root, "public/site/vendor"), pattern = "\\.js$")))
+  file.copy(file.path(root, "public/site", if (grepl("\\.js$", f) && !f %in% c("renderer.js", "chartbook.js")) "vendor" else "", f), file.path(out, "assets", f), overwrite = TRUE)
 
 load_spec <- function(id) jsonlite::fromJSON(file.path(bdir, "charts", id, "spec.json"), simplifyVector = FALSE)
 cards <- character(); specs <- list()

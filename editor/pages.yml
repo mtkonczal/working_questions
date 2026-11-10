@@ -7,13 +7,13 @@ pages:
   - id: jobs
     title: Job Reports Briefing
     kind: update
-    route: updates/jobs            # served at /updates/jobs/ (directory index)
+    route: releases/jobs            # /releases/jobs/ redirects to the latest edition; each month lives at /releases/jobs/<YYYY-MM>/
     story: content/releases/jobs/story.md
     collections: [jobs]
   - id: cpi
     title: CPI Briefing
     kind: update
-    route: updates/cpi             # served at /updates/cpi/ (directory index); the full chartbook is updates/cpi/library.html
+    route: releases/cpi             # /releases/cpi/ redirects to the latest edition; the full chartbook is /releases/cpi/<YYYY-MM>/library.html
     story: content/releases/cpi/story.md
     collections: [cpi]
     library_title: All CPI graphics

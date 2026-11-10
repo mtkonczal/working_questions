@@ -10,7 +10,7 @@ REAL = Path(__file__).resolve().parents[2]
 PAGES = """
 collections: {cpi: {adapter: cpi}}
 pages:
-  - {id: cpi, title: CPI briefing, kind: update, route: updates/cpi, story: content/releases/cpi/story.md, collections: [cpi], library_title: All CPI graphics}
+  - {id: cpi, title: CPI briefing, kind: update, route: releases/cpi, story: content/releases/cpi/story.md, collections: [cpi], library_title: All CPI graphics}
 """
 
 

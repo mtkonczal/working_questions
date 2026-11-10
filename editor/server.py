@@ -24,6 +24,8 @@ ROOT = registry.ROOT
 WORK = ROOT / ".editor-work"
 WEB = ROOT / "editor" / "web"
 READER_ASSETS = {n: p for n, p in assemble.ASSET_FILES}
+VENDOR_ASSETS = {n for n, _ in assemble.VENDOR_FILES}
+PUBLIC = ROOT / "public"
 KEY_RE = re.compile(r"^[0-9a-f]{24}$")
 TOKEN_RE = re.compile(r"^[0-9a-f]{12}$")
 
@@ -249,17 +251,20 @@ class Handler(BaseHTTPRequestHandler):
             if p in {"/index.html", "/calendar/index.html", "/calendar/assets/calendar.js",
                      "/site/home.css", "/site/home.js", "/site/theme.css", "/site/calendar.css",
                      "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg"}:
-                return self._file(ROOT / p[1:])
-            for page in self.st.pages.values():
-                prefix = f"/{page.route}/"
-                if p.startswith(prefix):
-                    name = p[len(prefix):] or "index.html"
-                    if name in {"index.html", "library.html", "status.json"}:
-                        return self._file(page.out_dir / name)
-                    asset = re.fullmatch(r"assets/[0-9a-f]{10}/([^/]+)", name)
-                    if asset and asset[1] in READER_ASSETS:
-                        return self._file(page.out_dir / name)
-                    return self._send(404, {"error": "not found"})
+                return self._file(ROOT / "public" / p[1:])
+            # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
+            # the shared asset directory and the vendor libraries.
+            if p == "/releases/index.json":
+                return self._file(PUBLIC / "releases/index.json")
+            m = re.fullmatch(r"/releases/([a-z0-9][a-z0-9-]*)/(\d{4}-\d{2}/)?(index\.html|library\.html|status\.json)?", p)
+            if m and ((m.group(2) or "") or (m.group(3) or "index.html") == "index.html"):     # the release folder serves only its redirect
+                return self._file(PUBLIC / "releases" / m.group(1) / (m.group(2) or "") / (m.group(3) or "index.html"))
+            m = re.fullmatch(r"/assets/([0-9a-f]{10})/([^/]+)", p)
+            if m and m.group(2) in READER_ASSETS:
+                return self._file(PUBLIC / "assets" / m.group(1) / m.group(2))
+            m = re.fullmatch(r"/site/vendor/([^/]+)", p)
+            if m and m.group(1) in VENDOR_ASSETS:
+                return self._file(PUBLIC / "site/vendor" / m.group(1))
             if p.startswith("/p/") and re.fullmatch(r"/p/[a-z0-9-]+", p):
                 return self._file(WEB / "editor.html", "text/html") if p[3:] in self.st.pages else self._send(404, {"error": "unknown page"})
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
@@ -384,7 +389,8 @@ class Handler(BaseHTTPRequestHandler):
         refs = self.st.pin(page, refresh=True)               # opening a draft adopts the newest eligible build
         notice = self.st.change_notice(page, refs)
         info = self.st.card_info(page, text)
-        try: published = json.loads((page.out_dir / "status.json").read_text())
+        month = next((r.reference_month for r in refs.values()), None)      # the record of the month this draft will publish
+        try: published = json.loads((page.out_dir / month / "status.json").read_text()) if month else None
         except Exception: published = None
         self._send(200, {"notice": notice, "published": published, "page": {"id": page.id, "title": page.title, "route": page.route}, "text": text, "revision": rev,
                          "info": info, "chrome": bool(thumbs_mod.chrome_path())})

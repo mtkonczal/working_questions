@@ -90,25 +90,66 @@ class PublishTests(unittest.TestCase):
         from editor import registry, service
         self.service = service; self.page = registry.load()[0]["jobs"]
         self.t = tempfile.TemporaryDirectory(); self.tmp = Path(self.t.name)
+        from editor import assemble
+        (self.tmp / "public/site/vendor").mkdir(parents=True)                       # published pages load d3 and Plot from here
+        for n, src in assemble.VENDOR_FILES: shutil.copyfile(src, self.tmp / "public/site/vendor" / n)
         self.refs = {"jobs": jobs.resolve_build()}
         self.text = "Intro.\n\n{{chart jobs/jobs-unemployment-rate window=12m}}\n\n{{chart jobs/jobs-unemployment-rate}}\n"
     def tearDown(self): self.t.cleanup()
 
+    def publish(self, text=None, rev="rev1", **kw):
+        return self.service.publish(self.page, text or self.text, self.refs, rev, self.tmp / "stage", self.tmp / "public", self.tmp / "content", **kw)
+
+    def month_dir(self): return self.tmp / "public/releases/jobs/2026-10"
+
     def test_publish_is_published_mode_and_writes_status(self):
-        out = self.tmp / "out"; rec = self.service.publish(self.page, self.text, self.refs, "rev1", self.tmp / "stage", out)
+        rec = self.publish(); out = self.month_dir()
         idx = (out / "index.html").read_text()
         self.assertNotIn("DRAFT preview", idx); self.assertNotIn('name="robots"', idx)
         self.assertEqual(idx.count('class="mount" data-occ='), 2)
+        self.assertIn('href="../../../assets/', idx); self.assertIn('src="../../../site/vendor/d3-7.9.0.min.js"', idx)   # shared assets, vendor libraries straight from site/
+        self.assertFalse((out / "assets").exists())
         st = json.loads((out / "status.json").read_text()); self.assertEqual((st["state"], st["reference_month"]), ("published", "2026-10"))
         self.assertEqual(st["content_hash"], hashlib.sha256((out / "index.html").read_bytes()).hexdigest())
+        self.assertEqual(st, rec)
+
+    def test_publish_freezes_the_edition_and_updates_the_indexes(self):
+        from editor.adapters.base import verify_hashes
+        self.publish(); fz = self.tmp / "content/releases/jobs/2026-10"
+        self.assertEqual((fz / "story.md").read_text(), self.text)
+        ed = json.loads((fz / "edition.json").read_text()); self.assertEqual((ed["reference_month"], ed["build_id"], ed["collection"]), ("2026-10", self.refs["jobs"].build_id, "jobs"))
+        verify_hashes(fz / "build")                                              # fresh SHA256SUMS over exactly the copied files
+        self.assertTrue((fz / "build/manifest.json").is_file()); self.assertTrue(any((fz / "build/charts").iterdir()))
+        pub = self.tmp / "public/releases"
+        idx = json.loads((pub / "index.json").read_text())["collections"]["jobs"]
+        self.assertEqual((idx["latest"], idx["months"]), ("2026-10", ["2026-10"]))
+        self.assertIn("2026-10/index.html", (pub / "jobs/index.html").read_text())     # redirect to the latest edition
+
+    def test_republishing_a_month_leaves_other_months_alone_and_links_previous(self):
+        old = self.tmp / "public/releases/jobs/2026-09"; old.mkdir(parents=True)
+        (old / "index.html").write_text("old page"); (old / "status.json").write_text(json.dumps({"published_at": "2026-10-02T00:00:00Z"}))
+        (self.tmp / "content/releases/jobs/2026-09").mkdir(parents=True); (self.tmp / "content/releases/jobs/2026-09/edition.json").write_text("{}")
+        self.publish(); self.publish(self.text + "\nMore.\n", "rev2")
+        self.assertEqual((old / "index.html").read_text(), "old page")
+        idx = (self.month_dir() / "index.html").read_text()
+        self.assertIn('Previous edition: <a href="../2026-09/index.html">September 2026</a>', idx); self.assertNotIn("Next edition", idx)
+        self.assertEqual(json.loads((self.tmp / "public/releases/index.json").read_text())["collections"]["jobs"]["months"], ["2026-10", "2026-09"])
+
+    def test_rebuild_site_regenerates_pages_from_the_frozen_edition_alone(self):
+        self.publish(); out = self.month_dir()
+        before = {n: (out / n).read_bytes() for n in ("index.html", "library.html", "status.json")}
+        (self.tmp / "public/assets/0123456789").mkdir()                               # an asset directory no page references
+        res = self.service.rebuild_site({"jobs": self.page}, self.tmp / "public", self.tmp / "content")
+        self.assertEqual(res["rebuilt"], ["jobs/2026-10"]); self.assertEqual(res["pruned_assets"], ["0123456789"])
+        for n, b in before.items(): self.assertEqual((out / n).read_bytes(), b, n)    # reproducible: times come from edition.json, not the clock
 
     def test_failed_publish_leaves_previous_page_and_assets_usable(self):
-        out = self.tmp / "out"; self.service.publish(self.page, self.text, self.refs, "rev1", self.tmp / "stage", out)
+        self.publish(); out = self.month_dir()
         before = {p.name: p.read_bytes() for p in (out).iterdir() if p.is_file()}
         with self.assertRaises(RuntimeError):
-            self.service.publish(self.page, self.text + "\nMore.\n", self.refs, "rev2", self.tmp / "stage", out, _fail_before_entry=True)
+            self.publish(self.text + "\nMore.\n", "rev2", _fail_before_entry=True)
         self.assertEqual(before["index.html"], (out / "index.html").read_bytes()); self.assertEqual(before["status.json"], (out / "status.json").read_bytes())
-        ver = json.loads((out / "status.json").read_text())["assets"]; self.assertTrue((out / "assets" / ver / "renderer.js").exists())
+        ver = json.loads((out / "status.json").read_text())["assets"]; self.assertTrue((self.tmp / "public/assets" / ver / "renderer.js").exists())
         self.assertFalse(list((self.tmp / "stage").glob("*")))                   # staging cleaned up
 
 

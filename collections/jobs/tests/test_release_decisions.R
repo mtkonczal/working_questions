@@ -41,7 +41,7 @@ test_that("bridging logic: only listed dates are dropped from the line; every ot
   skip_if(Sys.which("node") == "")
   js <- tempfile(fileext = ".js")
   writeLines(sprintf('
-    const d3 = require("%s/site/vendor/d3-7.9.0.min.js"); global.d3 = d3; global.window = global; require("%s/site/renderer.js");
+    const d3 = require("%s/public/site/vendor/d3-7.9.0.min.js"); global.d3 = d3; global.window = global; require("%s/public/site/renderer.js");
     const b = window.JobsChart._bridgeRows;
     const mk = (pairs) => pairs.map(([d, v]) => ({date: new Date(d + "T00:00:00Z"), v}));
     const n = (r) => r.map(x => x.v === null ? "n" : x.v).join(",");

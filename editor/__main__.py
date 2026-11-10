@@ -5,6 +5,8 @@
   rollover --page cpi               new reference month: archive the story, keep section order and chart IDs, blank the prose; same month: no change
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
+  rebuild-site                      regenerate every published page in public/ from the frozen editions in content/releases/, rewrite the
+                                    redirects and releases/index.json, delete unreferenced public/assets/<hash>/ (offline, reproducible)
 """
 import argparse
 import sys
@@ -29,11 +31,12 @@ def main(argv=None) -> int:
         p = sub.add_parser(name); p.add_argument("--page", required=True); p.add_argument("--out")
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
+    sub.add_parser("rebuild-site")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
-    if a.cmd != "pointer":
+    if a.cmd not in ("pointer",):
         _ensure_venv()           # pointer uses only the standard library (release.sh may call it without the venv)
         from . import registry
     if a.cmd == "pointer":
@@ -50,6 +53,9 @@ def main(argv=None) -> int:
         server.serve(a.port, page, a.open); return 0
     from . import service
     pages, _ = registry.load()
+    if a.cmd == "rebuild-site":
+        res = service.rebuild_site(pages)
+        print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0
     if a.page not in pages:
         print(f"unknown page {a.page!r}; registered: {', '.join(pages)}", file=sys.stderr); return 2
     page = pages[a.page]
