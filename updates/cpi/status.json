@@ -2,11 +2,11 @@
   "page": "cpi",
   "state": "published",
   "reference_month": "2026-09",
-  "published_at": "2026-11-10T09:02:04Z",
+  "published_at": "2026-11-10T09:21:23Z",
   "run_id": "run-20261110T000531Z-b23d",
-  "build_id": "build-20261110T000656Z-1e86",
+  "build_id": "build-20261110T092104Z-b4c5",
   "edition_id": null,
   "story_revision": "ca4ac929b69a6329",
-  "assets": "cc68bbe5fe",
-  "content_hash": "2d2e5c90db341216c142631f8b5b86eb31e206320c67db55b1d6b8fccd1349f0"
+  "assets": "76fb72aa05",
+  "content_hash": "396442bfda5aa68069650c20d1e1af05d74ff3ab6a189f9fc8ec4d8bcf16c914"
 }

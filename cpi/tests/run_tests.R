@@ -80,3 +80,11 @@ test_that("a saved run reloads, verifies, and a later month is PENDING, never cu
     res <- BUILDERS[[ch$calc]](ctx0, ch); expect_equal(res$summary$latest_observation, format(ref, "%Y-%m"), info = id) }
   expect_equal(run$cpi$weight[run$cpi$item_code == "SA0" & run$cpi$seasonal == "S" & run$cpi$area_code == "0000" & !is.na(run$cpi$date) & run$cpi$date == ref][1], 100)
 })
+
+test_that("chart text follows the one-line standard", {
+  ok <- list(subtitle = "Services. Annualized percent change.", caption = "BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal.")
+  expect_length(check_chart_text(ok, "Mike Konczal"), 0)
+  expect_gt(length(check_chart_text(modifyList(ok, list(subtitle = "Services. September 2026: 3.2%.")), "Mike Konczal")), 0)
+  expect_gt(length(check_chart_text(modifyList(ok, list(caption = strrep("x", 130))), "Mike Konczal")), 0)
+  expect_gt(length(check_chart_text(modifyList(ok, list(caption = "BLS.")), "Mike Konczal")), 0)
+})

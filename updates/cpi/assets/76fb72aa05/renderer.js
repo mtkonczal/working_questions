@@ -316,7 +316,7 @@
     };
     if (opts.compact) {
       conf.marginLeft = 42;
-      conf.marginRight = 44;
+      conf.marginRight = spec.show_latest ? 44 : 12;
       conf.style.fontSize = "11px";
     }
     if (spec.type === "grouped_column") {
@@ -561,13 +561,13 @@
       var head = wrapTitles ? 42 : 28;
       var nrows = Math.ceil(spec.facets.length / cols), start = windowStart(spec, rows, current);
       var ph = targetHeight ? targetHeight / nrows - head - 8 :
-        container.closest(".briefing") ? (spec.facets.length > 2 ? 185 : 253) : 230;
+        container.closest(".briefing") ? (spec.facets.length > 2 ? (nrows === 1 ? 287 : 185) : 253) : 230;   // one row of 3+ panels matches the 323px single-chart height
       var outer = document.createElementNS(NS, "svg");
       outer.setAttribute("xmlns", NS); outer.setAttribute("width", W); outer.setAttribute("height", nrows * (ph + head + 8));
       outer.style.overflow = "visible";
       spec.facets.forEach(function (f, i) {
         var cx = (i % cols) * (pw + gap), cy = Math.floor(i / cols) * (ph + head + 8);
-        var sub = { type: spec.facet_type || "line", series: f.series, y: spec.y, ref_lines: f.ref_lines, bridge_dates: spec.bridge_dates, show_latest: true, data: spec.data };
+        var sub = { type: spec.facet_type || "line", series: f.series, y: spec.y, ref_lines: f.ref_lines, bridge_dates: spec.bridge_dates, show_latest: (spec.facet_type || "line") === "line", data: spec.data };   // only line panels carry an end label; columns get no dead right margin
         var p = buildPlot(sub, rows, start, pw, { height: ph, panel: true, compact: wrapTitles });
         p.setAttribute("x", cx); p.setAttribute("y", cy + head);
         // Unpainted space in a nested SVG targets its parent rather than the panel's pointer handler.

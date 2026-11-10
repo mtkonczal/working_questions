@@ -193,14 +193,18 @@ function setPub(published, extra) {
   e.textContent = (published ? "Published: " + published.reference_month + " data, " + published.published_at.replace("T", " ").replace("Z", " UTC") + " (build " + published.build_id + "). " : "Not published yet, or showing the draft only. ") + (extra || "");
 }
 async function publish() {
-  if (dirty || !lastPreview || lastPreview.revision !== revision) { setPub(window.__published, "The draft changed since the last preview, so a fresh preview was opened. Review it, then click Publish."); return preview(); }
+  // One click: save, build the exact draft server-side (no preview window), and publish that build.
+  clearTimeout(saveTimer); await save();
+  const pv = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", { text: view.state.doc.toString(), base_revision: revision }));
+  if (!pv.ok) { if (pv.status === 409) showConflict(pv.body); else setSave("failed", "Publish failed: " + (pv.body.error || pv.status)); return; }
+  revision = pv.body.revision; lastPreview = { token: pv.body.url.split("/").filter(Boolean)[2], revision: pv.body.revision, build_id: pv.body.meta.build_id };
+  await refreshInfo();
   const prop = Object.entries(info.cards || {}).filter(([, c]) => c.headline_status === "proposed").map(([k]) => k.split("|")[0]);
   const held = Object.entries(info.cards || {}).filter(([, c]) => c.status && c.status !== "built").map(([k, c]) => k.split("|")[0] + " (" + c.status + ")");
-  const msg = "Replace the current " + info.meta.reference_month + " briefing at this address with this draft?\n\nBuild " + info.meta.build_id +
-    (prop.length ? "\n\nHeadlines still marked PROPOSED: " + prop.join(", ") : "") + (held.length ? "\n\nCharts not available in this build: " + held.join(", ") : "");
-  if (!confirm(msg)) return;
+  // Only interrupt for things worth a second look; a clean draft publishes immediately.
+  if ((prop.length || held.length) && !confirm("Publish anyway?" + (prop.length ? "\n\nHeadlines still marked PROPOSED: " + prop.join(", ") : "") + (held.length ? "\n\nCharts not available in this build: " + held.join(", ") : ""))) { setPub(window.__published, "Not published."); return; }
   const r = await api("/api/page/" + PAGE + "/publish", jsonOpt("POST", { token: lastPreview.token }));
-  if (r.ok) { window.__published = r.body.record; lastPreview = null; setPub(r.body.record, "Reader page updated."); }
+  if (r.ok) { window.__published = r.body.record; lastPreview = null; setPub(r.body.record, "Published. Reader page updated."); }
   else { const pr = (r.body.problems || []).map((p) => (p.line ? "line " + p.line + ": " : "") + p.message).join("; "); setPub(window.__published, "NOT published. " + r.body.error + (pr ? " " + pr : "")); if (r.body.reason === "data_changed") checkNewer(); }
 }
 function banner(id, html, buttons) {

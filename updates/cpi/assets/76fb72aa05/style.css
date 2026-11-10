@@ -17,7 +17,7 @@ ul.findings{margin:0 0 28px;padding-left:20px;max-width:46em}
 .chart-card .sub{margin:0 0 10px;color:var(--muted);font-size:14.5px}
 .chart-card .cap{margin:8px 0 0;color:var(--muted);font-size:12.5px}
 .chart-card .status{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:99px;padding:2px 9px;margin-left:8px;color:var(--muted);vertical-align:middle}
-.chart-controls{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chart-controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 10px}   /* x-axis tick labels overflow the SVG by ~10px; 20px leaves ~10px clear */
 .chart-controls button,.chart-controls select,.chart-downloads a{font:600 13.5px inherit;font-family:inherit;padding:6px 11px;border:1px solid var(--accent);background:transparent;color:var(--ink);border-radius:var(--radius);cursor:pointer}
 .chart-controls button.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .chart-controls .dl{margin-left:auto}

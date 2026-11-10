@@ -43,7 +43,7 @@ Malformed directives stay in the text and are reported.
   adopts the newest eligible build; a build that arrives while it is open shows a banner and the draft stays pinned until "Refresh data".
 - **Headlines.** Same-month rebuild: the curated edition is copied to `.editor-work/editions/` for the new build; accepted headlines whose chart
   spec changed become PROPOSED. New month: neutral titles; last month's headlines are not carried forward. The curated edition is never edited.
-- **Publish** replaces the reader page only for the exact draft you previewed (refused if the draft or the data changed since). It stages a full
+- **Publish** is one click: it saves, builds the exact draft and publishes it immediately (blocked if the data changed or a chart is unresolved; it asks first only when headlines are still PROPOSED or charts are unavailable). Preview remains for a look without publishing. It stages a full
   candidate, validates it, adds immutable `assets/<hash>/`, then atomically replaces `index.html` (the commit point) and writes `status.json`
   (reference month, run/build IDs, content hash, time). The homepage and calendar read `status.json`; autosaves never touch it.
 

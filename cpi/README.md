@@ -26,7 +26,7 @@ It runs refresh, build, rollover, preview in order, times each step, writes a lo
 
 **Tested timings (September rehearsal, Nov 9 2026):** refresh 19 s (6 s download + 4 s offline replay proof + table pulls), build 14 s, rollover and preview 1 s each. About 35 s total.
 
-**September run (published):** `run-20261110T000531Z-b23d`, build `build-20261110T000656Z-1e86`, interpolation stored with the run (pulled Nov 9, 2026 evening ET), published at `updates/cpi/`. Earlier September pulls marked REHEARSAL (`run-20261109T224738Z-4895`, `run-20261109T225507Z-98ae`) are kept; runs are never deleted.
+**September run (published):** `run-20261110T000531Z-b23d`, build `build-20261110T092104Z-b4c5`, interpolation stored with the run (pulled Nov 9, 2026 evening ET), published at `updates/cpi/`. Earlier September pulls marked REHEARSAL (`run-20261109T224738Z-4895`, `run-20261109T225507Z-98ae`) are kept; runs are never deleted.
 
 ## What the review shows (`review.html`, private, never published)
 

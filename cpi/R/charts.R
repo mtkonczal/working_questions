@@ -22,7 +22,7 @@ interp_note <- function(ctx, items, from = NULL) {
   if (!is.null(from)) d <- d[d$date >= as.Date(from), ]
   if (!nrow(d)) return("")
   m <- sort(unique(d$date)); n <- length(unique(d$item_name))
-  paste0(" Index values for ", paste(format(m, "%B %Y"), collapse = ", "), " are interpolated (geometric mean of the neighboring months)", if (n > 1) paste0(" for ", n, " of the plotted items") else "", ".")
+  " Missing values interpolated."
 }
 
 # ---- small helpers -----------------------------------------------------------------------------------------------------
@@ -34,11 +34,13 @@ std_windows <- function(max_label = "Max") list(list(id = "1y", label = "1 Year"
   list(id = "3y", label = "3 Years", months = 36), list(id = "max", label = max_label, start = NULL))
 fmt_pct <- function(x, d = 1) sprintf(paste0("%.", d, "f%%"), x)
 month_name <- function(d) format(d, "%B %Y")
-credit <- function(cfg, extra = NULL) paste0("BLS, CPI-U, U.S. city average, seasonally adjusted. ", extra, if (!is.null(extra)) " ", "Author's calculations. ", cfg$display$byline, ".")
+# Caption = source + only the caveats a reader could not infer + byline (see .claude/skills/chart-text). One line.
+credit <- function(cfg, notes = "") paste0("BLS, CPI-U, seasonally adjusted.", notes, " ", cfg$display$byline, ".")
 gap_note <- function(df, cols, gaps, weighted = FALSE) {   # months inside the plotted range with no value for any plotted series
   cal <- seq(min(df$date), max(df$date), by = "month")
   miss <- cal[!cal %in% df$date[rowSums(!is.na(df[cols])) > 0]]
-  if (length(miss)) paste0(" No value for ", paste(format(miss, "%B %Y"), collapse = ", "), if (weighted) " (BLS publishes no relative-importance weights for those months, so weighted contributions cannot be computed)" else "", ".") else ""
+  if (weighted) return("")
+  if (length(miss)) paste0(" No value for ", paste(format(miss, "%B %Y"), collapse = ", "), "", ".") else ""
 }
 stop_if_stale <- function(df, ref, what) {
   last <- suppressWarnings(max(df$date[!is.na(df$value)], na.rm = TRUE))
@@ -60,10 +62,8 @@ build_momentum <- function(ctx, ch) {
   last <- out[out$date == max(out$date[!is.na(out$m1)]), ]
   cl <- pal(cfg)
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
-    subtitle = sprintf("%s. %s: 1-month %s, 3-month %s, 6-month %s, all annualized.", p$item_name, month_name(last$date), fmt_pct(last$m1), fmt_pct(last$m3), fmt_pct(last$m6)),
-    caption = paste0(credit(cfg, "Bars: 1-month change, annualized. Lines: 3- and 6-month change, annualized."),
-      if (!is.null(b)) sprintf(" Dashed line: average 1-month pace, %s to %s.", format(as.Date(cfg$baseline$start), "%b %Y"), format(as.Date(cfg$baseline$end), "%b %Y")),
-      gap_note(out, c("m1"), NULL), interp_note(ctx, p$item_name, p$display_start)),
+    subtitle = sprintf("%s. Annualized percent change.", p$item_name),
+    caption = credit(cfg, paste0(gap_note(out, c("m1"), NULL), interp_note(ctx, p$item_name, p$display_start))),
     series = list(list(key = "m1", label = "1-month, annualized", color = cl$grey, mark = "bar"),
                   list(key = "m3", label = "3-month, annualized", color = cl$navy), list(key = "m6", label = "6-month, annualized", color = cl$green)),
     y = list(suffix = "%", decimals = 1), show_latest = TRUE,
@@ -90,9 +90,8 @@ build_onion3 <- function(ctx, ch) {
   base <- out[out$date >= as.Date("2018-01-01") & out$date <= as.Date("2019-12-01"), ]
   gm <- vapply(parts, \(k) { x <- base[[k]] / 100; x <- x[!is.na(x)]; if (length(x)) 100 * (prod(1 + x)^(1 / length(x)) - 1) else NA_real_ }, 0)
   spec <- list(schema = 1L, id = ch$id, type = "column", facet_type = "column", title = ch$title_neutral,
-    subtitle = sprintf("Contribution to ALL-ITEMS CPI inflation, annualized, percentage points, one panel per part (free y axes). The parts sum to core's contribution (core is %.1f%% of the basket). %s: core contributed %.1f pp.",
-      core_w, month_name(ctx$ref), sum(unlist(last[parts]))),
-    caption = paste0(credit(cfg, "Contribution = (1 + 1-month change x observation-month relative importance / 100)^12 - 1, compounded (source rule). Line: 2018-19 geometric mean."), interp_note(ctx, c("Commodities less food and energy commodities", "Shelter", "Services less energy services"), "2018-01-01"), gap_note(out, parts, NULL, weighted = TRUE)),
+    subtitle = "Contribution to all-items inflation, annualized percentage points.",
+    caption = credit(cfg, interp_note(ctx, c("Commodities less food and energy commodities", "Shelter", "Services less energy services"), "2018-01-01")),
     series = lapply(parts, \(k) list(key = k, label = k, color = unname(cols[k]))),
     facets = lapply(parts, \(k) list(id = k, label = k, series = list(list(key = k, label = k, color = unname(cols[k]))),
       ref_lines = list(list(value = round(gm[[k]], 4), label = "2018-19 geo. mean", color = cl$gold)))),
@@ -123,10 +122,10 @@ build_contrib <- function(ctx, ch) {
   if (!(ctx$ref %in% w$date[rowSums(!is.na(w[keys])) > 0])) stop("Weighted contribution is missing for the reference month (", format(ctx$ref, "%Y-%m"), ").")
   cols <- grDevices::hcl.colors(length(keys), p$palette %||% "Blues 3")
   last <- w[w$date == ctx$ref, ]
-  note <- if (length(missing)) paste0(" Items listed in the source script but not found under that name in this run's cu.item (dropped, as in the source): ", paste(missing, collapse = "; "), ".") else ""
+  if (length(missing)) message("NOTE ", ch$id, ": items in the source script not found in this run (dropped, as in the source): ", paste(missing, collapse = "; "))
   spec <- list(schema = 1L, id = ch$id, type = "stacked_column", title = ch$title_neutral,
-    subtitle = sprintf("%s Monthly contribution to ALL-ITEMS CPI inflation, annualized, percentage points. %s: parts sum to %.1f pp.", p$basket_label, month_name(ctx$ref), sum(unlist(last[keys]), na.rm = TRUE)),
-    caption = paste0(credit(cfg, "Contribution = (1 + 1-month change x observation-month relative importance / 100)^12 - 1."), note, interp_note(ctx, c(p$base_item, sub_ok, add_ok, show_ok), p$display_start), gap_note(w, keys, NULL, weighted = TRUE)),
+    subtitle = "Contribution to all-items inflation, annualized percentage points.",
+    caption = credit(cfg, interp_note(ctx, c(p$base_item, sub_ok, add_ok, show_ok), p$display_start)),
     series = lapply(seq_along(keys), \(i) list(key = keys[i], label = keys[i], color = cols[i])), y = list(suffix = " pp", decimals = 1, signed = TRUE),
     windows = std_windows(), default_window = "3y", data = rows_of(w, keys))
   list(spec = spec, csv = w, summary = list(latest_observation = format(ctx$ref, "%Y-%m"), denominator = "all items", parts_sum_pp = round(sum(unlist(last[keys]), na.rm = TRUE), 3),
@@ -157,9 +156,9 @@ build_breadth <- function(ctx, ch) {
   denom <- if (key == "weighted") sprintf("%d of %d listed %s items have data; they carry %.1f%% of the all-items basket.", last$n_items, length(listed), p$scope, last$weight_covered)
            else sprintf("%d of %d listed %s items have data this month (unweighted count).", last$n_items, length(listed), p$scope)
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
-    subtitle = sprintf("Share of %s items with 1-month price growth of at least %.0f%% annualized, %s. %s: %s. %s", p$scope_label, 100 * thr,
-      if (key == "weighted") "weighted by relative importance" else "unweighted", month_name(ctx$ref), fmt_pct(last$pct), denom),
-    caption = paste0(credit(cfg, "Basket from cpi/support/most_prices.csv, matched by item name."), if (key == "weighted") " Weighted variant is new (not in the source script)." else "", interp_note(ctx, items, "2018-01-01"), gap_note(agg, "pct", NULL, weighted = key == "weighted")),
+    subtitle = sprintf("Share of %s rising at %.0f%% or more, 1-month annualized, %s.", if (key == "weighted") "the basket" else paste(p$scope_label, "items"), 100 * thr,
+      if (key == "weighted") "weighted by relative importance" else "unweighted"),
+    caption = credit(cfg, paste0(interp_note(ctx, items, "2018-01-01"), gap_note(agg, "pct", NULL, weighted = key == "weighted"))),
     series = list(list(key = "pct", label = if (key == "weighted") "Weighted share" else "Share of items", color = cl$navy)), y = list(suffix = "%", decimals = 0, domain = c(0, 100)),
     show_latest = TRUE, windows = std_windows("Max (2018)"), default_window = "max", data = rows_of(agg, "pct"))
   list(spec = spec, csv = agg[, c("date", "n_items", "unweighted", "weighted", "weight_covered")],
@@ -174,8 +173,8 @@ build_negative_share <- function(ctx, ch) {   # 5_percent_3p_growth.R: share of 
   if (!(ctx$ref %in% agg$date)) stop("12-month changes are unavailable for the reference month (", format(ctx$ref, "%Y-%m"), ").")
   last <- agg[agg$date == ctx$ref, ]
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
-    subtitle = sprintf("Share of listed CPI items with a negative 12-month change (SA index ratio, unweighted). %s: %s of %d of %d listed items with data.", month_name(ctx$ref), fmt_pct(last$pct), last$n_items, length(listed)),
-    caption = paste0(credit(cfg, "Basket from cpi/support/most_prices.csv, matched by item name."), interp_note(ctx, items, "2013-01-01"), gap_note(agg, "pct", NULL)),
+    subtitle = "Share of listed items with a negative 12-month change, unweighted.",
+    caption = credit(cfg, paste0(interp_note(ctx, items, "2013-01-01"), gap_note(agg, "pct", NULL))),
     series = list(list(key = "pct", label = "Share of items", color = cl$navy)), y = list(suffix = "%", decimals = 0, domain = c(0, 100)), show_latest = TRUE,
     windows = std_windows("Max (2013)"), default_window = "max", data = rows_of(agg, "pct"))
   list(spec = spec, csv = agg, summary = list(latest_observation = format(ctx$ref, "%Y-%m"), share_pct = round(last$pct, 2), items_with_data = last$n_items, items_listed = length(listed)))
@@ -189,8 +188,8 @@ build_since <- function(ctx, ch) {
   out <- data.frame(date = d$date, pct = 100 * (d$value / bv - 1)); out <- out[out$date >= as.Date(p$display_start) & out$date <= ctx$ref, ]
   last <- out[out$date == ctx$ref, ]
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
-    subtitle = sprintf("%s, change since %s (SA index). %s: %s.", p$item_name, month_name(base), month_name(ctx$ref), fmt_pct(last$pct)),
-    caption = paste0(credit(cfg), interp_note(ctx, p$item_name, p$display_start), gap_note(out, "pct", NULL)), series = list(list(key = "pct", label = p$item_name, color = cl$navy)),
+    subtitle = sprintf("%s, percent change, seasonally adjusted index.", p$item_name),
+    caption = credit(cfg, paste0(interp_note(ctx, p$item_name, p$display_start), gap_note(out, "pct", NULL))), series = list(list(key = "pct", label = p$item_name, color = cl$navy)),
     y = list(suffix = "%", decimals = 1), show_latest = TRUE, windows = std_windows("Max (2023)"), default_window = "max", data = rows_of(out, "pct"))
   list(spec = spec, csv = out, summary = list(latest_observation = format(ctx$ref, "%Y-%m"), since_pct = round(last$pct, 3)))
 }

@@ -6,7 +6,7 @@
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!(file.exists(file.path(d, "README.md")) && dir.exists(file.path(d, "cpi")))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "shared/R/utils.R")); for (f in c("snapshot", "registry", "calc", "charts", "review", "review_html")) source(file.path(root, "cpi/R", paste0(f, ".R")))
+source(file.path(root, "shared/R/utils.R")); for (f in c("snapshot", "registry", "calc", "charts", "checks", "review", "review_html")) source(file.path(root, "cpi/R", paste0(f, ".R")))
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 a <- commandArgs(trailingOnly = TRUE); getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
@@ -34,6 +34,7 @@ for (id in names(reg)) {
   if (length(stale)) { results[[id]] <- list(status = "pending", reason = paste0("input not current in this run: ", paste(need_map[stale], collapse = ", "), " lacks the reference month ", man$reference_month, ".")); next }
   out <- tryCatch(BUILDERS[[ch$calc]](ctx, ch), error = function(e) conditionMessage(e))
   if (is.character(out)) { results[[id]] <- list(status = "pending", reason = out); next }
+  tx <- check_chart_text(out$spec, cfg$display$byline); if (length(tx)) stop("Chart text standard violated in ", id, ": ", paste(tx, collapse = "; "), call. = FALSE)
   cdir <- file.path(bdir, "charts", id); dir.create(cdir, recursive = TRUE)
   write_json_pretty(out$spec, file.path(cdir, "spec.json")); write.csv(out$csv, file.path(cdir, "data.csv"), row.names = FALSE)
   sm <- series_for_chart(ctx, ch); series_map[[id]] <- sm
