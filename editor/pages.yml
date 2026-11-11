@@ -3,6 +3,7 @@
 collections:
   jobs: {adapter: jobs}
   cpi: {adapter: cpi}
+  pce: {}                         # no adapter key: the plain CollectionAdapter (editor/adapters/base.py)
 pages:
   - id: jobs
     title: Job Reports Briefing
@@ -17,3 +18,10 @@ pages:
     story: content/releases/cpi/story.md
     collections: [cpi]
     library_title: All CPI graphics
+  - id: pce
+    title: PCE Briefing
+    kind: update
+    route: releases/pce             # /releases/pce/ redirects to the latest edition; the full chartbook is /releases/pce/<YYYY-MM>/library.html
+    story: content/releases/pce/story.md
+    collections: [pce]
+    library_title: All PCE graphics
