@@ -1,0 +1,24 @@
+id: gdp-investment-components
+title_neutral: 'Contributions to real GDP growth from private investment'
+topics: [contributions, investment]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: contributions
+seasonal: SA
+units: percentage points, annual rate
+basket: Nonresidential fixed investment, residential fixed investment, change in private inventories (Table 1.1.2 lines 9, 13, 14)
+denominator: contribution to total real GDP growth (BEA's additive contributions)
+horizon: quarterly, annual rate
+weight_column: none
+params:
+  display_start: '2023-01-01'
+  series: [nonresidential, residential, inventories]
+  panel_labels: {nonresidential: Nonresidential, residential: Residential, inventories: Inventories}
+  subtitle: 'Contribution to real GDP growth from investment components, percentage points at an annual rate.'
+source:
+  script: 03_contribute_investment.R:8-53
+  outputs: [graphics/g2a_investment_components.png]
+  note: "Stale title 'Investments Broken Down' replaced. The three panels sum to the contribution of gross private domestic investment (line 7). Bar labels not drawn."
+section: '02'
+seq: 4

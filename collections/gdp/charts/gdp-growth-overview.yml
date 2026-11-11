@@ -1,0 +1,21 @@
+id: gdp-growth-overview
+title_neutral: 'Real GDP and final sales to private domestic purchasers: quarterly growth'
+topics: [headline, growth]
+tier: core
+refresh: every_release
+status: migrated
+calc: growth_overview
+seasonal: SA
+units: percent, annual rate
+basket: Real GDP (A191RL) and real final sales to private domestic purchasers (PB000003), Table 1.4.1 lines 1 and 8
+denominator: n/a (growth rates)
+horizon: quarterly, annual rate; reference lines are compound annual growth over 2023-24 and over 2025 (hard-coded calendar years, as in the source)
+weight_column: none
+params:
+  display_start: '2023-01-01'
+source:
+  script: 01_real_gdp.R:16-155 and 160-302
+  outputs: [graphics/g1_overview.png, graphics/g1_overview_no_avg.png, graphics/g1_overview_two_avg.png]
+  note: "One chart with both averages (the superset of the source's three variants). Stale title 'GDP Slowed in 2025' replaced by a neutral title. The averages compound BEA's one-decimal annualized rates, as in the source. The source's highlight colour on the latest bar and the value printed in each bar are not drawn."
+section: '01'
+seq: 1

@@ -1,0 +1,20 @@
+id: gdp-durable-goods-price-quantity
+title_neutral: 'Durable goods: price and quantity'
+topics: [durable-goods, prices]
+tier: archive
+refresh: on_request
+status: held
+hold_reason: "A path in (quantity, price) space needs a scatter or path chart type, which the shared renderer does not have. The source title 'Durable Goods Seeing a Supply Shock' is an interpretation the data alone do not carry."
+calc: null
+seasonal: SA
+units: index, 2017 = 100
+basket: Durable goods PCE, quantity index (T20303 line 3, DDURRA) and price index (T20304 line 3, DDURRG)
+denominator: n/a
+horizon: quarterly levels since 2023, plotted as a path
+params: {}
+source:
+  script: 06_supply_demand_goods.R:12-86
+  outputs: [graphics/g6_supply_demand.png]
+  note: Scatter/path chart.
+section: '04'
+seq: 6
