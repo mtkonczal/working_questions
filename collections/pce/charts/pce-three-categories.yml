@@ -1,5 +1,5 @@
 id: pce-three-categories
-title_neutral: 'Contributions to total PCE inflation from core goods, housing and other core services'
+title_neutral: 'Contributions to total PCE inflation from core goods, housing and core services excluding housing'
 topics: [core, contributions]
 tier: core
 refresh: every_release

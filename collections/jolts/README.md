@@ -48,9 +48,11 @@ JOLTS through the reference month and CPS through at most one month later (`cps_
 
 ## Known gap
 
-There was no October 2025 household survey, so the unemployment rate and level have no value for 2025-10 (`known_gaps.cps`). It is shown
-as a gap: `jolts-matching-efficiency` has no point for that month and the unemployed line breaks. Nothing is interpolated and the month is
-not dropped. Any other missing month, in any series, stops the build. JOLTS itself has October 2025 for all 15 pinned series.
+There was no October 2025 household survey, so the unemployment rate and level have no value for 2025-10 (`known_gaps.cps`). The data
+stay missing: `data.csv` has no value for that month, nothing is interpolated and the month is not dropped. For display, the two charts
+that use unemployment draw the line straight across that one month (`display.bridge_dates`, the same rule as the jobs page) and the
+caption names the missing month. Any other missing month, in any series, stops the build. JOLTS itself has October 2025 for all 15
+pinned series.
 
 ## Charts
 

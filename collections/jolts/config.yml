@@ -35,6 +35,10 @@ series:
 display:
   palette: {navy: "#2c3254", green: "#70ad8f", coral: "#ff8361", cream: "#f4f2e4", gold: "#ebc382", pink: "#ffbfa7", grey: "#caccd4"}
   byline: "Mike Konczal"
+  # Months whose missing value a line chart draws STRAIGHT ACROSS (display only; the data stay missing and tooltips say "No data").
+  # Mike's standing rule (2026-11-05, public/site/renderer.js::bridgeRows, as on the jobs page): the missing October 2025 household
+  # survey is the one gap a line bridges. Every other gap stays a break.
+  bridge_dates: ["2025-10-01"]
 # Months with legitimately no value. CPS: no October 2025 household survey (lapse in appropriations). It stays a gap: never
 # interpolated, never dropped. JOLTS: none known; add a month here only after confirming BLS did not publish it.
 known_gaps:

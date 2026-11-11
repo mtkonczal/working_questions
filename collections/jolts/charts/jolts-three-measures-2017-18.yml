@@ -18,7 +18,7 @@ params:
   baseline_label: '2017-18 avg'
   baseline_legend: 'July 2017 to June 2018'
   unrate_target: 0.041
-  caption_note: ' Baseline: July 2017 to June 2018, when unemployment averaged 4.1%.'
+  caption_note: ' Unemployment averaged 4.1% over the baseline.'
 source:
   script: 01_monthly_analysis.R:61-74 -> graphics/three_measures_2017_18_unrate_4_1.png. Interpretive title 'In 2017-18, With 4.1% Unemployment, Hiring and Quits Ran Higher Than Today' replaced by a neutral title. The window is editorial (chosen by the unemployment rate); the source's check that unemployment averaged 4.1% over it is kept.
 section: '01'

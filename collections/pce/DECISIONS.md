@@ -53,7 +53,7 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
    `pce-three-categories` keeps the source's disclosure that contributions are approximated with nominal spending shares. Two caveats
    in the source caption are dropped from the chart and recorded here: "Housing is rental and imputed rental", and the note about the
    omitted April 2020 bar (it is outside this chart's 2023 window). Its title and subtitle say what the bars are: contributions to
-   TOTAL PCE inflation from the three core categories. For September 2026 they sum to 3.42 pp, core's contribution to total PCE
+   TOTAL PCE inflation from the three core categories, named as the panels name them (core goods, housing, core services excluding housing). For September 2026 they sum to 3.42 pp, core's contribution to total PCE
    inflation, against core PCE inflation of 3.86%. `pce-core-momentum` says the April 2020 bar is omitted as an outlier: the value is
    -3.82%, removed by the source's -2% filter, not off the scale.
 10. **A filtered month is not a missing month.** If an outlier filter removes the reference month's own bar, the chart still builds (the

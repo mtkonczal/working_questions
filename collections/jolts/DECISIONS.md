@@ -21,8 +21,12 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
    Consequence: industry names do not come from `jt.industry`. They are in `config.yml` (`series.industries`), taken from the inventory.
 3. **Unemployment comes from BLS, not FRED.** `LNS14000000` (the published one-decimal rate, the series behind FRED `UNRATE`) and
    `LNS13000000` (the series behind FRED `UNEMPLOY`) are pulled in the same API request, so a build needs one saved run and no second host.
-4. **October 2025 unemployment is a gap.** No household survey was taken. The month stays a row with no value: no interpolation, no
-   dropped row. The legacy openings-against-unemployed chart drew straight across it; here the line breaks.
+4. **October 2025 unemployment stays missing in the data and the line is drawn straight across it, following the jobs-page rule.**
+   No household survey was taken. In `data.csv` and in every calculation the month has no value: nothing is interpolated and the row is
+   not dropped (matching efficiency for 2025-10 is NA). For display only, `jolts-openings-vs-unemployed` and
+   `jolts-matching-efficiency` carry `bridge_dates: ["2025-10-01"]`, so the line is continuous across that one month and the tooltip
+   reads "No data". This is Mike's standing decision of 2026-11-05 (`public/site/renderer.js::bridgeRows`, used on the jobs page): the
+   missing October 2025 survey month is the one gap a line bridges; every other gap stays a break. The caption names the missing month.
 5. **Held figures.** Anything needing a scatter or path chart type (both Beveridge curves, the three Phillips-curve charts) or a price
    series from FRED stays held, registered with its reason.
 
@@ -32,12 +36,12 @@ The inventory could not check these offline. From the saved run:
 
 1. **Latest JOLTS month: 2026-09**, for all 15 pinned JOLTS series, flagged preliminary (`P`). Confirmed; the reference month is right.
 2. **The twelve industry series IDs all exist and return data**, one value for every month from December 2000 through September 2026,
-   no missing or suppressed values. **Their names could not be confirmed through the API**: BLS returned "Unable to get Catalog Data"
-   for every JOLTS series (catalog titles came back only for the two CPS series). So the pairing of each ID with its label rests on the
-   inventory, which itself took the codes from memory and from `by_industry.R`, not from `jt.industry`. To close this, compare
-   `config.yml` with `jt.industry` once (needs a flat-file download with a contact address) or with the BLS series-ID page. The 2019
-   averages are in an order consistent with the labels (State and local lowest at 3.0%, Manufacturing 3.3%, Leisure and hospitality
-   and Professional/business services highest at 5.7% and 5.6%), which is not proof.
+   no missing or suppressed values. The API itself could not confirm their names: BLS returned "Unable to get Catalog Data" for every
+   JOLTS series (titles came back only for the two CPS series). **The pairing is confirmed from the source repo instead**:
+   `BLS-JOLTS-Analysis/data/jolts_august_2022.dta` (an R data file despite its extension: `jt.data` joined to `jt.industry` by the old
+   loader) carries all twelve IDs, and each one's `industry_text` equals the `bls_label` in `config.yml`, with one difference in wording:
+   in 2022 BLS called industry 600000 "Education and health services"; the inventory and `config.yml` use the current name, "Private
+   education and health services". Checked by the Head of Macro and re-checked by the programmer on 2026-11-11.
 3. **October 2025 JOLTS data are present** for all 15 JOLTS series. There is no JOLTS gap; `known_gaps.jolts` is empty.
 4. CPS in the same run: latest month 2026-10 (one month ahead of JOLTS, as the inventory expected); October 2025 has no value in either
    CPS series (BLS returns "-").
@@ -54,10 +58,16 @@ The inventory could not check these offline. From the saved run:
 10. **Display differences from the source PNGs, none of which change a number:** every line is navy with a coral dashed baseline (the
     source colours the three measures differently); the industry panels wrap long names; each chart's longest window is the source's
     display start, with shorter windows offered; the matching-efficiency chart shows a dotted line at 1.
-11. **Neutral titles** replace "Hires and Quits Sit Below 2019 Levels; Job Openings Have Nearly Returned", "Compared With 2017, Job
+11. **Two charts are allowed a second caption line** (`caption_lines: 2` in the chart YAML; the build check otherwise holds every
+    caption to one line of 120 characters). `jolts-matching-efficiency` states what the index is (the expression, the populations, the
+    base month), the missing month and the preliminary latest month. `jolts-openings-vs-unemployed` says where each line ends, because
+    the unemployed line runs a month past openings and both ends are labelled. The chart-text standard permits a second line only when a
+    caveat changes how the chart is read and says to ask first; the conductor asked for this content, so it awaits Mike.
+    Every JOLTS caption says "Latest month preliminary" when BLS flags the reference month with footnote `P`.
+12. **Neutral titles** replace "Hires and Quits Sit Below 2019 Levels; Job Openings Have Nearly Returned", "Compared With 2017, Job
     Openings Are Higher but Hires and Quits Are Lower", "In 2017-18, With 4.1% Unemployment, Hiring and Quits Ran Higher Than Today" and
     "Matching Efficiency Remains Well Below Its December 2019 Level". The openings-against-unemployed title no longer changes with the data.
-12. **`01_monthly_analysis.R` is not copied into this repository**, because it hard-codes a personal contact address. Its hash is recorded
+13. **`01_monthly_analysis.R` is not copied into this repository**, because it hard-codes a personal contact address. Its hash is recorded
     in `support/legacy_snapshot/PROVENANCE.md`; the function file it sources is copied verbatim.
 
 ## Parity record (first run, reference 2026-09)

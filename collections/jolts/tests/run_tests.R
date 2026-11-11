@@ -43,18 +43,28 @@ test_that("query plan respects the API limits: at most 50 series and 20 years pe
   expect_length(plan_bls_queries(paste0("X", 1:120), 2000, 2026), 6)
 })
 
-test_that("October 2025 unemployment is a gap: allowed, never filled, never dropped", {
+test_that("October 2025 unemployment stays missing in the data: never filled, never dropped; the line is bridged for display only", {
   expect_equal(nrow(check_all_series(long0, cfg, ref)[check_all_series(long0, cfg, ref)$level == "error", ]), 0)
   ctx <- make_context(long0, cfg, root, ref); u <- get_series(ctx, cfg$series$cps$unrate$id)
   expect_true(as.Date("2025-10-01") %in% u$date); expect_true(is.na(u$value[u$date == as.Date("2025-10-01")]))        # the month is a row, with no value
   m <- matching_efficiency(ctx); expect_true(is.na(m$matching_efficiencyN[m$date == as.Date("2025-10-01")]))
   expect_false(anyNA(m$matching_efficiencyN[m$date != as.Date("2025-10-01")]))
   me <- BUILDERS$matching_efficiency(ctx, reg[["jolts-matching-efficiency"]])
-  row <- Filter(\(r) r$date == "2025-10-01", me$spec$data); expect_length(row, 1); expect_null(row[[1]]$index)       # null in the spec: a break in the line
-  expect_match(me$spec$caption, "No October 2025 unemployment rate"); expect_null(me$spec$bridge_dates)
+  row <- Filter(\(r) r$date == "2025-10-01", me$spec$data); expect_length(row, 1); expect_null(row[[1]]$index)       # null in the spec: tooltips say "No data"
+  expect_true(is.na(me$csv$matching_efficiencyN[me$csv$date == as.Date("2025-10-01")]))                               # NA in data.csv
+  expect_match(me$spec$caption, "No October 2025 unemployment rate"); expect_equal(me$spec$bridge_dates, list("2025-10-01"))   # the one bridged month (jobs-page rule)
+  expect_match(me$spec$caption, "hires rate / (civilian unemployment rate^0.4 x total private job openings rate^0.6), December 2019 = 1", fixed = TRUE)
   ov <- BUILDERS$openings_vs_unemployed(ctx, reg[["jolts-openings-vs-unemployed"]])
   row <- Filter(\(r) r$date == "2025-10-01", ov$spec$data); expect_length(row, 1); expect_null(row[[1]]$unemployed); expect_false(is.null(row[[1]]$openings))
-  expect_match(ov$spec$caption, "No October 2025 household survey")
+  expect_match(ov$spec$caption, "No October 2025 household survey"); expect_equal(ov$spec$bridge_dates, list("2025-10-01"))
+  expect_true(is.na(ov$csv$unemployed[ov$csv$date == as.Date("2025-10-01")]))
+  expect_match(ov$spec$caption, "Openings through September 2026; unemployed through October 2026.", fixed = TRUE)                 # generated from the data
+  expect_null(BUILDERS$three_measures(ctx, reg[["jolts-three-measures"]])$spec$bridge_dates)                           # JOLTS-only charts bridge nothing
+  # a preliminary reference month is named in the caption, from the footnote code
+  pre <- long0; pre$footnote_codes[grepl("^JTS", pre$series_id) & pre$date == ref] <- "P"; cp <- make_context(pre, cfg, root, ref)
+  expect_match(BUILDERS$three_measures(cp, reg[["jolts-three-measures"]])$spec$caption, "Latest month preliminary."); expect_false(grepl("preliminary", BUILDERS$three_measures(ctx, reg[["jolts-three-measures"]])$spec$caption))
+  expect_match(BUILDERS$openings_vs_unemployed(cp, reg[["jolts-openings-vs-unemployed"]])$spec$caption, "Openings through September 2026 (preliminary); unemployed through October 2026.", fixed = TRUE)
+  expect_match(BUILDERS$openings_by_industry(cp, reg[["jolts-openings-by-industry"]])$spec$caption, "Latest month preliminary."); expect_match(BUILDERS$matching_efficiency(cp, reg[["jolts-matching-efficiency"]])$spec$caption, "Latest month preliminary.")
   # the same hole in a JOLTS series, or any other missing CPS month, is NOT a known gap and stops the build
   bad <- long0[!(long0$series_id == cfg$series$jolts$hires_rate$id & long0$date == as.Date("2025-10-01")), ]
   expect_error(make_context(bad, cfg, root, ref), "not known gaps: 2025-10")
@@ -126,7 +136,10 @@ test_that("chart text follows the one-line standard", {
   expect_gt(length(check_chart_text(modifyList(ok, list(caption = "BLS.")), "Mike Konczal")), 0)
   ok4 <- long0; w <- ok4$series_id == cfg$series$cps$unrate$id & ok4$date >= as.Date("2017-07-01") & ok4$date <= as.Date("2018-06-01"); ok4$value[w] <- 4.1
   ctx <- make_context(ok4, cfg, root, ref)
-  for (id in names(reg)) if (identical(reg[[id]]$status, "migrated")) expect_length(check_chart_text(BUILDERS[[reg[[id]]$calc]](ctx, reg[[id]])$spec, cfg$display$byline), 0)
+  for (id in names(reg)) if (identical(reg[[id]]$status, "migrated")) expect_length(check_chart_text(BUILDERS[[reg[[id]]$calc]](ctx, reg[[id]])$spec, cfg$display$byline, caption_lines = reg[[id]]$caption_lines %||% 1), 0)
+  expect_gt(length(check_chart_text(modifyList(ok, list(caption = paste(strrep("x", 200), "Mike Konczal"))), "Mike Konczal")), 0)      # one line unless the chart YAML allows two
+  expect_length(check_chart_text(modifyList(ok, list(caption = paste(strrep("x", 200), "Mike Konczal"))), "Mike Konczal", caption_lines = 2), 0)
+  expect_equal(names(Filter(\(ch) !is.null(ch$caption_lines), reg)), c("jolts-matching-efficiency", "jolts-openings-vs-unemployed"))
 })
 
 # ---- saved runs ---------------------------------------------------------------------------------------------------------
@@ -143,7 +156,7 @@ test_that("a saved run verifies, replays from its raw API responses, and builds 
   expect_setequal(unique(run$long$series_id), S$id)
   for (id in S$id[S$family == "jolts"]) { x <- get_series(ctx, id); expect_equal(min(x$date), as.Date("2000-12-01"), info = id); expect_false(anyNA(x$value), info = id) }   # one value per month from December 2000
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
-    res <- BUILDERS[[ch$calc]](ctx, ch); expect_equal(res$summary$latest_observation, format(r, "%Y-%m"), info = id); expect_length(check_chart_text(res$spec, cfg$display$byline), 0) }
+    res <- BUILDERS[[ch$calc]](ctx, ch); expect_equal(res$summary$latest_observation, format(r, "%Y-%m"), info = id); expect_length(check_chart_text(res$spec, cfg$display$byline, caption_lines = ch$caption_lines %||% 1), 0) }
   later <- make_context(run$long, cfg, root, seq_months(max(run$long$date), 1))
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
     expect_true(is.character(tryCatch(BUILDERS[[ch$calc]](later, ch), error = function(e) conditionMessage(e))), info = paste(id, "must not build for a month beyond the data")) }

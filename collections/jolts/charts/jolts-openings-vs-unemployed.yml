@@ -4,6 +4,7 @@ topics: [openings, unemployment, cross-release]
 tier: core
 refresh: every_release
 status: migrated
+caption_lines: 2   # second caption line allowed: the caveats change how the chart is read (conductor, 2026-11-11; awaits Mike)
 calc: openings_vs_unemployed
 seasonal: SA
 units: millions

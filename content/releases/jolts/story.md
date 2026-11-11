@@ -18,7 +18,7 @@ The same three rates against their average from July 2017 to June 2018.
 
 ## By Industry
 
-The job openings rate in total private and eleven industries, with each one's 2019 average.
+The job openings rate in total private, ten private industries and state and local government, with each one's 2019 average.
 
 {{chart jolts/jolts-openings-by-industry}}
 

@@ -25,8 +25,12 @@ make_context <- function(long, cfg, root, ref) {
   long <- long[(long$series_id %in% cps_ids & long$date <= cps_end) | (!long$series_id %in% cps_ids & long$date <= ref), ]
   f <- check_all_series(long, cfg, ref, structure_only = TRUE); err <- f[f$level == "error", ]
   if (nrow(err)) stop("Input check failed; build stopped. ", paste0(err$series_id, ": ", err$message, collapse = " | "), call. = FALSE)
-  list(cfg = cfg, root = root, ref = ref, series = lapply(setNames(nm = s$id), \(id) series_calendar(long, id)))
+  # Months BLS flags preliminary (footnote P), per series: the latest JOLTS month is preliminary until the next release revises it.
+  prelim <- lapply(setNames(nm = s$id), \(id) long$date[long$series_id == id & grepl("P", long$footnote_codes)])
+  list(cfg = cfg, root = root, ref = ref, series = lapply(setNames(nm = s$id), \(id) series_calendar(long, id)), preliminary = prelim)
 }
+# Caption note when the reference month is preliminary in any of the JOLTS series a chart uses.
+preliminary_note <- function(ctx, ids) if (any(vapply(ids, \(id) ctx$ref %in% ctx$preliminary[[id]], TRUE))) " Latest month preliminary." else ""
 get_series <- function(ctx, id) { x <- ctx$series[[id]]; if (is.null(x)) stop("Series ", id, " is not pinned in config.yml."); x }
 stop_if_stale <- function(x, ref, what) {
   last <- max(x$date[!is.na(x$value)])
