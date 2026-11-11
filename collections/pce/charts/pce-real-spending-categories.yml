@@ -1,0 +1,23 @@
+id: pce-real-spending-categories
+title_neutral: 'Real consumer spending by category against its earlier trend'
+topics: [spending]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: real_spending_categories
+seasonal: SA, annual rate
+units: "billions of chained dollars (base year read from the data: the year real PCE equals nominal PCE)"
+basket: Durable goods; Housing; Nondurable goods; Services excluding energy and housing (Table 2.8.6 lines 3, 29, 8, 28)
+denominator: n/a (level)
+horizon: level, monthly; per-series log-linear trend fitted December 2021 to December 2024 inclusive
+weight_column: none
+params:
+  series: [durable, housing, nondurable, nhs]
+  panel_labels: {durable: Durable goods, housing: Housing, nondurable: Nondurable goods, nhs: Services excluding energy and housing}
+  display_start: '2022-06-01'
+source:
+  script: 2_pce_spending.R:47-97
+  outputs: [graphics/pce_broken_down.png]
+  note: "Same interpretive title replaced. Panels in the source's alphabetical order by BEA label. Chained-dollar components are not additive; shown in separate panels. The source's dotted January 2025 line is not drawn (facet panels carry no vertical markers)."
+section: '03'
+seq: 9

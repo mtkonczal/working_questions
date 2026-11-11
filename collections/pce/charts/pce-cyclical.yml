@@ -1,0 +1,21 @@
+id: pce-cyclical
+title_neutral: 'Cyclical PCE categories: contribution to inflation'
+topics: [cyclical, contributions]
+tier: archive
+refresh: on_request
+status: held
+hold_reason: "Unfinished replication of the Mahedy and Shapiro cyclical series: 3 of the 30 category names in the source match no label in the current file, and the source output is an untitled draft. Must not be presented as the SF Fed series. Awaits Mike's decision (INVENTORY.md question 5)."
+calc: null
+seasonal: SA
+units: annualized percentage points
+basket: 27 matched "cyclical" categories in Table 2.4.4U
+denominator: Total PCE (nominal share, lagged one month)
+horizon: 1 month, summed contribution annualized by compounding
+weight_column: lagged nominal share
+params: {}
+source:
+  script: 6_shapiro_cyclical.R
+  outputs: [graphics/cyclical_inflation.png]
+  note: Partial replication; see INVENTORY.md flag 10.
+section: '04'
+seq: 10

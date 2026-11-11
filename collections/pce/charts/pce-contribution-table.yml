@@ -1,0 +1,21 @@
+id: pce-contribution-table
+title_neutral: 'Contributions to PCE inflation by category (table)'
+topics: [headline, contributions]
+tier: core
+refresh: every_release
+status: held
+hold_reason: "No table renderer on the page yet (same deferral as jobs-jobs-table, 2026-11-05). The numbers are computed and parity-tested every build and written to the build as contribution_table.csv; only the figure is held. Awaits Mike's decision (INVENTORY.md question 1)."
+calc: contribution_table
+seasonal: SA
+units: contribution to total PCE inflation, annualized percentage points
+basket: Total PCE = Food and energy + Core goods + Core non-housing services + Housing
+denominator: Total PCE (nominal share, Table 2.4.5U, one month before the latest month)
+horizon: 1, 3, 6 months and since prior December, each annualized by compounding; Dec 2023 to Dec 2024; Dec 2017 to Dec 2019 annualized
+weight_column: lagged nominal share
+params: {window: ytd}
+source:
+  script: 4_inflation_chart.R (build_pce_table(pce))
+  outputs: [graphics/inflation_chart.png]
+  note: Compound-then-weight. Columns beyond one month are not additive (INVENTORY.md flags 1 and 2).
+section: '01'
+seq: 1

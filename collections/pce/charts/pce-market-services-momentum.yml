@@ -1,0 +1,21 @@
+id: pce-market-services-momentum
+title_neutral: 'Market-based PCE services: 1-, 3- and 6-month change'
+topics: [services, momentum]
+tier: reserve
+refresh: on_request
+status: held
+hold_reason: "Not sourced by the monthly run script (0_run_monthly_graphics.R); its last output is dated September 26, 2025. Awaits Mike's decision on whether it is in the monthly set (INVENTORY.md question 6)."
+calc: momentum
+seasonal: SA
+units: percent, annualized
+basket: Market-based PCE services (DSEMRG, Table 2.4.4U line 384)
+denominator: n/a (index growth)
+horizon: 3 and 6 months annualized, 1 month bars
+weight_column: none
+params: {}
+source:
+  script: 7_market_based_services.R
+  outputs: [graphics/mbs_inflation.png]
+  note: Not in the run script; edited recently in the working tree.
+section: '02'
+seq: 7
