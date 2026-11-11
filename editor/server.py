@@ -251,7 +251,7 @@ class Handler(BaseHTTPRequestHandler):
             if p in {"/index.html", "/calendar/index.html", "/calendar/assets/calendar.js",
                      "/site/home.css", "/site/home.js", "/site/theme.css", "/site/calendar.css",
                      "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg",
-                     "/site/wide-collaboration.png"} or re.fullmatch(r"/site/fonts/[a-z0-9-]+\.(css|ttf)", p):
+                     "/site/wide-collaboration.png"} or re.fullmatch(r"/site/fonts/[a-z0-9-]+\.ttf", p):
                 return self._file(ROOT / "public" / p[1:])
             # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
             # the shared asset directory and the vendor libraries.
@@ -260,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/releases/([a-z0-9][a-z0-9-]*)/(\d{4}-\d{2}/)?(index\.html|library\.html|status\.json)?", p)
             if m and ((m.group(2) or "") or (m.group(3) or "index.html") == "index.html"):     # the release folder serves only its redirect
                 return self._file(PUBLIC / "releases" / m.group(1) / (m.group(2) or "") / (m.group(3) or "index.html"))
-            m = re.fullmatch(r"/assets/([0-9a-f]{10})/([^/]+)", p)
+            m = re.fullmatch(r"/assets/([0-9a-f]{10})/((?:fonts/)?[^/]+)", p)
             if m and m.group(2) in READER_ASSETS:
                 return self._file(PUBLIC / "assets" / m.group(1) / m.group(2))
             m = re.fullmatch(r"/site/vendor/([^/]+)", p)
@@ -273,7 +273,7 @@ class Handler(BaseHTTPRequestHandler):
                 n = p.rsplit("/", 1)[1]
                 return self._file(WEB / n) if n in ("app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
-                n = p.rsplit("/", 1)[1]
+                n = p[len("/static/reader/"):]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
             if p == "/api/pages":
                 return self._send(200, [{"id": x.id, "title": x.title, "route": x.route, "kind": x.kind} for x in self.st.pages.values()])

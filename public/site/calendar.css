@@ -1,4 +1,4 @@
-/* Release calendar layout. Colors, fonts and radius come from site/theme.css only. */
+/* Release calendar layout (Blue paper). Colors, fonts and radius come from site/theme.css only. */
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
@@ -9,10 +9,12 @@ a:hover{color:var(--accent)}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .cal{max-width:1240px;margin:0 auto;padding:28px 28px 64px}
 .back{font-size:14px}
+.back .brand{width:300px}
+.back .wordmark{mix-blend-mode:multiply}
 .cal h1{font:500 44px/1.1 var(--display);margin-top:22px}
 .sub{margin-top:8px;color:var(--muted)}
-button{font:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:7px 14px;cursor:pointer;touch-action:manipulation}
-button:hover{background:var(--glass)}
+button{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:7px 14px;cursor:pointer;touch-action:manipulation}
+button:hover{background:var(--tint)}
 button:active{transform:translateY(1px)}
 .controls{display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;align-items:center;margin-top:28px}
 .monthnav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -23,17 +25,20 @@ legend{float:left;margin-right:14px;color:var(--muted)}
 label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 input{accent-color:var(--accent)}
 .body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;margin-top:26px;align-items:start}
-.grid{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--surface)}
-.grid th{font-weight:500;font-size:13px;color:var(--muted);padding:10px 4px;text-align:center}
-.grid td{padding:3px;height:78px;vertical-align:top}
-.day{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;height:100%;min-height:72px;padding:6px 8px;text-align:left;border-color:transparent}
-.day:hover{border-color:var(--accent)}
-.day .n{font-size:15px}
+.grid{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--surface);border:2px solid var(--ink)}
+.grid th{font-weight:600;font-size:13px;color:var(--ink);padding:8px 4px;text-align:center;border-bottom:2px solid var(--ink)}
+.grid td{padding:0;height:78px;vertical-align:top;border:1px solid var(--ink)}
+.grid td:first-child{border-left:0}.grid td:last-child{border-right:0}.grid tbody tr:last-child td{border-bottom:0}
+.day{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;height:100%;min-height:77px;padding:6px 8px;text-align:left;border:0;border-radius:0;background:transparent}
+.day:hover,.day[aria-pressed=true]{background:var(--tint)}
+.day .n{font-size:16px;font-weight:600}
 .day .c{font-size:12px;color:var(--muted)}
-.day.has-covered .c{color:var(--accent);font-weight:600}
-.day[aria-pressed=true]{border-color:var(--accent);background:var(--bg)}
-.day.today .n{background:var(--accent);color:var(--surface);border-radius:var(--radius);box-shadow:0 0 0 3px var(--accent)}
-.day.has-covered .n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+/* Covered releases are navy, as on the homepage calendar; today is outlined in gold. */
+.day.has-covered{background:var(--ink);color:var(--surface)}
+.day.has-covered .c{color:var(--surface);font-weight:600}
+.day.has-covered:hover,.day.has-covered[aria-pressed=true]{background:var(--accent)}
+.day.today{box-shadow:inset 0 0 0 4px var(--gold)}
+.day:focus-visible{outline-offset:-5px}
 .blank{background:transparent}
 .agenda h2{font:500 22px/1.2 var(--display)}
 .dayfilter[hidden]{display:none}
@@ -57,8 +62,9 @@ summary .name{min-width:0}
 @media(max-width:760px){
   .cal{padding:20px 16px 48px}
   .cal h1{font-size:36px}
-  .grid td{height:58px;padding:1px}
-  .day{min-height:54px;padding:4px}
+  .grid td{height:58px}
+  .day{min-height:57px;padding:4px}
+  .day.today{box-shadow:inset 0 0 0 3px var(--gold)}
   .day .c{font-size:11px}
   .detail{margin-left:0}
 }

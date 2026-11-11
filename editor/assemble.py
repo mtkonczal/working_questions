@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "public" / "site"
 SHARED_ASSET_FILES = [("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"),
                       ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"), ("editions.js", SITE / "editions.js")]
+# theme.css declares @font-face as url(fonts/<file>), so the font files travel with it: assets/<hash>/fonts/<file>.
+FONT_FILES = [(f"fonts/{p.name}", p) for p in sorted((SITE / "fonts").glob("*.ttf"))]
+SHARED_ASSET_FILES += FONT_FILES
 VENDOR_FILES = [("d3-7.9.0.min.js", SITE / "vendor" / "d3-7.9.0.min.js"), ("plot-0.6.16.umd.min.js", SITE / "vendor" / "plot-0.6.16.umd.min.js")]
 ASSET_FILES = SHARED_ASSET_FILES + VENDOR_FILES        # a draft preview copies all of these next to itself
 VERSION = "3"   # bump to invalidate caches when assembly markup changes
@@ -67,6 +70,7 @@ def copy_assets(out_dir: Path, shared: bool = False) -> str:
         tmp = out_dir / "assets" / f".{ver}.tmp"
         shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True)
         for name, p in files:
+            (tmp / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p, tmp / name)
         tmp.rename(dest)
     return ver

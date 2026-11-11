@@ -1,19 +1,4 @@
-/* Working Questions homepage ("Blue paper"). Self-contained: index.html loads fonts/fonts.css and this file, not theme.css.
-   Colors and font stacks are defined once, in :root below. */
-:root{
-  color-scheme:light;
-  --bg:#eef4fa;            /* page */
-  --surface:#fff;          /* Monthly data box, calendar sheet, popover */
-  --ink:#12365a;           /* text, borders, navy bands */
-  --muted:#425b6b;         /* secondary text */
-  --accent:#215c8a;        /* links on hover, pressed toggle, chart strokes */
-  --tint:#d1e2ee;          /* hover fill on calendar release days */
-  --gold:#e7aa28;          /* today on the calendar */
-  --display:'Bodoni Moda',Georgia,serif;
-  --prose:'Libre Caslon Text',Georgia,serif;
-  --body:'Jost',Arial,sans-serif;
-  --radius:2px;
-}
+/* Working Questions homepage ("Blue paper"). All colors, fonts and the radius come from site/theme.css. */
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable;scrollbar-color:var(--accent) var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}

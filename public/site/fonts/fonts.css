@@ -1,6 +1,0 @@
-/* Self-hosted fonts for the homepage (Bodoni Moda, Jost and Libre Caslon Text; SIL Open Font License). */
-@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:500;font-display:swap;src:url(bodoni-moda-500.ttf) format('truetype')}
-@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:700;font-display:swap;src:url(bodoni-moda-700.ttf) format('truetype')}
-@font-face{font-family:'Jost';font-style:normal;font-weight:400;font-display:swap;src:url(jost-400.ttf) format('truetype')}
-@font-face{font-family:'Jost';font-style:normal;font-weight:600;font-display:swap;src:url(jost-600.ttf) format('truetype')}
-@font-face{font-family:'Libre Caslon Text';font-style:normal;font-weight:400;font-display:swap;src:url(libre-caslon-text-400.ttf) format('truetype')}

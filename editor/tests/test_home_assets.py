@@ -27,17 +27,19 @@ class HomeAssets(unittest.TestCase):
 
     def test_every_font_and_the_illustration_are_served(self):
         fonts = sorted((ROOT / "public/site/fonts").iterdir())
-        self.assertTrue(any(f.suffix == ".ttf" for f in fonts) and any(f.name == "fonts.css" for f in fonts))
+        self.assertTrue(fonts and all(f.suffix == ".ttf" for f in fonts))
         for f in fonts:
             code, _, body = self.get(f"/site/fonts/{f.name}")
             self.assertEqual((code, body), (200, f.read_bytes()), f.name)
         code, ctype, _ = self.get("/site/wide-collaboration.png")
         self.assertEqual((code, ctype), (200, "image/png"))
 
-    def test_font_css_references_only_files_that_exist(self):
+    def test_theme_css_references_only_files_that_exist(self):
         import re
-        css = (ROOT / "public/site/fonts/fonts.css").read_text()
-        for name in re.findall(r"url\(([^)]+)\)", css):
+        css = (ROOT / "public/site/theme.css").read_text()
+        names = re.findall(r"url\(fonts/([^)]+)\)", css)
+        self.assertTrue(names)
+        for name in names:
             self.assertTrue((ROOT / "public/site/fonts" / name).is_file(), name)
 
     def test_allowlist_stays_closed(self):

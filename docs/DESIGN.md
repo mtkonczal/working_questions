@@ -86,9 +86,9 @@ The glass dashboard title is “Working Questions”, followed by “Mike Koncza
 
 The root `public/index.html` follows the approved Blue paper study, with a smaller calendar. The earlier Glass horizon direction and the twelve `dashboard_mockups/` explorations no longer describe the homepage.
 
-Runtime ownership: **`public/site/home.css` is the only stylesheet the homepage uses, and it defines its own variables** in `:root` (page `#eef4fa`, surface `#fff`, navy ink `#12365a`, muted `#425b6b`, accent `#215c8a`, hover tint `#d1e2ee`, gold `#e7aa28` for today, radius 2px). The homepage does not load `theme.css`. The briefing pages, `public/calendar/` and the chart library still load `theme.css` and `style.css` and keep their own look; a matching restyle of them is a separate task.
+Runtime ownership: **`public/site/theme.css` is the single source for the whole site's look**, and every page (homepage, calendar, published briefings, All graphics library, draft previews) gets it. It defines the Blue paper palette as variables (`--bg` `#eef4fa`, `--surface` `#fff`, `--ink` navy `#12365a`, `--muted` `#425b6b`, `--accent` `#215c8a`, `--rule` `#c3d3e3`, `--tint` `#d1e2ee` for hovers, `--gold` `#e7aa28` for today, `--radius` 2px, banner colors, `--chart-*` series colors), the three font stacks (`--display`, `--prose`, `--body`, plus `--chart-font` for chart text) and the `@font-face` rules. `home.css`, `style.css` (briefing and library layout) and `calendar.css` contain no color values or font names, only `var(--...)`; `site/renderer.js` reads the `--chart-*`, `--bg`, `--display` and `--body` variables when it draws and when it makes a PNG. To restyle the site, edit `theme.css` (and the layout files for spacing), then run `python3 -m editor rebuild-site`.
 
-Fonts are self-hosted in `public/site/fonts/` and declared in `fonts/fonts.css` (no network font requests): Bodoni Moda 500 and 700 for the title, section headings and the calendar month; Libre Caslon Text 400 for the five questions, release names and the subtitle; Jost 400 and 600 for utility text, calendar numerals and labels. Variables `--display`, `--prose` and `--body` name the three stacks.
+Fonts are self-hosted in `public/site/fonts/` (no network font requests): Bodoni Moda 500 and 700 (`--display`: title, section headings, calendar month), Libre Caslon Text 400 and 700 (`--prose`: the five questions, release names, briefing text), Jost 400, 500 and 600 (`--body` and `--chart-font`: utility text, controls, chart text, calendar numerals). `theme.css` declares them as `url(fonts/<file>)`. The homepage and calendar load `site/theme.css` directly. Published briefing pages load a copy in `public/assets/<hash>/`, so `editor/assemble.py` (`FONT_FILES`, part of `SHARED_ASSET_FILES`) copies the font files to `public/assets/<hash>/fonts/`, they are part of the hash, and the editor server serves them for draft previews. Adding or replacing a font means putting the `.ttf` in `public/site/fonts/`, declaring it in `theme.css` and running `rebuild-site`.
 
 Layout: pale blue page, no cards. A large illustration (`public/site/wide-collaboration.png`, drawn on white and blended with `multiply`) sits beside a Bodoni "Working Questions" title. Below, two columns share one grid. The five questions are set in Caslon down the wide left column with no boxes; Monthly data is a white box with a 2px navy border and a solid navy heading band on the right. A second row holds Calendar on the left and the Data Visualization Lab in the right column under Monthly data. Below 760px everything stacks and the Monthly data box runs edge to edge.
 
@@ -100,9 +100,15 @@ Held areas ("On hold") are semantic sections with ordinary cursors and no hover 
 
 `public/calendar/index.html` uses `public/site/theme.css` and `public/site/calendar.css` (variables only). Layout: month navigation and
 filters on top, a month grid with per-day release counts beside an agenda grouped by date (stacked below 900px).
-"Covered here" is shown by accent color, bold type and the words "Covered here"; uncovered releases are plain and
+The grid is a bordered white sheet with navy 1px cell borders. Days with a release covered here are navy cells with the count in white, matching the homepage calendar; today is outlined in gold; the selected day is tinted. The agenda marks covered releases with bold type and the words "Covered here"; uncovered releases are plain and
 equally clickable. The grid is a set of day buttons that filter the agenda, not a date picker. Events are native
 `details` elements. No decorative badges, dividers or gradients.
+
+## Briefing and library pages (Blue paper)
+
+Published briefings, their All graphics pages and draft previews share `public/site/style.css`. A white band holds the masthead (`public/site/working-questions.svg`: the desk illustration and "Working Questions" outlined in Bodoni Moda, so it needs no font file; it links home) with the Edition dropdown at the right, and a 1px `--rule` line below it. The draft banner keeps its warning color with navy text. The page title ("CPI Briefing") is small Jost 500 with the dateline in muted Jost 14px. Briefing sections use a Bodoni Moda 34px subhead (29px on phones) followed by Libre Caslon Text 17px prose. Chart subtitles are Jost 17px, captions Jost 13.5px muted, window buttons, selects and Download buttons are Jost with a 1px accent border (the selected window is a solid accent fill). The footer is muted Jost 13px. The All graphics rail and viewer controls use the same tokens.
+
+Charts keep their data, specs and series colors (`--chart-1..3`). Chart text uses `--chart-font`, which is Jost, so no `!important` override is needed. PNG downloads draw their title in `--display` on `--bg` and their body text in `--chart-font`.
 
 ## Text-first reader pages
 
@@ -116,4 +122,4 @@ CodeMirror chart block widgets have no vertical margins, and asynchronous thumbn
 
 ## Publication masthead
 
-Crossover is the Working Questions masthead. The two unmarked chart lines precede the outlined Avenir Next title in `public/site/working-questions.svg`. The homepage no longer uses this SVG; its title is live Bodoni Moda text beside the illustration. The calendar, briefing, and chart library use the compact masthead as a link back to the homepage.
+Crossover is the Working Questions masthead. `public/site/working-questions.svg` holds the desk illustration (embedded PNG) and the title as Bodoni Moda outlines. The homepage does not use this SVG; its title is live Bodoni Moda text beside the illustration. The calendar, briefing, and chart library use it as the link back to the homepage.
