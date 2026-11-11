@@ -1,5 +1,5 @@
 id: pce-three-categories
-title_neutral: 'What is driving core PCE inflation: goods, housing and other services'
+title_neutral: 'Contributions to total PCE inflation from core goods, housing and other core services'
 topics: [core, contributions]
 tier: core
 refresh: every_release
@@ -7,7 +7,7 @@ status: migrated
 calc: three_categories
 seasonal: SA
 units: annualized percentage points
-basket: Core goods; Housing; Core services excluding housing (sum = core PCE)
+basket: Core goods; Housing; Core services excluding housing (the three sum to core PCE's contribution to total PCE inflation, not to core PCE inflation)
 denominator: Total PCE (nominal share, Table 2.4.5U, lagged one month)
 horizon: 1 month, contribution annualized by compounding
 weight_column: lagged nominal share

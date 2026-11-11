@@ -19,9 +19,10 @@ stop_if_stale <- function(dates, ref, what) {
 }
 ym <- function(d) format(d, "%Y-%m")
 # Months whose 1-month bar the source's outlier filter removes, inside the plotted range. Named in the caption and in metadata.json.
+# (April 2020 core PCE is -3.82% annualized: on scale, removed by the source's -2% filter.)
 dropped_note <- function(dates) {
   if (!length(dates)) return("")
-  paste0(" ", paste(format(dates, "%B %Y"), collapse = ", "), " 1-month ", if (length(dates) > 1) "bars" else "bar", " not shown (off scale).")
+  paste0(" ", paste(format(dates, "%B %Y"), collapse = ", "), " 1-month ", if (length(dates) > 1) "bars" else "bar", " omitted as an outlier.")
 }
 
 # ---- core PCE, 1-month annualized columns (1_three_dashboard_graphics.R:10-51) ---------------------------------------------------------
@@ -93,8 +94,8 @@ build_three_categories <- function(ctx, ch) {
   cols <- c(`Core goods` = cl$navy, Housing = cl$coral, `Core services excluding housing` = cl$green)
   rng <- range(unlist(d[parts]), 0, na.rm = TRUE); pad <- 0.06 * diff(rng)
   spec <- list(schema = 1L, id = ch$id, type = "column", facet_type = "column", title = ch$title_neutral,
-    subtitle = "Contribution to total PCE inflation, annualized percentage points.",
-    caption = credit(cfg),
+    subtitle = "Contribution to total PCE inflation from each core category, annualized percentage points.",
+    caption = credit(cfg, notes = " Contributions approximated with nominal spending shares."),
     series = lapply(parts, \(k) list(key = k, label = k, color = unname(cols[k]))),
     facets = lapply(parts, \(k) list(id = k, label = k, series = list(list(key = k, label = k, color = unname(cols[k]))))),
     # One shared y axis across the three panels, as in the source (facet_wrap default).
@@ -126,7 +127,7 @@ build_real_spending <- function(ctx, ch) {
     subtitle = sprintf("%s. Billions of chained dollars, annual rate.", p$basket_label),
     caption = spending_caption(ctx),
     series = list(list(key = "level", label = p$basket_label, color = cl$navy), list(key = "trend", label = trend_label(cfg), color = cl$coral, dash = "2,5")),
-    y = list(prefix = "$", decimals = 0, tip_decimals = 1), show_latest = TRUE, vlines = list(list(date = p$vline, color = cl$navy)),
+    y = list(prefix = "$", decimals = 0, tip_decimals = 1), show_latest = TRUE, vlines = list(list(date = p$vline, label = format(as.Date(p$vline), "%b %Y"), color = cl$navy)),
     windows = list(list(id = "1y", label = "1 Year", months = 12), list(id = "2y", label = "2 Years", months = 24),
                    list(id = "max", label = paste0("Max (", format(as.Date(p$display_start), "%Y"), ")"), start = NULL)),
     default_window = "max", data = rows_of(d, c("level", "trend")))

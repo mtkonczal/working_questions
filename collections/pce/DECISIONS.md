@@ -43,13 +43,19 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
    - `pce-three-categories`: one shared y axis across the three panels, as in the source. Data are limited to the source's display window
      (2023 on) so the shared axis is not stretched by 2021-22.
    - `pce-real-spending-categories`: the source's dotted January 2025 line is not drawn, because facet panels in the shared renderer do
-     not carry vertical markers. It is drawn on `pce-real-spending`.
+     not carry vertical markers. It is drawn on `pce-real-spending`, labelled "Jan 2025".
    - The trend line is coral and the level navy (the source draws both navy), so the legend can tell them apart.
    - Each chart's longest window is the source's display start; shorter windows are offered as on the CPI page.
 9. **Neutral titles** replace "PCE Inflation Fell Last Month", "Core PCE Inflation Now at 2 Percent?!", "Core Non-Housing Services Remains
    Elevated", "PCE Non-Housing Core Services Jumped Up This Month" and "Consumers Are Spending Less Money in 2026". Captions credit BEA
    and Mike Konczal; the "Roosevelt Institute" credit and the "Tables 2.4.4 and 2.4.5" wording are gone (the tables are 2.4.4U and
    2.4.5U; that detail lives in `INVENTORY.md` and each chart's `metadata.json`).
+   `pce-three-categories` keeps the source's disclosure that contributions are approximated with nominal spending shares. Two caveats
+   in the source caption are dropped from the chart and recorded here: "Housing is rental and imputed rental", and the note about the
+   omitted April 2020 bar (it is outside this chart's 2023 window). Its title and subtitle say what the bars are: contributions to
+   TOTAL PCE inflation from the three core categories. For September 2026 they sum to 3.42 pp, core's contribution to total PCE
+   inflation, against core PCE inflation of 3.86%. `pce-core-momentum` says the April 2020 bar is omitted as an outlier: the value is
+   -3.82%, removed by the source's -2% filter, not off the scale.
 10. **A filtered month is not a missing month.** If an outlier filter removes the reference month's own bar, the chart still builds (the
     bar is absent and the caption says so). A chart is PENDING only when the underlying value does not exist.
 
@@ -61,8 +67,10 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
 - The verbatim source code under `support/legacy_snapshot/` (working-tree copies, hashes in `SHA256SUMS`) gives the same numbers as this
   collection: the non-housing services index (every month from 1959), the three categories (every month from 2023), the contribution
   table for both windows, and the real-spending level and trend, to 1e-10 or better.
-- Not checked against source code: `pce-real-spending-categories` beyond its shared helper (the grouped `logLinearProjection` call was
-  not evaluated; each panel uses the same fit function that is tested for the total), and the rendered PNGs themselves.
+- `pce-real-spending-categories`: the test suite does not evaluate the source's grouped `logLinearProjection` call (each panel uses
+  the fit function that is tested for the total). The Head of Macro checked that call against the source independently on
+  2026-11-11: the four trends match to 5e-12. The Head of Macro also recomputed all six charts from the raw BEA file; every number matches.
+- Not checked: the rendered PNGs themselves.
 
 ## Open questions for Mike (from the inventory)
 
