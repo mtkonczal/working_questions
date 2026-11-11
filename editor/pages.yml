@@ -6,6 +6,7 @@ collections:
   pce: {}                         # no adapter key: the plain CollectionAdapter (editor/adapters/base.py)
   jolts: {}
   gdp: {}
+  eci: {}
 pages:
   - id: jobs
     title: Job Reports Briefing
@@ -41,3 +42,10 @@ pages:
     story: content/releases/gdp/story.md
     collections: [gdp]
     library_title: All GDP graphics
+  - id: eci
+    title: ECI Briefing
+    kind: update
+    route: releases/eci             # quarterly: the edition key is the last month of the quarter (2026 Q3 = 2026-09); /releases/eci/ redirects to the latest
+    story: content/releases/eci/story.md
+    collections: [eci]
+    library_title: All ECI graphics

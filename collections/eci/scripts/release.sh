@@ -1,0 +1,20 @@
+#!/bin/bash
+# One command for ECI release day. START IT MANUALLY: there is no scheduled job.
+#   collections/eci/scripts/release.sh 2026-10                 # October data, release day
+#   collections/eci/scripts/release.sh 2026-09 --rehearsal     # practice pull: never a release vintage, cannot be published
+# Needs BLS_KEY (environment or ~/.Renviron). Reference month = the DATA month.
+set -u
+cd "$(dirname "$0")/../../.." || exit 1
+REF="${1:?usage: collections/eci/scripts/release.sh YYYY-MM [--rehearsal]}"; shift
+EXTRA="$*"
+if [[ -z "${BLS_KEY:-}" ]] && ! grep -qs "^BLS_KEY" "$HOME/.Renviron"; then echo "BLS_KEY is not set (environment or ~/.Renviron). Stopping."; exit 2; fi
+LOG="collections/eci/work/release_logs/eci-$REF-$(date -u +%Y%m%dT%H%M%SZ).log"; mkdir -p "$(dirname "$LOG")" collections/eci/work
+step() { local name="$1"; shift; local t0=$(date +%s); echo "== $name" | tee -a "$LOG"; "$@" 2>&1 | grep -v "built under R\|^Warning message" | tee -a "$LOG"; local rc=${PIPESTATUS[0]}; echo "== $name: $(( $(date +%s) - t0 ))s (exit $rc)" | tee -a "$LOG"; return $rc; }
+step refresh Rscript collections/eci/scripts/refresh.R --reference-month "$REF" $EXTRA || { echo "REFRESH FAILED: no new run was saved; the previous snapshot is untouched." | tee -a "$LOG"; exit 1; }
+RUN=$(ls -1d collections/eci/data/runs/run-* | sort | tail -1 | xargs basename)
+step build Rscript collections/eci/scripts/build.R --run-id "$RUN" || exit 1
+BUILD=$(ls -1d collections/eci/work/builds/build-* | sort | tail -1 | xargs basename)
+echo "run=$RUN build=$BUILD ref=$REF" > collections/eci/work/latest.txt
+step rollover python3 -m editor rollover --page eci || exit 1
+step preview collections/eci/scripts/preview.sh || exit 1
+echo; echo "Build report:      collections/eci/work/builds/$BUILD/report.md"; echo "Briefing preview:  collections/eci/work/preview/index.html"; echo "Log: $LOG"
