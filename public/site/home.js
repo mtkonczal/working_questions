@@ -9,6 +9,9 @@
   function clock(t) { if (!t) return 'time not listed'; var h = +t.slice(0, 2), pm = h >= 12; h = h % 12 || 12; return h + ':' + t.slice(3) + ' ' + (pm ? 'p.m.' : 'a.m.') + ' ET'; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   var byDate = {}; data.events.forEach(function (e) { if (e.release_date) (byDate[e.release_date] = byDate[e.release_date] || []).push(e); });
+  // Short cell labels, keyed by the collection in the release's analysis link (releases/<collection>/...).
+  var SHORT = { jobs: 'Jobs', cpi: 'CPI', jolts: 'JOLTS', pce: 'PCE', gdp: 'GDP', eci: 'ECI' };
+  function shortName(e) { var s = /releases\/([^/]+)/.exec(e.analysis_url || ''); return (s && SHORT[s[1]]) || e.display_name || e.official_title; }
   function show(a, iso) {
     var p = iso.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
     pop.innerHTML = ''; pop.appendChild(el('strong', '', DAYS[dow] + ', ' + MONTHS[+p[1] - 1] + ' ' + (+p[2])));
@@ -37,12 +40,18 @@
       var iso = y + '-' + pad(m) + '-' + pad(d), evs = byDate[iso], td = el('td'), c;
       var isToday = now.y === y && now.m === m && now.d === d;
       if (evs) {
-        var cov = evs.some(function (e) { return e.covered; });
-        c = el('a', 'd' + (cov ? ' cov' : '') + (isToday ? ' today' : ''), String(d)); c.href = 'calendar/index.html#' + iso;
+        var covered = evs.filter(function (e) { return e.covered; }), cov = covered.length > 0;
+        c = el('a', 'd' + (isToday ? ' today' : '')); c.href = 'calendar/index.html#' + iso;
+        c.appendChild(el('span', 'day-number', String(d)));
+        // Covered days name their releases ("Jobs", "CPI", "ECI"...) inside the cell; other release days are underlined by CSS.
+        var seen = {};
+        covered.forEach(function (e) { var n = shortName(e); if (!seen[n]) { seen[n] = 1; c.appendChild(el('span', 'release-name', n)); } });
+        td.className = cov ? 'covered-day' : 'release-day';
         c.setAttribute('aria-label', MONTHS[m - 1] + ' ' + d + ': ' + evs.length + (evs.length === 1 ? ' release' : ' releases') + (cov ? ', includes covered here' : ''));
         (function (a, s) { a.addEventListener('mouseenter', function () { show(a, s); }); a.addEventListener('focus', function () { show(a, s); });
           a.addEventListener('mouseleave', hide); a.addEventListener('blur', hide); })(c, iso);
-      } else c = el('span', 'd' + (isToday ? ' today' : ''), String(d));
+      } else { c = el('span', 'd' + (isToday ? ' today' : '')); c.appendChild(el('span', 'day-number', String(d))); }
+      if (isToday) td.classList.add('current-day');
       if (isToday) c.setAttribute('aria-current', 'date');
       td.appendChild(c); tr.appendChild(td);
     }

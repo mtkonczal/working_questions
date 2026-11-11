@@ -1,88 +1,161 @@
-/* Working Questions homepage layout. All colors, fonts and radii come from site/theme.css. */
+/* Working Questions homepage ("Blue paper"). Self-contained: index.html loads fonts/fonts.css and this file, not theme.css.
+   Colors and font stacks are defined once, in :root below. */
+:root{
+  color-scheme:light;
+  --bg:#eef4fa;            /* page */
+  --surface:#fff;          /* Monthly data box, calendar sheet, popover */
+  --ink:#12365a;           /* text, borders, navy bands */
+  --muted:#425b6b;         /* secondary text */
+  --accent:#215c8a;        /* links on hover, pressed toggle, chart strokes */
+  --tint:#d1e2ee;          /* hover fill on calendar release days */
+  --gold:#e7aa28;          /* today on the calendar */
+  --display:'Bodoni Moda',Georgia,serif;
+  --prose:'Libre Caslon Text',Georgia,serif;
+  --body:'Jost',Arial,sans-serif;
+  --radius:2px;
+}
 *{box-sizing:border-box}
-html{scrollbar-gutter:stable}
+html{scrollbar-gutter:stable;scrollbar-color:var(--accent) var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
-h1,h2,p,ul{margin:0}
+h1,h2,h3,p,ul{margin:0}
 ul{padding:0;list-style:none}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;cursor:pointer}
 a:hover{color:var(--accent)}
+button{cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-.home{max-width:1240px;margin:0 auto;padding:0 28px 64px}
-.intro{padding:48px 0 32px}
-.intro h1{width:560px;max-width:100%}
-.intro p{margin-top:10px;font-size:16px;color:var(--muted)}
-.layout{display:grid;gap:30px}
-.questions{display:flex;flex-direction:column;gap:12px}
-.question{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 26px;background:var(--glass);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:var(--radius);
-  box-shadow:inset 0 1px 0 rgb(255 255 255 / 55%),0 8px 18px rgb(14 40 55 / 5%)}
-.question h2{font:500 24px/1.3 var(--body);min-width:0}
-.hold{font-size:13px;color:var(--muted);flex-shrink:0}
-.tools{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:22px;align-items:stretch}
-.tool-box{background:var(--surface);padding:26px;min-width:0;border-radius:var(--radius)}
-.tool-box h2{font:500 23px/1.2 var(--display)}
-.tool-box .lede{font-size:14px;margin-top:10px;color:var(--muted)}
-.tool-box>.hold{margin-top:14px}
-.releases{display:grid;gap:18px;margin-top:28px}
-.releases li{display:flex;justify-content:space-between;align-items:baseline;gap:15px;flex-wrap:wrap;font-size:15px}
+.home{max-width:1320px;margin:0 auto;padding:0 48px 64px}
+
+/* Title and illustration */
+.intro{display:flex;align-items:center;gap:34px;min-height:245px;padding:32px 0 38px}
+.intro-art{width:280px;height:190px;flex-shrink:0;object-fit:contain;mix-blend-mode:multiply}
+.intro h1{font:500 clamp(42px,5.5vw,76px)/1.12 var(--display)}
+.intro p{margin-top:18px;font:400 17px/1.6 var(--prose);color:var(--muted)}
+
+/* Questions beside Monthly data; the calendar and Lab reuse the same two columns */
+.columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:64px}
+.lower{margin-top:48px;align-items:start}
+.questions{display:flex;flex-direction:column;gap:28px;padding-top:12px}
+.question{padding:0 12px 12px 0}
+.question h2{font:400 25px/1.48 var(--prose)}
+.hold{font:400 15px/1.4 var(--body);color:var(--muted)}
+.question .hold{margin-top:9px}
+
+.tool-box{min-width:0}
+.tool-box h2{font:500 31px/1.2 var(--display)}
+.tool-box .lede{margin-top:10px;font-size:15px;color:var(--muted)}
+
+/* Monthly data: white box, 2px navy border, solid navy heading band */
+.monthly{padding:30px;background:var(--surface);border:2px solid var(--ink);align-self:start}
+.monthly>h2{margin:-30px -30px 22px;padding:20px 30px;background:var(--ink);color:var(--surface)}
+.releases{display:grid;gap:20px;margin-top:28px}
+.releases li{display:flex;justify-content:space-between;align-items:baseline;gap:15px;flex-wrap:wrap}
 .releases .live{flex-direction:column;align-items:flex-start;gap:2px}
-.releases .live .status{font-size:13px;color:var(--muted)}
-.releases .name{color:var(--ink)}
-.lab{display:flex;flex-direction:column;align-items:flex-start}
-.circulation{display:block;width:100%;max-width:320px;height:auto;align-self:center;margin:20px auto 6px}
-.circulation .circuit-arcs{fill:none;stroke:var(--accent);stroke-width:2.5}
-.circuit-runners{visibility:hidden;fill:var(--accent)}
-.circulation[data-motion] .circuit-runners{visibility:visible}
-.circulation[data-motion] .circuit-arcs{marker-end:none}
-.lab-footer{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lab-footer button{border:0;background:none;color:var(--accent);padding:4px 0;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.lab-footer button:hover{color:var(--ink)}
-.circulation marker path{fill:var(--accent)}
-.circulation text{fill:var(--muted);font:15px var(--body)}
-.circulation .sector{fill:var(--ink);font:600 17px var(--body)}
-.mini-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
-.mini-nav h3{font:500 17px/1.2 var(--display);text-align:center}
-.mini-nav button{font:inherit;font-size:13px;background:transparent;color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:5px 10px;cursor:pointer}
-.mini-nav button:hover{background:var(--glass)}
-.mini{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px}
-.mini th{font-weight:500;font-size:12px;color:var(--muted);padding:4px 0}
-.mini td{padding:2px;text-align:center}
-.mini .d{display:block;padding:7px 0;font-size:14px;color:var(--ink);text-decoration:none;border-radius:var(--radius)}
-.mini a.d{color:var(--accent);font-weight:600}
-.mini a.d:hover{background:var(--bg)}
-.mini a.d.cov{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.mini .d.today,.mini a.d.today:hover{background:var(--accent);color:var(--surface)}
-.mini-pop{position:fixed;z-index:10;max-width:320px;padding:12px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);box-shadow:0 8px 24px rgb(14 40 55 / 18%);font-size:13px;pointer-events:none}
-.mini-pop[hidden]{display:none}
-.mini-pop strong{display:block;margin-bottom:6px}
-.mini-pop ul{display:grid;gap:6px}
-.mini-pop .t{color:var(--muted)}
-.mini-pop .tag{font-weight:600;color:var(--accent)}
+.releases .live a{font:400 18px/1.4 var(--prose)}
+.releases .status{font-size:14px;color:var(--muted)}
+
+/* Calendar: a wall-calendar sheet with a stacked-paper edge */
+.calendar{width:100%;max-width:472px;padding-right:12px}
+.calendar>h2{margin-bottom:16px}
+.mini-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.mini-nav button,.view-toggle button{font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:5px 14px;min-height:34px}
+.mini-nav button:hover{background:var(--tint)}
+.calendar-sheet{margin:0 0 22px;background:var(--surface);border:2px solid var(--ink);
+  box-shadow:5px 5px 0 var(--surface),5px 5px 0 2px var(--ink),10px 10px 0 var(--surface),10px 10px 0 2px var(--ink)}
+#mini-label{padding:13px 6px;background:var(--ink);color:var(--surface);text-align:center;font:700 34px/1.15 var(--display)}
+.mini{width:100%;table-layout:fixed;border-collapse:collapse}
+.mini th{padding:8px 0;border-bottom:2px solid var(--ink);font:600 13px/1.2 var(--body);color:var(--ink)}
+.mini td{height:64px;padding:0;border:1px solid var(--ink);vertical-align:top;text-align:left}
+.mini td:first-child{border-left:0}
+.mini td:last-child{border-right:0}
+.mini tr:last-child td{border-bottom:0}
+.mini .d{display:block;height:100%;min-height:63px;padding:6px 7px;color:var(--ink);text-decoration:none}
+.mini .day-number{display:block;font:600 17px/1.2 var(--body)}
+.mini .release-name{display:block;margin-top:4px;font:600 12px/1.2 var(--body);overflow-wrap:anywhere}
+.mini .covered-day{background:var(--ink)}
+.mini .covered-day .d{color:var(--surface)}
+.mini .release-day .day-number{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.mini .current-day{box-shadow:inset 0 0 0 4px var(--gold)}
+.mini a.d:hover{background:var(--tint);color:var(--ink)}
+.mini .covered-day a.d:hover{background:var(--accent);color:var(--surface)}
+.mini a.d:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
 .agenda-note{margin-top:12px;font-size:13px;color:var(--muted)}
-.agenda-link{margin-top:16px;text-align:right}
-.cal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.cal-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
 .view-toggle{display:flex}
-.view-toggle button{font:inherit;font-size:13px;background:transparent;color:var(--ink);border:1px solid var(--accent);padding:5px 12px;cursor:pointer}
+.view-toggle button{padding:5px 12px}
 .view-toggle button:first-child{border-radius:var(--radius) 0 0 var(--radius)}
 .view-toggle button:last-child{border-radius:0 var(--radius) var(--radius) 0;border-left:0}
 .view-toggle button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
 #cal-view[hidden],#list-view[hidden]{display:none}
-.agenda{display:grid;gap:12px;margin-top:18px;list-style:none;padding:0}
+.agenda{display:grid;gap:12px;margin-top:4px}
 .agenda .when{display:block;font-weight:600;font-size:14px}
 .agenda .what{display:block;font-size:14px}
-.agenda .meta{color:var(--muted);font-size:13px}
-.agenda .tag{font-weight:600;color:var(--accent);font-size:13px}
-@media(max-width:1100px){
-  .question h2{font-size:22px}
-  .tools{grid-template-columns:1fr 1fr}
-  .lab{grid-column:1/-1}
+.agenda .meta{font-size:13px;color:var(--muted)}
+.agenda .tag,.mini-pop .tag{font-weight:600;font-size:13px;color:var(--accent)}
+.mini-pop{position:fixed;z-index:10;max-width:320px;padding:12px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);box-shadow:0 8px 24px rgb(18 54 90 / 18%);font-size:13px;pointer-events:none}
+.mini-pop[hidden]{display:none}
+.mini-pop strong{display:block;margin-bottom:6px}
+.mini-pop ul{display:grid;gap:6px}
+.mini-pop .t{color:var(--muted)}
+
+/* Data Visualization Lab */
+.lab{display:flex;flex-direction:column;align-items:flex-start}
+.circulation{display:block;width:100%;max-width:420px;height:auto;margin:18px 0 6px}
+.circulation .circuit-arcs{fill:none;stroke:var(--accent);stroke-width:2.5}
+.circulation marker path,.circuit-runners{fill:var(--accent)}
+.circuit-runners{visibility:hidden}
+.circulation[data-motion] .circuit-runners{visibility:visible}
+.circulation[data-motion] .circuit-arcs{marker-end:none}
+.circulation text{fill:var(--muted);font:15px var(--body)}
+.circulation .sector{fill:var(--ink);font:600 17px var(--body)}
+.lab .lede{max-width:420px}
+.lab-footer{width:100%;max-width:420px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lab-footer button{border:0;background:none;color:var(--accent);padding:4px 0;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.lab-footer button:hover{color:var(--ink)}
+
+@media(max-width:1000px){
+  .intro{gap:24px}
+  .intro-art{width:220px;height:160px}
+  .intro h1{font-size:56px}
+  .columns{gap:36px}
 }
 @media(max-width:760px){
-  .home{padding:0 20px 48px}
-  .intro{padding:32px 0 26px}
-  .tools{grid-template-columns:1fr}
-  .lab{grid-column:auto}
-  .question{padding:20px;gap:16px;flex-wrap:wrap}
+  .home{padding:0 22px 40px}
+  .intro{gap:16px;min-height:0;padding:24px 0 32px}
+  .intro-art{width:105px;height:100px}
+  .intro h1{font-size:35px}
+  .intro p{margin-top:10px;font-size:13px;line-height:1.5}
+  .columns{display:block}
+  .questions{gap:23px}
   .question h2{font-size:22px}
+  .monthly{margin:28px -22px 0;border-left:0;border-right:0}
+  .lower{margin-top:34px}
+  .calendar{max-width:none;padding-right:14px}
+  .lab{margin-top:34px}
+  #mini-label{padding:18px 6px;font-size:34px}
+  .mini th{padding:10px 0;font-size:17px}
+  .mini td{height:76px}
+  .mini .d{min-height:75px;padding:7px 4px}
+  .mini .day-number{font-size:22px}
+  .mini .release-name{margin-top:7px;font-size:12px}
+  .calendar-sheet{box-shadow:7px 7px 0 var(--surface),7px 7px 0 2px var(--ink),14px 14px 0 var(--surface),14px 14px 0 2px var(--ink)}
 }
-@media(forced-colors:active){.question,.tool-box{border:1px solid CanvasText}.circulation .circuit-arcs{stroke:CanvasText}.circulation text,.circulation marker path{fill:CanvasText}}
+@media(max-width:400px){
+  .intro-art{width:82px;height:85px}
+  .intro h1{font-size:30px}
+  /* A 320px screen leaves cells about 38px wide: shrink the day labels so "JOLTS" is not broken. */
+  .calendar{padding-right:10px}
+  .calendar-sheet{box-shadow:5px 5px 0 var(--surface),5px 5px 0 2px var(--ink),10px 10px 0 var(--surface),10px 10px 0 2px var(--ink)}
+  #mini-label{font-size:28px}
+  .mini th{font-size:14px}
+  .mini .d{padding:6px 3px}
+  .mini .day-number{font-size:18px}
+  .mini .release-name{font-size:10.5px}
+}
+@media(forced-colors:active){
+  .monthly{border-color:CanvasText}
+  .calendar-sheet{box-shadow:none}
+  .mini .covered-day{outline:2px solid Highlight;outline-offset:-3px}
+  .mini .current-day{outline:4px double Highlight;outline-offset:-5px}
+  .circulation .circuit-arcs{stroke:CanvasText}
+  .circulation text,.circulation marker path{fill:CanvasText}
+}

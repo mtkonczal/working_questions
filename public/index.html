@@ -5,17 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Working Questions</title>
-<link rel="stylesheet" href="site/theme.css">
+<link rel="stylesheet" href="site/fonts/fonts.css">
 <link rel="stylesheet" href="site/home.css">
 </head>
 <body>
 <main id="main" class="home">
   <header class="intro">
-    <h1><img class="wordmark" src="site/working-questions.svg" width="1300" height="184" alt="Working Questions"></h1>
-    <p>Mike Konczal’s current economic investigations.</p>
+    <img class="intro-art" src="site/wide-collaboration.png" width="280" height="190" alt="A man and woman working together over a desk, with a large bar and line chart behind them">
+    <div>
+      <h1>Working Questions</h1>
+      <p>Mike Konczal’s current economic investigations.</p>
+    </div>
   </header>
 
-  <div class="layout">
+  <div class="columns upper">
     <div class="questions">
       <section class="question" aria-labelledby="q-labor">
         <h2 id="q-labor">How is the labor market doing?</h2>
@@ -39,8 +42,7 @@
       </section>
     </div>
 
-    <div class="tools">
-      <section class="tool-box monthly" aria-labelledby="t-monthly">
+    <section class="tool-box monthly" aria-labelledby="t-monthly">
         <h2 id="t-monthly">Monthly data</h2>
         <p class="lede">Inside the economic releases</p>
         <ul class="releases">
@@ -71,20 +73,24 @@
           </li>
         </ul>
       </section>
+  </div>
 
+  <div class="columns lower">
       <section class="tool-box calendar" aria-labelledby="t-calendar">
         <h2 id="t-calendar">Calendar</h2>
         <div id="cal-view">
           <div class="mini-nav">
             <button type="button" id="mini-prev" aria-label="Previous month">Previous</button>
-            <h3 id="mini-label" aria-live="polite"></h3>
             <button type="button" id="mini-next" aria-label="Next month">Next</button>
           </div>
+          <div class="calendar-sheet">
+          <h3 id="mini-label" aria-live="polite"></h3>
           <table class="mini" id="mini" aria-label="Days with BLS and BEA releases">
             <thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead>
             <tbody></tbody>
           </table>
-          <p class="agenda-note" id="home-agenda-note" role="status">Today is highlighted. Underlined dates have analysis. Hover or focus a release date for details.</p>
+          </div>
+          <p class="agenda-note" id="home-agenda-note" role="status">Blue dates have releases covered here. Underlined dates have other BLS or BEA releases. Today is outlined in gold. Select a release date for details.</p>
         </div>
         <div id="list-view" hidden>
           <ul class="agenda" id="home-agenda"></ul>
@@ -139,7 +145,6 @@
           <button id="circuit-toggle" aria-controls="lab-circuit" type="button" hidden>Pause animation</button>
         </div>
       </section>
-    </div>
   </div>
 </main>
 <script src="calendar/assets/calendar.js"></script>

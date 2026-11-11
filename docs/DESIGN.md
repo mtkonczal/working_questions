@@ -82,13 +82,17 @@ Runtime ownership remains styles.css. body.glass-study sets --glass, --glass-hov
 
 The glass dashboard title is “Working Questions”, followed by “Mike Konczal’s current economic investigations.” The old author/navigation masthead is removed. Navigation links use plain text without decorative arrows; calendar navigation uses Previous/Next labels. The study direction switcher remains available while comparing mockups.
 
-## Working Questions homepage (chosen foundation)
+## Working Questions homepage ("Blue paper")
 
-Glass horizon (`dashboard_mockups/index.html#glass-wide`) is the chosen foundation for the root `index.html`. The twelve mockups stay in `dashboard_mockups/` as exploration only. The earlier candidate comparison above does not apply to the root homepage.
+The root `public/index.html` follows the approved Blue paper study, with a smaller calendar. The earlier Glass horizon direction and the twelve `dashboard_mockups/` explorations no longer describe the homepage.
 
-Runtime ownership: **`public/site/theme.css` is the single source for site-wide formatting** (page/surface/ink/muted/accent/rule colors, the 46% `--glass` surface, display and body font stacks, `--radius`, banner colors, and the `--chart-*` series colors and font). `site/home.css` (homepage layout) and `site/style.css` (jobs briefing and chart library layout) contain no colors or font names, only `var(--...)`. `site/renderer.js` reads the `--chart-*` variables when it draws, so charts and PNG downloads follow the theme too. `jobs/scripts/preview.R` copies `theme.css` into each generated page's `assets/` and links it before `style.css`. To restyle the whole site, edit `theme.css` and regenerate the jobs pages; to add a subpage, link `theme.css` first and use the variables. Layout rules (spacing, grid, breakpoints) stay in the per-area stylesheet.
+Runtime ownership: **`public/site/home.css` is the only stylesheet the homepage uses, and it defines its own variables** in `:root` (page `#eef4fa`, surface `#fff`, navy ink `#12365a`, muted `#425b6b`, accent `#215c8a`, hover tint `#d1e2ee`, gold `#e7aa28` for today, radius 2px). The homepage does not load `theme.css`. The briefing pages, `public/calendar/` and the chart library still load `theme.css` and `style.css` and keep their own look; a matching restyle of them is a separate task.
 
-Five horizontal question rows stack top to bottom; Monthly data, Calendar, and Data Visualization Lab sit beneath them (stacked below 760px). No background circles, arrows, or study masthead.
+Fonts are self-hosted in `public/site/fonts/` and declared in `fonts/fonts.css` (no network font requests): Bodoni Moda 500 and 700 for the title, section headings and the calendar month; Libre Caslon Text 400 for the five questions, release names and the subtitle; Jost 400 and 600 for utility text, calendar numerals and labels. Variables `--display`, `--prose` and `--body` name the three stacks.
+
+Layout: pale blue page, no cards. A large illustration (`public/site/wide-collaboration.png`, drawn on white and blended with `multiply`) sits beside a Bodoni "Working Questions" title. Below, two columns share one grid. The five questions are set in Caslon down the wide left column with no boxes; Monthly data is a white box with a 2px navy border and a solid navy heading band on the right. A second row holds Calendar on the left and the Data Visualization Lab in the right column under Monthly data. Below 760px everything stacks and the Monthly data box runs edge to edge.
+
+Calendar: a white sheet with a navy month heading and a stacked-paper edge, about 460px wide at desktop (about 60% of the study's 777px). Release days that have a published briefing are navy cells labelled with the release's short name (Jobs, CPI, JOLTS, PCE, GDP, ECI; `home.js` maps the collection in `analysis_url`, and falls back to the event's display name); other release days have an underlined numeral; today has a gold inset outline. The popover, Calendar/List toggle, Previous/Next and "Go to full calendar" are unchanged. Cell labels shrink at 400px and below so "JOLTS" fits at 320px.
 
 Held areas ("On hold") are semantic sections with ordinary cursors and no hover elevation. The Lab uses an animated clockwise two-sector circuit: the upper arrow carries spending from households to producers, and the lower arrow carries income back. The arrowheads circulate while labels stay still. Readers can pause the animation, and reduced motion starts with static arrows. Its caption connects the schematic to GDP and GDI.
 
@@ -112,4 +116,4 @@ CodeMirror chart block widgets have no vertical margins, and asynchronous thumbn
 
 ## Publication masthead
 
-Crossover is the Working Questions masthead. The two unmarked chart lines precede the outlined Avenir Next title in `public/site/working-questions.svg`. The homepage uses the full masthead as its heading. The calendar, briefing, and chart library use the compact masthead as a link back to the homepage.
+Crossover is the Working Questions masthead. The two unmarked chart lines precede the outlined Avenir Next title in `public/site/working-questions.svg`. The homepage no longer uses this SVG; its title is live Bodoni Moda text beside the illustration. The calendar, briefing, and chart library use the compact masthead as a link back to the homepage.
