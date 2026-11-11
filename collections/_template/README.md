@@ -11,6 +11,7 @@ Nothing in `editor/`, `public/` or `collections/_shared/` needs editing. Copy th
    - `timezone`, and whatever source settings the collection's own scripts read (series lists, known gaps, display defaults).
    - `library:` `{title, dateline_label, sections: {<key>: <label>}}` for the "All graphics" page. Quote section keys that look like numbers (`'01'`).
    - `editor:` `{library_title, allow_rehearsal_preview}` read by `editor/adapters/base.py`. `allow_rehearsal_preview: false` (the default) rejects rehearsal builds.
+     `data_source` (optional, default `BLS`) is the agency named in the page footer, read by `editor/assemble.py`; set it for a non-BLS collection (`pce` uses `BEA`).
 2. **`charts/<id>.yml`**, one file per chart (copy `_template/charts/example.yml`). Required keys:
    - `id` (unique across the collection; duplicates are an error), `title_neutral`, `status` (`migrated` builds, `held` does not), `refresh`, `tier`, `topics`.
    - `calc` (what the build script uses to compute it) plus its parameters, and `seasonal`, `units`, `horizon` where the collection documents them.

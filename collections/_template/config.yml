@@ -14,3 +14,4 @@ library:
 editor:
   library_title: All graphics
   allow_rehearsal_preview: false
+  data_source: BLS                 # agency named in the page footer ("Data: BLS."); BLS when omitted

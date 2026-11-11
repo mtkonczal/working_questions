@@ -22,6 +22,17 @@ ASSET_FILES = SHARED_ASSET_FILES + VENDOR_FILES        # a draft preview copies 
 VERSION = "3"   # bump to invalidate caches when assembly markup changes
 
 
+def data_source(collection, root: Path = ROOT) -> str:
+    """Agency named in the page footer: collections/<name>/config.yml `editor.data_source`, default "BLS"."""
+    import yaml
+    p = root / "collections" / str(collection) / "config.yml"
+    try:
+        cfg = yaml.safe_load(p.read_text()) if p.is_file() else {}
+    except (OSError, yaml.YAMLError):
+        cfg = {}
+    return str(((cfg or {}).get("editor") or {}).get("data_source") or "BLS")
+
+
 def _md() -> MarkdownIt:
     # Supported subset: paragraphs, headings, emphasis, links, lists, blockquotes, code. Raw HTML off; images off.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": False})
@@ -172,14 +183,15 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     if len(srcs) > 1:       # cross-collection page: show every source's own period
         data = "Sources: " + "; ".join(f"{esc(x['collection'])} {esc(x['reference_month'])} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
     else:
-        data = f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
+        source = data_source(srcs[0]["collection"] if srcs else (page.collections[0] if page.collections else ""))
+        data = f"Data: {esc(source)}. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
     footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
     return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href,
                   footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 
-def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False, png_titles=None, editor_page=None, asset_href=None, vendor_href=None, editions=None):
-    footer = f"Data: BLS. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
+def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False, png_titles=None, editor_page=None, asset_href=None, vendor_href=None, editions=None, source="BLS"):
+    footer = f"Data: {esc(source)}. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
     editor_script = (f'<script src="/static/editor/png-title.js" data-editor-page="{esc(editor_page)}"></script>' if editor_page else "")
     return _shell(title=title, body=body, ver=ver, mode=mode, home_href=home_href,
                   footer=footer, scripts=editor_script + f'<script id="png-titles" type="application/json">{_json(png_titles or {})}</script>' + MOUNT_JS + f'<script src="{asset_href or f"assets/{ver}"}/chartbook.js"></script>', rehearsal=rehearsal, asset_href=asset_href, vendor_href=vendor_href, editions=editions)
