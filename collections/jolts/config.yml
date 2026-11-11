@@ -1,0 +1,60 @@
+# JOLTS release defaults. No credentials here: BLS_KEY comes from the environment (or ~/.Renviron) and is never written to disk.
+release: jolts
+timezone: America/New_York
+bls:
+  base_url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+  max_tries: 3
+  start_year: 2000        # JOLTS begins December 2000; every calc takes the full history (baselines, the December 2019 index base)
+# Every series the migrated charts need, pinned by ID. JOLTS IDs: JT + S (seasonally adjusted) + industry (6) + state (2) + area (5)
+# + size class (2) + data element (2) + rate/level (1). 000000 = total nonfarm, 100000 = total private.
+# The source repo selected industries by text from the jt flat-file lookups; here the IDs are pinned and the labels live below.
+series:
+  jolts:
+    hires_rate:     {id: JTS100000000000000HIR, label: Hires, population: Total private}
+    quits_rate:     {id: JTS100000000000000QUR, label: Quits, population: Total private}
+    openings_rate:  {id: JTS100000000000000JOR, label: Job openings, population: Total private}
+    openings_level: {id: JTS000000000000000JOL, label: Job openings, population: Total nonfarm}
+  # Job openings rate by industry (display level 2 in jt.industry, Federal excluded, as in the source). `bls_label` is the BLS industry
+  # name; `label` is the panel label (the source renames two). Panels are drawn in alphabetical order of `label`, as in the source.
+  industries:
+    - {id: JTS100000000000000JOR, bls_label: "Total private", label: "Total private"}
+    - {id: JTS110099000000000JOR, bls_label: "Mining and logging", label: "Mining and logging"}
+    - {id: JTS230000000000000JOR, bls_label: "Construction", label: "Construction"}
+    - {id: JTS300000000000000JOR, bls_label: "Manufacturing", label: "Manufacturing"}
+    - {id: JTS400000000000000JOR, bls_label: "Trade, transportation, and utilities", label: "Trade and transportation"}
+    - {id: JTS510000000000000JOR, bls_label: "Information", label: "Information"}
+    - {id: JTS510099000000000JOR, bls_label: "Financial activities", label: "Financial activities"}
+    - {id: JTS540099000000000JOR, bls_label: "Professional and business services", label: "Professional/business services"}
+    - {id: JTS600000000000000JOR, bls_label: "Private education and health services", label: "Private education and health services"}
+    - {id: JTS700000000000000JOR, bls_label: "Leisure and hospitality", label: "Leisure and hospitality"}
+    - {id: JTS810000000000000JOR, bls_label: "Other services", label: "Other services"}
+    - {id: JTS920000000000000JOR, bls_label: "State and local", label: "State and local"}
+  cps:
+    unrate:     {id: LNS14000000, label: Unemployment rate}      # the published one-decimal rate (the series behind FRED UNRATE)
+    unemployed: {id: LNS13000000, label: Unemployed}             # level, thousands (the series behind FRED UNEMPLOY)
+display:
+  palette: {navy: "#2c3254", green: "#70ad8f", coral: "#ff8361", cream: "#f4f2e4", gold: "#ebc382", pink: "#ffbfa7", grey: "#caccd4"}
+  byline: "Mike Konczal"
+# Months with legitimately no value. CPS: no October 2025 household survey (lapse in appropriations). It stays a gap: never
+# interpolated, never dropped. JOLTS: none known; add a month here only after confirming BLS did not publish it.
+known_gaps:
+  cps: ["2025-10-01"]
+  jolts: []
+# CPS runs about a month ahead of JOLTS. A build uses JOLTS through the reference month and CPS through at most this many months after it.
+cps_months_ahead: 1
+
+# "All graphics" page (collections/_shared/R/chartbook.R). Each chart YAML names its `section` (a key below) and `seq`.
+library:
+  title: All JOLTS graphics
+  dateline_label: JOLTS
+  sections:
+    '01': Openings, hires and quits
+    '02': By industry
+    '03': Beveridge curve and matching
+    '04': Labor market and inflation
+
+# Editor adapter (editor/adapters/base.py). A JOLTS rehearsal pull may be previewed, never published.
+editor:
+  library_title: All JOLTS graphics
+  allow_rehearsal_preview: true
+  data_source: BLS
