@@ -5,6 +5,7 @@ collections:
   cpi: {adapter: cpi}
   pce: {}                         # no adapter key: the plain CollectionAdapter (editor/adapters/base.py)
   jolts: {}
+  gdp: {}
 pages:
   - id: jobs
     title: Job Reports Briefing
@@ -33,3 +34,10 @@ pages:
     story: content/releases/jolts/story.md
     collections: [jolts]
     library_title: All JOLTS graphics
+  - id: gdp
+    title: GDP Briefing
+    kind: update
+    route: releases/gdp             # quarterly: the edition key is the last month of the quarter (2026 Q3 = 2026-09); /releases/gdp/ redirects to the latest
+    story: content/releases/gdp/story.md
+    collections: [gdp]
+    library_title: All GDP graphics
