@@ -96,7 +96,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         vendor_href = os.path.relpath(pub / "site" / "vendor", final).replace(os.sep, "/")
         home = os.path.relpath(pub / "index.html", final).replace(os.sep, "/")
         known = sorted(set(editions.months(editions.editions_dir(page, content_root))) | {month}, reverse=True)   # frozen months, newest first
-        ed_info = {"slug": slug, "months": known, "current": month}
+        ed_info = {"slug": slug, "months": known, "current": month, "frequency": page.frequency}
     else:
         ver = assemble.copy_assets(out_dir)
         asset_href = vendor_href = ed_info = None

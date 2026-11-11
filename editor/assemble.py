@@ -133,12 +133,19 @@ def month_label(ym: str) -> str:
     return f"{MONTHS[int(ym[5:7]) - 1]} {ym[:4]}"
 
 
+def quarter_label(ym: str) -> str:
+    """The edition key of a quarterly release is the last month of the quarter: 2026-09 -> "2026 Q3"."""
+    return f"{ym[:4]} Q{(int(ym[5:7]) - 1) // 3 + 1}"
+
+
 def edition_attrs(ed) -> str:
-    """Data attributes on <header class="site"> read by editions.js (published pages only). ed: {"slug","months" (newest first),"current","kind"}."""
+    """Data attributes on <header class="site"> read by editions.js (published pages only). ed: {"slug","months" (newest first),"current","kind",
+    optional "frequency"}. The frequency attribute is written only for a quarterly release, so a monthly page's markup is unchanged."""
     if not ed:
         return ""
+    freq = ' data-edition-frequency="quarterly"' if ed.get("frequency") == "quarterly" else ""
     return (f' data-edition-slug="{esc(ed["slug"])}" data-edition-months="{esc(",".join(ed["months"]))}" '
-            f'data-edition-current="{esc(ed["current"])}" data-edition-kind="{esc(ed["kind"])}"')
+            f'data-edition-current="{esc(ed["current"])}" data-edition-kind="{esc(ed["kind"])}"{freq}')
 
 
 def edition_select(ed) -> str:
@@ -147,7 +154,8 @@ def edition_select(ed) -> str:
     editions.js refreshes the list from releases/index.json and re-applies that rule."""
     if not ed or len(ed["months"]) < 2:
         return ""
-    opts = "".join(f'<option value="{esc(m)}"{" selected" if m == ed["current"] else ""}>{esc(month_label(m))}{" (latest)" if i == 0 else ""}</option>'
+    label = quarter_label if ed.get("frequency") == "quarterly" else month_label
+    opts = "".join(f'<option value="{esc(m)}"{" selected" if m == ed["current"] else ""}>{esc(label(m))}{" (latest)" if i == 0 else ""}</option>'
                    for i, m in enumerate(ed["months"]))
     return f'<select class="edition-select" aria-label="Edition">{opts}</select>'
 

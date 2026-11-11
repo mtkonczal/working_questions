@@ -8,6 +8,9 @@
   var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var slug = h.getAttribute('data-edition-slug'), cur = h.getAttribute('data-edition-current'), kind = h.getAttribute('data-edition-kind');
   var ok = function (m) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(m); };
+  // A quarterly release (header data-edition-frequency, refreshed from releases/index.json "frequency") lists "2026 Q3", not the quarter-end month.
+  var quarterly = h.getAttribute('data-edition-frequency') === 'quarterly';
+  var label = function (m) { return quarterly ? m.slice(0, 4) + ' Q' + Math.ceil(+m.slice(5) / 3) : M[+m.slice(5) - 1] + ' ' + m.slice(0, 4); };
   function bind(sel) { sel.addEventListener('change', function () { if (ok(sel.value)) location.href = '../' + sel.value + '/' + kind; }); }
   function render(months) {
     var sel = wrap.querySelector('select.edition-select');
@@ -19,7 +22,7 @@
     while (sel.firstChild) sel.removeChild(sel.firstChild);
     months.forEach(function (m, i) {
       var o = document.createElement('option'); o.value = m;
-      o.textContent = M[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + (i === 0 ? ' (latest)' : '');
+      o.textContent = label(m) + (i === 0 ? ' (latest)' : '');
       if (m === cur) o.selected = true;
       sel.appendChild(o);
     });
@@ -29,6 +32,7 @@
   fetch('../../index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
     var c = idx && idx.collections && idx.collections[slug];
     var months = c && Array.isArray(c.months) ? c.months.filter(ok) : null;
+    if (c && c.frequency) quarterly = c.frequency === 'quarterly';
     if (months && months.indexOf(cur) !== -1) render(months);
   }).catch(function () {});
 })();
