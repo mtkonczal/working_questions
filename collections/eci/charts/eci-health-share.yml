@@ -1,0 +1,16 @@
+id: eci-health-share
+title_neutral: 'Health insurance share of employer compensation costs'
+topics: [health-insurance, compensation]
+tier: archive
+refresh: on_request
+status: held
+hold_reason: "Needs the ECEC (Employer Costs for Employee Compensation), a second BLS survey released about a quarter earlier than the ECI, and the contributions are the source's own approximation (03_healthcare.R header comment). Not part of the ECI release; awaits Mike's decision."
+calc: null
+seasonal: NSA
+params: {}
+source:
+  script: 03_healthcare.R (health_2_share_vs_growth, health_3_levels, health_3b_share_only, health_3c_share_low_labeled, health_extra_*)
+  outputs: [graphics/health_2_*.png, graphics/health_3*.png, graphics/health_extra_*.png]
+  note: Series CMU2010000000000D, CMU2020000000000D, CMU2030000000000D, CMU2150000000000D.
+section: '04'
+seq: 8

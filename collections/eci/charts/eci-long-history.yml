@@ -1,0 +1,20 @@
+id: eci-long-history
+title_neutral: 'ECI private wage growth over the long run, SIC and NAICS series'
+topics: [wages, history]
+tier: core
+refresh: every_release
+status: migrated
+calc: long_history
+seasonal: SA (NAICS series); the frozen SIC series as BLS published it
+units: percent, annualized
+basket: Wages and salaries, private industry (CIS2020000000000Q) and the frozen SIC history (support/eci_long.csv)
+denominator: n/a (index growth)
+horizon: 3-month change annualized by compounding, full history; dashed line at the latest NAICS value
+weight_column: none
+params: {}
+source:
+  script: 02_ECI_analysis.R::draw_long_eci_graphic (110-145) and load_eci_long_data (43-50)
+  outputs: [graphics/ECI_long.png]
+  note: "Interpretive title 'Nominal Wages in Line With Late 1990s Values.' replaced by a neutral title. The two classifications are drawn where they overlap (2001 Q1 to 2005 Q3). The frozen file stores the month after quarter end and is shifted back one month, as in the source."
+section: '01'
+seq: 3

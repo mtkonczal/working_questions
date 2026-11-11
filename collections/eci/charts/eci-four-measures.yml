@@ -1,0 +1,21 @@
+id: eci-four-measures
+title_neutral: 'ECI wage and compensation growth: private industry and all civilian workers'
+topics: [wages, compensation]
+tier: core
+refresh: every_release
+status: migrated
+calc: four_measures
+seasonal: SA
+units: percent, annualized
+basket: Wages and salaries and total compensation, private industry and all civilian workers (CIS2020000000000Q, CIS1020000000000Q, CIS2010000000000Q, CIS1010000000000Q)
+denominator: n/a (index growth)
+horizon: 3-month change annualized by compounding (BLS's one-decimal rate), from 2019 Q1
+weight_column: none
+params:
+  display_start: '2019-01-01'
+source:
+  script: 02_ECI_analysis.R::draw_toplines_graphic_quick (296-331)
+  outputs: [graphics/four_bars.png]
+  note: "Interpretive title 'ECI Wage Growth Cools Across All Four Measures in Q3 2026' replaced by a neutral title. The source subtitle described only private wages; the panel titles name all four. Value labels (from 2021 Q3) are not drawn."
+section: '01'
+seq: 1

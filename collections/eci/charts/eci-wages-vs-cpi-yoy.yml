@@ -1,0 +1,21 @@
+id: eci-wages-vs-cpi-yoy
+title_neutral: 'ECI private wages and headline CPI, year over year'
+topics: [wages, inflation, real-wages]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: wages_vs_cpi
+seasonal: SA
+units: percent
+basket: ECI wages and salaries, private industry, SA index (CIS2020000000000I) against CPI-U all items SA (CUSR0000SA0)
+denominator: the same quarter (ECI) and the same month (CPI-U) one year earlier
+horizon: 4-quarter change in the index and 12-month change in CPI-U at the quarter-end month; full ECI history
+weight_column: none
+params:
+  mode: yoy
+source:
+  script: 02_ECI_analysis.R::compare_cpi_eci (259-277)
+  outputs: [graphics/eci_cpi_yoy.png]
+  note: "Interpretive title 'This is the Story of a Cost-Push Shock Playing Out' replaced; 'cost-push shock' is an interpretation the series cannot establish. Wages are the unrounded index, so they differ slightly from BLS's own 12-month series. Two lines; the shaded gap is not drawn."
+section: '02'
+seq: 5

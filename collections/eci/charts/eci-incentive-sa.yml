@@ -1,0 +1,21 @@
+id: eci-incentive-sa
+title_neutral: 'ECI private wages excluding incentive paid occupations, seasonally adjusted'
+topics: [wages, seasonal-adjustment]
+tier: core
+refresh: every_release
+status: migrated
+calc: incentive_sa
+seasonal: NSA input, SA output computed here (X-13ARIMA-SEATS through R's seasonal package, default specification)
+units: percent, annualized
+basket: Wages and salaries, private industry, excluding incentive paid occupations (CIU2020000000710Q)
+denominator: n/a (index growth)
+horizon: 3-month change annualized by compounding, from 2018 Q1; dashed line is the 2018-19 geometric average annual growth
+weight_column: none
+params:
+  display_start: '2018-01-01'
+source:
+  script: 02_ECI_analysis.R::seasonal_adjustment and draw_eci_SA_series (129-191)
+  outputs: [graphics/ECI_incentive_SA.png]
+  note: "Interpretive title 'Fed's Favorite Measure Holds at 3.2%' replaced by a neutral title. The source's positional dating is kept and guarded: the build stops unless the first observation is a first-quarter value and the shifted dates equal the rows' own dates. The factors are re-estimated on the full series each run, so past adjusted values change."
+section: '01'
+seq: 2

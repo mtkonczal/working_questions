@@ -1,0 +1,20 @@
+id: eci-union-yoy
+title_neutral: 'ECI wage growth for union and nonunion workers'
+topics: [wages, union]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: union
+seasonal: NSA
+units: percent
+basket: Wages and salaries, private industry, union workers (CIU2020000000510A) and nonunion workers (CIU2020000000520A)
+denominator: the same quarter one year earlier (BLS's 12-month change)
+horizon: 12-month change, all history
+weight_column: none
+params: {}
+source:
+  script: 02_ECI_analysis.R::draw_union (282-291)
+  outputs: [graphics/ECI_union_YoY.png]
+  note: "Interpretive title 'Union Wage Growth Rebounds to 4.3%, Nonunion Slips to 3.0%' replaced. The union and nonunion pairing is confirmed from ci.subcell (23 Union, 24 Nonunion) on the first refresh. Small-sample series are volatile and not seasonally adjusted."
+section: '03'
+seq: 6
