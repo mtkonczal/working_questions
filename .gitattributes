@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Frozen ECI history files are byte copies of the source repo files (CRLF); their hashes are recorded and tested
+collections/eci/support/*.csv -text
