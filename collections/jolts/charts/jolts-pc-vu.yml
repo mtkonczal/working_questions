@@ -1,0 +1,14 @@
+id: jolts-pc-vu
+title_neutral: 'Core CPI inflation against the openings rate over the unemployment rate'
+topics: [phillips-curve, openings, inflation]
+tier: archive
+refresh: every_release
+status: held
+hold_reason: "Scatter with a regression line (no such chart type) and needs core CPI (FRED CPILFESL). The x axis is a ratio of rates, not openings per unemployed worker (INVENTORY.md flag 4)."
+calc: null
+seasonal: SA
+params: {}
+source:
+  script: "01_monthly_analysis.R:100-105 -> graphics/pc_jo.png"
+section: '04'
+seq: 10

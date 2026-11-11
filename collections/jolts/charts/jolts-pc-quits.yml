@@ -1,0 +1,14 @@
+id: jolts-pc-quits
+title_neutral: 'Core CPI inflation against the quits rate'
+topics: [phillips-curve, quits, inflation]
+tier: archive
+refresh: every_release
+status: held
+hold_reason: "Scatter with a regression line (no such chart type) and needs core CPI (FRED CPILFESL), a second source this collection does not pull."
+calc: null
+seasonal: SA
+params: {}
+source:
+  script: "01_monthly_analysis.R:97-98 / scripts/02_jolts_scripts.R::draw_bc_pc_curve -> graphics/pc_quits.png"
+section: '04'
+seq: 9

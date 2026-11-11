@@ -1,0 +1,20 @@
+id: jolts-openings-by-industry
+title_neutral: 'Job openings rate by industry against its 2019 average'
+topics: [openings, industry]
+tier: core
+refresh: every_release
+status: migrated
+calc: openings_by_industry
+seasonal: SA
+units: percent
+population: Total private and eleven industries (State and local included, Federal excluded, as in the source)
+denominator: Employment plus job openings, by industry
+horizon: monthly rate; dashed line is each industry's 2019 mean
+series: see config.yml series.industries (12 pinned IDs)
+params:
+  display_start: '2021-01-01'
+  baseline_year: 2019
+source:
+  script: "01_monthly_analysis.R:87-94 / scripts/02_jolts_scripts.R::job_openings_by_industry -> graphics/jolts_openings_industry.png. The source selects industries by text (display level 2, not Federal); the IDs are pinned here."
+section: '02'
+seq: 5
