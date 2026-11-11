@@ -250,7 +250,8 @@ class Handler(BaseHTTPRequestHandler):
             # serve only its public navigation targets and explicitly named assets.
             if p in {"/index.html", "/calendar/index.html", "/calendar/assets/calendar.js",
                      "/site/home.css", "/site/home.js", "/site/theme.css", "/site/calendar.css",
-                     "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg"}:
+                     "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg",
+                     "/site/wide-collaboration.png"} or re.fullmatch(r"/site/fonts/[a-z0-9-]+\.(css|ttf)", p):
                 return self._file(ROOT / "public" / p[1:])
             # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
             # the shared asset directory and the vendor libraries.
