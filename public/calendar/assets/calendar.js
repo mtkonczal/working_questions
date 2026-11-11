@@ -610,10 +610,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Employment Cost Index",
+      "analysis_url": "releases/eci/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
     },
     {
       "event_id": "bls:u-s-import-and-export-price-indexes:december-2025",
@@ -1744,10 +1744,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Employment Cost Index",
+      "analysis_url": "releases/eci/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:march-2026",
@@ -3025,10 +3025,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Employment Cost Index",
+      "analysis_url": "releases/eci/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:june-2026",
@@ -4159,10 +4159,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Employment Cost Index",
+      "analysis_url": "releases/eci/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
     },
     {
       "event_id": "bls:job-openings-and-labor-turnover-survey:september-2026",
@@ -4921,6 +4921,6 @@ window.CALENDAR_DATA =
       "analysis_label": null
     }
   ],
-  "content_hash": "e5eeb30085f90f4b44ac694fcee8fa8e16b6c63b3e5e58d6b0017ed6a65bab45"
+  "content_hash": "fcf59a9924d7029ce3f2be6e37fb889aa01f99606181c2b3ce0ac3af9eed2e41"
 }
 ;
