@@ -341,6 +341,27 @@
     return Plot.plot(conf);
   }
 
+  // An SVG drawn through an <img> (the PNG path) cannot see the page's web fonts, so the chart text would fall back to a system
+  // font. This returns @font-face rules for the chart font family with their files inlined as data URIs, to put in the exported SVG.
+  var fontCssPromise = null;
+  function embeddedFontCss() {
+    if (fontCssPromise) return fontCssPromise;
+    var family = FONT.split(",")[0].replace(/["']/g, "").trim(), jobs = [];
+    Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+      var rules; try { rules = sheet.cssRules; } catch (e) { return; }
+      Array.prototype.forEach.call(rules || [], function (r) {
+        if (r.type !== 5 || r.style.getPropertyValue("font-family").replace(/["']/g, "").trim() !== family) return;
+        var m = /url\(["']?([^"')]+)["']?\)/.exec(r.style.getPropertyValue("src")); if (!m) return;
+        var url = new URL(m[1], sheet.href || document.baseURI).href, weight = r.style.getPropertyValue("font-weight") || "400";
+        jobs.push(fetch(url).then(function (res) { return res.blob(); }).then(function (blob) {
+          return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok("@font-face{font-family:'" + family + "';font-weight:" + weight + ";src:url(" + fr.result + ")}"); }; fr.readAsDataURL(blob); });
+        }).catch(function () { return ""; }));
+      });
+    });
+    fontCssPromise = Promise.all(jobs).then(function (parts) { return parts.join(""); });
+    return fontCssPromise;
+  }
+
   // PNG: header (title, subtitle, legend), the live SVG, and caption on one canvas.
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var article = container.closest(".briefing");
@@ -393,7 +414,10 @@
         a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); });
     };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    embeddedFontCss().then(function (css) {
+      if (css) { var st = document.createElementNS("http://www.w3.org/2000/svg", "style"); st.textContent = css; clone.insertBefore(st, clone.firstChild); }
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    });
   }
 
   function el(tag, attrs, children) {
