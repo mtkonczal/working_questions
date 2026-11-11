@@ -5,7 +5,7 @@
   "facet_type": "column",
   "title": "Contributions to real GDP growth by component",
   "subtitle": "Contribution to real GDP growth, percentage points at an annual rate.",
-  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Mike Konczal.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Components may not sum to total growth because of rounding. Mike Konczal.",
   "series": [
     {
       "key": "Consumption",

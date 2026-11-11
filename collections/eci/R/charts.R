@@ -50,7 +50,8 @@ build_long_history <- function(ctx, ch) {
   latest <- d$NAICS[d$date == ctx$ref]; if (length(latest) != 1 || is.na(latest)) stop("The latest NAICS value is unavailable for the reference quarter (", quarter_label(ctx$ref), ").", call. = FALSE)
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
     subtitle = "Private industry wages and salaries, three-month percent change, annualized.",
-    caption = credit(ctx, notes = paste0(" SIC to ", quarter_label(max(sic$date)), ", NAICS after.")),
+    # The NAICS series is BLS's seasonally adjusted one. Whether the frozen SIC file is seasonally adjusted is NOT established (DECISIONS.md), so the caption does not say so.
+    caption = credit(ctx, source = "BLS, ECI. NAICS seasonally adjusted.", notes = paste0(" SIC through ", quarter_label(max(sic$date)), "; NAICS from ", quarter_label(min(n$date)), ".")),
     series = list(list(key = "SIC", label = "ECI wage growth (SIC)", color = cl$green), list(key = "NAICS", label = "ECI wage growth (NAICS)", color = cl$navy)),
     y = list(suffix = "%", decimals = 1), show_latest = TRUE, ref_lines = list(list(value = round(latest, 4), label = "Latest quarter", color = cl$coral)),
     windows = win_list(d$date[1], c(40, 80)), default_window = "max", data = rows_of(d, c("SIC", "NAICS")))

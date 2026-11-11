@@ -89,7 +89,7 @@ build_contributions <- function(ctx, ch) {
   if (nrow(last) != 1 || anyNA(last[lab])) stop("Contributions are unavailable for the reference quarter (", quarter_label(ctx$ref), ").", call. = FALSE)
   colors <- c(cl$navy, cl$coral, cl$green, cl$gold)[seq_along(lab)]
   spec <- list(schema = 1L, id = ch$id, type = "column", facet_type = "column", title = ch$title_neutral,
-    subtitle = p$subtitle, caption = credit(ctx),
+    subtitle = p$subtitle, caption = credit(ctx, notes = p$caption_note %||% ""),
     series = lapply(seq_along(lab), \(i) list(key = lab[i], label = lab[i], color = colors[i])),
     facets = lapply(seq_along(lab), \(i) list(id = lab[i], label = lab[i], series = list(list(key = lab[i], label = lab[i], color = colors[i])))),
     facet_columns = if (length(lab) == 4) 2L else NULL,

@@ -4,6 +4,7 @@ topics: [contributions, growth]
 tier: core
 refresh: every_release
 status: migrated
+caption_lines: 2   # second caption line allowed: the rounding caveat changes how the panels are read (conductor, 2026-11-11; awaits Mike)
 calc: contributions
 seasonal: SA
 units: percentage points, annual rate
@@ -16,6 +17,7 @@ params:
   series: [consumption, investment, net_exports, government]
   panel_labels: {consumption: Consumption, investment: Investment, net_exports: Net exports, government: Government}
   subtitle: 'Contribution to real GDP growth, percentage points at an annual rate.'
+  caption_note: ' Components may not sum to total growth because of rounding.'
 source:
   script: 02_contribute_rgdp.R:6-68
   outputs: [graphics/g2_components.png]

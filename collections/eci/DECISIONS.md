@@ -32,6 +32,14 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
    nothing else is substituted. The condition holds in the first run: `CIU2020000000710Q` begins 2006 Q1 in both the API and `ci.series`. The run uses
    `seasonal` 1.10.0 and `x13binary` 1.1.61.2 (recorded in the chart's `metadata.json`). One call differs in form, not in result: the source calls
    `as.Date()` on a `yearmon` with `zoo` attached (`library(xts)`); here `zoo::as.Date.yearmon` is called explicitly.
+   **Disclosure, awaiting Mike (the adjustment itself is as coded and is not changed):** the source builds `ts(values, start = c(first_year, 2), frequency = 4)` although
+   the first observation is 2006 Q1. The plotted dates come out right, because the source's later one-month shift undoes the label, but **X-13 itself runs with every
+   quarter labelled one quarter late.** The default Easter regressor and the automatic outlier therefore land in the wrong quarter: the Easter coefficient is -0.073 as
+   coded against +0.086 with true quarter labels, and the automatic outlier is AO2020.3 as coded against AO2020.2 with true labels. The Head of Macro's rerun with true labels
+   shows the effect: up to 0.27 pp annualized in single quarters (2025 Q2 is 3.675 as coded against 3.583), the 2018-19 line 3.0056 against 3.0400, and the latest quarter 3.1961
+   against 3.1966. **The build replicates the source; the first-quarter assertion validates the dates only, not the adjustment.** Also, the adjusted history is
+   re-estimated on the whole series every run, so it revises each quarter (up to 0.06 pp unannualized when 2026 Q3 was added). Mike's call: keep the source's labelling
+   or use true labels.
 4. **The wage-versus-CPI charts are two lines.** The source's shaded gap between the lines (`ggh4x::stat_difference`) is dropped, as is the shaded gap on the
    health chart: the renderer has no band between two lines. Both gaps are visible as the distance between the lines.
 5. **Quarter wording instead of a renderer change.** The shared renderer has no quarter option (its axis format is `%b\n%Y` and its tooltip `%B %Y`), so it
@@ -50,7 +58,11 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
    - `eci-health-vs-wages` is one chart with two windows ("Since 2018 Q1" and the full history from 2002 Q1) where the source drew two. Both dotted markers (the
      Affordable Care Act signing, 2010-03-23, and 2025 Q1) are drawn; the source drew them only in the long version, so the 2025 marker also shows in the short window.
      The source's marker text ("2025 Q1: health insurance outruns wages") is shortened to "2025 Q1" and "ACA signed".
-   - The long-history chart draws the SIC and NAICS series where they overlap (19 quarters, 2001 Q1 to 2005 Q3), as the source does.
+   - The long-history chart draws the SIC and NAICS series where they overlap (19 quarters, 2001 Q1 to 2005 Q3), as the source does. Its caption reads "SIC through 2005 Q3;
+     NAICS from 2001 Q1." (an earlier draft said "SIC to 2005 Q3, NAICS after", which was wrong: the two overlap).
+   - **Fixed y-axis domains, a display choice.** The spec sets one y-axis domain, computed from the plotted data when the chart is built and including zero, shared by the panels of
+     `eci-four-measures` and `eci-union-yoy`; the source let ggplot choose (a shared axis for `facet_wrap`, with the column charts anchored at zero and the union lines scaled to
+     their data). The domain does not change with the date window the reader selects.
 9. **Neutral titles** replace "ECI Wage Growth Cools Across All Four Measures in Q3 2026", "Fed's Favorite Measure Holds at 3.2%", "Nominal Wages in Line With
    Late 1990s Values.", "Inflation Outran ECI Wages in Q3 2026", "This is the Story of a Cost-Push Shock Playing Out", "Union Wage Growth Rebounds to 4.3%, Nonunion
    Slips to 3.0%", "Health Insurance Costs Are Growing at Twice the Pace of Wages" and "Health Insurance Costs Have Pulled Away From Wages Since 2025". In the first run the
@@ -72,6 +84,10 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
   wage-versus-CPI charts, and union and nonunion (to 1e-10, the line to the spec's four decimals).
 - **Not checked:** there is no saved external value for the seasonally adjusted series (the source's headline "3.2" is consistent with the 3.196 computed); the held charts; the
   rendered PNGs; the source's entry point and `03_healthcare.R` code (not copied); and whether BLS revises the seasonally adjusted series after publication (the first run is the only vintage).
+
+13. **Open: is the frozen SIC history seasonally adjusted?** Not established. `support/eci_long.csv` carries only the label "ECI Wage Growth (SIC)" and the source says only that
+    the data are "originally from https://www.bls.gov/eci/data.htm"; the source's own caption calls the whole chart "seasonally adjusted" but does not say how the SIC file was
+    obtained. The `eci-long-history` caption therefore says only that the NAICS series is seasonally adjusted and does not claim it for SIC. Mike or BLS's data page can settle it.
 
 ## Open questions for Mike (from the inventory)
 

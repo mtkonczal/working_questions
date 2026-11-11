@@ -73,7 +73,7 @@ test_that("four-quarter growth is value / lag(value, 4) - 1 on a contiguous seri
 
 test_that("charts: shape, text and generated quarter wording", {
   for (id in c("gdp-growth-overview", "gdp-yoy-growth", "gdp-contributions", "gdp-investment-components")) { ch <- reg[[id]]; out <- BUILDERS[[ch$calc]](ctx0, ch)
-    expect_equal(out$summary$latest_quarter, "2026 Q3", info = id); expect_equal(out$summary$estimate, "advance", info = id); expect_length(check_chart_text(out$spec, cfg$display$byline), 0)
+    expect_equal(out$summary$latest_quarter, "2026 Q3", info = id); expect_equal(out$summary$estimate, "advance", info = id); expect_length(check_chart_text(out$spec, cfg$display$byline, caption_lines = ch$caption_lines %||% 1), 0)
     expect_match(out$spec$caption, "Quarterly through 2026 Q3; latest is the advance estimate.", fixed = TRUE, info = id)
     expect_false(grepl("[0-9]{4}|January|September", out$spec$subtitle), info = id); expect_match(out$spec$windows[[1]]$label, "Quarters"); expect_match(out$spec$windows[[3]]$label, "Max \\(20[0-9]{2} Q[1-4]\\)") }
   c2 <- make_context(tabs0, cfg, root, as.Date("2026-06-01"), "second"); out <- BUILDERS$growth_overview(c2, reg[["gdp-growth-overview"]])
@@ -81,6 +81,9 @@ test_that("charts: shape, text and generated quarter wording", {
   ov <- BUILDERS$growth_overview(ctx0, reg[["gdp-growth-overview"]]); expect_length(ov$spec$facets[[1]]$ref_lines, 2); expect_equal(vapply(ov$spec$facets[[1]]$ref_lines, \(r) r$label, ""), c("Avg 2023-24", "Avg 2025"))
   expect_equal(ov$spec$data[[1]]$date, "2023-03-01")                                                                    # display from 2023 Q1, the source's year(date) >= 2023
   ct <- BUILDERS$contributions(ctx0, reg[["gdp-contributions"]]); expect_equal(vapply(ct$spec$facets, \(f) f$label, ""), c("Consumption", "Investment", "Net exports", "Government"))
+  expect_match(ct$spec$caption, "Components may not sum to total growth because of rounding.", fixed = TRUE)                    # the rounding caveat is on the contributions chart
+  expect_gt(nchar(ct$spec$caption), 120); expect_gt(length(check_chart_text(ct$spec, cfg$display$byline)), 0)                    # ...which needs the second caption line the YAML allows
+  expect_equal(names(Filter(\(ch) !is.null(ch$caption_lines), reg)), "gdp-contributions")
 })
 
 test_that("a reference quarter the data do not reach is PENDING for every figure; an earlier quarter builds through that quarter only", {
@@ -124,7 +127,7 @@ test_that("a saved run reloads, verifies, rebuilds from its raw bytes, records i
   ref <- as.Date(paste0(run$manifest$reference_month, "-01")); expect_true(is_quarter_end(ref))
   ctx <- make_context(run$tables, cfg, root, ref, run$manifest$estimate)
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
-    res <- BUILDERS[[ch$calc]](ctx, ch); expect_equal(res$summary$latest_observation, format(ref, "%Y-%m"), info = id); expect_length(check_chart_text(res$spec, cfg$display$byline), 0) }
+    res <- BUILDERS[[ch$calc]](ctx, ch); expect_equal(res$summary$latest_observation, format(ref, "%Y-%m"), info = id); expect_length(check_chart_text(res$spec, cfg$display$byline, caption_lines = ch$caption_lines %||% 1), 0) }
   later <- ctx; later$ref <- seq_months(max(run$tables$date), 3)
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
     expect_true(is.character(tryCatch(BUILDERS[[ch$calc]](later, ch), error = function(e) conditionMessage(e))), info = paste(id, "must not build for a quarter beyond the data")) }

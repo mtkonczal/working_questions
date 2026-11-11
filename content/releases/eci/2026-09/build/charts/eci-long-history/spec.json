@@ -4,7 +4,7 @@
   "type": "line",
   "title": "ECI private wage growth over the long run, SIC and NAICS series",
   "subtitle": "Private industry wages and salaries, three-month percent change, annualized.",
-  "caption": "BLS, ECI, seasonally adjusted. Quarterly through 2026 Q3. SIC to 2005 Q3, NAICS after. Mike Konczal.",
+  "caption": "BLS, ECI. NAICS seasonally adjusted. Quarterly through 2026 Q3. SIC through 2005 Q3; NAICS from 2001 Q1. Mike Konczal.",
   "series": [
     {
       "key": "SIC",

@@ -95,6 +95,8 @@ test_that("charts: shape, text, generated quarter wording, windows count quarter
   fm <- BUILDERS$four_measures(ctx0, reg[["eci-four-measures"]]); expect_length(fm$spec$facets, 4); expect_equal(fm$spec$data[[1]]$date, "2019-03-01")
   un <- BUILDERS$union(ctx0, reg[["eci-union-yoy"]]); expect_equal(vapply(un$spec$facets, \(f) f$label, ""), c("Nonunion", "Union"))
   lh <- BUILDERS$long_history(ctx0, reg[["eci-long-history"]]); expect_equal(lh$summary$overlap_quarters, 19); expect_equal(lh$spec$data[[1]]$date, "1980-03-01")
+  expect_match(lh$spec$caption, "SIC through 2005 Q3; NAICS from 2001 Q1.", fixed = TRUE); expect_match(lh$spec$caption, "NAICS seasonally adjusted.", fixed = TRUE)
+  expect_false(grepl("SIC to |NAICS after|BLS, ECI, seasonally adjusted", lh$spec$caption))                                    # SIC adjustment is not claimed (DECISIONS.md)
   q <- BUILDERS$wages_vs_cpi(ctx0, reg[["eci-wages-vs-cpi-quarterly"]]); expect_equal(q$spec$data[[1]]$date, "2018-03-01"); y <- BUILDERS$wages_vs_cpi(ctx0, reg[["eci-wages-vs-cpi-yoy"]]); expect_equal(y$spec$data[[1]]$date, "2002-03-01")
   hv <- BUILDERS$health_vs_wages(ctx0, reg[["eci-health-vs-wages"]]); expect_equal(hv$spec$data[[1]]$date, "2002-03-01"); expect_length(hv$spec$vlines, 2)
   sa <- BUILDERS$incentive_sa(ctx0, reg[["eci-incentive-sa"]]); expect_equal(sa$spec$data[[1]]$date, "2018-03-01"); expect_equal(sa$summary$first_observation, "2006-03")

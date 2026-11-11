@@ -10,7 +10,8 @@
       "net_exports": "Net exports",
       "government": "Government"
     },
-    "subtitle": "Contribution to real GDP growth, percentage points at an annual rate."
+    "subtitle": "Contribution to real GDP growth, percentage points at an annual rate.",
+    "caption_note": " Components may not sum to total growth because of rounding."
   },
   "seasonal": "SA",
   "units": "percentage points, annual rate",

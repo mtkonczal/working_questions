@@ -37,11 +37,15 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
       fourth-quarter points on the four-quarter chart, and the bar labels on the contribution charts (tooltips carry every value).
     - The panels share one y axis, as in the source (`facet_wrap` default); the contribution charts use two columns of panels.
     - Every bar chart is navy or one colour per panel; the source used viridis and a blue/orange/green set.
+    - **Fixed y-axis domains, a display choice.** The spec sets one y-axis domain, computed from the plotted data (and the reference lines) when the chart is built and always including
+      zero, shared by the two panels of `gdp-growth-overview` and of `gdp-yoy-growth`. The source let ggplot choose: the same shared axis for the column panels, but for the four-quarter lines
+      an axis that did not have to reach zero. The domain does not change with the date window the reader selects.
 11. **Neutral titles** replace "GDP Slowed in 2025", "Real Growth Values Slowed in 2025", "Slower GDP Number Driven by Consumption" and
     "Investments Broken Down". The source file `00_summary.R` was last saved on 2026-02-27, so unless overridden in the console the October 29 PNGs
     carried the 2025 titles. In the 2026 Q3 data consumption contributes 2.52 pp, the same as 2026 Q2's 2.51.
-12. **The contribution captions do not say that the panels sum to growth only within rounding** (the one-line caption has no room): 3.37 pp
-    against 3.4% in 2026 Q3. The note is in each chart's `metadata.json` source note and here.
+12. **`gdp-contributions` carries a second caption line** (`caption_lines: 2` in its YAML; every other caption stays on one line of 120 characters) so it can say "Components may not
+    sum to total growth because of rounding." (3.37 pp against 3.4% in 2026 Q3). The chart-text standard allows a second line only when a caveat changes how the chart is read; the
+    conductor asked for it, so it awaits Mike. `gdp-investment-components` has the same property (its three panels sum to line 7 within rounding) and does not carry the note.
 13. **Dateline.** The shared page footer shows "reference 2026-09". The inventory suggested the dateline use the release date (October 29), as for JOLTS; that is not changed here.
 
 ## Parity record (first run, `run-20261111T143700Z-a0bc`, reference 2026-09, advance estimate)
