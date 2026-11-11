@@ -7,7 +7,7 @@ static page with a permanent URL, and frozen in the repository so the site can b
 
 - A **collection** produces frozen charts. `refresh` (the only step that uses the network) saves a vintage under `data/runs/`; `build`
   (offline) writes `work/builds/<build-id>/{manifest.json, SHA256SUMS, charts/<id>/{spec.json, data.csv, metadata.json}}`.
-  Collections today: `cpi`, `jobs` and `pce`.
+  Collections today: `cpi`, `jobs`, `pce` and `jolts`.
 - A **page** is a `story.md` that places charts with `{{chart <collection>/<chart-id>}}`.
 - An **edition** is one published month of a release page. It is frozen under `content/releases/<collection>/<YYYY-MM>/` and has a permanent URL,
   `releases/<collection>/<YYYY-MM>/`.
@@ -18,7 +18,7 @@ static page with a permanent URL, and frozen in the repository so the site can b
 collections/
   _shared/R/ scripts/   registry, story, chartbook, theme, utils; the one resolver (scripts/resolve.R)
   _template/            what a new collection supplies (README.md, config.yml, charts/example.yml)
-  cpi/  jobs/  pce/     config.yml, charts/, R/, scripts/, tests/, support/, README.md (the release runbook), DECISIONS.md,
+  cpi/ jobs/ pce/ jolts/  config.yml, charts/, R/, scripts/, tests/, support/, README.md (the release runbook), DECISIONS.md,
                         data/runs/ (git-ignored, not disposable: back it up), work/ (builds and previews are git-ignored)
 calendar/               release-calendar pipeline only: R/, scripts/, config/, tests/, work/
 content/releases/<coll>/  story.md, png-titles.json, edition.json (rollover marker), archive/
@@ -42,10 +42,11 @@ the editor work offline from saved runs. Start each release by hand; nothing is 
     BLS_CONTACT_EMAIL=<address> collections/cpi/scripts/release.sh 2026-10        # CPI: refresh, build, rollover, preview
     collections/jobs/scripts/release.sh 2026-10 2026-11-06                         # jobs: needs BLS_KEY; reference month, release date
     collections/pce/scripts/release.sh 2026-09                                     # PCE: no credentials (public BEA flat files)
+    collections/jolts/scripts/release.sh 2026-09                                   # JOLTS: needs BLS_KEY
 
 Each collection's runbook is `collections/<name>/README.md`. Then write the briefing:
 
-    python3 -m editor --open cpi         # or jobs, pce; first time: see editor/README.md for the one-time setup
+    python3 -m editor --open cpi         # or jobs, pce, jolts; first time: see editor/README.md for the one-time setup
 
 Publish is one click in the editor. It writes `public/releases/<collection>/<YYYY-MM>/`, freezes the edition under
 `content/releases/<collection>/<YYYY-MM>/`, and refreshes the redirect `public/releases/<collection>/index.html` (to the newest month) and `public/releases/index.json`. Republishing a month overwrites that
@@ -54,7 +55,7 @@ month only; a new month never touches an older one. Every link to a release land
 
 ## Add a collection
 
-A new release (JOLTS next) is a new folder plus configuration, with no editor or site changes. See `collections/_template/README.md` for
+A new release is a new folder plus configuration, with no editor or site changes. See `collections/_template/README.md` for
 exactly what a collection supplies, and add one entry to `editor/pages.yml`.
 
 ## Preview the site
@@ -78,6 +79,7 @@ page references. A rebuild is not fully self-contained: it also reads the curren
     Rscript collections/cpi/tests/run_tests.R
     Rscript collections/jobs/tests/run_tests.R
     Rscript collections/pce/tests/run_tests.R
+    Rscript collections/jolts/tests/run_tests.R
     Rscript calendar/tests/run_tests.R
 
 ## Changing the look of the whole site

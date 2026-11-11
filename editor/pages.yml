@@ -4,6 +4,7 @@ collections:
   jobs: {adapter: jobs}
   cpi: {adapter: cpi}
   pce: {}                         # no adapter key: the plain CollectionAdapter (editor/adapters/base.py)
+  jolts: {}
 pages:
   - id: jobs
     title: Job Reports Briefing
@@ -25,3 +26,10 @@ pages:
     story: content/releases/pce/story.md
     collections: [pce]
     library_title: All PCE graphics
+  - id: jolts
+    title: JOLTS Briefing
+    kind: update
+    route: releases/jolts           # /releases/jolts/ redirects to the latest edition; the full chartbook is /releases/jolts/<YYYY-MM>/library.html
+    story: content/releases/jolts/story.md
+    collections: [jolts]
+    library_title: All JOLTS graphics
