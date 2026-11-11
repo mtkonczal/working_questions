@@ -1,3 +1,5 @@
 agency,release_type,display_name,analysis_url,analysis_period,analysis_status
 BLS,employment-situation,Employment Situation,releases/jobs/index.html,October 2026,Published
 BLS,consumer-price-index,Consumer Price Index,releases/cpi/index.html,September 2026,Published
+BLS,job-openings-and-labor-turnover-survey,Job Openings and Labor Turnover Survey,releases/jolts/index.html,September 2026,Published
+BEA,personal-income-outlays,Personal Income and Outlays,releases/pce/index.html,September 2026,Published

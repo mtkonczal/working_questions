@@ -43,10 +43,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:state-employment-and-unemployment-monthly:november-2025",
@@ -337,10 +337,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:employer-reported-workplace-injuries-and-illnesses-annual:annual-2024",
@@ -568,10 +568,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:metropolitan-area-employment-and-unemployment-monthly:december-2025",
@@ -841,10 +841,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:major-work-stoppages-annual:annual-2025",
@@ -1156,10 +1156,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:job-openings-and-labor-turnover-survey:january-2026",
@@ -1177,10 +1177,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:producer-price-index:february-2026",
@@ -1324,10 +1324,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:february-2026",
@@ -1429,10 +1429,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:consumer-price-index:march-2026",
@@ -1723,10 +1723,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:employment-cost-index:first-quarter-2026",
@@ -1786,10 +1786,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:labor-market-experience-education-partner-status-and-health-for-those-born-1980-1984:biennial",
@@ -2101,10 +2101,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:productivity-and-costs-by-industry-wholesale-trade-and-retail-trade:annual-2025",
@@ -2185,10 +2185,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:metropolitan-area-employment-and-unemployment-monthly:april-2026",
@@ -2584,10 +2584,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:american-time-use-survey:annual-2025",
@@ -2626,10 +2626,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:metropolitan-area-employment-and-unemployment-monthly:may-2026",
@@ -3004,10 +3004,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:employment-cost-index:second-quarter-2026",
@@ -3067,10 +3067,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:productivity-and-costs:second-quarter-2026:preliminary",
@@ -3277,10 +3277,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:access-to-and-use-of-leave:2024-2025",
@@ -3445,10 +3445,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:metropolitan-area-employment-and-unemployment-monthly:july-2026",
@@ -3760,10 +3760,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bea:gdp:2nd-quarter-2026:third",
@@ -3802,10 +3802,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:metropolitan-area-employment-and-unemployment-monthly:august-2026",
@@ -4117,10 +4117,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:consumer-expenditures:annual-2025",
@@ -4180,10 +4180,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:september-2026",
@@ -4495,10 +4495,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:job-openings-and-labor-turnover-survey:october-2026",
@@ -4516,10 +4516,10 @@ window.CALENDAR_DATA =
       "source_kind": "release",
       "retrieved_at": "2026-11-06T22:22:31Z",
       "snapshot_id": "snap-20261106T222230Z-bls-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Job Openings and Labor Turnover Survey",
+      "analysis_url": "releases/jolts/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bea:gdp-by-county-personal-income-by-county:2025",
@@ -4894,10 +4894,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Personal Income and Outlays",
+      "analysis_url": "releases/pce/index.html",
+      "analysis_label": "Latest available analysis: September 2026 · Published"
     },
     {
       "event_id": "bls:metropolitan-area-employment-and-unemployment-monthly:november-2026",
@@ -4921,6 +4921,6 @@ window.CALENDAR_DATA =
       "analysis_label": null
     }
   ],
-  "content_hash": "6ab5c2929e3ab9fe9b50461012dc4c7b434e1c8b4184d9c37a37f28b42901bed"
+  "content_hash": "7c90c45e89628b202d733e6fb6778bfb4752a2641cec243503a7e6aa58b697d9"
 }
 ;
