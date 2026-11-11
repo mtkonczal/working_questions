@@ -319,7 +319,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:october-and-november-2025",
@@ -613,7 +613,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Cost Index",
       "analysis_url": "releases/eci/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 · Published"
     },
     {
       "event_id": "bls:u-s-import-and-export-price-indexes:december-2025",
@@ -823,7 +823,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:december-2025",
@@ -1138,7 +1138,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:january-2026",
@@ -1411,7 +1411,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:february-2026",
@@ -1705,7 +1705,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:march-2026",
@@ -1747,7 +1747,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Cost Index",
       "analysis_url": "releases/eci/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:march-2026",
@@ -2083,7 +2083,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:april-2026",
@@ -2566,7 +2566,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:may-2026",
@@ -2986,7 +2986,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:june-2026",
@@ -3028,7 +3028,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Cost Index",
       "analysis_url": "releases/eci/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 · Published"
     },
     {
       "event_id": "bea:trade-goods-services:june-2026",
@@ -3259,7 +3259,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:july-2026",
@@ -3784,7 +3784,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:august-2026",
@@ -4099,7 +4099,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:september-2026",
@@ -4162,7 +4162,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Employment Cost Index",
       "analysis_url": "releases/eci/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 · Published"
     },
     {
       "event_id": "bls:job-openings-and-labor-turnover-survey:september-2026",
@@ -4477,7 +4477,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:october-2026",
@@ -4876,7 +4876,7 @@ window.CALENDAR_DATA =
       "covered": true,
       "display_name": "Gross Domestic Product",
       "analysis_url": "releases/gdp/index.html",
-      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
+      "analysis_label": "Latest available analysis: 2026 Q3 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:november-2026",
@@ -4921,6 +4921,6 @@ window.CALENDAR_DATA =
       "analysis_label": null
     }
   ],
-  "content_hash": "fcf59a9924d7029ce3f2be6e37fb889aa01f99606181c2b3ce0ac3af9eed2e41"
+  "content_hash": "3b3d82736899cbfb8844a9c35530894d05afe6f81260789bae834a6015276fd6"
 }
 ;

@@ -277,7 +277,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
         month_dir = public_root / page.route / month
         _activate(stage, public_root, month_dir, ver, record, _fail_before_entry)
         editions.place_frozen(frozen, editions.editions_dir(page, content_root) / month)
-        editions.refresh_indexes(public_root, {slug: page.title})
+        editions.refresh_indexes(public_root, {slug: page.title}, {slug: page.frequency})
         return record
     finally:
         shutil.rmtree(stage, ignore_errors=True)
@@ -316,5 +316,5 @@ def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Pat
                 _activate(stage, public_root, public_root / page.route / month, ver, status)
             done.append(f"{slug}/{month}")
     titles = {editions.release_slug(p): p.title for p in pages.values() if editions.release_slug(p)}
-    editions.refresh_indexes(public_root, titles)
+    editions.refresh_indexes(public_root, titles, {editions.release_slug(p): p.frequency for p in pages.values() if editions.release_slug(p)})
     return {"rebuilt": done, "pruned_assets": editions.prune_assets(public_root)}

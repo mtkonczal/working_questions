@@ -143,7 +143,9 @@
       var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
       state.data.events.forEach(function (e) {
         var m = e.covered && /^releases\/([a-z0-9-]+)\/index\.html$/.exec(e.analysis_url || ''), c = m && idx.collections[m[1]];
-        if (c && /^\d{4}-\d{2}$/.test(c.latest)) e.analysis_label = 'Latest available analysis: ' + M[+c.latest.slice(5) - 1] + ' ' + c.latest.slice(0, 4) + ' \u00b7 Published';
+        // A quarterly release (releases/index.json: frequency "quarterly") prints the quarter, "2026 Q3", not the quarter-end month.
+        var when = c && c.frequency === 'quarterly' ? c.latest.slice(0, 4) + ' Q' + Math.ceil(+c.latest.slice(5) / 3) : c && M[+c.latest.slice(5) - 1] + ' ' + c.latest.slice(0, 4);
+        if (c && /^\d{4}-\d{2}$/.test(c.latest)) e.analysis_label = 'Latest available analysis: ' + when + ' \u00b7 Published';
       });
       render();
     }).catch(function () {});

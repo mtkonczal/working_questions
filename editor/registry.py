@@ -7,6 +7,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+FREQUENCIES = ("monthly", "quarterly")
 ROUTE_RE = re.compile(r"^(releases|questions)/[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$")
 
 
@@ -20,6 +21,7 @@ class Page:
     collections: tuple
     root: Path = ROOT
     library_title: str = "All graphics"       # heading and link text of the page's chartbook (pages.yml: library_title)
+    frequency: str = "monthly"                # "monthly" (default) or "quarterly": how the homepage and calendar label the latest edition (pages.yml: frequency)
 
     @property
     def story_path(self) -> Path:
@@ -50,6 +52,8 @@ def load(path: Path | None = None, root: Path = ROOT):
         if not _under(story, root / "content"): raise ValueError(f"page {pid}: story must live under content/")
         for c in p["collections"]:
             if c not in collections: raise ValueError(f"page {pid}: unknown collection {c!r}")
+        frequency = p.get("frequency", "monthly")
+        if frequency not in FREQUENCIES: raise ValueError(f"page {pid}: frequency must be one of {', '.join(FREQUENCIES)}, not {frequency!r}")
         ids.add(pid); routes.add(route)
-        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"))
+        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"), frequency)
     return pages, collections

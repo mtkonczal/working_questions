@@ -97,7 +97,9 @@
       var a = li.querySelector('a'), el = li.querySelector('.status'), m = a && /^releases\/([a-z0-9-]+)\/index\.html$/.exec(a.getAttribute('href') || '');
       var c = m && idx.collections[m[1]];
       if (!c || !el || !/^\d{4}-\d{2}$/.test(c.latest)) return;
-      el.textContent = M[+c.latest.slice(5) - 1] + ' ' + c.latest.slice(0, 4) + ' data \u00b7 Published briefing';
+      // A quarterly release (releases/index.json: frequency "quarterly") prints the quarter, "2026 Q3", not the quarter-end month.
+      var when = c.frequency === 'quarterly' ? c.latest.slice(0, 4) + ' Q' + Math.ceil(+c.latest.slice(5) / 3) : M[+c.latest.slice(5) - 1] + ' ' + c.latest.slice(0, 4);
+      el.textContent = when + ' data \u00b7 Published briefing';
     });
   }).catch(function () {});
 })();

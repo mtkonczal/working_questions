@@ -42,6 +42,7 @@ pages:
     story: content/releases/gdp/story.md
     collections: [gdp]
     library_title: All GDP graphics
+    frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month
   - id: eci
     title: ECI Briefing
     kind: update
@@ -49,3 +50,4 @@ pages:
     story: content/releases/eci/story.md
     collections: [eci]
     library_title: All ECI graphics
+    frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month

@@ -7,7 +7,8 @@
       "months": [
         "2026-10",
         "2026-09"
-      ]
+      ],
+      "frequency": "monthly"
     },
     "eci": {
       "title": "ECI Briefing",
@@ -15,7 +16,8 @@
       "last_published_at": "2026-11-11T14:52:19Z",
       "months": [
         "2026-09"
-      ]
+      ],
+      "frequency": "quarterly"
     },
     "gdp": {
       "title": "GDP Briefing",
@@ -23,7 +25,8 @@
       "last_published_at": "2026-11-11T14:40:01Z",
       "months": [
         "2026-09"
-      ]
+      ],
+      "frequency": "quarterly"
     },
     "jobs": {
       "title": "Job Reports Briefing",
@@ -31,7 +34,8 @@
       "last_published_at": "2026-11-10T10:58:51Z",
       "months": [
         "2026-10"
-      ]
+      ],
+      "frequency": "monthly"
     },
     "jolts": {
       "title": "JOLTS Briefing",
@@ -39,7 +43,8 @@
       "last_published_at": "2026-11-11T14:23:56Z",
       "months": [
         "2026-09"
-      ]
+      ],
+      "frequency": "monthly"
     },
     "pce": {
       "title": "PCE Briefing",
@@ -47,7 +52,8 @@
       "last_published_at": "2026-11-11T14:23:48Z",
       "months": [
         "2026-09"
-      ]
+      ],
+      "frequency": "monthly"
     }
   }
 }

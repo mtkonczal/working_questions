@@ -37,6 +37,9 @@ Nothing in `editor/`, `public/` or `collections/_shared/` needs editing. Copy th
        collections: [<name>]
        library_title: All <NAME> graphics
    ```
+   A page may add `frequency: quarterly` (default `monthly`). A quarterly release is keyed by the last month of the quarter (2026 Q3 is `2026-09`); the key
+   is written into `public/releases/index.json` for every collection, and the homepage and calendar then print the quarter (`2026 Q3 data`, `Latest available
+   analysis: 2026 Q3`) instead of the month. It does not change the chart renderer or its axis labels (chart text says quarters in words; see `collections/gdp/README.md`).
    Then create `content/releases/<name>/story.md`. The release's redirect `public/releases/<name>/index.html` (to the newest edition) and the edition dropdown on its published pages are generated on publish and by `rebuild-site`; nothing to add by hand.
 
 Tests live in `collections/<name>/tests/` and must run offline against saved runs and builds. `data/runs/`, `work/builds/` and `work/preview/` are git-ignored by the repo-wide `collections/*/` patterns.

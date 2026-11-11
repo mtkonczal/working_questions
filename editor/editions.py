@@ -104,9 +104,11 @@ def redirect_html(month: str) -> str:
             f'<body><p><a href="{month}/index.html">Latest edition: {month_label(month)}</a></p></body></html>\n')
 
 
-def refresh_indexes(public_root: Path, titles: dict | None = None) -> dict:
+def refresh_indexes(public_root: Path, titles: dict | None = None, frequencies: dict | None = None) -> dict:
     """Rewrite each release's redirect public/releases/<slug>/index.html (to its newest published month) and public/releases/index.json for
-    every release that has a published month. `titles` maps slug -> page title; a slug not named keeps the title already in index.json."""
+    every release that has a published month. `titles` maps slug -> page title; a slug not named keeps the title already in index.json.
+    `frequencies` maps slug -> "monthly" | "quarterly" (pages.yml `frequency`); a slug not named keeps the value already in index.json, else "monthly".
+    Every collection's entry carries the field; the homepage and calendar scripts print a quarter instead of a month for "quarterly"."""
     rel = public_root / "releases"
     old = (read_json(rel / "index.json") or {}).get("collections", {})
     out = {}
@@ -117,7 +119,8 @@ def refresh_indexes(public_root: Path, titles: dict | None = None) -> dict:
         latest = published[-1]
         status = read_json(d / latest / "status.json") or {}
         out[d.name] = {"title": (titles or {}).get(d.name) or old.get(d.name, {}).get("title") or d.name,
-                       "latest": latest, "last_published_at": status.get("published_at"), "months": list(reversed(published))}
+                       "latest": latest, "last_published_at": status.get("published_at"), "months": list(reversed(published)),
+                       "frequency": (frequencies or {}).get(d.name) or old.get(d.name, {}).get("frequency") or "monthly"}
         _atomic_write(d / "index.html", redirect_html(latest))
     if out or rel.is_dir():
         rel.mkdir(parents=True, exist_ok=True)
