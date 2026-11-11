@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "id": "gdp-growth-overview",
+  "type": "column",
+  "facet_type": "column",
+  "title": "Real GDP and final sales to private domestic purchasers: quarterly growth",
+  "subtitle": "Quarterly percent change in real output, annual rate.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Mike Konczal.",
+  "series": [
+    {
+      "key": "Real GDP",
+      "label": "Real GDP",
+      "color": "#2c3254"
+    },
+    {
+      "key": "Final sales to private domestic purchasers",
+      "label": "Final sales to private domestic purchasers",
+      "color": "#2c3254"
+    }
+  ],
+  "facets": [
+    {
+      "id": "Real GDP",
+      "label": "Real GDP",
+      "title_lines": [
+        "Real GDP"
+      ],
+      "series": [
+        {
+          "key": "Real GDP",
+          "label": "Real GDP",
+          "color": "#2c3254"
+        }
+      ],
+      "ref_lines": [
+        {
+          "value": 3.0334,
+          "label": "Avg 2023-24",
+          "color": "#ff8361"
+        },
+        {
+          "value": 2.0323,
+          "label": "Avg 2025",
+          "color": "#2c7bb6"
+        }
+      ]
+    },
+    {
+      "id": "Final sales to private domestic purchasers",
+      "label": "Final sales to private domestic purchasers",
+      "title_lines": [
+        "Final sales to private",
+        "domestic purchasers"
+      ],
+      "series": [
+        {
+          "key": "Final sales to private domestic purchasers",
+          "label": "Final sales to private domestic purchasers",
+          "color": "#2c3254"
+        }
+      ],
+      "ref_lines": [
+        {
+          "value": 3.3101,
+          "label": "Avg 2023-24",
+          "color": "#ff8361"
+        },
+        {
+          "value": 2.4486,
+          "label": "Avg 2025",
+          "color": "#2c7bb6"
+        }
+      ]
+    }
+  ],
+  "legend": [
+    {
+      "label": "Quarterly growth",
+      "color": "#2c3254"
+    },
+    {
+      "label": "Avg 2023-24 (compound annual)",
+      "color": "#ff8361",
+      "dash": "2,4"
+    },
+    {
+      "label": "Avg 2025 (compound annual)",
+      "color": "#2c7bb6",
+      "dash": "2,4"
+    }
+  ],
+  "facet_columns": 2,
+  "y": {
+    "suffix": "%",
+    "decimals": 1,
+    "domain": [0, 5.29]
+  },
+  "windows": [
+    {
+      "id": "4q",
+      "label": "4 Quarters",
+      "months": 12
+    },
+    {
+      "id": "8q",
+      "label": "8 Quarters",
+      "months": 24
+    },
+    {
+      "id": "max",
+      "label": "Max (2023 Q1)",
+      "start": null
+    }
+  ],
+  "default_window": "max",
+  "data": [
+    {
+      "date": "2023-03-01",
+      "Real GDP": 3.4,
+      "Final sales to private domestic purchasers": 4.7
+    },
+    {
+      "date": "2023-06-01",
+      "Real GDP": 2.2,
+      "Final sales to private domestic purchasers": 2.5
+    },
+    {
+      "date": "2023-09-01",
+      "Real GDP": 4.5,
+      "Final sales to private domestic purchasers": 3
+    },
+    {
+      "date": "2023-12-01",
+      "Real GDP": 3.6,
+      "Final sales to private domestic purchasers": 3.5
+    },
+    {
+      "date": "2024-03-01",
+      "Real GDP": 1.4,
+      "Final sales to private domestic purchasers": 2.3
+    },
+    {
+      "date": "2024-06-01",
+      "Real GDP": 3.6,
+      "Final sales to private domestic purchasers": 3.4
+    },
+    {
+      "date": "2024-09-01",
+      "Real GDP": 3.2,
+      "Final sales to private domestic purchasers": 3.7
+    },
+    {
+      "date": "2024-12-01",
+      "Real GDP": 2.4,
+      "Final sales to private domestic purchasers": 3.4
+    },
+    {
+      "date": "2025-03-01",
+      "Real GDP": 0.1,
+      "Final sales to private domestic purchasers": 2.1
+    },
+    {
+      "date": "2025-06-01",
+      "Real GDP": 4,
+      "Final sales to private domestic purchasers": 2.7
+    },
+    {
+      "date": "2025-09-01",
+      "Real GDP": 3.9,
+      "Final sales to private domestic purchasers": 3.2
+    },
+    {
+      "date": "2025-12-01",
+      "Real GDP": 0.2,
+      "Final sales to private domestic purchasers": 1.8
+    },
+    {
+      "date": "2026-03-01",
+      "Real GDP": 2.5,
+      "Final sales to private domestic purchasers": 1.8
+    },
+    {
+      "date": "2026-06-01",
+      "Real GDP": 2.2,
+      "Final sales to private domestic purchasers": 4.6
+    },
+    {
+      "date": "2026-09-01",
+      "Real GDP": 3.4,
+      "Final sales to private domestic purchasers": 4.9
+    }
+  ]
+}

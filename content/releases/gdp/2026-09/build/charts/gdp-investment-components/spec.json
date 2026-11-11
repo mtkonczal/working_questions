@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "gdp-investment-components",
+  "type": "column",
+  "facet_type": "column",
+  "title": "Contributions to real GDP growth from private investment",
+  "subtitle": "Contribution to real GDP growth from investment components, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Mike Konczal.",
+  "series": [
+    {
+      "key": "Nonresidential",
+      "label": "Nonresidential",
+      "color": "#2c3254"
+    },
+    {
+      "key": "Residential",
+      "label": "Residential",
+      "color": "#ff8361"
+    },
+    {
+      "key": "Inventories",
+      "label": "Inventories",
+      "color": "#70ad8f"
+    }
+  ],
+  "facets": [
+    {
+      "id": "Nonresidential",
+      "label": "Nonresidential",
+      "series": [
+        {
+          "key": "Nonresidential",
+          "label": "Nonresidential",
+          "color": "#2c3254"
+        }
+      ]
+    },
+    {
+      "id": "Residential",
+      "label": "Residential",
+      "series": [
+        {
+          "key": "Residential",
+          "label": "Residential",
+          "color": "#ff8361"
+        }
+      ]
+    },
+    {
+      "id": "Inventories",
+      "label": "Inventories",
+      "series": [
+        {
+          "key": "Inventories",
+          "label": "Inventories",
+          "color": "#70ad8f"
+        }
+      ]
+    }
+  ],
+  "facet_columns": null,
+  "y": {
+    "suffix": " pp",
+    "decimals": 1,
+    "signed": true,
+    "domain": [-3.63, 3]
+  },
+  "windows": [
+    {
+      "id": "4q",
+      "label": "4 Quarters",
+      "months": 12
+    },
+    {
+      "id": "8q",
+      "label": "8 Quarters",
+      "months": 24
+    },
+    {
+      "id": "max",
+      "label": "Max (2023 Q1)",
+      "start": null
+    }
+  ],
+  "default_window": "max",
+  "data": [
+    {
+      "date": "2023-03-01",
+      "Nonresidential": 1.23,
+      "Residential": -0.24,
+      "Inventories": -2.52
+    },
+    {
+      "date": "2023-06-01",
+      "Nonresidential": 1.43,
+      "Residential": 0.12,
+      "Inventories": -0.33
+    },
+    {
+      "date": "2023-09-01",
+      "Nonresidential": 0.3,
+      "Residential": 0.43,
+      "Inventories": 1
+    },
+    {
+      "date": "2023-12-01",
+      "Nonresidential": 0.82,
+      "Residential": 0.04,
+      "Inventories": -0.19
+    },
+    {
+      "date": "2024-03-01",
+      "Nonresidential": 0.41,
+      "Residential": 0.39,
+      "Inventories": -1.04
+    },
+    {
+      "date": "2024-06-01",
+      "Nonresidential": 0.36,
+      "Residential": -0.12,
+      "Inventories": 1.21
+    },
+    {
+      "date": "2024-09-01",
+      "Nonresidential": 0.82,
+      "Residential": -0.18,
+      "Inventories": -0.06
+    },
+    {
+      "date": "2024-12-01",
+      "Nonresidential": -0.09,
+      "Residential": 0.11,
+      "Inventories": -0.91
+    },
+    {
+      "date": "2025-03-01",
+      "Nonresidential": 1.43,
+      "Residential": -0.11,
+      "Inventories": 2.54
+    },
+    {
+      "date": "2025-06-01",
+      "Nonresidential": 1.05,
+      "Residential": -0.17,
+      "Inventories": -3.17
+    },
+    {
+      "date": "2025-09-01",
+      "Nonresidential": 0.54,
+      "Residential": -0.25,
+      "Inventories": -0.14
+    },
+    {
+      "date": "2025-12-01",
+      "Nonresidential": 0.3,
+      "Residential": -0.07,
+      "Inventories": -0.04
+    },
+    {
+      "date": "2026-03-01",
+      "Nonresidential": 1.36,
+      "Residential": -0.29,
+      "Inventories": 0.18
+    },
+    {
+      "date": "2026-06-01",
+      "Nonresidential": 1.25,
+      "Residential": 0.1,
+      "Inventories": -0.53
+    },
+    {
+      "date": "2026-09-01",
+      "Nonresidential": 1.78,
+      "Residential": -0.12,
+      "Inventories": 1.61
+    }
+  ]
+}

@@ -9,6 +9,14 @@
         "2026-09"
       ]
     },
+    "gdp": {
+      "title": "GDP Briefing",
+      "latest": "2026-09",
+      "last_published_at": "2026-11-11T14:40:01Z",
+      "months": [
+        "2026-09"
+      ]
+    },
     "jobs": {
       "title": "Job Reports Briefing",
       "latest": "2026-10",

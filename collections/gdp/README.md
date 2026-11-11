@@ -37,7 +37,7 @@ which estimate it holds**, so `--estimate` is required: the run records it in `m
 adopts the newest build for that quarter, and Publish overwrites `releases/gdp/2026-09/` (a republished month overwrites that month only; an
 older quarter is never touched). The caption then says "second estimate". There is no separate edition per estimate. The edition's frozen
 copy under `content/releases/gdp/2026-09/` is overwritten the same way, so git history is the record of the advance version.
-Expected dates (unchecked: confirm on BEA's schedule): second estimate late November 2026, third late December 2026.
+Scheduled dates for 2026 Q3, from the saved release calendar (`public/calendar/assets/calendar.json`): second estimate 2026-11-25, third estimate 2026-12-23.
 
 ## What refresh saves
 

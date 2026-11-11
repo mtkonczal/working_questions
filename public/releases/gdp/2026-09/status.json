@@ -1,0 +1,16 @@
+{
+  "page": "gdp",
+  "collection": "gdp",
+  "state": "published",
+  "reference_month": "2026-09",
+  "first_published_at": "2026-11-11T14:40:01Z",
+  "published_at": "2026-11-11T14:40:01Z",
+  "run_id": "run-20261111T143700Z-a0bc",
+  "build_id": "build-20261111T143710Z-65fb",
+  "edition_id": null,
+  "story_revision": "af207472ce0253d2",
+  "assets": "3e5b9a78bc",
+  "content_hash": "b1ff25cd7ced1106f9f9bfaed43d7e6bb6788332215cc74e21e5f1b2e1ab6598",
+  "built_at": "2026-11-11T14:37:10Z",
+  "retrieved_at": "2026-11-11T14:37:00Z"
+}

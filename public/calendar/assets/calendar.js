@@ -316,10 +316,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:october-and-november-2025",
@@ -820,10 +820,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:december-2025",
@@ -1135,10 +1135,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:january-2026",
@@ -1408,10 +1408,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:february-2026",
@@ -1702,10 +1702,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:march-2026",
@@ -2080,10 +2080,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:april-2026",
@@ -2563,10 +2563,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:may-2026",
@@ -2983,10 +2983,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:june-2026",
@@ -3256,10 +3256,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:july-2026",
@@ -3781,10 +3781,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:august-2026",
@@ -4096,10 +4096,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:september-2026",
@@ -4474,10 +4474,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:october-2026",
@@ -4873,10 +4873,10 @@ window.CALENDAR_DATA =
       "source_kind": "press",
       "retrieved_at": "2026-11-06T22:22:35Z",
       "snapshot_id": "snap-20261106T222234Z-bea-2026",
-      "covered": false,
-      "display_name": null,
-      "analysis_url": null,
-      "analysis_label": null
+      "covered": true,
+      "display_name": "Gross Domestic Product",
+      "analysis_url": "releases/gdp/index.html",
+      "analysis_label": "Latest available analysis: 3rd Quarter 2026 (advance estimate) · Published"
     },
     {
       "event_id": "bea:personal-income-outlays:november-2026",
@@ -4921,6 +4921,6 @@ window.CALENDAR_DATA =
       "analysis_label": null
     }
   ],
-  "content_hash": "7c90c45e89628b202d733e6fb6778bfb4752a2641cec243503a7e6aa58b697d9"
+  "content_hash": "e5eeb30085f90f4b44ac694fcee8fa8e16b6c63b3e5e58d6b0017ed6a65bab45"
 }
 ;
