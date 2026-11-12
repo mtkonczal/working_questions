@@ -30,6 +30,13 @@ ul.findings{margin:0 0 28px;padding-left:20px;max-width:46em}
 .chart-legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .chart-figure{width:100%;min-height:300px}
 .chart-figure svg{max-width:100%;height:auto;overflow:visible}
+.table-wrap{min-height:0;overflow-x:auto}
+.chart-table{border-collapse:collapse;width:100%;font:400 14px/1.4 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}
+.chart-table th,.chart-table td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left}
+.chart-table .num{text-align:right}
+.chart-table thead th{border-bottom:2px solid var(--ink);font-weight:600}
+.chart-table tr.group th{background:var(--tint);font-weight:600;color:var(--muted)}
+.chart-table tbody th.row-head{font-weight:400}
 .pending{border-style:dashed}
 .pending p{margin:6px 0 0;color:var(--muted)}
 .library-filters{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
