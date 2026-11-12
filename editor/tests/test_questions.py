@@ -178,6 +178,22 @@ class HomepageGuardTests(unittest.TestCase):
             self.assertEqual([e["slug"] for e in questions.current(questions.load(c))], list("eabcd"))
 
 
+def variant_ref(ref, new_id, tmp, mutate=None):
+    """The same frozen build under a new build id (a stand-in for 'the collection published a newer build'): copies the folder, rewrites the manifest's
+    build_id and regenerates SHA256SUMS, so it validates like a real build."""
+    dst = Path(tmp) / new_id
+    shutil.copytree(ref.dir, dst)
+    for f in dst.rglob("*"):
+        if f.is_file(): f.chmod(0o644)
+    m = json.loads((dst / "manifest.json").read_text()); m["build_id"] = new_id
+    if mutate: mutate(m)
+    (dst / "manifest.json").write_text(json.dumps(m))
+    editions.write_sums(dst)
+    out = BuildRef(new_id, ref.run_id, ref.reference_month, ref.built_at, edition_id=ref.edition_id, retrieved_at=ref.retrieved_at, dir=str(dst)); out.edition = ref.edition
+    out.rehearsal = False; out.preview_only = False
+    return out
+
+
 class RefreshTests(unittest.TestCase):
     """Graphics refresh: new data, same text. Collections are pinned through mocks over committed frozen builds."""
     D1, D2, D3 = "2026-11-11T15:00:00Z", "2026-11-12T15:00:00Z", "2026-11-13T15:00:00Z"
