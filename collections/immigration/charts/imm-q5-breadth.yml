@@ -1,0 +1,14 @@
+id: imm-q5-breadth
+title_neutral: 'Share of highest non-citizen quintile industries adding jobs'
+topics: [immigration, jobs]
+tier: core
+refresh: every_release
+status: migrated
+calc: q5_breadth
+seasonal: SA
+units: thousands of jobs a month
+horizon: see chart
+section: '02'
+seq: 5
+source:
+  script: April graphic 5 (breadth). Positive three-month average job growth, 50 industries.

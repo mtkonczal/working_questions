@@ -1,0 +1,14 @@
+id: imm-rebound-scatter
+title_neutral: 'Job rebound against non-citizen share, by industry'
+topics: [immigration, jobs]
+tier: core
+refresh: every_release
+status: migrated
+calc: rebound_scatter
+seasonal: SA
+units: thousands of jobs a month
+horizon: see chart
+section: '01'
+seq: 2
+source:
+  script: May post graphic 4 (change between Dec 2024-Sep 2025 and Oct 2025 onward). Unweighted OLS line over all 249 industries.

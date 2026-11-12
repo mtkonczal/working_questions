@@ -1,0 +1,14 @@
+id: imm-quintile-3m
+title_neutral: 'Three-month average job gain by non-citizen quintile'
+topics: [immigration, jobs]
+tier: core
+refresh: every_release
+status: migrated
+calc: quintile_3m
+seasonal: SA
+units: thousands of jobs a month
+horizon: see chart
+section: '02'
+seq: 4
+source:
+  script: April graphic 3 / May graphic 5.

@@ -1,0 +1,14 @@
+id: imm-wage-accel
+title_neutral: 'Wage growth acceleration by non-citizen quintile'
+topics: [immigration, jobs]
+tier: core
+refresh: every_release
+status: migrated
+calc: wage_accel
+seasonal: SA
+units: thousands of jobs a month
+horizon: see chart
+section: '04'
+seq: 10
+source:
+  script: April post wage acceleration (production and nonsupervisory hourly earnings, employment-weighted). Wage parity with the published post is NOT verified (tests/run_tests.R header).

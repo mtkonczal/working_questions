@@ -1,0 +1,14 @@
+id: imm-growth-by-quintile
+title_neutral: 'Average monthly job growth by non-citizen quintile: 2024, 2025 and since October 2025'
+topics: [immigration, jobs]
+tier: core
+refresh: every_release
+status: migrated
+calc: growth_by_quintile
+seasonal: SA
+units: thousands of jobs a month
+horizon: see chart
+section: '02'
+seq: 3
+source:
+  script: April post graphic 4 (annual bars plus the since-October bar). Unweighted quintiles.

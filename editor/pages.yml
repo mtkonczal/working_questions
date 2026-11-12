@@ -7,6 +7,7 @@ collections:
   jolts: {}
   gdp: {}
   eci: {}
+  immigration: {}                 # frozen builds for question pages only (no briefing page, no release route)
 pages:
   - id: jobs
     title: Job Reports Briefing

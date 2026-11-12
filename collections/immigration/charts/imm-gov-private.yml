@@ -1,0 +1,14 @@
+id: imm-gov-private
+title_neutral: 'Government and private job gains, two periods'
+topics: [immigration, jobs]
+tier: core
+refresh: every_release
+status: migrated
+calc: gov_private
+seasonal: SA
+units: thousands of jobs a month
+horizon: see chart
+section: '03'
+seq: 7
+source:
+  script: May post graphic 1. Government = total nonfarm minus total private; aggregates run to the newest month.
