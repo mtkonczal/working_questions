@@ -62,3 +62,4 @@ editor:
   library_title: All JOLTS graphics
   allow_rehearsal_preview: true
   data_source: BLS
+  header_source: "BLS JOLTS through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)

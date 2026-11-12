@@ -272,7 +272,10 @@ async function updateGraphics() {
     const r = await api("/api/page/" + PAGE + "/update-graphics", jsonOpt("POST", {}));
     if (!r.ok) publishFeedback("Graphics not updated. " + (r.body.error || "Try again."), "error");
     else if (r.body.status === "current") publishFeedback("Graphics already use the newest builds. Nothing was published.", "info");
-    else publishFeedback("Graphics updated: " + r.body.changes.map((c) => c.collection + " " + c.old.reference_month + " -> " + c.new.reference_month).join("; ") + ". The text is unchanged.", "success", {});
+    else {
+      setPub(r.body.record, "");        // the status line shows the new snapshot at once, no reload
+      publishFeedback("Graphics updated: " + r.body.changes.map((c) => c.collection + " " + c.old.reference_month + " -> " + c.new.reference_month).join("; ") + ". The text is unchanged.", "success", {});
+    }
   } catch (e) {
     publishFeedback("The graphics update could not be confirmed. Check the published page before retrying.", "error");
   } finally {

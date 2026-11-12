@@ -34,3 +34,5 @@ editor:
   library_title: All immigration and jobs graphics
   allow_rehearsal_preview: false
   data_source: "BLS CES and Census ACS"
+  # The CES data run to the latest full month; the ACS shares are the 2024 1-year file and never move with it. The label says both.
+  header_source: "BLS CES through {period}; Census ACS 2024 shares"

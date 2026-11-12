@@ -55,3 +55,4 @@ editor:
   library_title: All PCE graphics
   allow_rehearsal_preview: true
   data_source: BEA                 # agency named in the page footer ("Data: BEA."); the default is BLS
+  header_source: "BEA personal income and outlays through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)

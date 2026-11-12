@@ -86,7 +86,7 @@ class SnapshotTests(unittest.TestCase):
         out = self.public / "questions/test-q" / day
         idx = (out / "index.html").read_text()
         self.assertEqual(idx.count('class="mount" data-occ='), 2); self.assertNotIn("DRAFT preview", idx)
-        self.assertIn("jobs through", idx); self.assertIn("jolts through", idx)                 # the data vintage of each collection is on the page
+        self.assertIn("BLS jobs report through October 2026", idx); self.assertIn("BLS JOLTS through September 2026", idx)                 # the data vintage of each collection is on the page
         self.assertNotIn("library.html", idx)
         fz = self.content / "questions/test-q" / day
         self.assertEqual((fz / "story.md").read_text(), STORY)
@@ -162,14 +162,16 @@ class HomepageGuardTests(unittest.TestCase):
             self.assertEqual(questions.homepage_warnings([], pub), [])          # an empty registry leaves the baked list in charge: nothing to warn about
 
 
-def variant_ref(ref, new_id, tmp):
+def variant_ref(ref, new_id, tmp, mutate=None):
     """The same frozen build under a new build id (a stand-in for 'the collection published a newer build'): copies the folder, rewrites the manifest's
     build_id and regenerates SHA256SUMS, so it validates like a real build."""
     dst = Path(tmp) / new_id
     shutil.copytree(ref.dir, dst)
     for f in dst.rglob("*"):
         if f.is_file(): f.chmod(0o644)
-    m = json.loads((dst / "manifest.json").read_text()); m["build_id"] = new_id; (dst / "manifest.json").write_text(json.dumps(m))
+    m = json.loads((dst / "manifest.json").read_text()); m["build_id"] = new_id
+    if mutate: mutate(m)
+    (dst / "manifest.json").write_text(json.dumps(m))
     editions.write_sums(dst)
     out = BuildRef(new_id, ref.run_id, ref.reference_month, ref.built_at, edition_id=ref.edition_id, retrieved_at=ref.retrieved_at, dir=str(dst)); out.edition = ref.edition
     out.rehearsal = False; out.preview_only = False
@@ -199,10 +201,7 @@ class RefreshTests(unittest.TestCase):
         """Patch what each collection reports as its newest build (and the rejected list)."""
         ps = [mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=jobs or self.old["jobs"]),
               mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=jolts or self.old["jolts"])]
-        if scan is not None:
-            ps += [mock.patch.object(service.ADAPTERS[c], "_scan", return_value=([], scan)) for c in ("jobs", "jolts")]
-        else:
-            ps += [mock.patch.object(service.ADAPTERS[c], "_scan", return_value=([], [])) for c in ("jobs", "jolts")]
+        ps += [mock.patch.object(service.ADAPTERS[c], "rejected_builds", return_value=scan or []) for c in ("jobs", "jolts")]
         for x in ps: x.start()
         self.addCleanup(lambda: [x.stop() for x in ps])
 
@@ -224,7 +223,7 @@ class RefreshTests(unittest.TestCase):
         page = (self.public / "questions/test-q/2026-11-12/index.html").read_text()
         self.assertIn("Graphics last updated: <time datetime=\"2026-11-12\">November 12, 2026</time>", page)
         self.assertIn("Text last updated: <time datetime=\"2026-11-11\">November 11, 2026</time> (Both may diverge.)", page)
-        self.assertIn("through October 2026", page); self.assertIn("through September 2026", page)                                   # each source's vintage in the header
+        self.assertIn("(BLS jobs report through October 2026; BLS JOLTS through September 2026)", page)                          # public label and own period, one pair of parentheses
         self.assertEqual(self.working.read_text(), "A DRAFT EDIT NOT YET PUBLISHED\n")                                              # the working draft is not published or touched
         self.assertNotIn("DRAFT EDIT", (self.ed / "2026-11-12/story.md").read_text())
 
@@ -253,26 +252,53 @@ class RefreshTests(unittest.TestCase):
         # 1) a collection has no eligible build
         with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), \
              mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", side_effect=BuildError("no eligible jolts build found")), \
-             mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])):
+             mock.patch.object(service.ADAPTERS["jobs"], "rejected_builds", return_value=[]):
             with self.assertRaisesRegex(BuildError, "jolts: no eligible"): self.refresh(self.D2)
         # 2) the newest build is a rehearsal (or draft-only) build
         for flag in ("rehearsal", "preview_only"):
             bad = variant_ref(self.old["jolts"], "build-20300101T000000Z-" + ("e" if flag == "rehearsal" else "9") * 4, self.tmp / "variants"); setattr(bad, flag, True)
             with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=bad), \
-                 mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])), mock.patch.object(service.ADAPTERS["jolts"], "_scan", return_value=([], [])):
+                 mock.patch.object(service.ADAPTERS["jobs"], "rejected_builds", return_value=[]), mock.patch.object(service.ADAPTERS["jolts"], "rejected_builds", return_value=[]):
                 with self.assertRaisesRegex(BuildError, "rehearsal or draft-only"): self.refresh(self.D2)
         # 3) a NEWER build exists but failed validation: do not silently refresh onto the older valid one
         with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=self.new_jolts), \
-             mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])), \
-             mock.patch.object(service.ADAPTERS["jolts"], "_scan", return_value=([], [("build-20300202T000000Z-ffff", "hash mismatch: charts/x/spec.json")])):
+             mock.patch.object(service.ADAPTERS["jobs"], "rejected_builds", return_value=[]), \
+             mock.patch.object(service.ADAPTERS["jolts"], "rejected_builds", return_value=[("build-20300202T000000Z-ffff", "hash mismatch: charts/x/spec.json")]):
             with self.assertRaisesRegex(BuildError, "failed validation"): self.refresh(self.D2)
         # 4) a failed rehearsal build newer than the chosen one does NOT block (practice pulls are normal)
         with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=self.new_jolts), \
-             mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])), \
-             mock.patch.object(service.ADAPTERS["jolts"], "_scan", return_value=([], [("build-20300202T000000Z-ffff", "rehearsal build")])):
+             mock.patch.object(service.ADAPTERS["jobs"], "rejected_builds", return_value=[]), \
+             mock.patch.object(service.ADAPTERS["jolts"], "rejected_builds", return_value=[("build-20300202T000000Z-ffff", "rehearsal build")]):
             self.assertEqual(self.refresh(self.D2)["status"], "published")
         # the refusals left nothing behind; only the initial snapshot and the allowed refresh exist
         self.assertEqual(editions.snapshots(self.ed), ["2026-11-11", "2026-11-12"])
+
+    def test_the_publish_gate_blocks_a_refresh_when_a_used_chart_is_not_built_in_the_new_build(self):
+        """Refresh must not bypass the editor's publish gate: a chart the story uses that is pending, held or absent in the newer build would otherwise go live as a
+        'PENDING' card. Each chart and reason is named, nothing is published."""
+        self.publish()
+        def mutate(kind):
+            def f(m): m["results"]["jolts-matching-efficiency"] = {"status": kind, "reason": "needs a decision (test)"}
+            return f
+        for n, kind in enumerate(("pending", "held"), start=1):
+            bad = variant_ref(self.old["jolts"], f"build-20300101T00000{n}Z-aaaa", self.tmp / "variants", mutate(kind))
+            self.adapters(jolts=bad)
+            with self.assertRaises(BuildError) as cm: self.refresh(self.D2)
+            msg = str(cm.exception); self.assertIn("jolts/jolts-matching-efficiency", msg); self.assertIn("needs a decision (test)", msg); self.assertIn("nothing was published", msg)
+        self.assertEqual(editions.snapshots(self.ed), ["2026-11-11"])
+
+    def test_publish_problems_lists_blocking_statuses_and_bad_windows(self):
+        absent = variant_ref(self.old["jolts"], "build-20300101T000009Z-bbbb", self.tmp / "variants", lambda m: m["results"].pop("jolts-matching-efficiency"))
+        refs = {"jobs": self.old["jobs"], "jolts": absent}
+        self.assertEqual(service.publish_problems(self.page, STORY, self.old), [])
+        msgs = [p["message"] for p in service.publish_problems(self.page, STORY, refs)]
+        self.assertTrue(any("jolts/jolts-matching-efficiency" in m and "absent" in m for m in msgs), msgs)
+        win = "{{chart jobs/jobs-unemployment-rate window=99y}}\n"
+        self.assertTrue(any("jobs/jobs-unemployment-rate" in p["message"] for p in service.publish_problems(self.page, win, self.old)))
+        pend = variant_ref(self.old["jolts"], "build-20300101T000008Z-cccc", self.tmp / "variants", lambda m: m["results"].__setitem__("jolts-matching-efficiency", {"status": "pending", "reason": "x"}))
+        refs2 = {"jobs": self.old["jobs"], "jolts": pend}
+        self.assertEqual(service.publish_problems(self.page, STORY, refs2), [])                                   # the editor asks about pending charts rather than blocking
+        self.assertEqual(len(service.publish_problems(self.page, STORY, refs2, strict=True)), 1)                  # a refresh has no one to ask
 
     def test_refusing_leaves_the_existing_snapshot_untouched(self):
         self.publish(); before = {p.name: p.read_bytes() for p in (self.public / "questions/test-q/2026-11-11").iterdir() if p.is_file()}
@@ -284,6 +310,26 @@ class RefreshTests(unittest.TestCase):
         with self.assertRaisesRegex(BuildError, "no published snapshot"): self.refresh(self.D1)
         rel = registry.load()[0]["jobs"]
         with self.assertRaisesRegex(BuildError, "only question pages"): service.refresh_question(rel)
+
+
+class SourceLabelTests(unittest.TestCase):
+    def test_labels_come_from_collection_config_and_never_nest_parentheses(self):
+        self.assertEqual(assemble.source_label("jobs", "2026-10"), "BLS jobs report through October 2026")
+        self.assertEqual(assemble.source_label("gdp", "2026-09"), "BEA GDP through 2026 Q3")                       # quarterly: the quarter, not the quarter-end month
+        self.assertEqual(assemble.source_label("eci", "2026-12"), "BLS ECI through 2026 Q4")
+        imm = assemble.source_label("immigration", "2026-09")
+        self.assertEqual(imm, "BLS CES through September 2026; Census ACS 2024 shares")                            # the ACS shares are 2024, whatever the CES month
+        self.assertEqual(assemble.source_label("no-such-collection", "2026-Q3"), "no-such-collection through 2026-Q3")
+        for c in ("jobs", "cpi", "pce", "jolts", "gdp", "eci", "immigration"):
+            lab = assemble.source_label(c, "2026-09"); self.assertNotIn("(", lab); self.assertNotIn(")", lab); self.assertIn("through", lab)
+
+    def test_header_for_a_quarterly_and_a_monthly_collection_is_one_parenthesis(self):
+        meta = {"graphics_updated_at": "2026-11-12T15:00:00Z", "text_updated_at": "2026-11-11T15:00:00Z", "published_at": "2026-11-12T15:00:00Z",
+                "sources": [{"collection": "gdp", "reference_month": "2026-09"}, {"collection": "immigration", "reference_month": "2026-09"}]}
+        h = assemble.question_dateline(meta)
+        self.assertIn("(BEA GDP through 2026 Q3; BLS CES through September 2026; Census ACS 2024 shares)", h)
+        self.assertIn("Text last updated: <time datetime=\"2026-11-11\">November 11, 2026</time> (Both may diverge.)", h)
+        self.assertNotRegex(h.split("Graphics last updated:")[1].split("&middot;")[0], r"\([^)]*\(")                  # no nested parentheses
 
 
 class RefreshCliTests(unittest.TestCase):

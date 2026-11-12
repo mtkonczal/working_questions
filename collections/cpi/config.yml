@@ -37,3 +37,4 @@ library:
 editor:
   library_title: All CPI graphics
   allow_rehearsal_preview: true
+  header_source: "BLS CPI through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)

@@ -58,3 +58,5 @@ editor:
   library_title: All GDP graphics
   allow_rehearsal_preview: true
   data_source: BEA
+  header_source: "BEA GDP through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)
+  period: quarterly                 # a quarterly collection prints '2026 Q3', not the quarter-end month

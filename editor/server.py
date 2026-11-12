@@ -194,10 +194,7 @@ class State:
         # Each collection's pinned build must be the one previewed (older previews recorded only the first build_id).
         if any(ref.build_id != (rec.get("builds") or {}).get(c, rec["build_id"]) for c, ref in pinned.items()):
             return 409, {"reason": "data_changed", "error": "The draft is pinned to different data than this preview. Preview again."}
-        problems = [d for d in parse(text).diagnostics if d["level"] == "error"]
-        info = self.card_info(page, text)
-        problems += [{"line": 0, "message": f"{k.split('|')[0]}: {c.get('reason') or c.get('status')}"} for k, c in info["cards"].items() if c.get("status") in ("unknown", "unavailable", "absent")]
-        problems += [{"line": 0, "message": f"{k.split('|')[0]}: {c.get('window_reason')}"} for k, c in info["cards"].items() if c.get("window_ok") is False]
+        problems = service.publish_problems(page, text, pinned)      # shared with graphics refresh (service.refresh_question)
         if problems:
             return 409, {"reason": "blocked", "error": "Fix these before publishing.", "problems": problems}
         titles = service.read_png_titles(page)
@@ -216,7 +213,7 @@ class State:
             return 409, {"reason": "refused", "error": str(e)}
         self.pins.pop(page.id, None); self.library_cache.clear()
         rec = res.get("record") or {}
-        return 200, {"status": res["status"], "changes": res["changes"], "snapshot": res["snapshot"], "text_updated_at": rec.get("text_updated_at"), "graphics_updated_at": rec.get("graphics_updated_at")}
+        return 200, {"status": res["status"], "changes": res["changes"], "snapshot": res["snapshot"], "text_updated_at": rec.get("text_updated_at"), "graphics_updated_at": rec.get("graphics_updated_at"), "record": rec or None}
 
     def preview(self, page, text: str, revision: str):
         token = secrets.token_hex(6)

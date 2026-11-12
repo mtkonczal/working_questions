@@ -263,6 +263,26 @@ def _activate(stage: Path, public_root: Path, month_dir: Path, ver: str, record:
     tmp = month_dir / ".status.json.tmp"; tmp.write_text(json.dumps(record, indent=2) + "\n"); os.replace(tmp, month_dir / "status.json")
 
 
+BLOCKING_STATUSES = ("unknown", "unavailable", "absent")
+
+
+def publish_problems(page, text: str, refs: dict, strict: bool = False) -> list:
+    """The publish gate, shared by the editor's Publish (server.State.publish) and graphics refresh: resolve `text` against `refs` and list what must stop a
+    publication, as [{"line", "message"}]. Always blocking: story syntax errors, a collection with no eligible build, a chart that is unknown, unavailable or
+    absent in its build, and a saved window the chart does not offer. `strict` (refresh: no human is there to click through a confirmation) also blocks charts
+    that are pending or held in the build, which the editor only asks about."""
+    r = resolve_page(page, text, refs)
+    problems = [d for d in r["parsed"].diagnostics if d["level"] == "error"] + [{"line": 0, "message": e} for e in r["errors"]]
+    bad = BLOCKING_STATUSES + (("pending", "held") if strict else ())
+    for c in r["parsed"].charts:
+        res = r["resolved"].get(c.occurrence, {}); name = f"{c.collection}/{c.chart_id}"
+        if res.get("status") in bad:
+            problems.append({"line": c.line, "message": f"{name}: {res.get('reason') or res.get('status')} ({res.get('status')})"})
+        if res.get("window_ok") is False:
+            problems.append({"line": c.line, "message": f"{name}: {res.get('window_reason')}"})
+    return problems
+
+
 def story_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -437,7 +457,7 @@ def refresh_question(page, public_root: Path | None = None, content_root: Path |
             raise BuildError(f"{c}: {e}")
         if getattr(ref, "rehearsal", False) or getattr(ref, "preview_only", False):
             raise BuildError(f"{c}: the newest build {ref.build_id} is a rehearsal or draft-only build and cannot be published")
-        _, rejected = adapter._scan(ROOT)
+        rejected = adapter.rejected_builds(ROOT)
         newer_bad = [(n, why) for n, why in rejected if n > ref.build_id and "rehearsal" not in why]      # build ids sort by time
         if newer_bad:
             raise BuildError(f"{c}: build {newer_bad[-1][0]} is newer than {ref.build_id} but failed validation ({newer_bad[-1][1]}); not refreshing onto older data")
@@ -447,6 +467,9 @@ def refresh_question(page, public_root: Path | None = None, content_root: Path |
                             "new": {"build_id": ref.build_id, "reference_month": ref.reference_month}})
     if not changes:
         return {"status": "current", "changes": [], "snapshot": last}
+    problems = publish_problems(page, text, refs, strict=True)         # the same gate as the editor's Publish, stricter: no one is here to confirm a pending or held chart
+    if problems:
+        raise BuildError("the story cannot be published on the newest data; nothing was published. " + "; ".join(p["message"] for p in problems))
     record = publish(page, text, refs, rec.get("story_revision", ""), stage_root or ROOT / ".editor-work" / "stage", public_root, content_root, png_titles=titles, now=now)
     return {"status": "published", "changes": changes, "record": record, "snapshot": record["snapshot_date"]}
 

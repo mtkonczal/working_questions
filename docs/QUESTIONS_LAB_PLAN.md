@@ -76,8 +76,12 @@ The current jobs collection pulls named series from the BLS API, not the CES fla
   (`python3 -m editor questions notify`).
 - **Two dates, kept apart.** Each snapshot's record (`content/questions/<slug>/<date>/edition.json`, which is this plan's "snapshot.json") carries `graphics_updated_at`
   (publish time) with each collection's data vintage in `sources`, and `text_updated_at`, the time the story content last CHANGED, found by comparing the story's
-  SHA-256 with the snapshot it replaces or follows (a refresh leaves it alone; the first snapshot sets it). The page prints, under the title (placeholder wording,
-  edit in `assemble.question_dateline`): "Graphics last updated: <date> (<source> through <Month YYYY>) · Text last updated: <date> (Both may diverge.)".
+  SHA-256 with the snapshot it replaces or follows (a refresh leaves it alone; the first snapshot sets it). It tracks `story.md` ONLY: a change to `png-titles.json` (the
+  PNG download titles) does not move it, because those titles are not on the page's text. The page prints, under the title (placeholder wording,
+  edit in `assemble.question_dateline`): "Graphics last updated: <date> (<label>; <label>) · Text last updated: <date> (Both may diverge.)". Each collection supplies its public label and
+  own period in `collections/<name>/config.yml` (`editor.header_source`, with `{period}`; `editor.period: quarterly` prints "2026 Q3"), with no parentheses inside a label, e.g.
+  "BLS jobs report through October 2026" or, for immigration, "BLS CES through September 2026; Census ACS 2024 shares" (the ACS shares never move with the CES month).
+  A refresh goes through the same publish gate as the editor's Publish (`service.publish_problems`, strict: pending and held charts also block).
 - **Code changes:** generalize `editions.py` to route by kind (release: month key; question: date key). Drop the one-collection rule for
   questions only. Replace the `collections[0]` assumptions. Teach `rebuild-site` to rebuild question snapshots. The release path stays
   byte-for-byte the same: a test rebuilds every existing release edition and compares it with the current files.

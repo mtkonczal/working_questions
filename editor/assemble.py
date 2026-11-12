@@ -37,6 +37,29 @@ def data_source(collection, root: Path = ROOT) -> str:
     return str(((cfg or {}).get("editor") or {}).get("data_source") or "BLS")
 
 
+def editor_config(collection, root: Path = ROOT) -> dict:
+    """collections/<name>/config.yml `editor:` block ({} when the collection or file is absent)."""
+    import yaml
+    p = root / "collections" / str(collection) / "config.yml"
+    try:
+        cfg = yaml.safe_load(p.read_text()) if p.is_file() else {}
+    except (OSError, yaml.YAMLError):
+        cfg = {}
+    return (cfg or {}).get("editor") or {}
+
+
+def source_label(collection, reference_month, root: Path = ROOT) -> str:
+    """Public label of one collection's data and its own period for a question page's header and footer: collections/<name>/config.yml
+    editor.header_source with {period} replaced (the month, or "2026 Q3" for editor.period: quarterly). A collection without a label reads "<name> through <period>".
+    The label never contains parentheses (the header wraps all of them in one pair)."""
+    ed = editor_config(collection, root)
+    if re.fullmatch(r"\d{4}-\d{2}", reference_month or ""):
+        when = quarter_label(reference_month) if ed.get("period") == "quarterly" else month_label(reference_month)
+    else:
+        when = reference_month
+    return str(ed.get("header_source") or f"{collection} through {{period}}").replace("{period}", when)
+
+
 def _md() -> MarkdownIt:
     # Supported subset: paragraphs, headings, emphasis, links, lists, blockquotes, code. Raw HTML off; images off.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": False})
@@ -178,11 +201,7 @@ def question_dateline(meta) -> str:
     if not g:
         return ""
     srcs = meta.get("sources") or []
-    def period(m): return month_label(m) if re.fullmatch(r"\d{4}-\d{2}", m or "") else m
-    def label(x):
-        who = data_source(x["collection"])
-        return f"{who} ({x['collection']}) through {period(x['reference_month'])}" if len(srcs) > 1 else f"{who} through {period(x['reference_month'])}"
-    parts = [label(x) for x in srcs]
+    parts = [source_label(x["collection"], x["reference_month"]) for x in srcs]
     d = lambda stamp: _date(stamp)
     gd, td = d(g), d(tx)
     return (f'<p class="dateline">Graphics last updated: <time datetime="{gd.isoformat()}">{gd:%B} {gd.day}, {gd.year}</time>'
@@ -218,8 +237,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
     srcs = meta.get("sources") or []
     if len(srcs) > 1 or page.kind == "question":       # cross-collection or question page: show every source's own period
-        def period(m): return month_label(m) if re.fullmatch(r"\d{4}-\d{2}", m or "") else m
-        data = "Data: " + "; ".join(f"{esc(x['collection'])} through {esc(period(x['reference_month']))} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
+        data = "Data: " + "; ".join(f"{esc(source_label(x['collection'], x['reference_month']))} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
     else:
         source = data_source(srcs[0]["collection"] if srcs else (page.collections[0] if page.collections else ""))
         data = f"Data: {esc(source)}. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "

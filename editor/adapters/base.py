@@ -168,6 +168,10 @@ class CollectionAdapter:
                 rejected.append((d.name, str(e)))
         return ok, rejected
 
+    def rejected_builds(self, root: Path = ROOT) -> list:
+        """[(build_id, reason)] for every build directory that failed validation (including rehearsal builds, whose reason is "rehearsal build")."""
+        return self._scan(root)[1]
+
     # ---- editions ------------------------------------------------------------------------------------------------
     def find_edition(self, ref: BuildRef, root: Path = ROOT):
         """Curated edition for this release: <name>-<reference month>.yml, valid only if it references THIS build.

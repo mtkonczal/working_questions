@@ -54,3 +54,4 @@ library:
 editor:
   library_title: All graphics
   allow_rehearsal_preview: false
+  header_source: "BLS jobs report through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)
