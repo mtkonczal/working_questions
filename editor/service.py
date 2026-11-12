@@ -64,6 +64,17 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
     return result
 
 
+def utc_now() -> str:
+    """The one clock read for publication: a UTC stamp. publish() takes its time from here (or an injected `now`), and so does the date the editor
+    shows for today's snapshot, so the two cannot disagree about which New York day it is."""
+    import datetime
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def today_snapshot_date() -> str:
+    return snapshot_date(utc_now())
+
+
 def snapshot_date(published_at: str) -> str:
     """The date key (America/New_York, like the page's "Last updated" line) of a question snapshot published at `published_at` (UTC stamp)."""
     return assemble._date(published_at).isoformat()
@@ -251,7 +262,7 @@ def _activate(stage: Path, public_root: Path, month_dir: Path, ver: str, record:
 
 
 def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None,
-            _fail_before_entry: bool = False, png_titles=None) -> dict:
+            _fail_before_entry: bool = False, png_titles=None, now: str | None = None) -> dict:
     """Publish a releases/<slug> page (reference month YYYY-MM) or a questions/<slug> page (snapshot date YYYY-MM-DD, any number of collections;
     a question freezes content/questions/<slug>/<date>/ with one build folder per collection and rewrites public/questions/index.json and archive).
     Release flow: Stage a complete candidate, validate it, then activate:
@@ -260,13 +271,13 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
       public/releases/<slug>/index.html (the redirect to the newest edition) and public/releases/index.json
     Republishing a month overwrites that month only; a new month never touches an older one. Assets are immutable and added first,
     so a failure at any earlier step leaves the previous page and its assets untouched. status.json is written after the commit."""
-    import datetime, secrets
+    import secrets
     public_root = public_root or ROOT / "public"
     slug = editions.page_slug(page)
     question = editions.is_question(page)
     if not slug:
         raise BuildError(f"page {page.id}: only releases/<slug> and questions/<slug> pages are published as editions (route {page.route})")
-    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now = now or utc_now()
     for coll, ref in (refs or {}).items():       # a rehearsal pull is practice data: previewable, never publishable
         if getattr(ref, "preview_only", False):
             raise BuildError(f"{coll} build {ref.build_id} is DRAFT ONLY; validation review is required before publication")
@@ -374,6 +385,8 @@ def question_staleness(page, root: Path | None = None, content_root: Path | None
             latest = ADAPTERS[c].select_build(root or ROOT, [])
         except BuildError:
             continue
+        if getattr(latest, "rehearsal", False) or getattr(latest, "preview_only", False):
+            continue                                     # practice and draft-only builds are never "newer data": they cannot be published
         if latest.build_id != src["build_id"]:
             out.append({"collection": c, "snapshot": snaps[-1], "snapshot_build_id": src["build_id"], "snapshot_reference_month": src["reference_month"],
                         "latest_build_id": latest.build_id, "latest_reference_month": latest.reference_month})

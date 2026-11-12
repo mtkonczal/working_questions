@@ -108,6 +108,21 @@ def archive(slug: str, content_root: Path | None = None) -> list:
     return entries
 
 
+def baked_titles(public_root: Path) -> list:
+    """The questions printed in public/index.html's <ul class="question-list"> (the fallback shown when questions/index.json cannot load)."""
+    f = public_root / "index.html"
+    m = re.search(r'<ul class="question-list">(.*?)</ul>', f.read_text() if f.is_file() else "", re.S)
+    return [html.unescape(re.sub(r"<[^>]+>", "", li)).strip() for li in re.findall(r"<li>(.*?)</li>", m.group(1), re.S)] if m else []
+
+
+def homepage_warnings(entries: list, public_root: Path) -> list:
+    """Once the registry has any current question the homepage list comes from it, so a baked question missing from the current set would silently
+    vanish from the homepage. Returns one warning per such question. Retiring one on purpose means editing public/index.html in the same change."""
+    cur = {e["title"] for e in current(entries)}
+    if not cur: return []
+    return [f"homepage question {t!r} is printed in public/index.html but is not a current question in questions.yml; it would disappear from the homepage" for t in baked_titles(public_root) if t not in cur]
+
+
 def snapshots_of(slug: str, public_root: Path) -> list:
     """Published snapshot dates, newest first. A snapshot counts when its public status.json exists."""
     d = public_root / "questions" / slug

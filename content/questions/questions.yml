@@ -1,0 +1,33 @@
+# Question registry. Edit with `python3 -m editor questions ...` (it also regenerates public/questions/index.json and the archive).
+# status: current (shown on the homepage, ordered by `order`), archived (archive page only), draft (no page yet).
+questions:
+- slug: labor-market
+  title: How is the labor market doing?
+  first_published: '2026-11-11'
+  status: current
+  order: 1
+- slug: ai-effects
+  title: Can we see the effects of AI?
+  first_published: '2026-11-11'
+  status: current
+  order: 2
+- slug: inflation-control
+  title: Are we losing control of inflation?
+  first_published: '2026-11-11'
+  status: current
+  order: 3
+- slug: affordability
+  title: Why is everyone discontented about the economy and affordability?
+  first_published: '2026-11-11'
+  status: current
+  order: 4
+- slug: tariffs
+  title: Are tariffs reaching prices and factory jobs?
+  first_published: '2026-11-11'
+  status: current
+  order: 5
+- slug: immigration-jobs
+  title: Is immigration driving the swings in job gains?
+  first_published: '2026-11-11'
+  status: draft
+  summary: 'Placeholder wording: the homepage wording is still an open decision.'

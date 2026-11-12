@@ -1,6 +1,8 @@
 """Question pages: dated snapshots over several collections, the registry (questions.yml + CLI), the archive, staleness, and the guarantee that
-release editions still rebuild byte-for-byte. Needs the real jobs and jolts builds (skipped otherwise)."""
+release editions still rebuild byte-for-byte. The snapshot tests use the committed frozen builds under content/releases/ (jobs 2026-10, jolts 2026-09),
+so they run on a fresh clone; none of them needs the gitignored work/builds."""
 import filecmp, json, shutil, sys, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from editor import assemble, editions, questions, registry, service
@@ -9,11 +11,17 @@ from editor.adapters.base import BuildError, BuildRef, verify_hashes
 REAL = Path(__file__).resolve().parents[2]
 
 
-def real_builds():
-    try:
-        return {c: service.ADAPTERS[c].resolve_build() for c in ("jobs", "jolts")}
-    except BuildError:
-        return None
+def frozen_ref(release, month):
+    """A BuildRef over a committed frozen edition's build/ folder (what rebuild-site does), never over the gitignored work/builds."""
+    fz = REAL / "content/releases" / release / month; rec = json.loads((fz / "edition.json").read_text())
+    ref = BuildRef(rec["build_id"], rec["run_id"], rec["reference_month"], rec.get("built_at", ""), edition_id=rec.get("edition_id"), retrieved_at=rec.get("retrieved_at"), dir=str(fz / "build"))
+    ref.edition = str(fz / "headlines.yml") if (fz / "headlines.yml").is_file() else None
+    ref.rehearsal = False; ref.preview_only = False
+    return ref
+
+
+def frozen_builds():
+    return {"jobs": frozen_ref("jobs", "2026-10"), "jolts": frozen_ref("jolts", "2026-09")}
 
 
 PAGES = """
@@ -57,7 +65,6 @@ class RegistryTests(unittest.TestCase):
         idx = json.loads((public / "questions/index.json").read_text()); self.assertEqual(idx["current"], ["a"])
 
 
-@unittest.skipUnless(real_builds(), "real jobs and jolts builds not present")
 class SnapshotTests(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory(); self.tmp = Path(self.t.name)
@@ -68,7 +75,7 @@ class SnapshotTests(unittest.TestCase):
         self.public, self.content = self.tmp / "public", self.tmp / "content"
         questions.add("test-q", "Does the test pass?", "2026-11-11", "A fixture question.", content_root=self.content)
         questions.set_current("test-q", content_root=self.content)
-        self.refs = real_builds()
+        self.refs = frozen_builds()
     def tearDown(self): self.t.cleanup()
 
     def publish(self, text=STORY, rev="r1"):
@@ -112,12 +119,47 @@ class SnapshotTests(unittest.TestCase):
         arch = (self.public / "questions/index.html").read_text(); self.assertIn('<a href="test-q/index.html">Does the test pass?</a>', arch); self.assertIn("Current", arch)
         self.assertEqual(res["pruned_assets"], [])                                                       # question pages' assets are not pruned
 
+    def _latest(self, **kw):
+        """What the adapters would report as the newest eligible build, without touching work/builds."""
+        def make(c):
+            r = frozen_ref(*{"jobs": ("jobs", "2026-10"), "jolts": ("jolts", "2026-09")}[c])
+            for k, v in kw.get(c, {}).items(): setattr(r, k, v)
+            return r
+        return {c: mock.patch.object(service.ADAPTERS[c], "select_build", lambda root, notes, c=c: make(c)) for c in ("jobs", "jolts")}
+
     def test_newer_build_is_flagged_but_nothing_republishes(self):
-        self.publish(); self.assertEqual(service.question_staleness(self.page, content_root=self.content), [])
-        rec = self.content / "questions/test-q" / editions.snapshots(self.content / "questions/test-q")[-1] / "edition.json"
-        r = json.loads(rec.read_text()); r["sources"][0]["build_id"] = "build-20200101T000000Z-0000"; rec.write_text(json.dumps(r))   # pretend the snapshot used an older build
+        self.publish()
+        ps = self._latest(); [p.start() for p in ps.values()]; self.addCleanup(lambda: [p.stop() for p in ps.values()])
+        self.assertEqual(service.question_staleness(self.page, content_root=self.content), [])            # same build: not stale
+        for p in ps.values(): p.stop()
+        ps = self._latest(jobs={"build_id": "build-20300101T000000Z-aaaa"}); [p.start() for p in ps.values()]; self.addCleanup(lambda: [p.stop() for p in ps.values()])
         stale = service.question_staleness(self.page, content_root=self.content)
-        self.assertEqual([s["collection"] for s in stale], [r["sources"][0]["collection"]])
+        self.assertEqual([s["collection"] for s in stale], ["jobs"])
+        self.assertEqual(editions.snapshots(self.content / "questions/test-q"), [service.today_snapshot_date()])   # flagged only: no new snapshot appeared
+
+    def test_a_rehearsal_or_draft_only_build_is_never_newer_data(self):
+        self.publish()
+        for flag in ("rehearsal", "preview_only"):
+            ps = self._latest(jobs={"build_id": "build-20300101T000000Z-bbbb", flag: True}); [p.start() for p in ps.values()]
+            try: self.assertEqual(service.question_staleness(self.page, content_root=self.content), [], flag)
+            finally: [p.stop() for p in ps.values()]
+
+
+class HomepageGuardTests(unittest.TestCase):
+    def test_the_real_registry_keeps_every_baked_homepage_question_current(self):
+        """The homepage list comes from questions.yml once it has a current question; a baked question missing from it would silently vanish."""
+        baked = questions.baked_titles(REAL / "public")
+        self.assertEqual(len(baked), 5, "public/index.html should print the five homepage questions")
+        entries = questions.load()
+        self.assertEqual(questions.homepage_warnings(entries, REAL / "public"), [])
+        self.assertEqual([e["title"] for e in questions.current(entries)][:5], baked, "current questions start with the baked five, in the baked order")
+
+    def test_the_guard_warns_when_a_baked_question_is_not_current(self):
+        with tempfile.TemporaryDirectory() as t:
+            pub = Path(t); (pub / "index.html").write_text('<ul class="question-list"><li>First?</li><li>Second &amp; third?</li></ul>')
+            es = [{"slug": "a", "title": "First?", "first_published": "2026-11-11", "status": "current", "order": 1, "summary": None}]
+            w = questions.homepage_warnings(es, pub); self.assertEqual(len(w), 1); self.assertIn("Second & third?", w[0])
+            self.assertEqual(questions.homepage_warnings([], pub), [])          # an empty registry leaves the baked list in charge: nothing to warn about
 
 
 class ReleasesUnchangedTests(unittest.TestCase):

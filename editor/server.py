@@ -41,16 +41,23 @@ class State:
         self.pages = pages if pages is not None else registry.load()[0]
         self.thumbs = thumbs_mod.Thumbs(WORK / "thumbs", lambda: self.port)
         self.library_cache: dict[str, dict] = {}
+        self.pin_errors: dict[str, dict] = {}        # page id -> {collection: "collection: reason"} from the last pin()
         self.pins: dict[str, dict] = {}              # page id -> {collection: BuildRef}; the build a draft is pinned to while open
         self.lock = __import__("threading").Lock()
 
     # ---- data pinning and "what changed" notices
     def pin(self, page, refresh: bool = False):
         if refresh or page.id not in self.pins:
-            try:
-                self.pins[page.id] = {c: service.ADAPTERS[c].resolve_build() for c in page.collections}
-            except BuildError:
+            pins, errors = {}, {}
+            for c in page.collections:
+                try:
+                    pins[c] = service.ADAPTERS[c].resolve_build()
+                except BuildError as e:
+                    errors[c] = f"{c}: {e}"          # name the collection: a multi-collection page must say WHICH one has no eligible build
+            self.pin_errors[page.id] = errors
+            if errors:
                 self.pins.pop(page.id, None); return {}      # no eligible build: the story stays editable and the failure is shown
+            self.pins[page.id] = pins
         return self.pins[page.id]
 
     def latest_differs(self, page):
@@ -68,25 +75,46 @@ class State:
 
     def _seen_path(self, page): return WORK / "state" / f"{page.id}.json"
 
-    def change_notice(self, page, refs):
-        """Compare the data this draft last acknowledged with what it now resolves to. First open records silently."""
-        if not refs: return None
-        ref = next(iter(refs.values()))
-        p = self._seen_path(page)
-        try: seen = json.loads(p.read_text())
-        except Exception: seen = None
-        if seen is None:
-            self.ack(page, ref); return None
-        if seen["build_id"] == ref.build_id: return None
-        same = seen["reference_month"] == ref.reference_month
-        return {"old": seen, "new": {"build_id": ref.build_id, "reference_month": ref.reference_month}, "same_month": same,
-                "message": (f"Data was rebuilt for {ref.reference_month} (build {seen['build_id']} -> {ref.build_id}). Review figures and release-specific headlines before publishing."
-                            if same else f"New data: reference month {seen['reference_month']} -> {ref.reference_month} (build {seen['build_id']} -> {ref.build_id}). "
-                                         "Prose and chart choices were kept. Revise the story for the new month; last month's headlines do not carry forward.")}
+    def _seen(self, page) -> dict | None:
+        """What this draft last acknowledged, per collection: {collection: {build_id, reference_month}}. None before the first open.
+        Older state files hold one record at the top level (the page's first collection); both shapes are read."""
+        try: raw = json.loads(self._seen_path(page).read_text())
+        except Exception: return None
+        if isinstance(raw.get("collections"), dict): return raw["collections"]
+        return {page.collections[0]: {"build_id": raw["build_id"], "reference_month": raw["reference_month"]}} if "build_id" in raw else None
 
-    def ack(self, page, ref):
+    def change_notice(self, page, refs):
+        """Compare the data this draft last acknowledged with what it now resolves to, collection by collection (a new build of ANY of the page's
+        collections raises it). First open records silently. The notice keeps its single-collection shape (old/new/same_month/message) for the first
+        changed collection and adds "collection" and "changes" (all of them)."""
+        if not refs: return None
+        seen = self._seen(page)
+        if seen is None:
+            self.ack(page, refs); return None
+        changes = []
+        for c, ref in refs.items():
+            old = seen.get(c)
+            if old is None:                                   # a collection added to the page since the last open: record it, no notice
+                continue
+            if old["build_id"] != ref.build_id:
+                changes.append({"collection": c, "old": old, "new": {"build_id": ref.build_id, "reference_month": ref.reference_month}, "same_month": old["reference_month"] == ref.reference_month})
+        if not changes:
+            if any(c not in seen for c in refs): self.ack(page, refs)
+            return None
+        ch = changes[0]; old, new, c = ch["old"], ch["new"], ch["collection"]
+        who = f"{c}: " if len(page.collections) > 1 else ""
+        return {"old": old, "new": new, "same_month": ch["same_month"], "collection": c, "changes": changes,
+                "message": (f"{who}Data was rebuilt for {new['reference_month']} (build {old['build_id']} -> {new['build_id']}). Review figures and release-specific headlines before publishing."
+                            if ch["same_month"] else f"{who}New data: reference month {old['reference_month']} -> {new['reference_month']} (build {old['build_id']} -> {new['build_id']}). "
+                                                     "Prose and chart choices were kept. Revise the story for the new month; last month's headlines do not carry forward.")
+                           + (f" ({len(changes)} collections changed.)" if len(changes) > 1 else "")}
+
+    def ack(self, page, refs):
+        """Record every collection's build as seen. Also writes the first collection at the top level, the shape older state files used."""
         p = self._seen_path(page); p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"build_id": ref.build_id, "reference_month": ref.reference_month}))
+        recs = {c: {"build_id": r.build_id, "reference_month": r.reference_month} for c, r in refs.items()}
+        first = next(iter(recs.values()))
+        p.write_text(json.dumps({**first, "collections": recs}))
 
     def page(self, pid: str):
         p = self.pages.get(pid)
@@ -358,7 +386,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(code, body)
                 refs = self.st.pin(page, refresh=(m.group(2) == "refresh"))
                 if m.group(2) == "ack":
-                    if refs: self.st.ack(page, next(iter(refs.values())))
+                    if refs: self.st.ack(page, refs)
                     return self._send(200, {})
                 notice = self.st.change_notice(page, refs)
                 self.st.library_cache.clear()
@@ -394,14 +422,15 @@ class Handler(BaseHTTPRequestHandler):
         notice = self.st.change_notice(page, refs)
         info = self.st.card_info(page, text)
         if editions.is_question(page):                                       # a question's record is today's snapshot (keyed by date); it may not exist yet
-            month = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"); month = service.snapshot_date(month)
+            month = service.today_snapshot_date()
         else:
             month = next((r.reference_month for r in refs.values()), None)      # the record of the month this draft will publish
         try: published = json.loads((page.out_dir / month / "status.json").read_text()) if month else None
         except Exception: published = None
         self._send(200, {"notice": notice, "published": published, "page": {"id": page.id, "title": page.title, "route": page.route}, "text": text, "revision": rev,
                          "info": info, "chrome": bool(thumbs_mod.chrome_path()),
-                         "newer_data": service.question_staleness(page) if editions.is_question(page) else []})   # "newer data available" for a question page
+                         "newer_data": service.question_staleness(page) if editions.is_question(page) else [],
+                         "pin_errors": list(self.st.pin_errors.get(page.id, {}).values())})   # "newer data available" for a question page
 
     def _get_library(self, pid):
         page = self._page(pid)

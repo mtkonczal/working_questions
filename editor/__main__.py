@@ -106,6 +106,8 @@ def _questions(a, pages, service) -> int:
         index = questions.write_index(public, titles=titles)
     except questions.QuestionsError as e:
         print(f"questions: {e}", file=sys.stderr); return 1
+    for w in questions.homepage_warnings(questions.load(), public):
+        print(f"WARNING: {w}", file=sys.stderr)
     stale = {q["slug"]: service.question_staleness(pages[q["slug"]]) for q in index["questions"] if q["slug"] in pages}
     for q in index["questions"]:
         pos = f"#{q['order']}" if q["status"] == "current" else "  "

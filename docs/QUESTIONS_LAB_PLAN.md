@@ -83,7 +83,12 @@ The current jobs collection pulls named series from the BLS API, not the CES fla
   python3 -m editor questions list
   python3 -m editor questions current <slug> [--position N]   # add to the homepage set
   python3 -m editor questions archive <slug>                   # move off the homepage, keep it in the archive
+  python3 -m editor questions add <slug> --title "..."         # register a new question as a draft (deviation from this plan, see below)
   ```
+  **Deviation (2026-11-11): `questions add`.** The plan had no way to create a registry entry except editing `questions.yml` by hand. `add` registers a
+  question as `draft` (not on the homepage until `current`). Its `first_published` default (today, New York) is read in `editor/__main__.py`; `editor/questions.py`
+  reads no clock and takes the date from its caller, so tests and rebuilds stay deterministic. Also not in the plan: once `questions.yml` has any `current`
+  question the homepage list comes from it, so the five baked questions are registered as current and a test (and a CLI warning) fails if a baked question is not current.
   Each command edits `questions.yml`, then regenerates `public/questions/index.json`. It refuses to leave more than five current
   questions unless you pass `--allow-more`.
 - **Homepage:** `home.js` reads `questions/index.json` and draws the current questions as links, the same way it already reads

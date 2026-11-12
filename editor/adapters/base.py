@@ -208,7 +208,7 @@ class CollectionAdapter:
         """Subclass hook: a pointer file may name the build before a scan is tried. Base: scan only."""
         ok, rejected = self._scan(root)
         if not ok:
-            raise BuildError(f"no eligible {self.label}build found" + (": " + "; ".join(f"{b}: {r}" for b, r in rejected[-3:]) if rejected else ""))
+            raise BuildError(f"no eligible {self.label or self.name + ' '}build found" + (": " + "; ".join(f"{b}: {r}" for b, r in rejected[-3:]) if rejected else ""))
         return self.pick_build(ok)
 
     def edition_notes(self, ref: BuildRef, staged, needs):

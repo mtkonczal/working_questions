@@ -59,3 +59,11 @@ verify_run_hashes <- function(dir) {
   for (ln in sums) { h <- sub(" .*", "", ln); p <- sub("^[^ ]+ ", "", ln); if (!file.exists(file.path(dir, p)) || sha256_file(file.path(dir, p)) != h) bad <- c(bad, p) }
   bad
 }
+
+# A stale run (status other than "complete") builds only as an explicit rehearsal; the build is then marked rehearsal. Returns the rehearsal flag.
+assert_run_buildable <- function(man, rehearsal_flag = FALSE) {
+  if (!identical(man$status, "complete") && !rehearsal_flag)
+    stop("Run ", man$run_id, " has status '", man$status, "', not 'complete'. Fix the findings and refresh, or pass --rehearsal to build a practice (never publishable) build.", call. = FALSE)
+  isTRUE(man$rehearsal) || rehearsal_flag
+}
+remove_failed_build <- function(bdir) if (dir.exists(bdir)) { unlock_dir(bdir); unlink(bdir, recursive = TRUE) }   # unlock_dir: collections/_shared/R/utils.R

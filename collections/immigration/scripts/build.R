@@ -1,7 +1,8 @@
 #!/usr/bin/env Rscript
 # OFFLINE. Builds every migrated chart from ONE saved run into a new immutable build under collections/immigration/work/builds/<build-id>/.
 # Usage: Rscript collections/immigration/scripts/build.R --run-id <run-id> [--charts id1,id2]
-# The build stops if the shares file's SHA-256 changed, the run's hashes fail, or the run is not complete.
+# The build stops if the shares file's SHA-256 changed, the run's hashes fail, or the run is not complete. A stale run can be built only with --rehearsal,
+# and that build is marked rehearsal (previewable, never publishable). A failed build removes its own folder (top-level on.exit does not run in Rscript, hence tryCatch).
 suppressPackageStartupMessages(library(dplyr))
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
@@ -14,9 +15,11 @@ bad <- verify_run_hashes(run_dir); if (length(bad)) stop("Run integrity check FA
 cfg <- yaml::read_yaml(file.path(root, "collections/immigration/config.yml")); run <- load_run(root, run_id); man <- run$manifest
 reg <- load_registry(root, "immigration")
 if (!is.null(getarg("--charts"))) { w <- strsplit(getarg("--charts"), ",")[[1]]; if (length(setdiff(w, names(reg)))) stop("Unknown chart(s): ", paste(setdiff(w, names(reg)), collapse = ", ")); reg <- reg[w] }
-ctx <- make_context(run, cfg, root)     # verifies the shares hash
+rehearsal <- assert_run_buildable(man, "--rehearsal" %in% a)
+ctx <- make_context(run, cfg, root)     # verifies the shares hash and that every shares industry is in the data
 build_id <- new_id("build"); bdir <- file.path(root, "collections/immigration/work/builds", build_id); create_immutable_dir(bdir)
-ok <- FALSE; on.exit(if (!ok && dir.exists(bdir)) { Sys.chmod(bdir, "0755"); unlink(bdir, recursive = TRUE) }, add = TRUE)
+ok <- FALSE
+tryCatch({
 results <- list()
 for (id in names(reg)) {
   ch <- reg[[id]]
@@ -31,17 +34,18 @@ for (id in names(reg)) {
   results[[id]] <- list(status = "built", summary = out$summary)
 }
 manifest <- list(build_id = build_id, run_id = run_id, reference_month = ym(ctx$lf), newest_month = man$newest_month, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
-  run_status = man$status, rehearsal = isTRUE(man$rehearsal), run_note = man$note, retrieved_utc = man$retrieved_utc, r_version = R.version.string, shares_sha256 = cfg$shares$sha256,
+  run_status = man$status, rehearsal = rehearsal, run_note = man$note, retrieved_utc = man$retrieved_utc, r_version = R.version.string, shares_sha256 = cfg$shares$sha256,
   packages = as.list(vapply(c("dplyr", "jsonlite", "yaml"), \(p) as.character(packageVersion(p)), character(1))),
   code_sha256 = as.list({ fs <- c(list.files(file.path(root, "collections/immigration/R"), full.names = TRUE), list.files(file.path(root, "collections/immigration/charts"), full.names = TRUE),
       file.path(root, "collections/immigration/config.yml"), file.path(root, "public/site/renderer.js")); h <- vapply(fs, sha256_file, ""); names(h) <- sub(paste0(root, "/"), "", fs, fixed = TRUE); h }),
   results = results, build_seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1))
 write_json_pretty(manifest, file.path(bdir, "manifest.json"))
-rep <- c(sprintf("# Build %s", build_id), sprintf("Run: %s (reference %s, newest CES month %s, status %s%s)", run_id, ym(ctx$lf), man$newest_month, man$status, if (isTRUE(man$rehearsal)) ", REHEARSAL" else ""), "")
+rep <- c(sprintf("# Build %s", build_id), sprintf("Run: %s (reference %s, newest CES month %s, status %s%s)", run_id, ym(ctx$lf), man$newest_month, man$status, if (rehearsal) ", REHEARSAL" else ""), "")
 for (id in names(results)) { r <- results[[id]]
   rep <- c(rep, if (r$status == "built") sprintf("- %s: built. %s", id, paste(names(r$summary), vapply(r$summary, \(x) paste(unlist(x), collapse = "/"), ""), sep = "=", collapse = ", ")) else sprintf("- %s: %s (%s)", id, toupper(r$status), r$reason)) }
 writeLines(rep, file.path(bdir, "report.md"))
 hashes <- vapply(list.files(bdir, recursive = TRUE), \(p) sha256_file(file.path(bdir, p)), ""); writeLines(paste(hashes, names(hashes)), file.path(bdir, "SHA256SUMS")); lock_dir(bdir); ok <- TRUE
+}, error = function(e) { if (!ok) remove_failed_build(bdir); stop(conditionMessage(e), call. = FALSE) })
 cat(sprintf("Build: %s\nRun: %s (reference %s)\nBuilt: %d  pending: %d  held: %d\nReport: %s\n", build_id, run_id, ym(ctx$lf), sum(vapply(results, \(r) r$status == "built", TRUE)),
   sum(vapply(results, \(r) r$status == "pending", TRUE)), sum(vapply(results, \(r) r$status == "held", TRUE)), file.path(bdir, "report.md")))
 for (id in names(results)) if (results[[id]]$status == "pending") cat(sprintf("  %s: PENDING (%s)\n", id, results[[id]]$reason))

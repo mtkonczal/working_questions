@@ -20,8 +20,9 @@ fetch_secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
 tables <- extract_ces_tables(ces, cfg, tidyusmacro::cesDiffusionIndex$industry_code); rm(ces); invisible(gc())
 findings <- check_run(tables, shares, cfg, refm)
 run_id <- new_id("run"); runs <- file.path(root, "collections/immigration/data/runs"); dir.create(runs, recursive = TRUE, showWarnings = FALSE)
-stage <- file.path(runs, paste0(".staging-", run_id)); final <- file.path(runs, run_id); on.exit(if (dir.exists(stage)) unlink(stage, recursive = TRUE), add = TRUE)
+stage <- file.path(runs, paste0(".staging-", run_id)); final <- file.path(runs, run_id)
 dir.create(stage)
+tryCatch({      # top-level on.exit does not run in Rscript: clean the staging folder on any error here
 for (nm in names(tables)) write.csv(tables[[nm]], file.path(stage, paste0(nm, ".csv")), row.names = FALSE)
 n <- table(tables$employment$date); full <- max(as.Date(names(n)[n >= cfg$rules$min_industries_full_month]))
 manifest <- list(run_id = run_id, kind = "ces_flat_files", reference_month = refm, rehearsal = rehearsal, note = getarg("--note"),
@@ -35,6 +36,7 @@ write_json_pretty(manifest, file.path(stage, "manifest.json"))
 files <- list.files(stage, recursive = TRUE); files <- files[files != "SHA256SUMS"]
 writeLines(paste(vapply(files, \(p) sha256_file(file.path(stage, p)), ""), files), file.path(stage, "SHA256SUMS")); lock_dir(stage)
 if (!file.rename(stage, final)) stop("Could not move the run into place")
+}, error = function(e) { if (dir.exists(stage)) { Sys.chmod(stage, "0755"); unlink(stage, recursive = TRUE) }; stop(conditionMessage(e), call. = FALSE) })
 cat("\nRun:", run_id, "\nStatus:", manifest$status, "(reference", refm, ", newest CES month", manifest$newest_month, ", latest full month", manifest$latest_full_month, ")", if (rehearsal) "[REHEARSAL]", "\n")
 if (nrow(findings)) { cat("Findings:\n"); print(as.data.frame(findings), row.names = FALSE) } else cat("No findings.\n")
 cat(sprintf("Fetch %.0fs. Next: Rscript collections/immigration/scripts/build.R --run-id %s\n", fetch_secs, run_id))

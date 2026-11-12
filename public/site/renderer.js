@@ -586,11 +586,15 @@
   //   spec.x, spec.y: {label, decimals, prefix, suffix, signed} axis titles and number formats (fmtValue)
   //   spec.groups: [{id, label, color}] colors dots by row.group and draws a legend; without it every dot uses spec.color or navy.
   //   spec.fit: true adds the ordinary least-squares line over ALL plotted rows (unweighted); spec.fit_label names it in the legend.
+  //   spec.fit_ci: confidence level (0 to 1, default 0 = line only) for the band around the fit. Plot's band is the standard OLS confidence interval for the mean
+  //   (t quantile, df n-2), the same as ggplot's geom_smooth(method = "lm", se = TRUE) at that level.
+  //   No plottable rows: draws a notice instead of empty axes (builders also refuse to emit such a spec).
   //   spec.label_names: true labels every dot with its name; otherwise only rows with label:true are labeled.
   //   spec.x_domain / spec.y_domain: [lo, hi] to pin an axis (default: the data range, padded).
   function renderScatter(container, spec) {
     var xf = spec.x || {}, yf = spec.y || {};
     var rows = spec.data.filter(function (r) { return r.x != null && r.y != null && !isNaN(r.x) && !isNaN(r.y); });
+    if (!rows.length) { container.replaceChildren(el("p", { class: "cap warn", role: "status", text: "No data to draw for this chart." })); return { redraw: function () {}, destroy: function () {} }; }
     var groups = spec.groups || [], colorOf = {};
     groups.forEach(function (g) { colorOf[g.id] = g.color; });
     var bar = el("div", { class: "chart-controls" }), dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
@@ -608,7 +612,7 @@
       var fill = function (r) { return colorOf[r.group] || spec.color || NAVY; };
       var labeled = rows.filter(function (r) { return spec.label_names || r.label; });
       var marks = [Plot.ruleX([0], { stroke: "#999" }), Plot.ruleY([0], { stroke: "#999" })];
-      if (spec.fit) marks.push(Plot.linearRegressionY(rows, { x: "x", y: "y", stroke: NAVY, strokeWidth: 1.6, ci: 0 }));
+      if (spec.fit) marks.push(Plot.linearRegressionY(rows, { x: "x", y: "y", stroke: NAVY, strokeWidth: 1.6, fill: NAVY, fillOpacity: 0.12, ci: spec.fit_ci > 0 && spec.fit_ci < 1 ? spec.fit_ci : 0 }));
       marks.push(Plot.dot(rows, { x: "x", y: "y", fill: fill, fillOpacity: 0.78, r: 4, stroke: "white", strokeWidth: 0.6 }));
       if (labeled.length) marks.push(Plot.text(labeled, { x: "x", y: "y", text: "name", dy: -9, fontSize: 11.5, fontWeight: 600, fill: NAVY, stroke: "white", strokeWidth: 3, paintOrder: "stroke" }));
       marks.push(Plot.tip(rows, Plot.pointer({ x: "x", y: "y", title: function (d) {
@@ -624,7 +628,9 @@
       svg = build(width, container.closest(".briefing") ? 360 : Math.round(Math.max(320, Math.min(600, width * 0.62))));
       fig.replaceChildren(svg);
     }
-    choosePngTitle(dl, spec, function (exportSpec) { toPng(exportSpec, svg, spec.id + ".png", container); });
+    // toPng draws its legend from spec.series; a scatter has groups (and a fit line), so build the legend entries here. Without this the export threw.
+    var pngSeries = groups.map(function (g) { return { label: g.label, color: g.color }; }).concat(spec.fit ? [{ label: spec.fit_label || "Linear fit", color: NAVY }] : []);
+    choosePngTitle(dl, spec, function (exportSpec) { toPng(Object.assign({}, exportSpec, { series: pngSeries }), svg, spec.id + ".png", container); });
     return responsiveChart(draw);
   }
 
