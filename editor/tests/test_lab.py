@@ -1,0 +1,168 @@
+"""Data Visualization Lab: publish, the bare-URL redirect, the picker, asset pruning, the Completed Fertility data and copy, and (in real headless
+Chrome) that each view draws, the smoothing toggle changes the lines, hover shows a tooltip, and the page fits at 320px.
+The Chrome checks skip, loudly, only when no Chrome is installed (set CHROME_BIN)."""
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from editor import editions, lab, thumbs
+
+ROOT = Path(__file__).resolve().parents[2]
+SLUG = "completed-fertility"
+SRC = ROOT / "content" / "lab" / SLUG
+CSV = SRC / "data" / "completed_fertility.csv"
+
+
+def stage(tmp: Path):
+    """A temp public root that publishes the real piece and shares the repo's site/ (fonts, vendored d3)."""
+    pub = tmp / "public"; pub.mkdir()
+    os.symlink(ROOT / "public" / "site", pub / "site")
+    return pub
+
+
+class LabPublishTests(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(); self.pub = stage(Path(self.t.name))
+    def tearDown(self): self.t.cleanup()
+
+    def test_publish_writes_dated_folder_redirect_and_picker(self):
+        rec = lab.publish(SLUG, "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub)
+        d = self.pub / "lab" / SLUG / "2026-11-11"
+        for f in ("index.html", "piece.js", "piece.css", "lab.json", "thumb.png", "data/completed_fertility.csv", "data/PROVENANCE.md"):
+            self.assertTrue((d / f).is_file(), f)
+        self.assertIn("url=2026-11-11/index.html", (self.pub / "lab" / SLUG / "index.html").read_text())
+        picker = (self.pub / "lab" / "index.html").read_text()
+        self.assertIn("Completed Fertility", picker); self.assertIn(f"{SLUG}/index.html", picker)
+        self.assertEqual(rec["data"]["completed_fertility.csv"], hashlib.sha256(CSV.read_bytes()).hexdigest())
+        page = (d / "index.html").read_text()
+        self.assertNotIn("{{", page); self.assertNotIn("<!--lab-data", page)
+        self.assertIn("YEAR,AGE,avg_no_children,avg_no_children_3_year", page)          # the data is inlined, so the page works from disk
+        self.assertEqual((d / "data" / "completed_fertility.csv").read_bytes(), CSV.read_bytes())
+
+    def test_new_day_adds_a_version_and_the_bare_url_points_at_the_newest(self):
+        lab.publish(SLUG, "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub)
+        lab.publish(SLUG, "2026-12-01", "2026-12-01T09:00:00-05:00", public_root=self.pub)
+        lab.publish(SLUG, "2026-12-01", "2026-12-01T10:00:00-05:00", public_root=self.pub)     # same day replaces
+        base = self.pub / "lab" / SLUG
+        self.assertEqual(lab.versions(base), ["2026-12-01", "2026-11-11"])
+        self.assertIn("url=2026-12-01/index.html", (base / "index.html").read_text())
+        self.assertEqual(json.loads((base / "2026-12-01" / "lab.json").read_text())["published_at"], "2026-12-01T10:00:00-05:00")
+
+    def test_other_data_modes_and_bad_input_are_refused(self):
+        with tempfile.TemporaryDirectory() as c:
+            content = Path(c); shutil.copytree(SRC, content / "lab" / SLUG)
+            yml = content / "lab" / SLUG / "lab.yml"
+            for mode in ("frozen", "tracking"):
+                yml.write_text(yml.read_text().replace("mode: static", f"mode: {mode}"))
+                with self.assertRaisesRegex(lab.LabError, "not built yet"):
+                    lab.publish(SLUG, "2026-11-11", "x", public_root=self.pub, content_root=content)
+                yml.write_text(yml.read_text().replace(f"mode: {mode}", "mode: static"))
+            (content / "lab" / SLUG / "data" / "PROVENANCE.md").unlink()
+            with self.assertRaisesRegex(lab.LabError, "PROVENANCE"):
+                lab.publish(SLUG, "2026-11-11", "x", public_root=self.pub, content_root=content)
+        with self.assertRaises(lab.LabError): lab.publish(SLUG, "11/11/2026", "x", public_root=self.pub)
+
+    def test_prune_keeps_assets_that_only_a_lab_page_references(self):
+        rec = lab.publish(SLUG, "2026-11-11", "x", public_root=self.pub)
+        orphan = self.pub / "assets" / "0123456789"; orphan.mkdir()
+        gone = editions.prune_assets(self.pub)
+        self.assertEqual(gone, ["0123456789"]); self.assertTrue((self.pub / "assets" / rec["assets"]).is_dir())
+
+
+class CompletedFertilityContentTests(unittest.TestCase):
+    def test_csv_matches_provenance_hash_and_shape(self):
+        b = CSV.read_bytes(); h = hashlib.sha256(b).hexdigest()
+        self.assertIn(h, (SRC / "data" / "PROVENANCE.md").read_text())
+        rows = b.decode().rstrip("\n").split("\n"); self.assertEqual(rows[0], "YEAR,AGE,avg_no_children,avg_no_children_3_year"); self.assertEqual(len(rows) - 1, 861)
+        years = {int(r.split(",")[0]) for r in rows[1:]}; ages = {int(r.split(",")[1]) for r in rows[1:]}
+        self.assertEqual((min(years), max(years), min(ages), max(ages)), (1976, 2024, 14, 44))
+
+    def test_intro_and_source_line_are_verbatim(self):
+        page = (SRC / "index.html").read_text()
+        intro = ('Headline fertility measures like the total fertility rate have dropped, but they can fall because women are having children later rather than having fewer of them. '
+                 'Separating timing (the "tempo" effect) from how many children people ultimately have (the "quantum" effect) is one of the central debates in demographic research. '
+                 "This visualization uses the Census Bureau's Fertility Supplement to the Current Population Survey, which asks women how many children they have ever had. "
+                 'For women at 44, near the end of their childbearing years, completed fertility has not fallen in the 21st century: it was about 1.9 children in 2000 and about 2.0 in 2024. '
+                 'Whether that holds is the open question. Many millennials are now in their mid-to-late 30s, and their births over the next decade will show whether later means fewer.')
+        self.assertIn(f'<p class="intro">{intro}</p>', page)
+        self.assertIn("Source: Census Bureau, CPS Fertility Supplement, via IPUMS CPS. Calculations by Mike Konczal.", page)
+
+    def test_no_cdn_and_the_word_tracker_appears_nowhere_in_lab_files(self):
+        for p in list((ROOT / "content" / "lab").rglob("*")) + list((ROOT / "public" / "lab").rglob("*")):
+            self.assertNotRegex(p.name, r"(?i)tracker")
+            if p.is_file() and p.suffix in (".html", ".js", ".css", ".yml", ".md", ".json", ".csv"):
+                t = p.read_text(); self.assertNotRegex(t, r"(?i)tracker", str(p))
+                if p.suffix in (".html", ".js", ".css"): self.assertNotRegex(t, r"https?://(?!doi\.org)", f"{p}: external URL (no CDN)")
+        home = (ROOT / "public" / "index.html").read_text()
+        self.assertIn('href="lab/index.html"', home); self.assertNotIn("On hold", home)
+
+
+DRIVER = """<!doctype html><body><iframe id="f" src="%(src)s" style="width:%(w)dpx;height:2400px;border:0"></iframe><pre id="out"></pre>
+<script>
+var R = {errors: []};
+function lines(d) { return [].map.call(d.querySelectorAll('svg path.line'), function (p) { return [p.dataset.key, p.getAttribute('d')]; }); }
+function keys(d) { return lines(d).map(function (l) { return l[0]; }); }
+document.getElementById('f').addEventListener('load', function () { setTimeout(function () { try {
+  var d = this.contentDocument, win = this.contentWindow; R.drawn = true;
+  R.initial = {age: lines(d)};
+  ['year', 'cohort-age', 'cohort-year'].forEach(function (v) { d.querySelector('input[value=' + v + ']').click(); R.initial[v] = lines(d); R['title_' + v] = d.getElementById('chart-title').textContent; });
+  d.querySelector('input[value=age]').click();
+  var raw = lines(d); d.getElementById('smooth').click(); var s = lines(d); d.getElementById('smooth').click();
+  R.smoothChanged = raw.map(function (l, i) { return l[1] !== s[i][1]; }); R.smoothRestored = JSON.stringify(lines(d)) === JSON.stringify(raw);
+  var hit = d.querySelector('rect.hit'), r = hit.getBoundingClientRect();
+  hit.dispatchEvent(new win.PointerEvent('pointermove', {clientX: r.left + r.width / 2, clientY: r.top + 20, bubbles: true, pointerType: 'mouse'}));
+  var tip = d.querySelector('.tip'); R.tip = tip && !tip.hidden ? tip.textContent : null;
+  d.getElementById('sel-all').click(); R.allAge = lines(d).length;
+  d.getElementById('sel-none').click(); R.noneAge = lines(d).length; R.noneNote = d.getElementById('chart-note').textContent;
+  d.querySelector('input[value=cohort-age]').click(); d.getElementById('sel-all').click(); R.allCohort = lines(d).length; R.nanPath = lines(d).some(function (l) { return /NaN/.test(l[1]); });
+  var svg = d.querySelector('svg'); R.svgW = svg.getBoundingClientRect().width; R.docW = d.documentElement.scrollWidth; R.winW = win.innerWidth; R.svgH = svg.getBoundingClientRect().height;
+} catch (e) { R.errors.push(String(e && e.stack || e)); } document.getElementById('out').textContent = JSON.stringify(R); }.bind(this), 600); });
+</script></body>"""
+
+
+def drive(pub: Path, width: int) -> dict:
+    chrome = thumbs.chrome_path()
+    if not chrome: raise unittest.SkipTest("NO CHROME FOUND: the Lab render check did not run. Install Google Chrome or set CHROME_BIN.")
+    src = (pub / "lab" / SLUG / "2026-11-11" / "index.html").as_uri()
+    with tempfile.TemporaryDirectory() as t:
+        f = Path(t) / "driver.html"; f.write_text(DRIVER % {"src": src, "w": width})
+        out = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--allow-file-access-from-files", "--window-size=1400,2500", "--virtual-time-budget=8000",
+                              f"--user-data-dir={t}/profile", "--dump-dom", f.as_uri()], capture_output=True, text=True, timeout=90).stdout
+    s = out.find('<pre id="out">'); assert s >= 0, "driver did not finish: " + out[:300]
+    return json.loads(out[s + len('<pre id="out">'): out.find("</pre>", s)].replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"))
+
+
+class ChromeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.t = tempfile.TemporaryDirectory(); cls.pub = stage(Path(cls.t.name))
+        lab.publish(SLUG, "2026-11-11", "x", public_root=cls.pub)
+    @classmethod
+    def tearDownClass(cls): cls.t.cleanup()
+
+    def test_each_view_draws_the_default_selection_and_smoothing_changes_the_lines(self):
+        r = drive(self.pub, 1100)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual([k for k, _ in r["initial"]["age"]], ["2000", "2024"])
+        self.assertEqual([k for k, _ in r["initial"]["year"]], ["25", "30", "35", "42"])
+        for v in ("cohort-age", "cohort-year"): self.assertEqual([k for k, _ in r["initial"][v]], ["1980", "1986", "1990"])
+        for v in ("age", "year", "cohort-age", "cohort-year"):
+            for k, d in r["initial"][v]: self.assertTrue(d.startswith("M") and len(d) > 100, f"{v} {k} did not draw")
+        self.assertNotEqual(r["title_cohort-age"], r["title_cohort-year"])      # a cohort's line has the same shape on either x-axis (year = birth year + age), so compare the views by title
+        self.assertTrue(all(r["smoothChanged"]) and r["smoothChanged"], "the smoothing toggle did not change every line")
+        self.assertTrue(r["smoothRestored"])
+        self.assertIn("Age", r["tip"]); self.assertIn("2000", r["tip"]); self.assertRegex(r["tip"], r"\d\.\d\d")
+        self.assertEqual(r["allAge"], 29); self.assertEqual(r["noneAge"], 0); self.assertIn("Select at least one", r["noneNote"])
+        self.assertGreater(r["allCohort"], 60); self.assertFalse(r["nanPath"])
+        self.assertGreaterEqual(r["svgH"], 380)
+
+    def test_fits_at_320_and_390_pixels(self):
+        for w in (320, 390):
+            r = drive(self.pub, w)
+            self.assertEqual(r["errors"], [])
+            self.assertLessEqual(r["docW"], r["winW"], f"horizontal overflow at {w}px")
+            self.assertLessEqual(r["svgW"], w); self.assertGreaterEqual(r["svgW"], 240); self.assertGreaterEqual(r["svgH"], 380)
+            self.assertEqual(len(r["initial"]["age"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

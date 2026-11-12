@@ -6,6 +6,7 @@
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
   questions list|add|current|archive   the question registry (content/questions/questions.yml); each change regenerates public/questions/index.json and the archive
+  lab publish <slug>|list           Data Visualization Lab: publish content/lab/<slug>/ as public/lab/<slug>/<today>/ (static data mode only) and refresh the picker
   rebuild-site                      regenerate every published page in public/ from the frozen editions in content/releases/, rewrite the
                                     redirects and releases/index.json, delete unreferenced public/assets/<hash>/ (offline, reproducible)
 """
@@ -33,6 +34,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     sub.add_parser("rebuild-site")
+    lb = sub.add_parser("lab").add_subparsers(dest="lcmd", required=True)
+    p = lb.add_parser("publish"); p.add_argument("slug")
+    lb.add_parser("list")
     q = sub.add_parser("questions").add_subparsers(dest="qcmd", required=True)
     q.add_parser("list")
     p = q.add_parser("add"); p.add_argument("slug"); p.add_argument("--title", required=True); p.add_argument("--summary"); p.add_argument("--first-published", help="YYYY-MM-DD (default: today, New York)")
@@ -42,7 +46,7 @@ def main(argv=None) -> int:
     p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")
     q.add_parser("notify", help="print how many questions have newer data (used by the release scripts)")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "questions", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "questions", "lab", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
     if a.cmd not in ("pointer",):
@@ -64,6 +68,8 @@ def main(argv=None) -> int:
     pages, _ = registry.load()
     if a.cmd == "questions":
         return _questions(a, pages, service)
+    if a.cmd == "lab":
+        return _lab(a)
     if a.cmd == "rebuild-site":
         res = service.rebuild_site(pages)
         print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0
@@ -124,6 +130,26 @@ def _refresh(a, pages, service) -> int:
         for c in res["changes"]:
             print(f"  {c['collection']}: {_vintage(c['old'])} -> {_vintage(c['new'])}")
     return 1 if failed else 0
+
+
+def _lab(a) -> int:
+    import datetime
+    from zoneinfo import ZoneInfo
+    from . import lab, registry
+    public = registry.ROOT / "public"
+    if a.lcmd == "list":
+        pieces = lab.published_pieces(public)
+        for p in pieces:
+            print(f"{p['slug']:28} latest {p['date']} ({len(p['versions'])} version(s))  | {p['title']}")
+        if not pieces: print("No Lab pieces published.")
+        return 0
+    now = datetime.datetime.now(ZoneInfo("America/New_York"))
+    try:
+        rec = lab.publish(a.slug, now.date().isoformat(), now.isoformat(timespec="seconds"))
+    except lab.LabError as e:
+        print(f"lab publish: {e}", file=sys.stderr); return 1
+    print(f"published public/lab/{a.slug}/{rec['date']}/ (data: {', '.join(rec['data'])}); bare URL and picker refreshed")
+    return 0
 
 
 def _questions(a, pages, service) -> int:
