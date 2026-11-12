@@ -116,11 +116,17 @@ def baked_titles(public_root: Path) -> list:
 
 
 def homepage_warnings(entries: list, public_root: Path) -> list:
-    """Once the registry has any current question the homepage list comes from it, so a baked question missing from the current set would silently
-    vanish from the homepage. Returns one warning per such question. Retiring one on purpose means editing public/index.html in the same change."""
-    cur = {e["title"] for e in current(entries)}
+    """Once the registry has any current question the homepage list comes from it, so the list baked into public/index.html (the fallback shown when
+    questions/index.json cannot load, e.g. from file://) must match it: the same questions in the same order. One warning per difference. Changing the
+    homepage set means editing questions.yml (through the CLI) and public/index.html in the same change."""
+    cur = [e["title"] for e in current(entries)]
     if not cur: return []
-    return [f"homepage question {t!r} is printed in public/index.html but is not a current question in questions.yml; it would disappear from the homepage" for t in baked_titles(public_root) if t not in cur]
+    baked = baked_titles(public_root); out = []
+    out += [f"homepage question {t!r} is printed in public/index.html but is not a current question in questions.yml" for t in baked if t not in cur]
+    out += [f"current question {t!r} is missing from the list baked into public/index.html (the fallback shown when questions/index.json cannot load)" for t in cur if t not in baked]
+    if not out and baked != cur:
+        out.append("public/index.html lists the current questions in a different order than questions.yml: baked " + " | ".join(baked) + " vs current " + " | ".join(cur))
+    return out
 
 
 def snapshots_of(slug: str, public_root: Path) -> list:

@@ -5,24 +5,19 @@ questions:
   title: How is the labor market doing?
   first_published: '2026-11-11'
   status: current
-  order: 1
+  order: 2
 - slug: ai-effects
   title: Can we see the effects of AI?
   first_published: '2026-11-11'
   status: current
-  order: 2
+  order: 3
 - slug: inflation-control
   title: Are we losing control of inflation?
   first_published: '2026-11-11'
   status: current
-  order: 3
+  order: 4
 - slug: affordability
   title: Why is everyone discontented about the economy and affordability?
-  first_published: '2026-11-11'
-  status: current
-  order: 4
-- slug: tariffs
-  title: Are tariffs reaching prices and factory jobs?
   first_published: '2026-11-11'
   status: current
   order: 5
@@ -30,5 +25,5 @@ questions:
   title: Are industries with the most non-citizen workers driving the job slowdown and rebound?
   first_published: '2026-11-11'
   status: current
-  order: 6
+  order: 1
   summary: Proposed wording, pending the user.

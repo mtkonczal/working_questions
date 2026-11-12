@@ -146,36 +146,36 @@ class SnapshotTests(unittest.TestCase):
 
 
 class HomepageGuardTests(unittest.TestCase):
-    def test_the_real_registry_keeps_every_baked_homepage_question_current(self):
-        """The homepage list comes from questions.yml once it has a current question; a baked question missing from it would silently vanish."""
+    def test_the_real_registry_and_the_baked_homepage_list_match_exactly(self):
+        """The homepage list comes from questions.yml once it has a current question, and public/index.html bakes the same list as the fallback (file://, fetch failure)."""
         baked = questions.baked_titles(REAL / "public")
-        self.assertEqual(len(baked), 5, "public/index.html should print the five homepage questions")
         entries = questions.load()
+        self.assertEqual(len(baked), 5, "public/index.html should print the five homepage questions")
         self.assertEqual(questions.homepage_warnings(entries, REAL / "public"), [])
-        self.assertEqual([e["title"] for e in questions.current(entries)][:5], baked, "current questions start with the baked five, in the baked order")
+        self.assertEqual([e["title"] for e in questions.current(entries)], baked, "current questions and the baked list: same questions, same order")
+        self.assertEqual(questions.current(entries)[0]["slug"], "immigration-jobs")
+        self.assertNotIn("tariffs", [e["slug"] for e in entries])                                  # removed entirely, not archived
 
-    def test_the_guard_warns_when_a_baked_question_is_not_current(self):
+    def test_the_guard_warns_on_an_extra_a_missing_or_reordered_baked_question(self):
         with tempfile.TemporaryDirectory() as t:
-            pub = Path(t); (pub / "index.html").write_text('<ul class="question-list"><li>First?</li><li>Second &amp; third?</li></ul>')
-            es = [{"slug": "a", "title": "First?", "first_published": "2026-11-11", "status": "current", "order": 1, "summary": None}]
-            w = questions.homepage_warnings(es, pub); self.assertEqual(len(w), 1); self.assertIn("Second & third?", w[0])
+            pub = Path(t)
+            def page(*titles): (pub / "index.html").write_text('<ul class="question-list">' + "".join(f"<li>{x}</li>" for x in titles) + "</ul>")
+            def cur(*titles): return [{"slug": f"q{i}", "title": x, "first_published": "2026-11-11", "status": "current", "order": i + 1, "summary": None} for i, x in enumerate(titles)]
+            page("First?", "Second & third?"); w = questions.homepage_warnings(cur("First?"), pub)
+            self.assertEqual(len(w), 1); self.assertIn("Second & third?", w[0]); self.assertIn("not a current question", w[0])           # baked but not current
+            page("First?"); w = questions.homepage_warnings(cur("First?", "Second?"), pub)
+            self.assertEqual(len(w), 1); self.assertIn("missing from the list baked", w[0])                                            # current but not baked
+            page("Second?", "First?"); w = questions.homepage_warnings(cur("First?", "Second?"), pub)
+            self.assertEqual(len(w), 1); self.assertIn("different order", w[0])                                                        # same set, different order
+            page("First?", "Second?"); self.assertEqual(questions.homepage_warnings(cur("First?", "Second?"), pub), [])
             self.assertEqual(questions.homepage_warnings([], pub), [])          # an empty registry leaves the baked list in charge: nothing to warn about
 
-
-def variant_ref(ref, new_id, tmp, mutate=None):
-    """The same frozen build under a new build id (a stand-in for 'the collection published a newer build'): copies the folder, rewrites the manifest's
-    build_id and regenerates SHA256SUMS, so it validates like a real build."""
-    dst = Path(tmp) / new_id
-    shutil.copytree(ref.dir, dst)
-    for f in dst.rglob("*"):
-        if f.is_file(): f.chmod(0o644)
-    m = json.loads((dst / "manifest.json").read_text()); m["build_id"] = new_id
-    if mutate: mutate(m)
-    (dst / "manifest.json").write_text(json.dumps(m))
-    editions.write_sums(dst)
-    out = BuildRef(new_id, ref.run_id, ref.reference_month, ref.built_at, edition_id=ref.edition_id, retrieved_at=ref.retrieved_at, dir=str(dst)); out.edition = ref.edition
-    out.rehearsal = False; out.preview_only = False
-    return out
+    def test_five_current_questions_need_no_allow_more(self):
+        with tempfile.TemporaryDirectory() as t:
+            c = Path(t) / "content"
+            for slug in "abcde": questions.add(slug, f"Question {slug}?", "2026-11-01", content_root=c); questions.set_current(slug, content_root=c)
+            questions.set_current("e", position=1, content_root=c)                                    # reordering five does not trip the cap
+            self.assertEqual([e["slug"] for e in questions.current(questions.load(c))], list("eabcd"))
 
 
 class RefreshTests(unittest.TestCase):

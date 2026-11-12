@@ -5,7 +5,7 @@
       "title": "How is the labor market doing?",
       "first_published": "2026-11-11",
       "status": "current",
-      "order": 1,
+      "order": 2,
       "summary": null,
       "latest": null,
       "last_published_at": null,
@@ -16,7 +16,7 @@
       "title": "Can we see the effects of AI?",
       "first_published": "2026-11-11",
       "status": "current",
-      "order": 2,
+      "order": 3,
       "summary": null,
       "latest": null,
       "last_published_at": null,
@@ -27,7 +27,7 @@
       "title": "Are we losing control of inflation?",
       "first_published": "2026-11-11",
       "status": "current",
-      "order": 3,
+      "order": 4,
       "summary": null,
       "latest": null,
       "last_published_at": null,
@@ -36,17 +36,6 @@
     {
       "slug": "affordability",
       "title": "Why is everyone discontented about the economy and affordability?",
-      "first_published": "2026-11-11",
-      "status": "current",
-      "order": 4,
-      "summary": null,
-      "latest": null,
-      "last_published_at": null,
-      "snapshots": []
-    },
-    {
-      "slug": "tariffs",
-      "title": "Are tariffs reaching prices and factory jobs?",
       "first_published": "2026-11-11",
       "status": "current",
       "order": 5,
@@ -60,7 +49,7 @@
       "title": "Are industries with the most non-citizen workers driving the job slowdown and rebound?",
       "first_published": "2026-11-11",
       "status": "current",
-      "order": 6,
+      "order": 1,
       "summary": "Proposed wording, pending the user.",
       "latest": "2026-11-11",
       "last_published_at": "2026-11-12T03:37:15Z",
@@ -70,11 +59,10 @@
     }
   ],
   "current": [
+    "immigration-jobs",
     "labor-market",
     "ai-effects",
     "inflation-control",
-    "affordability",
-    "tariffs",
-    "immigration-jobs"
+    "affordability"
   ]
 }
