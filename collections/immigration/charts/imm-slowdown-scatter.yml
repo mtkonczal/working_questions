@@ -24,7 +24,12 @@ params:
   label_text:
     Restaurants and other eating places: Restaurants
     Home health care services: Home health care
+    Warehousing and storage: Warehousing
   label_pos:
-    Home health care services: left
+    Home health care services: right
     Special food services: below
+    Warehousing and storage: above
+  label_pos_narrow:
+    Home health care services: left
     Warehousing and storage: right
+    Special food services: below

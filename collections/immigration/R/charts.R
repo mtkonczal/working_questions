@@ -32,12 +32,12 @@ build_slowdown_scatter <- function(ctx, ch) {
   # Label only the industries the story names (params.label_industries; the page text and the labels move together), shortened where needed (params.label_text).
   # With no list configured, label the 5 most negative and 5 most positive.
   named <- unlist(ch$params$label_industries); lab <- if (length(named)) sl$industry_name %in% named else extreme_flags(sl$change, 5)
-  short <- unlist(ch$params$label_text); pos <- unlist(ch$params$label_pos)
+  short <- unlist(ch$params$label_text); pos <- unlist(ch$params$label_pos); posn <- unlist(ch$params$label_pos_narrow)
   spec <- list(schema = 1L, id = ch$id, type = "scatter", title = ch$title_neutral,
     subtitle = "Change in average monthly job growth (thousands). One dot per industry.", caption = credit(ctx, " Unweighted fit, 95% band."),
     x = list(label = "Non-citizen share of workers (%)", decimals = 0, suffix = "%"), y = list(label = "Change in avg monthly job growth (thousands)", decimals = 1, signed = TRUE),
     color = ctx$cfg$display$palette$coral, fit = TRUE, fit_ci = 0.95,
-    data = lapply(seq_len(nrow(sl)), function(i) { r <- list(name = sl$industry_name[i], x = round(sl$acs_pct_noncitizen[i], 3), y = round(sl$change[i], 3)); if (lab[i]) { r$label <- TRUE; if (sl$industry_name[i] %in% names(short)) r$label_text <- unname(short[sl$industry_name[i]]); if (sl$industry_name[i] %in% names(pos)) r$label_pos <- unname(pos[sl$industry_name[i]]) }; r }))
+    data = lapply(seq_len(nrow(sl)), function(i) { r <- list(name = sl$industry_name[i], x = round(sl$acs_pct_noncitizen[i], 3), y = round(sl$change[i], 3)); if (lab[i]) { r$label <- TRUE; if (sl$industry_name[i] %in% names(short)) r$label_text <- unname(short[sl$industry_name[i]]); if (sl$industry_name[i] %in% names(pos)) r$label_pos <- unname(pos[sl$industry_name[i]]); if (sl$industry_name[i] %in% names(posn)) r$label_pos_narrow <- unname(posn[sl$industry_name[i]]) }; r }))
   fit <- ols_line(sl$acs_pct_noncitizen, sl$change)
   list(spec = spec, csv = sl[, c("industry_code", "industry_name", "g_base", "g_recent", "change", "acs_pct_noncitizen")],
        summary = list(latest_observation = ym(ctx$lf), industries = nrow(sl), recent_months = w$recent_months, baseline_year = w$baseline_year, ols_slope = round(fit[["slope"]], 5), ols_intercept = round(fit[["intercept"]], 5)))
