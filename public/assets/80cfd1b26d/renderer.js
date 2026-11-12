@@ -521,7 +521,7 @@
             Plot.text(rows.filter(function (r) { return r.value != null && r.value >= 0; }),
               { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: 5, textAnchor: "start", fontWeight: 700, fill: NAVY }),
             Plot.text(rows.filter(function (r) { return r.value != null && r.value < 0; }),
-              { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: -5, textAnchor: "end", fontWeight: 700, fill: NAVY }),
+              { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: -9, textAnchor: "end", fontWeight: 700, fill: NAVY }),
             Plot.text(rows.filter(function (r) { return r.value == null; }),
               { y: "name", x: 0, text: function () { return "No data"; }, dx: 5, textAnchor: "start", fill: "#777" })
           ]
@@ -594,7 +594,7 @@
   //   spec.fit_ci: confidence level (0 to 1, default 0 = line only) for the band around the fit. Plot's band is the standard OLS confidence interval for the mean
   //   (t quantile, df n-2), the same as ggplot's geom_smooth(method = "lm", se = TRUE) at that level.
   //   No plottable rows: draws a notice instead of empty axes (builders also refuse to emit such a spec).
-  //   spec.label_names: true labels every dot with its name; otherwise only rows with label:true are labeled (label_text, if set, is the shorter text drawn on the plot; label_pos "left"|"right"|"above"|"below" places a label by hand).
+  //   spec.label_names: true labels every dot with its name; otherwise only rows with label:true are labeled (label_text, if set, is the shorter text drawn on the plot; label_pos "left"|"right"|"above"|"below" places a label by hand; label_pos_narrow does the same under 480px).
   //   spec.x_domain / spec.y_domain: [lo, hi] to pin an axis (default: the data range, padded).
   function renderScatter(container, spec) {
     var xf = spec.x || {}, yf = spec.y || {};
@@ -626,6 +626,8 @@
       labeled.forEach(function (r) {
         var f = (r.x - xd[0]) / xspan, anchor = f < 0.3 ? "start" : (f > 0.7 ? "end" : "middle"), low = (r.y - yd[0]) / yspan > 0.9, side = null;
         // row.label_pos ("left", "right", "above", "below") places one label by hand where neighbors would collide.
+        // row.label_pos_narrow replaces label_pos on a phone-width plot (under 480px), where the same placement would collide.
+        if (width < 480 && r.label_pos_narrow) r.label_pos = r.label_pos_narrow;
         // A hand-placed side label flips to the other side when it would leave the svg (a narrow phone): the dot's x is estimated from the plot margins.
         var fits = function (a) { var px = 52 + f * (width - 52 - 16), tw = probe.measureText(r.label_text || r.name).width; return a === "start" ? px + 7 + tw <= width - 2 : px - 7 - tw >= 2; };
         if (r.label_pos === "right" && !fits("start")) r.label_pos = "left"; else if (r.label_pos === "left" && !fits("end")) r.label_pos = "right";
