@@ -18,12 +18,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 
 /* Questions beside Monthly data; the calendar and Lab reuse the same two columns */
 .columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:64px}
-.lower{margin-top:48px;align-items:start}
-.questions{display:flex;flex-direction:column;gap:28px;padding-top:12px}
-.question{padding:0 12px 12px 0}
-.question h2{font:400 25px/1.48 var(--prose)}
+.lower{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:48px;align-items:start}
 .hold{font:400 15px/1.4 var(--body);color:var(--muted)}
-.question .hold{margin-top:9px}
 
 .tool-box{min-width:0}
 .tool-box h2{font:500 31px/1.2 var(--display)}
@@ -32,6 +28,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 /* Monthly data: white box, 2px navy border, solid navy heading band */
 .monthly{padding:30px;background:var(--surface);border:2px solid var(--ink);align-self:start}
 .monthly>h2{margin:-30px -30px 22px;padding:20px 30px;background:var(--ink);color:var(--surface)}
+/* Current questions: open on the page background; each question lifts and takes the accent color on hover */
+.questions{padding-top:12px}
+.question-list{display:grid;gap:34px;margin-top:26px}
+.question-list li{font:400 25px/1.45 var(--prose);transform-origin:left center;transition:transform .2s ease,color .2s ease}
+.question-list li:hover{transform:scale(1.045);color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.question-list li{transition:none}.question-list li:hover{transform:none}}
 .releases{display:grid;gap:20px;margin-top:28px}
 .releases li{display:flex;justify-content:space-between;align-items:baseline;gap:15px;flex-wrap:wrap}
 .releases .live{flex-direction:column;align-items:flex-start;gap:2px}
@@ -39,7 +41,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .releases .status{font-size:14px;color:var(--muted)}
 
 /* Calendar: a wall-calendar sheet with a stacked-paper edge */
-.calendar{width:100%;max-width:472px;padding-right:12px}
+.calendar{width:100%;padding-right:12px}
 .calendar>h2{margin-bottom:16px}
 .mini-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .mini-nav button,.view-toggle button{font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:5px 14px;min-height:34px}
@@ -110,11 +112,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .intro h1{font-size:35px}
   .intro p{margin-top:10px;font-size:13px;line-height:1.5}
   .columns{display:block}
-  .questions{gap:23px}
-  .question h2{font-size:22px}
+  .question-list li{font-size:21px}
   .monthly{margin:28px -22px 0;border-left:0;border-right:0}
   .lower{margin-top:34px}
-  .calendar{max-width:none;padding-right:14px}
+  .calendar{width:100%;padding-right:14px}
   .lab{margin-top:34px}
   #mini-label{padding:18px 6px;font-size:34px}
   .mini th{padding:10px 0;font-size:17px}
