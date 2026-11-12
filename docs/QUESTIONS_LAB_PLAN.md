@@ -166,6 +166,7 @@ Built, scoped to what `completed-fertility` needs (code in `editor/lab.py`, test
 - `python3 -m editor lab publish <slug>` writes `public/lab/<slug>/<YYYY-MM-DD>/` (same-day publish replaces), the bare-URL redirect, and the picker
   `public/lab/index.html` (baked list, newest first, title + thumbnail + one line). `python3 -m editor lab list` prints what is published.
 - Pages link the site-level `public/assets/<hash>/theme.css` (the copy question pages use) and `public/site/vendor/` d3. `prune_assets` now scans `public/lab`, so a hash that only a Lab page uses survives `rebuild-site`.
+- **Content is frozen, styling follows the site.** A published Lab version's `piece.js`, `piece.css`, data and thumbnail never change after publish, but its page's link to the shared theme does: `rebuild-site` repoints every Lab version at the current `public/assets/<hash>/` (`editor/lab.py` `rebuild()`) before it prunes old assets, so a later theme change reaches old versions too. A published piece does NOT keep the theme it was published with.
 - The homepage Lab box links to `lab/index.html` ("On hold" removed). Lab styling lives in `public/site/lab.css` (picker) and each piece's own `piece.css`.
 
 **Deferred: the `frozen` and `tracking` data modes**, `lab refresh`, and the stale-piece notice in release scripts. `lab publish` refuses a piece that names either mode.

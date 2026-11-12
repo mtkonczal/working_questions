@@ -11,8 +11,9 @@ Published:          public/lab/<slug>/<YYYY-MM-DD>/   (frozen; a second publish 
 Only the `static` data mode exists. `frozen` and `tracking` (data copied from a collection's newest validated build) are specified in
 docs/QUESTIONS_LAB_PLAN.md but deliberately not built yet; lab.yml naming either is refused with that message.
 
-Pages reference the site-level public/assets/<hash>/theme.css (the same immutable copy question pages use, so a published piece keeps the
-theme it was published with) and the vendored d3/Plot in public/site/vendor/. Nothing in this module reads the clock: the caller passes
+Pages reference the site-level public/assets/<hash>/theme.css (the same copy question pages use) and the vendored d3/Plot in public/site/vendor/.
+A published version's CONTENT is frozen (piece.js, piece.css, data, thumbnail); its STYLING follows the site: rebuild() repoints the page at the current
+assets hash, so a later theme change reaches old versions too. Nothing in this module reads the clock: the caller passes
 the date and the publish time, so tests and rebuilds stay deterministic.
 """
 import hashlib
@@ -129,8 +130,8 @@ ASSET_REF = re.compile(r"assets/[0-9a-f]{10}/")
 
 def rebuild(public_root: Path) -> list:
     """Repoint every published Lab version's page at the current site-level public/assets/<hash>/ (the one rebuild-site keeps), then rewrite the redirects and picker.
-    Only the shared theme path changes: a version's piece, data and thumbnail are never touched, so a published piece keeps its content while its page keeps its theme
-    after the shared assets change (rebuild-site deletes the assets no page references). A public root without a lab folder is left alone. Returns the versions repointed."""
+    Only the shared theme path changes: a version's piece, data and thumbnail are never touched, so a published version's content stays frozen while its styling follows the site
+    (the page is repointed at the current shared assets, because rebuild-site deletes the assets no page references). A public root without a lab folder is left alone. Returns the versions repointed."""
     from . import assemble
     labdir = public_root / "lab"
     if not labdir.is_dir(): return []
