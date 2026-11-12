@@ -124,6 +124,29 @@ def publish(slug: str, date: str, published_at: str, public_root: Path | None = 
     return record
 
 
+ASSET_REF = re.compile(r"assets/[0-9a-f]{10}/")
+
+
+def rebuild(public_root: Path) -> list:
+    """Repoint every published Lab version's page at the current site-level public/assets/<hash>/ (the one rebuild-site keeps), then rewrite the redirects and picker.
+    Only the shared theme path changes: a version's piece, data and thumbnail are never touched, so a published piece keeps its content while its page keeps its theme
+    after the shared assets change (rebuild-site deletes the assets no page references). A public root without a lab folder is left alone. Returns the versions repointed."""
+    from . import assemble
+    labdir = public_root / "lab"
+    if not labdir.is_dir(): return []
+    ver = assemble.copy_assets(public_root, shared=True)
+    done = []
+    for d in sorted(p for p in labdir.iterdir() if p.is_dir()):
+        for v in versions(d):
+            page = d / v / "index.html"; text = page.read_text(); new = ASSET_REF.sub(f"assets/{ver}/", text)
+            if new != text:
+                _atomic(page, new)
+                rec = json.loads((d / v / "lab.json").read_text()); rec["assets"] = ver; _atomic(d / v / "lab.json", json.dumps(rec, indent=2) + "\n")
+                done.append(f"{d.name}/{v}")
+    write_index(public_root)
+    return done
+
+
 def versions(slug_dir: Path) -> list:
     """Published version dates of one piece, newest first (a version counts when its lab.json exists)."""
     return sorted((d.name for d in slug_dir.iterdir() if d.is_dir() and DATE_RE.match(d.name) and (d / "lab.json").is_file()), reverse=True) if slug_dir.is_dir() else []

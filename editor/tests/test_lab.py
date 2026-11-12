@@ -114,6 +114,22 @@ document.getElementById('f').addEventListener('load', function () { setTimeout(f
   d.getElementById('sel-all').click(); R.allAge = lines(d).length;
   d.getElementById('sel-none').click(); R.noneAge = lines(d).length; R.noneNote = d.getElementById('chart-note').textContent;
   d.querySelector('input[value=cohort-age]').click(); d.getElementById('sel-all').click(); R.allCohort = lines(d).length; R.nanPath = lines(d).some(function (l) { return /NaN/.test(l[1]); });
+  // many lines selected (cohort-age, select all): the hovered line is highlighted and its name heads the tooltip
+  var hit2 = d.querySelector('rect.hit'), r2 = hit2.getBoundingClientRect();
+  hit2.dispatchEvent(new win.PointerEvent('pointermove', {clientX: r2.left + r2.width * 0.45, clientY: r2.top + r2.height * 0.5, bubbles: true, pointerType: 'mouse'}));
+  var tip2 = d.querySelector('.tip'), ps = [].slice.call(d.querySelectorAll('svg path.line'));
+  R.manyHeader = tip2 && !tip2.hidden ? tip2.querySelector('b').textContent : null; R.manyRows = tip2 ? tip2.querySelectorAll('div').length : null;
+  R.manyBold = ps.filter(function (q) { return +q.getAttribute('stroke-width') > 3.3; }).length; R.manyDim = ps.filter(function (q) { return +q.getAttribute('opacity') < 0.5; }).length; R.manyTotal = ps.length;
+  hit2.dispatchEvent(new win.PointerEvent('pointerleave', {bubbles: true, pointerType: 'mouse'}));
+  R.afterLeave = d.querySelectorAll('svg path.line').length && ps.every(function (q) { return +q.getAttribute('opacity') === 1; });
+  // the x axis is the view's full data range whatever is selected: a cohort's line starts at the same x with or without the other cohorts
+  function firstX(key) { var q = [].filter.call(d.querySelectorAll('svg path.line'), function (q) { return q.dataset.key === key; })[0]; return q ? parseFloat(q.getAttribute('d').slice(1)) : null; }
+  d.querySelector('input[value=cohort-year]').click(); d.getElementById('sel-none').click();
+  d.querySelector('#chips .chip[data-key="1990"]').click(); R.x1990alone = firstX('1990');
+  d.querySelector('#chips .chip[data-key="1980"]').click(); R.x1990with1980 = firstX('1990');
+  d.getElementById('sel-none').click(); d.querySelector('input[value=age]').click(); d.getElementById('sel-none').click(); d.querySelector('#chips .chip[data-key="2024"]').click(); R.age2024alone = firstX('2024');
+  d.querySelector('#chips .chip[data-key="2000"]').click(); R.age2024with2000 = firstX('2024');
+  d.querySelector('input[value=cohort-age]').click(); d.getElementById('sel-all').click();
   var svg = d.querySelector('svg'); R.svgW = svg.getBoundingClientRect().width; R.docW = d.documentElement.scrollWidth; R.winW = win.innerWidth; R.svgH = svg.getBoundingClientRect().height;
 } catch (e) { R.errors.push(String(e && e.stack || e)); } document.getElementById('out').textContent = JSON.stringify(R); }.bind(this), 600); });
 </script></body>"""
@@ -153,6 +169,11 @@ class ChromeTests(unittest.TestCase):
         self.assertIn("Age", r["tip"]); self.assertIn("2000", r["tip"]); self.assertRegex(r["tip"], r"\d\.\d\d")
         self.assertEqual(r["allAge"], 29); self.assertEqual(r["noneAge"], 0); self.assertIn("Select at least one", r["noneNote"])
         self.assertGreater(r["allCohort"], 60); self.assertFalse(r["nanPath"])
+        self.assertRegex(r["manyHeader"], r"^Born \d{4}$")                                  # the hovered line is named, not an anonymous list of values
+        self.assertEqual(r["manyRows"], 1); self.assertEqual(r["manyBold"], 1); self.assertEqual(r["manyDim"], r["manyTotal"] - 1)
+        self.assertTrue(r["afterLeave"], "lines were not restored when the pointer left")
+        self.assertAlmostEqual(r["x1990alone"], r["x1990with1980"], places=3)                 # the axis does not jump when another cohort is toggled
+        self.assertAlmostEqual(r["age2024alone"], r["age2024with2000"], places=3)
         self.assertGreaterEqual(r["svgH"], 380)
 
     def test_fits_at_320_and_390_pixels(self):

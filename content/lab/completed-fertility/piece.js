@@ -91,12 +91,13 @@
     hover = null;
 
     var w = Math.max(240, Math.floor(chartEl.clientWidth)), h = Math.round(Math.min(620, Math.max(380, w * 0.66)));
-    var labelled = n > 0 && n <= MAX_LABELLED;
+    var labelled = n > 0 && n <= MAX_LABELLED, many = n > MAX_LABELLED;      // with many lines the hovered line is highlighted and named instead of listing anonymous values
     var m = { top: 26, left: 36, bottom: 46, right: labelled ? 34 : 10 };
     var iw = w - m.left - m.right, ih = h - m.top - m.bottom;
 
     var allX = d3.merge(list.map(function (s) { return s.pts.map(function (p) { return p.x; }); }));
-    var xd = allX.length ? d3.extent(allX) : d3.extent(keys[v.x]);
+    // The x range is the view's full data range, whatever is selected, so the axis does not jump when a chip is toggled (as in the original).
+    var xd = d3.extent(keys[v.x]);
     if (xd[0] === xd[1]) xd = [xd[0] - 1, xd[1] + 1];
     var ymax = n ? d3.max(list, function (s) { return d3.max(s.pts, function (p) { return p.y; }); }) : 2;
     var x = d3.scaleLinear().domain(xd).range([0, iw]);
@@ -125,9 +126,11 @@
 
     // lines
     var line = d3.line().x(function (p) { return x(p.x); }).y(function (p) { return y(p.y); }).curve(d3.curveMonotoneX);
-    g.append('g').selectAll('path').data(list).join('path').attr('class', 'line').attr('data-key', function (s) { return s.key; })
-      .attr('fill', 'none').attr('stroke', function (s, i) { return color(i); }).attr('stroke-width', iw < 260 ? 2.25 : 2.75)
+    var baseWidth = iw < 260 ? 2.25 : 2.75;
+    var paths = g.append('g').selectAll('path').data(list).join('path').attr('class', 'line').attr('data-key', function (s) { return s.key; })
+      .attr('fill', 'none').attr('stroke', function (s, i) { return color(i); }).attr('stroke-width', baseWidth)
       .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', function (s) { return line(s.pts); });
+    function resetLines() { paths.attr('opacity', 1).attr('stroke-width', baseWidth); }
 
     // direct labels at the end of each line, nudged apart
     if (labelled) {
@@ -145,20 +148,23 @@
     var dots = g.append('g');
     var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; chartEl.appendChild(tip);
 
-    function show(i) {
+    function show(i, focusKey) {
       if (!xs.length) return;
       i = Math.max(0, Math.min(xs.length - 1, i)); hover = { xs: xs, i: i };
       var xv = xs[i], px = x(xv);
       rule.style('display', null).attr('x1', px).attr('x2', px);
-      var items = [];
+      var items = [], focus = many && focusKey !== undefined && focusKey !== null;
       list.forEach(function (s, si) {
+        if (focus && s.key !== focusKey) return;
         var p = s.pts.filter(function (q) { return q.x === xv; })[0];
-        if (p) items.push({ name: v.name(s.key), y: p.y, c: color(si) });
+        if (p) items.push({ name: focus ? v.head(xv) : v.name(s.key), y: p.y, c: color(si) });
       });
+      if (focus) paths.attr('opacity', function (s) { return s.key === focusKey ? 1 : 0.12; }).attr('stroke-width', function (s) { return s.key === focusKey ? baseWidth + 1.25 : baseWidth; });
+      else resetLines();
       dots.selectAll('circle').data(items).join('circle').attr('cx', px).attr('cy', function (d) { return y(d.y); }).attr('r', 4.5)
         .attr('fill', function (d) { return d.c; }).attr('stroke', '#fff').attr('stroke-width', 1.5);
       tip.textContent = '';
-      var head = document.createElement('b'); head.textContent = v.head(xv); tip.appendChild(head);
+      var head = document.createElement('b'); head.textContent = focus ? v.name(focusKey) : v.head(xv); tip.appendChild(head);
       items.slice().sort(function (a, b) { return b.y - a.y; }).slice(0, MAX_TIP_ROWS).forEach(function (it) {
         var row = document.createElement('div'), l = document.createElement('span'), sw = document.createElement('i'), val = document.createElement('span');
         sw.style.background = it.c; l.appendChild(sw); l.appendChild(document.createTextNode(it.name));
@@ -171,20 +177,26 @@
       if (left + tw > w) left = m.left + px - tw - 14;
       tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, Math.min(h - th - 4, m.top + 8)) + 'px';
     }
-    function hide() { rule.style('display', 'none'); dots.selectAll('circle').remove(); tip.hidden = true; hover = null; }
+    function hide() { rule.style('display', 'none'); dots.selectAll('circle').remove(); tip.hidden = true; hover = null; resetLines(); }
+    // The line nearest the pointer at the nearest x (used only when many lines are drawn).
+    function nearestLine(pt, i) {
+      var xv = xs[i], best = null, bestD = Infinity;
+      list.forEach(function (s) { var p = s.pts.filter(function (q) { return q.x === xv; })[0]; if (!p) return; var d = Math.abs(y(p.y) - pt[1]); if (d < bestD) { bestD = d; best = s.key; } });
+      return best;
+    }
     function nearest(px) {
       var xv = x.invert(px), i = d3.bisectLeft(xs, xv);
       if (i > 0 && (i === xs.length || xv - xs[i - 1] < xs[i] - xv)) i -= 1;
       return i;
     }
     var overlay = g.append('rect').attr('class', 'hit').attr('width', iw).attr('height', ih).attr('fill', 'transparent');
-    overlay.on('pointermove pointerdown', function (event) { show(nearest(d3.pointer(event, g.node())[0])); });
+    overlay.on('pointermove pointerdown', function (event) { var pt = d3.pointer(event, g.node()), i = nearest(pt[0]); show(i, many ? nearestLine(pt, i) : null); });
     overlay.on('pointerleave', function (event) { if (event.pointerType === 'mouse') hide(); });
     svg.on('keydown', function (event) {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         var cur = hover ? hover.i : (event.key === 'ArrowLeft' ? xs.length : -1);
-        show(cur + (event.key === 'ArrowLeft' ? -1 : 1));
+        show(cur + (event.key === 'ArrowLeft' ? -1 : 1), null);
       } else if (event.key === 'Escape') hide();
     });
     svg.on('blur', hide);

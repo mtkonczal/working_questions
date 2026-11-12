@@ -72,7 +72,7 @@ def main(argv=None) -> int:
         return _lab(a)
     if a.cmd == "rebuild-site":
         res = service.rebuild_site(pages)
-        print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0
+        print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; Lab versions repointed: {', '.join(res['lab_repointed']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0
     if a.page not in pages:
         print(f"unknown page {a.page!r}; registered: {', '.join(pages)}", file=sys.stderr); return 2
     page = pages[a.page]

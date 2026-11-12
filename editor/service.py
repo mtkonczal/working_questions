@@ -409,7 +409,9 @@ def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Pat
     titles = {editions.release_slug(p): p.title for p in pages.values() if editions.release_slug(p)}
     editions.refresh_indexes(public_root, titles, {editions.release_slug(p): p.frequency for p in pages.values() if editions.release_slug(p)})
     questions.write_index(public_root, content_root, titles={editions.question_slug(p): p.title for p in pages.values() if editions.question_slug(p)})
-    return {"rebuilt": done, "pruned_assets": editions.prune_assets(public_root)}
+    from . import lab as lab_mod
+    lab_done = lab_mod.rebuild(public_root)          # Lab pages keep their content; only their shared theme path follows the current assets
+    return {"rebuilt": done, "lab_repointed": lab_done, "pruned_assets": editions.prune_assets(public_root)}
 
 
 def question_staleness(page, root: Path | None = None, content_root: Path | None = None) -> list:
