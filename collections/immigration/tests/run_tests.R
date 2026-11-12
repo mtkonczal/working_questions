@@ -162,9 +162,17 @@ test_that("every registered chart builds from its own registry entry and meets t
   expect_match(reg[["imm-hours-nonsup"]]$units, "hours"); expect_match(reg[["imm-wage-growth-nonsup"]]$units, "percent")
   three <- BUILDERS$growth_by_quintile(ctx, reg[["imm-growth-by-quintile"]]); expect_equal(vapply(three$spec$groups, \(g) g$id, ""), c("2024", "2025", "recent")); expect_match(three$spec$groups[[3]]$label, "^Last 6 months \\(to May 2026\\)$")
   tb <- BUILDERS$quintile_table(ctx, reg[["imm-quintile-table"]]); expect_equal(tb$spec$type, "table"); expect_equal(vapply(tb$spec$rows, \(r) r$n, 1), c(50, 51, 48, 50, 50))
-  sc <- BUILDERS$slowdown_scatter(ctx, reg[["imm-slowdown-scatter"]]); expect_equal(sum(vapply(sc$spec$data, \(r) isTRUE(r$label), TRUE)), 10)   # extremes only; all 249 dots are drawn
-  expect_equal(length(sc$spec$data), 249); lab <- Filter(\(r) isTRUE(r$label), sc$spec$data); ys <- vapply(sc$spec$data, \(r) r$y, 1); expect_true(all(vapply(lab, \(r) r$y <= sort(ys)[5] || r$y >= sort(ys, decreasing = TRUE)[5], TRUE)))
-  expect_equal(BUILDERS$quintile_3m(ctx, reg[["imm-quintile-3m"]])$spec$facet_columns, 3L)
+  sc <- BUILDERS$slowdown_scatter(ctx, reg[["imm-slowdown-scatter"]]); expect_equal(length(sc$spec$data), 249)                # every dot is drawn; only the industries the story names are labeled
+  labd <- vapply(Filter(\(r) isTRUE(r$label), sc$spec$data), \(r) r$name, ""); expect_setequal(labd, unlist(reg[["imm-slowdown-scatter"]]$params$label_industries)); expect_equal(length(labd), 5); expect_setequal(vapply(Filter(\(r) isTRUE(r$label), sc$spec$data), \(r) r$label_pos %||% "", ""), c("", "", "left", "below", "right"))
+  expect_setequal(labd, c("Employment services", "Restaurants and other eating places", "Home health care services", "Warehousing and storage", "Special food services"))
+  expect_equal(Filter(\(r) isTRUE(r$label), sc$spec$data)[[which(labd == "Restaurants and other eating places")]]$label_text, "Restaurants")    # shortened on the plot only
+  tq <- BUILDERS$quintile_table(ctx, reg[["imm-quintile-table"]]); expect_true(all(vapply(tq$spec$columns[2:3], \(c) c$decimals, 1) == 2))    # two decimals: Q4 max and Q5 min no longer both print 12.3
+  # Q4's maximum (12.29705) and Q5's minimum (12.29706) are two near-identical shares split by the 80th-percentile cut (12.297055): no display precision separates them.
+  raw <- ctx$shq$acs_pct_noncitizen; expect_lt(max(raw[ctx$shq$nc_quintile == "Q4"]), min(raw[ctx$shq$nc_quintile == "Q5 (highest)"])); expect_lte(tq$spec$rows[[4]]$max_nc, tq$spec$rows[[5]]$min_nc)
+  expect_equal(BUILDERS$q5_breadth(ctx, reg[["imm-q5-breadth"]])$spec$ref_lines[[1]]$label_at, "start")
+  expect_false(grepl("Year-over-year wage growth in", BUILDERS$wage_accel(ctx, reg[["imm-wage-accel"]])$spec$groups[[1]]$label))               # short panel title (phones)
+  for (id in c("imm-quintile-3m", "imm-wage-growth-nonsup", "imm-hours-nonsup")) { f <- BUILDERS[[reg[[id]]$calc]](ctx, reg[[id]]); expect_equal(f$spec$facet_columns, 2L, info = id); expect_true(f$spec$panel_height >= 220, info = id) }
+  for (id in c("imm-growth-by-quintile", "imm-wage-accel", "imm-wage-accel-all")) { f <- BUILDERS[[reg[[id]]$calc]](ctx, reg[[id]]); expect_true(44 + 5 * f$spec$row_height >= 360, info = id); expect_true(f$spec$bar_padding < 0.25, info = id) }
   sh3 <- BUILDERS$quintile_3m(ctx, reg[["imm-quintile-3m"]]); expect_length(sh3$spec$y$domain, 2)                       # panels share a y scale (April used facet_wrap defaults)
   expect_length(BUILDERS$hours(ctx, reg[["imm-hours-nonsup"]])$spec$y$domain, 0)                                         # hours panels are free (scales = "free_y")
   ctx0 <- ctx; ctx0$shares <- ctx$shares[0, ]
@@ -233,7 +241,7 @@ test_that("chart windows and labels come from L, with words that stay true on re
   expect_false(isTRUE(all.equal(vapply(sA$spec$data, \(r) r$y, 1), vapply(sB$spec$data, \(r) r$y, 1))))
   expect_match(reg[["imm-slowdown-scatter"]]$title_neutral, "last 12 months versus 2024")
   for (id in names(reg)) expect_false(grepl(paste(month.name, collapse = "|"), reg[[id]]$title_neutral), info = id)                  # no month named in a title: windows are in relative words
-  aA <- BUILDERS$wage_accel(ctxA, reg[["imm-wage-accel"]]); expect_match(aA$spec$groups[[1]]$label, "^Year-over-year wage growth in [A-Z][a-z]{2} 20[0-9]{2} minus [A-Z][a-z]{2} 20[0-9]{2}")
+  aA <- BUILDERS$wage_accel(ctxA, reg[["imm-wage-accel"]]); expect_match(aA$spec$groups[[1]]$label, "^[A-Z][a-z]{2} 20[0-9]{2} minus [A-Z][a-z]{2} 20[0-9]{2} \\(pp\\)$")
   # no window date is typed in the page-chart builders: the only fixed dates live in config.yml
   src <- paste(readLines(file.path(COL, "R/charts.R")), collapse = "\n"); body <- sub(".*build_slowdown_scatter", "", src)
   for (fn in c("build_slowdown_scatter <- function", "build_growth_by_quintile <- function", "build_quintile_3m <- function", "build_q5_breadth <- function", "build_wage_growth <- function", "build_hours <- function", "build_wage_accel <- function")) {

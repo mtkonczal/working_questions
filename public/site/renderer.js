@@ -153,8 +153,10 @@
       var allVals = [rl.value]; view.forEach(function (r) { series.forEach(function (q) { if (r[q.key] != null) allVals.push(r[q.key]); }); });
       (spec.ref_lines || []).forEach(function (o) { allVals.push(o.value); });
       var lo = d3.min(allVals), hi = d3.max(allVals), nearBottom = hi > lo && (rl.value - lo) / (hi - lo) < 0.12;
-      if (rl.label) marks.push(Plot.text([rl], { x: function () { return d3.max(view, function (r) { return r.date; }); },
-        y: "value", text: "label", textAnchor: "end", dy: nearBottom ? -7 : 12, fill: rl.color || "#555", fontWeight: 700, fontSize: 12 }));
+      // ref_lines[].label_at: "start" puts the label at the left end instead of the right, for a chart whose end label would sit on it.
+      var atStart = rl.label_at === "start";
+      if (rl.label) marks.push(Plot.text([rl], { x: function () { return atStart ? d3.min(view, function (r) { return r.date; }) : d3.max(view, function (r) { return r.date; }); },
+        y: "value", text: "label", textAnchor: atStart ? "start" : "end", dx: atStart ? 4 : 0, dy: nearBottom ? -7 : 12, fill: rl.color || "#555", fontWeight: 700, fontSize: 12 }));
     });
 
     if (spec.type === "line") {
@@ -473,6 +475,7 @@
 
   // [G4 additive] type "category_bar": horizontal bars, one small panel per group (no time axis, no windows).
   //   spec.groups: [{id,label}], spec.data: [{group,name,value,order,tip}] (order = 1 at top), spec.color, spec.y format.
+  //   Optional sizing (question pages): row_height (px per bar row, default 30), bar_padding (gap between bars, default 0.25), font_size (default "12.5px"), panel_columns (cap).
   function responsiveChart(draw) {
     var timer;
     function resize() { clearTimeout(timer); timer = setTimeout(draw, 120); }
@@ -494,6 +497,8 @@
     function draw() {
       var W = Math.max(320, Math.min(1000, grid.clientWidth || container.clientWidth || 900));
       var cols = W >= 760 ? 3 : (W >= 520 ? 2 : 1), gap = 16;
+      if (spec.panel_columns) cols = Math.max(1, Math.min(spec.panel_columns, cols));      // spec.panel_columns caps the columns (fewer, wider panels); never more than the width allows
+      var rowH = spec.row_height || 30, fontPx = spec.font_size || "12.5px";
       var pw = Math.floor((W - (cols - 1) * gap) / cols);
       var vals = spec.data.filter(function (r) { return r.value != null; }).map(function (r) { return r.value; });
       var lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals)), pad = (hi - lo) * 0.4 || 0.5;
@@ -503,11 +508,11 @@
         var rows = spec.data.filter(function (r) { return r.group === g.id; }).sort(function (a, b) { return a.order - b.order; });
         var names = rows.map(function (r) { return r.name; });
         var svg = Plot.plot({
-          width: pw, height: 44 + rows.length * 30, marginLeft: 112, marginRight: 8, marginTop: 26, marginBottom: 26,
-          style: { background: "transparent", fontSize: "12.5px", fontFamily: FONT, color: NAVY, overflow: "visible" },
+          width: pw, height: 44 + rows.length * rowH, marginLeft: 112, marginRight: 8, marginTop: 26, marginBottom: 26,
+          style: { background: "transparent", fontSize: fontPx, fontFamily: FONT, color: NAVY, overflow: "visible" },
           x: { label: null, grid: true, domain: [lo - pad, hi + pad], ticks: 3,
                tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false, suffix: "" })); } },
-          y: { label: null, domain: names, padding: 0.25 },
+          y: { label: null, domain: names, padding: spec.bar_padding != null ? spec.bar_padding : 0.25 },
           marks: [
             Plot.text([g.label], { frameAnchor: "top-left", dy: -22, dx: -112, fontWeight: 700, fontSize: 14, fill: NAVY }),
             Plot.ruleX([0], { stroke: "#444" }),
@@ -589,7 +594,7 @@
   //   spec.fit_ci: confidence level (0 to 1, default 0 = line only) for the band around the fit. Plot's band is the standard OLS confidence interval for the mean
   //   (t quantile, df n-2), the same as ggplot's geom_smooth(method = "lm", se = TRUE) at that level.
   //   No plottable rows: draws a notice instead of empty axes (builders also refuse to emit such a spec).
-  //   spec.label_names: true labels every dot with its name; otherwise only rows with label:true are labeled.
+  //   spec.label_names: true labels every dot with its name; otherwise only rows with label:true are labeled (label_text, if set, is the shorter text drawn on the plot; label_pos "left"|"right"|"above"|"below" places a label by hand).
   //   spec.x_domain / spec.y_domain: [lo, hi] to pin an axis (default: the data range, padded).
   function renderScatter(container, spec) {
     var xf = spec.x || {}, yf = spec.y || {};
@@ -614,7 +619,22 @@
       var marks = [Plot.ruleX([0], { stroke: "#999" }), Plot.ruleY([0], { stroke: "#999" })];
       if (spec.fit) marks.push(Plot.linearRegressionY(rows, { x: "x", y: "y", stroke: NAVY, strokeWidth: 1.6, fill: NAVY, fillOpacity: 0.12, ci: spec.fit_ci > 0 && spec.fit_ci < 1 ? spec.fit_ci : 0 }));
       marks.push(Plot.dot(rows, { x: "x", y: "y", fill: fill, fillOpacity: 0.78, r: 4, stroke: "white", strokeWidth: 0.6 }));
-      if (labeled.length) marks.push(Plot.text(labeled, { x: "x", y: "y", text: "name", dy: -9, fontSize: 11.5, fontWeight: 600, fill: NAVY, stroke: "white", strokeWidth: 3, paintOrder: "stroke" }));
+      // Labels stay inside the plot: a label near the left edge starts at its dot, near the right edge ends at it, otherwise it is centered; a dot in the top
+      // tenth gets its label below. A row's label_text (a shortened name) replaces its name on the plot only; the tooltip keeps the full name.
+      var xspan = (xd[1] - xd[0]) || 1, yspan = (yd[1] - yd[0]) || 1, groups = {}, probe = document.createElement("canvas").getContext("2d");
+      probe.font = "600 11.5px " + FONT;
+      labeled.forEach(function (r) {
+        var f = (r.x - xd[0]) / xspan, anchor = f < 0.3 ? "start" : (f > 0.7 ? "end" : "middle"), low = (r.y - yd[0]) / yspan > 0.9, side = null;
+        // row.label_pos ("left", "right", "above", "below") places one label by hand where neighbors would collide.
+        // A hand-placed side label flips to the other side when it would leave the svg (a narrow phone): the dot's x is estimated from the plot margins.
+        var fits = function (a) { var px = 52 + f * (width - 52 - 16), tw = probe.measureText(r.label_text || r.name).width; return a === "start" ? px + 7 + tw <= width - 2 : px - 7 - tw >= 2; };
+        if (r.label_pos === "right" && !fits("start")) r.label_pos = "left"; else if (r.label_pos === "left" && !fits("end")) r.label_pos = "right";
+        if (r.label_pos === "left") { anchor = "end"; side = "left"; } else if (r.label_pos === "right") { anchor = "start"; side = "right"; } else if (r.label_pos === "below") { anchor = "middle"; low = true; } else if (r.label_pos === "above") { anchor = "middle"; low = false; }
+        var key = anchor + (side ? "-side" : (low ? "-below" : "-above"));
+        (groups[key] = groups[key] || { anchor: anchor, low: low, side: !!side, rows: [] }).rows.push(r); });
+      Object.keys(groups).forEach(function (k) { var g = groups[k];
+        marks.push(Plot.text(g.rows, { x: "x", y: "y", text: function (d) { return d.label_text || d.name; }, textAnchor: g.anchor, dx: g.anchor === "start" ? 7 : (g.anchor === "end" ? -7 : 0), dy: g.side ? 0 : (g.low ? 15 : -9),
+          fontSize: 11.5, fontWeight: 600, fill: NAVY, stroke: "white", strokeWidth: 3, paintOrder: "stroke" })); });
       marks.push(Plot.tip(rows, Plot.pointer({ x: "x", y: "y", title: function (d) {
         return (d.tip || [d.name, (xf.label || "x") + ": " + fmtValue(d.x, xf), (yf.label || "y") + ": " + fmtValue(d.y, yf)].join("\n")); } })));
       return Plot.plot({ width: width, height: height, marginLeft: 52, marginBottom: 44, marginRight: 16,
@@ -659,13 +679,16 @@
     var outer;
     function panelPlot(W, targetHeight) {
       var NS = "http://www.w3.org/2000/svg";
-      var cols = spec.facet_columns || Math.min(spec.facets.length, W >= 760 ? 3 : (W >= 520 ? 2 : 1));
+      // Columns come from the available width: the spec's (or default) count, but never panels narrower than ~220px (a phone gets 1 column, a small tablet 2). draw() re-runs on resize.
+      var wanted = spec.facet_columns || Math.min(spec.facets.length, W >= 760 ? 3 : (W >= 520 ? 2 : 1));
+      var cols = Math.max(1, Math.min(wanted, spec.facets.length, Math.floor(W / 220)));
       var gap = 16, pw = Math.floor((W - (cols - 1) * gap) / cols);
       var wrapTitles = pw < 270 && spec.facets.some(f => f.title_lines);
       var head = wrapTitles ? 42 : 28;
       var nrows = Math.ceil(spec.facets.length / cols), start = windowStart(spec, rows, current);
-      var ph = targetHeight ? targetHeight / nrows - head - 8 :
-        container.closest(".briefing") ? (spec.facets.length > 2 ? (nrows === 1 ? 287 : 185) : 253) : 230;   // one row of 3+ panels matches the 323px single-chart height
+      // spec.panel_height (a question page's larger panels) overrides the default heights; release charts do not set it and keep theirs.
+      var ph = targetHeight ? targetHeight / nrows - head - 8 : spec.panel_height ||
+        (container.closest(".briefing") ? (spec.facets.length > 2 ? (nrows === 1 ? 287 : 185) : 253) : 230);   // one row of 3+ panels matches the 323px single-chart height
       var outer = document.createElementNS(NS, "svg");
       outer.setAttribute("xmlns", NS); outer.setAttribute("width", W); outer.setAttribute("height", nrows * (ph + head + 8));
       outer.style.overflow = "visible";

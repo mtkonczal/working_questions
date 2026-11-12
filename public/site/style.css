@@ -109,3 +109,4 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 /* The chart renderer never draws narrower than 320px, but a 320px screen leaves a 288px column after the 16px page gutters.
    Below 352px let the chart bleed through the gutters so its measured width is the full screen. */
 @media(max-width:351px){.chart-figure{width:calc(100% + 32px);margin-inline:-16px}}
+@media (max-width:400px){.chart-table th,.chart-table td{padding:6px 5px;font-size:13px}.chart-table thead th{font-size:12.5px}}

@@ -14,3 +14,17 @@ section: '01'
 seq: 1
 source:
   script: April post graphic 1. Unweighted OLS line (95% band) over all industries, as geom_smooth(method='lm').
+params:
+  label_industries:
+  - Employment services
+  - Restaurants and other eating places
+  - Home health care services
+  - Warehousing and storage
+  - Special food services
+  label_text:
+    Restaurants and other eating places: Restaurants
+    Home health care services: Home health care
+  label_pos:
+    Home health care services: left
+    Special food services: below
+    Warehousing and storage: right

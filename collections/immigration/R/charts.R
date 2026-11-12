@@ -29,12 +29,15 @@ extreme_flags <- function(x, k) { o <- order(x); f <- rep(FALSE, length(x)); f[h
 
 build_slowdown_scatter <- function(ctx, ch) {
   w <- ctx$cfg$windows; sl <- industry_vs_baseline(ctx$emp, ctx$shares, ctx$lf, w$recent_months, w$baseline_year); need_rows(sl, "the slowdown scatter")
-  lab <- extreme_flags(sl$change, 5)       # label the 5 most negative and the 5 most positive industries (the April rule labeled about 30 and the names overlapped)
+  # Label only the industries the story names (params.label_industries; the page text and the labels move together), shortened where needed (params.label_text).
+  # With no list configured, label the 5 most negative and 5 most positive.
+  named <- unlist(ch$params$label_industries); lab <- if (length(named)) sl$industry_name %in% named else extreme_flags(sl$change, 5)
+  short <- unlist(ch$params$label_text); pos <- unlist(ch$params$label_pos)
   spec <- list(schema = 1L, id = ch$id, type = "scatter", title = ch$title_neutral,
     subtitle = "Change in average monthly job growth (thousands). One dot per industry.", caption = credit(ctx, " Unweighted fit, 95% band."),
     x = list(label = "Non-citizen share of workers (%)", decimals = 0, suffix = "%"), y = list(label = "Change in avg monthly job growth (thousands)", decimals = 1, signed = TRUE),
     color = ctx$cfg$display$palette$coral, fit = TRUE, fit_ci = 0.95,
-    data = lapply(seq_len(nrow(sl)), function(i) { r <- list(name = sl$industry_name[i], x = round(sl$acs_pct_noncitizen[i], 3), y = round(sl$change[i], 3)); if (lab[i]) r$label <- TRUE; r }))
+    data = lapply(seq_len(nrow(sl)), function(i) { r <- list(name = sl$industry_name[i], x = round(sl$acs_pct_noncitizen[i], 3), y = round(sl$change[i], 3)); if (lab[i]) { r$label <- TRUE; if (sl$industry_name[i] %in% names(short)) r$label_text <- unname(short[sl$industry_name[i]]); if (sl$industry_name[i] %in% names(pos)) r$label_pos <- unname(pos[sl$industry_name[i]]) }; r }))
   fit <- ols_line(sl$acs_pct_noncitizen, sl$change)
   list(spec = spec, csv = sl[, c("industry_code", "industry_name", "g_base", "g_recent", "change", "acs_pct_noncitizen")],
        summary = list(latest_observation = ym(ctx$lf), industries = nrow(sl), recent_months = w$recent_months, baseline_year = w$baseline_year, ols_slope = round(fit[["slope"]], 5), ols_intercept = round(fit[["intercept"]], 5)))
@@ -60,7 +63,7 @@ build_growth_by_quintile <- function(ctx, ch) {
   d$q <- short_q(d$q); gid <- unique(d$grp)
   labs <- ifelse(gid == "recent", paste0("Last ", w$growth_months, " months (to ", format(ctx$lf, "%b %Y"), ")"), gid); d$order <- match(d$q, short_q(Q_LEVELS))
   spec <- list(schema = 1L, id = ch$id, type = "category_bar", title = ch$title_neutral, subtitle = "Average jobs added per month, summed over each quintile's industries (thousands).",
-    caption = credit(ctx, " Unweighted quintiles."), color = ctx$cfg$display$quintile_colors[5], y = list(decimals = 1, signed = TRUE),
+    caption = credit(ctx, " Unweighted quintiles."), color = ctx$cfg$display$quintile_colors[5], y = list(decimals = 1, signed = TRUE), row_height = 66L, bar_padding = 0.2, font_size = "14px", panel_columns = 2L,
     groups = lapply(seq_along(gid), \(i) list(id = gid[i], label = labs[i])),
     data = bar_data(setNames(data.frame(group = d$grp, name = d$q, value = d$v), c("group", "name", "value")), "group", "name", "value", \(r) paste0(r$name, "\n", sprintf("%+.1f", r$value), "K a month"), order = d$order))
   q5 <- function(g) round(d$v[d$grp == g & d$q == "Q5"], 3)
@@ -72,7 +75,7 @@ build_quintile_3m <- function(ctx, ch) {
   cols <- ctx$cfg$display$quintile_colors
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral, subtitle = "Three-month average job gain, summed over each quintile's industries (thousands).",
     caption = credit(ctx, " Unweighted quintiles."), series = lapply(seq_along(keys), \(i) list(key = keys[i], label = keys[i], color = cols[i])),
-    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 3L,
+    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 2L, panel_height = 250L,
     y = list(decimals = 0, signed = TRUE, domain = shared_domain(unlist(w[keys]))), vlines = list(list(date = ctx$cfg$markers$enforcement_start, label = format(as.Date(ctx$cfg$markers$enforcement_start), "%b %Y"), color = "#888888")),
     windows = window_max(w$date[1]), default_window = "max", data = rows_of(w, keys))
   list(spec = spec, csv = w, summary = list(latest_observation = ym(ctx$lf)))
@@ -81,7 +84,7 @@ build_q5_breadth <- function(ctx, ch) {
   b <- q5_breadth(ctx$emp, ctx$shq, ctx$cfg$windows$series_start_year); need_rows(b, "Q5 breadth")
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral, subtitle = "Industries with positive three-month average job growth (% of the quintile).",
     caption = credit(ctx, paste0(" ", sum(ctx$shq$nc_quintile == Q_LEVELS[5]), " industries.")), series = list(list(key = "pct_positive", label = "Industries growing", color = ctx$cfg$display$quintile_colors[5])),
-    y = list(suffix = "%", decimals = 0, domain = c(0, 100)), show_latest = TRUE, ref_lines = list(list(value = 50, label = "50%", color = "#888888")),
+    y = list(suffix = "%", decimals = 0, domain = c(0, 100)), show_latest = TRUE, ref_lines = list(list(value = 50, label = "50%", color = "#888888", label_at = "start")),
     vlines = list(list(date = ctx$cfg$markers$enforcement_start, label = format(as.Date(ctx$cfg$markers$enforcement_start), "%b %Y"), color = "#888888")), windows = window_max(b$date[1]), default_window = "max", data = rows_of(b, "pct_positive"))
   list(spec = spec, csv = b, summary = list(latest_observation = ym(ctx$lf), latest_pct_positive = round(b$pct_positive[nrow(b)], 3)))
 }
@@ -131,8 +134,8 @@ build_wage_accel <- function(ctx, ch) {
   acc <- wage_acceleration_rolling(wage_yoy(w, "avg_wage")); need_rows(acc, "wage acceleration"); acc$name <- short_q(acc$nc_quintile); W <- acc$W[1]; Wp <- acc$W_prev[1]
   who <- if (identical(measure, "ahe_all")) "all employees" else "production and nonsupervisory workers"
   spec <- list(schema = 1L, id = ch$id, type = "category_bar", title = ch$title_neutral, subtitle = paste0("Change in year-over-year growth of hourly earnings over 12 months, ", who, " (pp)."),
-    caption = credit_recomputed(ctx), color = ctx$cfg$display$quintile_colors[5], y = list(decimals = 2, signed = TRUE),
-    groups = list(list(id = "accel", label = paste0("Year-over-year wage growth in ", format(W, "%b %Y"), " minus ", format(Wp, "%b %Y"), " (percentage points)"))),
+    caption = credit_recomputed(ctx), color = ctx$cfg$display$quintile_colors[5], y = list(decimals = 2, signed = TRUE), row_height = 66L, bar_padding = 0.2, font_size = "14px", panel_columns = 1L,
+    groups = list(list(id = "accel", label = paste0(format(W, "%b %Y"), " minus ", format(Wp, "%b %Y"), " (pp)"))),
     data = bar_data(data.frame(group = "accel", name = acc$name, value = acc$accel), "group", "name", "value", \(r) paste0(r$name, "\n", sprintf("%+.2f", r$value), " pp"), order = match(acc$name, short_q(Q_LEVELS))))
   list(spec = spec, csv = acc, summary = list(latest_observation = ym(W), compared_with = ym(Wp), q5_accel_pp = round(acc$accel[acc$name == "Q5"], 4), q1_accel_pp = round(acc$accel[acc$name == "Q1"], 4)))
 }
@@ -143,7 +146,7 @@ build_wage_growth <- function(ctx, ch) {
   d <- reshape(y[, c("date", "nc_quintile", "yoy")], idvar = "date", timevar = "nc_quintile", direction = "wide"); names(d) <- sub("^yoy\\.", "", names(d)); d <- d[order(d$date), ]; keys <- Q_LEVELS; cols <- ctx$cfg$display$quintile_colors
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral, subtitle = "Year-over-year change in employment-weighted average hourly earnings (%).",
     caption = credit_recomputed(ctx), series = lapply(seq_along(keys), \(i) list(key = keys[i], label = keys[i], color = cols[i])),
-    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 3L, y = list(suffix = "%", decimals = 1, domain = shared_domain(unlist(d[keys]))),
+    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 2L, panel_height = 250L, y = list(suffix = "%", decimals = 1, domain = shared_domain(unlist(d[keys]))),
     vlines = list(list(date = ctx$cfg$markers$enforcement_start, label = format(as.Date(ctx$cfg$markers$enforcement_start), "%b %Y"), color = "#888888")), windows = window_max(d$date[1]), default_window = "max", data = rows_of(d, keys))
   list(spec = spec, csv = d, summary = list(latest_observation = ym(cap)))
 }
@@ -154,7 +157,7 @@ build_hours <- function(ctx, ch) {
   d <- reshape(h[, c("date", "nc_quintile", "avg_hours")], idvar = "date", timevar = "nc_quintile", direction = "wide"); names(d) <- sub("^avg_hours\\.", "", names(d)); d <- d[order(d$date), ]; keys <- Q_LEVELS; cols <- ctx$cfg$display$quintile_colors
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral, subtitle = "Employment-weighted average weekly hours, production and nonsupervisory workers.",
     caption = credit_recomputed(ctx), series = lapply(seq_along(keys), \(i) list(key = keys[i], label = keys[i], color = cols[i])),
-    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 3L, y = list(decimals = 1),
+    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 2L, panel_height = 250L, y = list(decimals = 1),
     vlines = list(list(date = ctx$cfg$markers$enforcement_start, label = format(as.Date(ctx$cfg$markers$enforcement_start), "%b %Y"), color = "#888888")), windows = window_max(d$date[1]), default_window = "max", data = rows_of(d, keys))
   list(spec = spec, csv = d, summary = list(latest_observation = ym(cap)))
 }
@@ -162,10 +165,12 @@ build_hours <- function(ctx, ch) {
 # April Table 1: industries per quintile, non-citizen share range, share of jobs. Uses the renderer's table type (collections/jobs/decisions/g2.md schema).
 build_quintile_table <- function(ctx, ch) {
   t <- quintile_table(ctx$emp, ctx$shq, ctx$lf); need_rows(t, "the quintile table")
+  # Two decimals on the range: at one decimal Q4's maximum and Q5's minimum both print 12.3% and the quintiles look like they overlap (the cut sits between 12.3 and 12.3).
+  rng <- do.call(rbind, lapply(Q_LEVELS, function(q) { x <- ctx$shq$acs_pct_noncitizen[ctx$shq$nc_quintile == q]; data.frame(min2 = round(min(x), 2), max2 = round(max(x), 2)) })); t$min_nc <- rng$min2; t$max_nc <- rng$max2
   spec <- list(schema = 1L, id = ch$id, type = "table", title = ch$title_neutral, subtitle = "Industries per quintile, non-citizen share range, and share of jobs in the matched industries.",
     caption = credit(ctx, " Unweighted quintiles."), row_key = "quintile", row_header = "Non-citizen quintile",
-    columns = list(list(key = "n", label = "Industries", decimals = 0), list(key = "min_nc", label = "Min share", decimals = 1, suffix = "%"),
-                   list(key = "max_nc", label = "Max share", decimals = 1, suffix = "%"), list(key = "pct_jobs", label = "Share of jobs", decimals = 1, suffix = "%")),
+    columns = list(list(key = "n", label = "Industries", decimals = 0), list(key = "min_nc", label = "Min share", decimals = 2, suffix = "%"),
+                   list(key = "max_nc", label = "Max share", decimals = 2, suffix = "%"), list(key = "pct_jobs", label = "Share of jobs", decimals = 1, suffix = "%")),
     rows = lapply(seq_len(nrow(t)), \(i) list(quintile = t$nc_quintile[i], n = t$n[i], min_nc = t$min_nc[i], max_nc = t$max_nc[i], pct_jobs = t$pct_jobs[i])))
   list(spec = spec, csv = t, summary = list(latest_observation = ym(ctx$lf), industries = sum(t$n), q5_pct_jobs = t$pct_jobs[5]))
 }
