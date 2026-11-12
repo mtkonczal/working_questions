@@ -156,6 +156,21 @@ series and bars. Both scatters need the new renderer type (Phase 1).
   the same permanent links as questions. For one-offs this is just a single dated folder.
 - **Homepage:** the Lab box loses "On hold" and links to `lab/index.html`. The circular-flow animation can stay as the box art.
 
+### Phase 4 status (2026-11-11): built for the first piece only
+
+Built, scoped to what `completed-fertility` needs (code in `editor/lab.py`, tests in `editor/tests/test_lab.py`):
+
+- `content/lab/<slug>/lab.yml` (title, one-line description, status, thumbnail, `data.mode`, `data.files`), plus `index.html`, `piece.js`, `piece.css`, `data/`.
+- **`static` mode only.** `data/` files and `PROVENANCE.md` are published as-is, and each listed data file is also inlined into the page by a
+  `<!--lab-data:FILE-->` placeholder, so the page works when opened from disk (no fetch).
+- `python3 -m editor lab publish <slug>` writes `public/lab/<slug>/<YYYY-MM-DD>/` (same-day publish replaces), the bare-URL redirect, and the picker
+  `public/lab/index.html` (baked list, newest first, title + thumbnail + one line). `python3 -m editor lab list` prints what is published.
+- Pages link the site-level `public/assets/<hash>/theme.css` (the copy question pages use) and `public/site/vendor/` d3. `prune_assets` now scans `public/lab`, so a hash that only a Lab page uses survives `rebuild-site`.
+- The homepage Lab box links to `lab/index.html` ("On hold" removed). Lab styling lives in `public/site/lab.css` (picker) and each piece's own `piece.css`.
+
+**Deferred: the `frozen` and `tracking` data modes**, `lab refresh`, and the stale-piece notice in release scripts. `lab publish` refuses a piece that names either mode.
+`rebuild-site` does not touch `public/lab`: pieces are hand-written and re-published with `lab publish`.
+
 ## Phases
 
 Each phase ends with tests passing and a commit. Phases 1 to 3 deliver the first question. Phase 4 can run alongside them once Phase 1 lands.

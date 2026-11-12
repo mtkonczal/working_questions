@@ -180,12 +180,12 @@ def refresh_indexes(public_root: Path, titles: dict | None = None, frequencies: 
 
 
 def prune_assets(public_root: Path) -> list:
-    """Delete public/assets/<hash>/ folders that no published page references (releases and questions). Only rebuild-site calls this."""
+    """Delete public/assets/<hash>/ folders that no published page references (releases, questions and Lab pieces). Only rebuild-site calls this."""
     assets = public_root / "assets"
     if not assets.is_dir():
         return []
     used = set()
-    for section in ("releases", "questions"):
+    for section in ("releases", "questions", "lab"):
         for f in (public_root / section).rglob("*.html") if (public_root / section).is_dir() else []:
             used.update(re.findall(r"assets/([0-9a-f]{10})/", f.read_text()))
     gone = []

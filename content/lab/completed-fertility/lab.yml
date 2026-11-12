@@ -1,0 +1,9 @@
+# One Data Visualization Lab piece. Edit by hand; publish with:  python3 -m editor lab publish completed-fertility
+title: Completed Fertility
+description: Average children ever born to women, by age, survey year and birth cohort, from the CPS Fertility Supplement.
+status: published
+thumbnail: thumb.png
+data:
+  mode: static           # static: files under data/ are published as-is, with PROVENANCE.md. (frozen and tracking are not built yet.)
+  files:
+    - completed_fertility.csv

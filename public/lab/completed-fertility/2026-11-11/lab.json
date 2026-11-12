@@ -1,0 +1,13 @@
+{
+  "slug": "completed-fertility",
+  "title": "Completed Fertility",
+  "description": "Average children ever born to women, by age, survey year and birth cohort, from the CPS Fertility Supplement.",
+  "date": "2026-11-11",
+  "published_at": "2026-11-11T22:32:12-05:00",
+  "data_mode": "static",
+  "thumbnail": "thumb.png",
+  "assets": "909deff044",
+  "data": {
+    "completed_fertility.csv": "8cdbdb77ca05044a9413bb079a5f6a31c839f6c1c4e64d3e048cfda3024f4b71"
+  }
+}
