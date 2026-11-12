@@ -241,7 +241,10 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     else:
         source = data_source(srcs[0]["collection"] if srcs else (page.collections[0] if page.collections else ""))
         data = f"Data: {esc(source)}. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
-    footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
+    if page.kind == "question":          # a question page has no edition or headline review: only the data and, once published, when
+        footer = data + (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at") else "")
+    else:
+        footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
     return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href,
                   footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 

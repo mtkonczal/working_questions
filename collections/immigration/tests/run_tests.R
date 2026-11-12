@@ -162,6 +162,9 @@ test_that("every registered chart builds from its own registry entry and meets t
   expect_match(reg[["imm-hours-nonsup"]]$units, "hours"); expect_match(reg[["imm-wage-growth-nonsup"]]$units, "percent")
   three <- BUILDERS$growth_by_quintile(ctx, reg[["imm-growth-by-quintile"]]); expect_equal(vapply(three$spec$groups, \(g) g$id, ""), c("2024", "2025", "recent")); expect_match(three$spec$groups[[3]]$label, "^Last 6 months \\(to May 2026\\)$")
   tb <- BUILDERS$quintile_table(ctx, reg[["imm-quintile-table"]]); expect_equal(tb$spec$type, "table"); expect_equal(vapply(tb$spec$rows, \(r) r$n, 1), c(50, 51, 48, 50, 50))
+  sc <- BUILDERS$slowdown_scatter(ctx, reg[["imm-slowdown-scatter"]]); expect_equal(sum(vapply(sc$spec$data, \(r) isTRUE(r$label), TRUE)), 10)   # extremes only; all 249 dots are drawn
+  expect_equal(length(sc$spec$data), 249); lab <- Filter(\(r) isTRUE(r$label), sc$spec$data); ys <- vapply(sc$spec$data, \(r) r$y, 1); expect_true(all(vapply(lab, \(r) r$y <= sort(ys)[5] || r$y >= sort(ys, decreasing = TRUE)[5], TRUE)))
+  expect_equal(BUILDERS$quintile_3m(ctx, reg[["imm-quintile-3m"]])$spec$facet_columns, 3L)
   sh3 <- BUILDERS$quintile_3m(ctx, reg[["imm-quintile-3m"]]); expect_length(sh3$spec$y$domain, 2)                       # panels share a y scale (April used facet_wrap defaults)
   expect_length(BUILDERS$hours(ctx, reg[["imm-hours-nonsup"]])$spec$y$domain, 0)                                         # hours panels are free (scales = "free_y")
   ctx0 <- ctx; ctx0$shares <- ctx$shares[0, ]

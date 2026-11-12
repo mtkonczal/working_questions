@@ -24,9 +24,12 @@ shared_domain <- function(values) { rng <- range(values, 0, na.rm = TRUE); pad <
 quintile_facets <- function(keys, cols) lapply(seq_along(keys), \(i) list(id = keys[i], label = keys[i], series = list(list(key = keys[i], label = keys[i], color = cols[i]))))
 window_max <- function(first) list(list(id = "max", label = paste0("Max (", format(first, "%b %Y"), ")"), start = NULL))
 
+# TRUE for the k smallest and the k largest values (labels on a scatter; presentation only, the plotted data are all rows).
+extreme_flags <- function(x, k) { o <- order(x); f <- rep(FALSE, length(x)); f[head(o, k)] <- TRUE; f[tail(o, k)] <- TRUE; f }
+
 build_slowdown_scatter <- function(ctx, ch) {
   w <- ctx$cfg$windows; sl <- industry_vs_baseline(ctx$emp, ctx$shares, ctx$lf, w$recent_months, w$baseline_year); need_rows(sl, "the slowdown scatter")
-  lab <- sl$acs_pct_noncitizen > 22 | abs(sl$change) > quantile(abs(sl$change), 0.92)       # April post's labeling rule
+  lab <- extreme_flags(sl$change, 5)       # label the 5 most negative and the 5 most positive industries (the April rule labeled about 30 and the names overlapped)
   spec <- list(schema = 1L, id = ch$id, type = "scatter", title = ch$title_neutral,
     subtitle = "Change in average monthly job growth (thousands). One dot per industry.", caption = credit(ctx, " Unweighted fit, 95% band."),
     x = list(label = "Non-citizen share of workers (%)", decimals = 0, suffix = "%"), y = list(label = "Change in avg monthly job growth (thousands)", decimals = 1, signed = TRUE),
@@ -38,7 +41,7 @@ build_slowdown_scatter <- function(ctx, ch) {
 }
 build_rebound_scatter <- function(ctx, ch) {
   r <- industry_rebound(ctx$emp, ctx$shares, ctx$p1s, ctx$p1e, ctx$p2s, ctx$lf); need_rows(r, "the rebound scatter")
-  lab <- r$acs_pct_noncitizen > 20 | abs(r$rebound) > quantile(abs(r$rebound), 0.93, na.rm = TRUE)   # May post's labeling rule
+  lab <- extreme_flags(r$rebound, 5)       # the 5 most negative and 5 most positive industries
   pl <- period_labels(ctx)
   spec <- list(schema = 1L, id = ch$id, type = "scatter", title = ch$title_neutral,
     subtitle = "Change in average monthly job growth between periods (thousands). One dot per industry.", caption = credit(ctx, " Unweighted fit, 95% band."),
@@ -69,7 +72,7 @@ build_quintile_3m <- function(ctx, ch) {
   cols <- ctx$cfg$display$quintile_colors
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral, subtitle = "Three-month average job gain, summed over each quintile's industries (thousands).",
     caption = credit(ctx, " Unweighted quintiles."), series = lapply(seq_along(keys), \(i) list(key = keys[i], label = keys[i], color = cols[i])),
-    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 5L,
+    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 3L,
     y = list(decimals = 0, signed = TRUE, domain = shared_domain(unlist(w[keys]))), vlines = list(list(date = ctx$cfg$markers$enforcement_start, label = format(as.Date(ctx$cfg$markers$enforcement_start), "%b %Y"), color = "#888888")),
     windows = window_max(w$date[1]), default_window = "max", data = rows_of(w, keys))
   list(spec = spec, csv = w, summary = list(latest_observation = ym(ctx$lf)))
@@ -140,7 +143,7 @@ build_wage_growth <- function(ctx, ch) {
   d <- reshape(y[, c("date", "nc_quintile", "yoy")], idvar = "date", timevar = "nc_quintile", direction = "wide"); names(d) <- sub("^yoy\\.", "", names(d)); d <- d[order(d$date), ]; keys <- Q_LEVELS; cols <- ctx$cfg$display$quintile_colors
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral, subtitle = "Year-over-year change in employment-weighted average hourly earnings (%).",
     caption = credit_recomputed(ctx), series = lapply(seq_along(keys), \(i) list(key = keys[i], label = keys[i], color = cols[i])),
-    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 5L, y = list(suffix = "%", decimals = 1, domain = shared_domain(unlist(d[keys]))),
+    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 3L, y = list(suffix = "%", decimals = 1, domain = shared_domain(unlist(d[keys]))),
     vlines = list(list(date = ctx$cfg$markers$enforcement_start, label = format(as.Date(ctx$cfg$markers$enforcement_start), "%b %Y"), color = "#888888")), windows = window_max(d$date[1]), default_window = "max", data = rows_of(d, keys))
   list(spec = spec, csv = d, summary = list(latest_observation = ym(cap)))
 }
@@ -151,7 +154,7 @@ build_hours <- function(ctx, ch) {
   d <- reshape(h[, c("date", "nc_quintile", "avg_hours")], idvar = "date", timevar = "nc_quintile", direction = "wide"); names(d) <- sub("^avg_hours\\.", "", names(d)); d <- d[order(d$date), ]; keys <- Q_LEVELS; cols <- ctx$cfg$display$quintile_colors
   spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral, subtitle = "Employment-weighted average weekly hours, production and nonsupervisory workers.",
     caption = credit_recomputed(ctx), series = lapply(seq_along(keys), \(i) list(key = keys[i], label = keys[i], color = cols[i])),
-    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 5L, y = list(decimals = 1),
+    facets = quintile_facets(keys, cols), legend = list(), facet_columns = 3L, y = list(decimals = 1),
     vlines = list(list(date = ctx$cfg$markers$enforcement_start, label = format(as.Date(ctx$cfg$markers$enforcement_start), "%b %Y"), color = "#888888")), windows = window_max(d$date[1]), default_window = "max", data = rows_of(d, keys))
   list(spec = spec, csv = d, summary = list(latest_observation = ym(cap)))
 }
