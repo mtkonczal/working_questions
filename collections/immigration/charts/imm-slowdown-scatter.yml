@@ -1,14 +1,16 @@
 id: imm-slowdown-scatter
-title_neutral: 'Job slowdown against non-citizen share, by industry'
-topics: [immigration, jobs]
+title_neutral: 'Job growth against non-citizen share by industry: last 12 months versus 2024'
+topics:
+- immigration
+- jobs
 tier: core
 refresh: every_release
 status: migrated
 calc: slowdown_scatter
 seasonal: SA
-units: thousands of jobs a month
-horizon: see chart
+units: thousands of jobs a month (change in average monthly job growth)
+horizon: last 12 months ending the latest full month, against 2024
 section: '01'
 seq: 1
 source:
-  script: April post graphic 1 (slowdown 2025 minus 2024). Unweighted OLS line over all 249 industries, as geom_smooth(method='lm').
+  script: April post graphic 1. Unweighted OLS line (95% band) over all industries, as geom_smooth(method='lm').

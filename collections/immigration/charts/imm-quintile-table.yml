@@ -1,0 +1,16 @@
+id: imm-quintile-table
+title_neutral: 'Non-citizen quintiles: industries, share range and share of jobs'
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: quintile_table
+seasonal: SA
+units: count of industries; percent (non-citizen share); percent of jobs
+horizon: see chart
+section: '02'
+seq: 3
+source:
+  script: April post Table 1.

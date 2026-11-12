@@ -168,3 +168,27 @@ diffusion_total_growth <- function(emp, years = c(2024L, 2025L)) {
 
 # Ordinary least squares of y on x over all rows, no weights (what ggplot's geom_smooth(method = "lm") draws in both posts, minus its confidence band).
 ols_line <- function(x, y) { f <- stats::lm(y ~ x); c(intercept = unname(stats::coef(f)[1]), slope = unname(stats::coef(f)[2])) }
+
+# ---- Rolling windows (user decision 2026-11-11; DECISIONS.md). Everything below is computed from L, the latest full month; nothing is a typed date. -------------------------
+add_months <- function(d, k) seq(d, by = paste(k, "months"), length.out = 2)[2]
+# Per industry: average monthly change in the `baseline_year` (sum of monthly changes / months) and over the `n` months ending L (change in level from L-n to L, divided by n),
+# their difference (the "slowdown": negative = slower than the baseline), and the non-citizen share. Replaces the April post's 2025-minus-2024 for the live page.
+industry_vs_baseline <- function(emp, shares, L, n, baseline_year) {
+  d <- monthly_change(emp)
+  b <- d[yr_of(d$date) == baseline_year, ]; base <- aggregate(mc ~ industry_code + industry_name, data = b, FUN = function(v) sum(v, na.rm = TRUE) / length(v), na.action = na.pass); names(base)[3] <- "g_base"
+  start <- add_months(L, -n); r <- d[d$date > start & d$date <= L, ]
+  rec <- aggregate(mc ~ industry_code + industry_name, data = r, FUN = function(v) sum(v, na.rm = TRUE) / n, na.action = na.pass); names(rec)[3] <- "g_recent"
+  w <- merge(base, rec, by = c("industry_code", "industry_name")); w$change <- w$g_recent - w$g_base
+  w <- with_shares(w, shares); w[!is.na(w$change) & !is.na(w$acs_pct_noncitizen), ]
+}
+# Year-over-year wage growth at the newest month W of the weighted series minus the same measure 12 months earlier, percentage points, per quintile.
+# W is the newest month that has employment weights AND at least the reporting-count cap of industries (it can be earlier than L, never later). Replaces the fixed December comparison.
+wage_acceleration_rolling <- function(yoy) {
+  W <- max(yoy$date[!is.na(yoy$yoy)]); Wp <- add_months(W, -12)
+  now <- yoy[yoy$date == W, c("nc_quintile", "yoy")]; prev <- yoy[yoy$date == Wp, c("nc_quintile", "yoy")]
+  names(now)[2] <- "y_now"; names(prev)[2] <- "y_prev"; out <- merge(now, prev, by = "nc_quintile"); out$accel <- out$y_now - out$y_prev; out$W <- W; out$W_prev <- Wp
+  out[order(out$nc_quintile), ]
+}
+# Average monthly job growth of total private (aggregates) in a calendar year and over the n months ending `end`.
+avg_change_year <- function(series, year) { s <- series[order(series$date), ]; s$mc <- c(NA, diff(s$value)); mean(s$mc[yr_of(s$date) == year], na.rm = TRUE) }
+avg_change_ending <- function(series, end, n) { s <- series[order(series$date), ]; (s$value[s$date == end] - s$value[s$date == add_months(end, -n)]) / n }

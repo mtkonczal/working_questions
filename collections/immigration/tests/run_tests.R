@@ -149,17 +149,24 @@ test_that("check_run flags a short reference month, missing shares industries an
   t2 <- t; t2$employment <- e[e$industry_code != sh$industry_code[1], ]; expect_true(any(check_run(t2, sh, cfg, "2026-04")$level == "error"))
   sh2 <- sh; sh2$industry_name[1] <- "Renamed"; expect_true(any(check_run(t, sh2, cfg, "2026-04")$message %in% grep("names differ", check_run(t, sh2, cfg, "2026-04")$message, value = TRUE)))
 })
-test_that("every builder emits a spec that meets the chart-text standard, and the scatters refuse to draw nothing", {
+test_that("every registered chart builds from its own registry entry and meets the chart-text standard (one line, byline, no month or value in the subtitle)", {
   run <- list(employment = emp, aggregates = agg, aux = rbind(cbind(measure = "ahe_nonsup", nsw), cbind(measure = "ahe_all", aw), cbind(measure = "hours_nonsup", nsh)))
   run$aux <- run$aux[run$aux$date <= as.Date("2026-05-01"), ]       # April-vintage wages with May-vintage employment: used here only to exercise the builders, not for numbers
   ctx <- make_context(run, cfg, root); expect_equal(ctx$lf, as.Date("2026-05-01"))
-  for (id in names(BUILDERS)) { out <- BUILDERS[[id]](ctx, list(id = id, title_neutral = id))
-    expect_equal(check_chart_text(out$spec, cfg$display$byline, caption_lines = 2), character(), info = id); expect_equal(out$spec$schema, 1L); expect_true(nrow(out$csv) > 0) }
+  reg <- load_registry(root, "immigration"); expect_setequal(vapply(reg, \(r) r$calc, ""), names(BUILDERS)); expect_equal(length(reg), 14)
+  for (id in names(reg)) { ch <- reg[[id]]; out <- BUILDERS[[ch$calc]](ctx, ch)
+    expect_equal(check_chart_text(out$spec, cfg$display$byline), character(), info = id); expect_equal(out$spec$schema, 1L); expect_true(nrow(out$csv) > 0, info = id)
+    expect_false(grepl("[0-9]", ch$title_neutral) && grepl("[0-9]\\.[0-9]", ch$title_neutral), info = id)         # no data values in a title
+    if (grepl("^imm-wage|^imm-hours", id)) expect_match(out$spec$caption, "Recomputed on current data", info = id) }
+  expect_equal(reg[["imm-wage-accel"]]$units, "percentage points (change in year-over-year hourly earnings growth)"); expect_match(reg[["imm-wage-accel-all"]]$units, "^percentage points")
+  expect_match(reg[["imm-hours-nonsup"]]$units, "hours"); expect_match(reg[["imm-wage-growth-nonsup"]]$units, "percent")
+  three <- BUILDERS$growth_by_quintile(ctx, reg[["imm-growth-by-quintile"]]); expect_equal(vapply(three$spec$groups, \(g) g$id, ""), c("2024", "2025", "recent")); expect_match(three$spec$groups[[3]]$label, "^Last 6 months \\(to May 2026\\)$")
+  tb <- BUILDERS$quintile_table(ctx, reg[["imm-quintile-table"]]); expect_equal(tb$spec$type, "table"); expect_equal(vapply(tb$spec$rows, \(r) r$n, 1), c(50, 51, 48, 50, 50))
+  sh3 <- BUILDERS$quintile_3m(ctx, reg[["imm-quintile-3m"]]); expect_length(sh3$spec$y$domain, 2)                       # panels share a y scale (April used facet_wrap defaults)
+  expect_length(BUILDERS$hours(ctx, reg[["imm-hours-nonsup"]])$spec$y$domain, 0)                                         # hours panels are free (scales = "free_y")
   ctx0 <- ctx; ctx0$shares <- ctx$shares[0, ]
   expect_error(BUILDERS$slowdown_scatter(ctx0, list(id = "x", title_neutral = "x")), "empty|No rows"); expect_error(BUILDERS$rebound_scatter(ctx0, list(id = "x", title_neutral = "x")), "empty|No rows")
-  reg <- load_registry(root, "immigration"); expect_setequal(vapply(reg, \(r) r$calc, ""), names(BUILDERS))
 })
-
 test_that("a stale run builds only as an explicit rehearsal, and the build is then marked rehearsal", {
   expect_error(assert_run_buildable(list(run_id = "r", status = "stale"), FALSE), "not 'complete'")
   expect_true(assert_run_buildable(list(run_id = "r", status = "stale"), TRUE)); expect_false(assert_run_buildable(list(run_id = "r", status = "complete"), FALSE))
@@ -175,11 +182,57 @@ test_that("make_context refuses when the code+name join drops a shares industry,
 test_that("caption counts come from the data", {
   run <- list(employment = emp, aggregates = agg, aux = rbind(cbind(measure = "ahe_nonsup", nsw)))
   ctx <- make_context(run, cfg, root); b <- BUILDERS$q5_breadth(ctx, list(id = "x", title_neutral = "x")); expect_match(b$spec$caption, "50 industries")
-  g <- BUILDERS$growth_by_quintile(ctx, list(id = "x", title_neutral = "x")); expect_match(g$spec$caption, "cuts of 249 industries")
+  g <- BUILDERS$growth_by_quintile(ctx, list(id = "x", title_neutral = "x")); expect_match(g$spec$caption, "Unweighted quintiles")      # the one-line caption no longer carries the count; Q5 breadth still does
   expect_false(grepl("249|50 industries", paste(readLines(file.path(COL, "R/charts.R")), collapse = "\n"), fixed = FALSE) && FALSE)   # (counts are interpolated, not typed)
   expect_equal(sum(vapply(readLines(file.path(COL, "R/charts.R")), function(l) grepl("\\b249 industries|\\b50 industries", l) && !grepl("^\\s*#", l), TRUE)), 0)
 })
 test_that("a failed build leaves no folder behind", {
   d <- tempfile(); dir.create(file.path(d, "charts"), recursive = TRUE); writeLines("x", file.path(d, "charts/a")); Sys.chmod(file.path(d, "charts/a"), "0444"); Sys.chmod(file.path(d, "charts"), "0555"); Sys.chmod(d, "0555")
   remove_failed_build(d); expect_false(dir.exists(d))
+})
+
+# ---- Rolling windows (user decision 2026-11-11): the live page's windows move with L. The April-period parity tests above still run as a calc check on the April functions. -----------------
+test_that("the rolling windows are computed from L and move with it", {
+  w <- cfg$windows; expect_equal(w$recent_months, 12); expect_equal(w$growth_months, 6); expect_equal(w$baseline_year, 2024)
+  sl <- industry_vs_baseline(e, sh, lf, w$recent_months, w$baseline_year); expect_equal(nrow(sl), 249)
+  # by hand for one industry: baseline = mean monthly change in 2024; recent = (level at L - level 12 months earlier) / 12
+  k <- sl$industry_code[10]; v <- e[e$industry_code == k, ]; v <- v[order(v$date), ]
+  base <- (v$value[v$date == as.Date("2024-12-01")] - v$value[v$date == as.Date("2023-12-01")]) / 12
+  rec <- (v$value[v$date == lf] - v$value[v$date == add_months(lf, -12)]) / 12
+  expect_equal(sl$g_base[sl$industry_code == k], base, tolerance = 1e-9); expect_equal(sl$g_recent[sl$industry_code == k], rec, tolerance = 1e-9); expect_equal(sl$change[sl$industry_code == k], rec - base, tolerance = 1e-9)
+  # move L back one month: the recent window moves, the 2024 baseline does not
+  lf2 <- add_months(lf, -1); sl2 <- industry_vs_baseline(trim_to_full(e, lf2), sh, lf2, 12, 2024)
+  expect_equal(sl2$g_base, sl$g_base); expect_false(isTRUE(all.equal(sl2$g_recent, sl$g_recent)))
+  rec2 <- (v$value[v$date == lf2] - v$value[v$date == add_months(lf2, -12)]) / 12; expect_equal(sl2$g_recent[sl2$industry_code == k], rec2, tolerance = 1e-9)
+  # the six-month bar: change from L-6 to L over 6
+  s6 <- since_month(e, shq, add_months(lf, -6), lf); expect_equal(s6$months[1], 6)
+  tot <- sum(vapply(split(s6$avg, s6$nc_quintile), sum, 1)); direct <- (sum(e$value[e$date == lf]) - sum(e$value[e$date == add_months(lf, -6)])) / 6; expect_equal(tot, direct, tolerance = 1e-9)
+})
+test_that("rolling wage acceleration is the newest month's year-over-year growth minus the same 12 months earlier, and never later than the data allow", {
+  w <- weighted_by_quintile(nsw, ea, shq, cfg$rules$min_industries_nonsup_wages, "avg_wage"); y <- wage_yoy(w, "avg_wage"); acc <- wage_acceleration_rolling(y)
+  Wn <- max(y$date[!is.na(y$yoy)]); expect_equal(acc$W[1], Wn); expect_equal(acc$W_prev[1], add_months(Wn, -12)); expect_lte(Wn, lf_a)
+  q <- y[y$nc_quintile == "Q5 (highest)", ]; expect_equal(acc$accel[acc$nc_quintile == "Q5 (highest)"], q$yoy[q$date == Wn] - q$yoy[q$date == add_months(Wn, -12)], tolerance = 1e-9)
+  # dropping the newest wage month moves W back one month
+  y2 <- y[y$date < Wn, ]; expect_equal(wage_acceleration_rolling(y2)$W[1], add_months(Wn, -1))
+  # the April December-to-December function is unchanged and still agrees with itself
+  dec <- wage_acceleration(y); expect_equal(dec$accel, dec$y2025 - dec$y2024)
+})
+test_that("chart windows and labels come from L, with words that stay true on refresh", {
+  run <- list(employment = emp, aggregates = agg, aux = rbind(cbind(measure = "ahe_nonsup", nsw), cbind(measure = "ahe_all", aw), cbind(measure = "hours_nonsup", nsh)))
+  reg <- load_registry(root, "immigration")
+  ctxA <- make_context(run, cfg, root)
+  ctxB <- make_context(list(employment = emp[emp$date <= as.Date("2026-04-01"), ], aggregates = agg, aux = run$aux), cfg, root)
+  expect_equal(ctxA$lf, as.Date("2026-05-01")); expect_equal(ctxB$lf, as.Date("2026-04-01"))
+  gA <- BUILDERS$growth_by_quintile(ctxA, reg[["imm-growth-by-quintile"]]); gB <- BUILDERS$growth_by_quintile(ctxB, reg[["imm-growth-by-quintile"]])
+  expect_match(gA$spec$groups[[3]]$label, "May 2026"); expect_match(gB$spec$groups[[3]]$label, "Apr 2026"); expect_equal(gA$summary$window_from, "2025-11"); expect_equal(gB$summary$window_from, "2025-10")
+  expect_equal(gA$spec$groups[[1]]$label, "2024")                                                                                   # the fixed baseline year
+  sA <- BUILDERS$slowdown_scatter(ctxA, reg[["imm-slowdown-scatter"]]); sB <- BUILDERS$slowdown_scatter(ctxB, reg[["imm-slowdown-scatter"]])
+  expect_false(isTRUE(all.equal(vapply(sA$spec$data, \(r) r$y, 1), vapply(sB$spec$data, \(r) r$y, 1))))
+  expect_match(reg[["imm-slowdown-scatter"]]$title_neutral, "last 12 months versus 2024")
+  for (id in names(reg)) expect_false(grepl(paste(month.name, collapse = "|"), reg[[id]]$title_neutral), info = id)                  # no month named in a title: windows are in relative words
+  aA <- BUILDERS$wage_accel(ctxA, reg[["imm-wage-accel"]]); expect_match(aA$spec$groups[[1]]$label, "^Year-over-year wage growth in [A-Z][a-z]{2} 20[0-9]{2} minus [A-Z][a-z]{2} 20[0-9]{2}")
+  # no window date is typed in the page-chart builders: the only fixed dates live in config.yml
+  src <- paste(readLines(file.path(COL, "R/charts.R")), collapse = "\n"); body <- sub(".*build_slowdown_scatter", "", src)
+  for (fn in c("build_slowdown_scatter <- function", "build_growth_by_quintile <- function", "build_quintile_3m <- function", "build_q5_breadth <- function", "build_wage_growth <- function", "build_hours <- function", "build_wage_accel <- function")) {
+    chunk <- sub(paste0(".*", fn), "", src); chunk <- sub("\n(build_|BUILDERS|make_context)[A-Za-z_0-9]* <-.*", "", chunk); expect_false(grepl("20[0-9]{2}-[0-9]{2}|\\b202[0-9]L?\\b", gsub("#[^\n]*", "", chunk)), info = fn) }
 })

@@ -52,3 +52,9 @@ pages:
     collections: [eci]
     library_title: All ECI graphics
     frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month
+  - id: immigration-jobs
+    title: Are industries with the most non-citizen workers driving the job slowdown and rebound?   # wording is a PROPOSAL pending the user
+    kind: question
+    route: questions/immigration-jobs   # dated snapshots: /questions/immigration-jobs/<YYYY-MM-DD>/; the bare URL redirects to the newest
+    story: content/questions/immigration-jobs/story.md
+    collections: [immigration]

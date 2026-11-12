@@ -1,0 +1,16 @@
+id: imm-hours-nonsup
+title_neutral: Nonsupervisory average weekly hours by non-citizen quintile
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: hours
+seasonal: SA
+units: hours per week
+horizon: see chart
+section: '04'
+seq: 15
+source:
+  script: April post graphic 9. Panels have their own y scale (facet_wrap scales='free_y'). Parity with the published post is NOT verified.

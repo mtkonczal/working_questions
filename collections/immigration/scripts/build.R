@@ -27,7 +27,7 @@ for (id in names(reg)) {
   if (is.null(BUILDERS[[ch$calc]])) stop("No builder for calc '", ch$calc, "' (", id, ")")
   out <- tryCatch(BUILDERS[[ch$calc]](ctx, ch), error = function(e) conditionMessage(e))
   if (is.character(out)) { results[[id]] <- list(status = "pending", reason = out); next }
-  tx <- check_chart_text(out$spec, cfg$display$byline, caption_lines = 2); if (length(tx)) stop("Chart text standard violated in ", id, ": ", paste(tx, collapse = "; "), call. = FALSE)
+  tx <- check_chart_text(out$spec, cfg$display$byline); if (length(tx)) stop("Chart text standard violated in ", id, ": ", paste(tx, collapse = "; "), call. = FALSE)
   cdir <- file.path(bdir, "charts", id); dir.create(cdir, recursive = TRUE)
   write_json_pretty(out$spec, file.path(cdir, "spec.json")); write.csv(out$csv, file.path(cdir, "data.csv"), row.names = FALSE)
   write_json_pretty(list(id = id, calc = ch$calc, run_id = run_id, shares_sha256 = cfg$shares$sha256, latest_full_month = ym(ctx$lf), summary = out$summary), file.path(cdir, "metadata.json"))

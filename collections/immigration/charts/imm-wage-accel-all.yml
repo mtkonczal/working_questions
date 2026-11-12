@@ -1,0 +1,19 @@
+id: imm-wage-accel-all
+title_neutral: All-employee wage growth, change from a year earlier, by non-citizen quintile
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: wage_accel
+seasonal: SA
+units: percentage points (change in year-over-year hourly earnings growth)
+horizon: latest wage month against 12 months earlier
+section: '04'
+seq: 14
+params:
+  measure: ahe_all
+  min_industries: min_industries_all_wages
+source:
+  script: April post graphic 8 (all employees). Wage parity with the published post is NOT verified.

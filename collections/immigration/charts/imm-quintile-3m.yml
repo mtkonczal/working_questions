@@ -1,14 +1,16 @@
 id: imm-quintile-3m
-title_neutral: 'Three-month average job gain by non-citizen quintile'
-topics: [immigration, jobs]
+title_neutral: Three-month average job growth by non-citizen quintile
+topics:
+- immigration
+- jobs
 tier: core
 refresh: every_release
 status: migrated
 calc: quintile_3m
 seasonal: SA
-units: thousands of jobs a month
+units: thousands of jobs (three-month average), summed over each quintile
 horizon: see chart
 section: '02'
-seq: 4
+seq: 5
 source:
-  script: April graphic 3 / May graphic 5.
+  script: April post graphic 3. Panels share a y scale (facet_wrap default).

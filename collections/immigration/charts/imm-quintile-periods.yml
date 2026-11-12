@@ -1,6 +1,8 @@
 id: imm-quintile-periods
-title_neutral: 'Average monthly job gain by non-citizen quintile, two periods'
-topics: [immigration, jobs]
+title_neutral: Average monthly job gain by non-citizen quintile, two periods
+topics:
+- immigration
+- jobs
 tier: core
 refresh: every_release
 status: migrated
@@ -9,6 +11,6 @@ seasonal: SA
 units: thousands of jobs a month
 horizon: see chart
 section: '02'
-seq: 6
+seq: 8
 source:
   script: May post graphic 6.

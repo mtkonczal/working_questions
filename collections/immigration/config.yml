@@ -19,7 +19,17 @@ rules:
   min_industries_nonsup_wages: 150    # production and nonsupervisory wages and hours are capped at the newest month with at least this many industries (April post)
   min_industries_all_wages: 190       # all-employee wages (April post)
   quintile_probs: [0.2, 0.4, 0.6, 0.8]   # unweighted across the 249 industries, quantile type 7, ties go to the lower quintile (<=)
-periods:
+# Rolling windows (decided by the user on 2026-11-11: switch the page's charts from the April post's fixed periods to windows that move with the latest full month L).
+# L is the newest month with at least rules.min_industries_full_month industries reporting. 2024 stays the fixed pre-enforcement baseline.
+windows:
+  baseline_year: 2024         # fixed comparison year for the slowdown scatter
+  year_pair: [2024, 2025]     # the two calendar-year bars of imm-growth-by-quintile
+  recent_months: 12           # slowdown scatter: the N months ending L, against the baseline year
+  growth_months: 6            # imm-growth-by-quintile third bar: the N months ending L
+  series_start_year: 2023     # first year of the quintile time-series charts
+markers:
+  enforcement_start: "2025-01-01"   # dashed vertical line on the time-series charts (an event, not a window)
+periods:   # the May post's fixed periods: still used by the May-post charts (rebound, quintile periods, government and private, sectors) and by the parity tests
   p1: {start: "2024-12-01", end: "2025-09-01", label: "Dec 2024-Sep 2025"}   # May post
   p2: {start: "2025-10-01", label: "Oct 2025-"}
 display:
