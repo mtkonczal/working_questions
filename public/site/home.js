@@ -94,6 +94,25 @@
   bl.addEventListener('click', function () { setView(true); });
 })();
 
+// Current questions. questions/index.json (written by `python3 -m editor questions ...` and by every question Publish) lists the current set in order.
+// A question with a published snapshot links to questions/<slug>/index.html (the redirect to its newest snapshot); one without stays plain text.
+// The questions baked into index.html stay as the fallback (file:// open, missing file, fetch failure, or an empty registry).
+(function () {
+  var list = document.querySelector('.question-list'); if (!list || !window.fetch) return;
+  fetch('questions/index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
+    if (!idx || !Array.isArray(idx.questions) || !Array.isArray(idx.current) || !idx.current.length) return;
+    var by = {}; idx.questions.forEach(function (q) { by[q.slug] = q; });
+    var items = idx.current.map(function (slug) { return by[slug]; }).filter(Boolean).map(function (q) {
+      var li = document.createElement('li');
+      if (q.latest && /^[a-z0-9-]+$/.test(q.slug)) {
+        var a = document.createElement('a'); a.href = 'questions/' + q.slug + '/index.html'; a.textContent = q.title; li.appendChild(a);
+      } else { li.textContent = q.title; }
+      return li;
+    });
+    if (items.length) list.replaceChildren.apply(list, items);
+  }).catch(function () {});
+})();
+
 // Published-briefing labels. releases/index.json is rewritten by every explicit Publish and by rebuild-site; draft autosaves never touch it.
 // Each live release row links to releases/<collection>/index.html (the directory of editions) and is labelled from that collection's latest month.
 // The baked labels in index.html stay as the fallback (file:// open, missing file, fetch failure).

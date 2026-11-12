@@ -33,6 +33,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .question-list{display:grid;gap:34px;margin-top:26px}
 .question-list li{font:400 25px/1.45 var(--prose);transform-origin:left center;transition:transform .2s ease,color .2s ease}
 .question-list li:hover{transform:scale(1.045);color:var(--accent)}
+.question-list a{color:inherit;text-decoration:none}
+.past-questions{margin-top:30px;font:500 15px/1.4 var(--body)}
+.past-questions a{color:var(--ink)}
+.past-questions a:hover{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.question-list li{transition:none}.question-list li:hover{transform:none}}
 .releases{display:grid;gap:20px;margin-top:28px}
 .releases li{display:flex;justify-content:space-between;align-items:baseline;gap:15px;flex-wrap:wrap}

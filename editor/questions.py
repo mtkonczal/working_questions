@@ -158,11 +158,11 @@ def archive_html(index: dict) -> str:
     items = []
     for q in rows:
         title = f'<a href="{esc(q["slug"])}/index.html">{esc(q["title"])}</a>' if q["latest"] else esc(q["title"])
-        tag = {"current": "Current", "archived": "Archived", "draft": "Not yet published"}[q["status"]] if q["latest"] or q["status"] != "current" else "Not yet published"
-        updated = f' &middot; Last updated {esc(_fmt(q["latest"]))}' if q["latest"] else ""
+        tag = {"current": "Current", "archived": "Archived", "draft": "Draft"}[q["status"]] + ("" if q["latest"] else " &middot; no page yet")
+        dates = f'First published {esc(_fmt(q["first_published"]))} &middot; Last updated {esc(_fmt(q["latest"]))}' if q["latest"] else f'Registered {esc(_fmt(q["first_published"]))}'
         summary = f'<p class="summary">{esc(q["summary"])}</p>' if q["summary"] else ""
         text = esc((q["title"] + " " + (q["summary"] or "")).lower(), quote=True)
-        items.append(f'<li class="q" data-text="{text}"><h2>{title}</h2><p class="meta"><span class="tag {esc(q["status"])}">{tag}</span> First published {esc(_fmt(q["first_published"]))}{updated}</p>{summary}</li>')
+        items.append(f'<li class="q" data-text="{text}"><h2>{title}</h2><p class="meta"><span class="tag {esc(q["status"])}">{tag}</span> {dates}</p>{summary}</li>')
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
             '<title>Past questions</title><link rel="stylesheet" href="../site/theme.css"><link rel="stylesheet" href="../site/questions.css"></head>\n'
             '<body><main class="wrap archive"><p class="back"><a href="../index.html">Working Questions</a></p><h1>All questions</h1>'
