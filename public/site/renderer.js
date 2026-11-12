@@ -703,11 +703,73 @@
     return responsiveChart(draw);
   }
 
+  // type "table" (schema proposed in collections/jobs/decisions/g2.md): a plain table of rows by columns.
+  //   spec.columns: [{key, label, decimals?, suffix?, signed?, format?}]  numeric columns, right-aligned. format "percent1" (value is a fraction: 0.042 -> "4.2%") is the jobs
+  //   proposal's one named format; every other column formats with decimals/suffix/signed through fmtValue (default 0 decimals). null/missing = blank.
+  //   spec.rows: [{<label key>: "Row name", group?: "Group name", <column key>: number|null}]; spec.row_key (default "industry") names the label key; spec.row_header
+  //   (default "") heads the label column. spec.groups: [names] (optional) lists the row groups in display order; each gets a header row. No colors, no windows.
+  //   The page shows a real HTML table (screen readers, copy and paste); Download PNG draws the same cells as SVG text through the shared export path.
+  function tableFormat(col, v) {
+    if (v == null || (typeof v === "number" && isNaN(v))) return "";
+    if (col.format === "percent1") return fmtValue(v * 100, { decimals: 1, suffix: "%" });
+    return fmtValue(v, { decimals: col.decimals == null ? 0 : col.decimals, suffix: col.suffix, signed: col.signed });
+  }
+  function tableRowsByGroup(spec) {
+    var rowKey = spec.row_key || "industry", groups = spec.groups || [], out = [];
+    if (!groups.length) return (spec.rows || []).map(function (r) { return { row: r }; });
+    groups.forEach(function (g) {
+      out.push({ group: g });
+      (spec.rows || []).filter(function (r) { return r.group === g; }).forEach(function (r) { out.push({ row: r }); });
+    });
+    return out;
+  }
+  function tableSvg(spec, width) {
+    var NS = "http://www.w3.org/2000/svg", rowKey = spec.row_key || "industry", cols = spec.columns || [], items = tableRowsByGroup(spec);
+    var probe = document.createElement("canvas").getContext("2d"), rowH = 28, headH = 34, pad = 16;
+    var labelW = Math.round((width - 2 * pad) * (cols.length > 3 ? 0.34 : 0.42)), colW = (width - 2 * pad - labelW) / Math.max(1, cols.length);
+    var height = headH + items.length * rowH + 10;
+    var svg = document.createElementNS(NS, "svg"); svg.setAttribute("xmlns", NS); svg.setAttribute("width", width); svg.setAttribute("height", height);
+    svg.style.fontFamily = FONT;
+    function text(x, y, str, o) { var t = document.createElementNS(NS, "text"); t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("font-size", o.size || 14);
+      t.setAttribute("fill", o.fill || NAVY); if (o.bold) t.setAttribute("font-weight", "700"); if (o.anchor) t.setAttribute("text-anchor", o.anchor); t.setAttribute("font-family", FONT); t.textContent = str; svg.appendChild(t); }
+    function line(y, w) { var l = document.createElementNS(NS, "line"); l.setAttribute("x1", pad); l.setAttribute("x2", width - pad); l.setAttribute("y1", y); l.setAttribute("y2", y);
+      l.setAttribute("stroke", NAVY); l.setAttribute("stroke-width", w); svg.appendChild(l); }
+    text(pad, 22, spec.row_header || "", { bold: true, size: 13 });
+    cols.forEach(function (c, i) { text(pad + labelW + colW * (i + 1), 22, c.label, { bold: true, size: 13, anchor: "end" }); });
+    line(headH - 4, 1.5);
+    items.forEach(function (it, i) {
+      var y = headH + i * rowH + 19;
+      if (it.group != null) { text(pad, y, it.group, { bold: true, size: 13, fill: "#555" }); line(headH + (i + 1) * rowH - 6, 0.5); return; }
+      text(pad + (spec.groups && spec.groups.length ? 10 : 0), y, String(it.row[rowKey] == null ? "" : it.row[rowKey]), {});
+      cols.forEach(function (c, j) { text(pad + labelW + colW * (j + 1), y, tableFormat(c, it.row[c.key]), { anchor: "end" }); });
+      line(headH + (i + 1) * rowH - 6, 0.25);
+    });
+    return svg;
+  }
+  function renderTable(container, spec) {
+    var rowKey = spec.row_key || "industry", cols = spec.columns || [], rows = spec.rows || [];
+    if (!rows.length || !cols.length) { container.replaceChildren(el("p", { class: "cap warn", role: "status", text: "No data to draw for this chart." })); return { redraw: function () {}, destroy: function () {} }; }
+    var bar = el("div", { class: "chart-controls" }), dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
+    addDownloads(bar, dl, spec);
+    var head = el("tr", {}, [el("th", { scope: "col", class: "row-head", text: spec.row_header || "" })].concat(cols.map(function (c) { return el("th", { scope: "col", class: "num", text: c.label }); })));
+    var body = el("tbody", {});
+    tableRowsByGroup(spec).forEach(function (it) {
+      if (it.group != null) { body.appendChild(el("tr", { class: "group" }, [el("th", { scope: "colgroup", colspan: String(cols.length + 1), text: it.group })])); return; }
+      body.appendChild(el("tr", {}, [el("th", { scope: "row", class: "row-head", text: String(it.row[rowKey] == null ? "" : it.row[rowKey]) })]
+        .concat(cols.map(function (c) { return el("td", { class: "num", text: tableFormat(c, it.row[c.key]) }); }))));
+    });
+    var table = el("table", { class: "chart-table", "aria-label": spec.title }, [el("thead", {}, [head]), body]);
+    container.replaceChildren(bar, el("div", { class: "chart-figure table-wrap" }, [table]));
+    choosePngTitle(dl, spec, function (exportSpec) { toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(spec, 900), spec.id + ".png", container); });
+    return { redraw: function () {}, destroy: function () {} };
+  }
+
   function renderChart(container, spec, options) {
     options = options || {};
     if (spec.type === "category_bar") return renderCategoryBars(container, spec);
     if (spec.type === "month_lines") return renderMonthLines(container, spec);   // [G3 additive]
     if (spec.type === "scatter") return renderScatter(container, spec);
+    if (spec.type === "table") return renderTable(container, spec);
     // Apply the display layout to frozen builds as well as new releases.
     var reasons = spec.id === "jobs-unemployment-reasons";
     if ((reasons || spec.id === "jobs-prime-age") && !spec.facets) {

@@ -25,6 +25,10 @@ try {
   R.dots = m.querySelectorAll("svg circle").length; R.hasSvg = !!svg;
   R.text = m.textContent; R.nan = /NaN/.test(m.innerHTML);
   R.bandPaths = [].slice.call(m.querySelectorAll("path")).filter(function (p) { var d = p.getAttribute("d") || ""; return d.length > 200 && /[Zz]$/.test(d); }).length;   // the band is a closed area; the fit line is open
+  var tb = m.querySelector("table");
+  R.tableHeaders = tb ? [].slice.call(tb.querySelectorAll("thead th")).map(function (x) { return x.textContent; }) : [];
+  R.groupRows = tb ? [].slice.call(tb.querySelectorAll("tr.group th")).map(function (x) { return x.textContent; }) : [];
+  R.tableRows = tb ? [].slice.call(tb.querySelectorAll("tbody tr:not(.group)")).map(function (tr) { return [].slice.call(tr.children).map(function (x) { return x.textContent; }); }) : [];
   var btn = m.querySelector("button.dl");
   if (btn) { btn.click(); var form = document.querySelector("dialog form"); if (form) form.requestSubmit(); }
 } catch (e) { R.errors.push("render: " + e.message); }

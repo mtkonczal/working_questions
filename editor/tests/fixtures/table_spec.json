@@ -1,0 +1,62 @@
+{
+ "schema": 1,
+ "id": "fixture-table",
+ "type": "table",
+ "title": "Fixture table",
+ "subtitle": "Fixture subtitle.",
+ "caption": "Fixture data. Mike Konczal.",
+ "row_header": "Industry",
+ "groups": [
+  "Total",
+  "Goods"
+ ],
+ "columns": [
+  {
+   "key": "change",
+   "label": "1-month",
+   "signed": true
+  },
+  {
+   "key": "avg",
+   "label": "3m avg",
+   "decimals": 1
+  },
+  {
+   "key": "wage",
+   "label": "Wages, year over year",
+   "format": "percent1"
+  },
+  {
+   "key": "share",
+   "label": "Share (%)",
+   "decimals": 1,
+   "suffix": "%"
+  }
+ ],
+ "rows": [
+  {
+   "industry": "All jobs",
+   "group": "Total",
+   "change": 29,
+   "avg": 51.25,
+   "wage": null,
+   "share": 100.0
+  },
+  {
+   "industry": "Total private",
+   "group": "Total",
+   "change": -46,
+   "avg": 54.0,
+   "wage": 0.0302452316,
+   "share": 86.5
+  },
+  {
+   "industry": "Construction",
+   "group": "Goods",
+   "change": 11,
+   "avg": 15.0,
+   "wage": 0.0419895,
+   "share": null
+  }
+ ]
+}
