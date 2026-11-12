@@ -58,4 +58,5 @@ echo "Change report: collections/jobs/work/builds/$BUILD/report.md"
 echo "Chartbook:     $ROOT/jobs/work/preview/library.html   (set NO_OPEN=1 to skip auto-open)"
 echo "IDs saved to:  collections/jobs/work/latest.txt   Log: $LOG"
 [[ -z "${NO_OPEN:-}" ]] && command -v open >/dev/null && open "$ROOT/jobs/work/preview/library.html"
+(cd "$(dirname "$0")/../../.." && python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing
 exit 0

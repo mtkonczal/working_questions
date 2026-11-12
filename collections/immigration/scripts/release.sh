@@ -16,3 +16,4 @@ step build Rscript collections/immigration/scripts/build.R --run-id "$RUN" || ex
 BUILD=$(ls -1d collections/immigration/work/builds/build-* | sort | tail -1 | xargs basename)
 echo "run=$RUN build=$BUILD ref=$REF" > collections/immigration/work/latest.txt
 echo; echo "Build report: collections/immigration/work/builds/$BUILD/report.md"; echo "Question pages that use it show 'newer data available' in the editor until republished."; echo "Log: $LOG"
+(cd "$(dirname "$0")/../../.." && python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing

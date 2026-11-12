@@ -20,3 +20,4 @@ step rollover python3 -m editor rollover --page gdp || exit 1
 step preview collections/gdp/scripts/preview.sh || exit 1
 echo; echo "Build report:      collections/gdp/work/builds/$BUILD/report.md"; echo "Table numbers:     collections/gdp/work/builds/$BUILD/contribution_table.csv"
 echo "Briefing preview:  collections/gdp/work/preview/index.html"; echo "Log: $LOG"
+(cd "$(dirname "$0")/../../.." && python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing

@@ -19,3 +19,4 @@ step rollover python3 -m editor rollover --page cpi || exit 1
 step preview collections/cpi/scripts/preview.sh || exit 1
 echo; echo "Review (private):  collections/cpi/work/builds/$BUILD/review.html"; echo "Briefing preview:  collections/cpi/work/preview/index.html"; echo "Log: $LOG"
 open "collections/cpi/work/builds/$BUILD/review.html" 2>/dev/null || true
+(cd "$(dirname "$0")/../../.." && python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing

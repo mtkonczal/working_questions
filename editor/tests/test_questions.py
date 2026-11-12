@@ -162,6 +162,180 @@ class HomepageGuardTests(unittest.TestCase):
             self.assertEqual(questions.homepage_warnings([], pub), [])          # an empty registry leaves the baked list in charge: nothing to warn about
 
 
+def variant_ref(ref, new_id, tmp):
+    """The same frozen build under a new build id (a stand-in for 'the collection published a newer build'): copies the folder, rewrites the manifest's
+    build_id and regenerates SHA256SUMS, so it validates like a real build."""
+    dst = Path(tmp) / new_id
+    shutil.copytree(ref.dir, dst)
+    for f in dst.rglob("*"):
+        if f.is_file(): f.chmod(0o644)
+    m = json.loads((dst / "manifest.json").read_text()); m["build_id"] = new_id; (dst / "manifest.json").write_text(json.dumps(m))
+    editions.write_sums(dst)
+    out = BuildRef(new_id, ref.run_id, ref.reference_month, ref.built_at, edition_id=ref.edition_id, retrieved_at=ref.retrieved_at, dir=str(dst)); out.edition = ref.edition
+    out.rehearsal = False; out.preview_only = False
+    return out
+
+
+class RefreshTests(unittest.TestCase):
+    """Graphics refresh: new data, same text. Collections are pinned through mocks over committed frozen builds."""
+    D1, D2, D3 = "2026-11-11T15:00:00Z", "2026-11-12T15:00:00Z", "2026-11-13T15:00:00Z"
+
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(); self.tmp = Path(self.t.name)
+        (self.tmp / "p.yml").write_text(PAGES); self.pages, _ = registry.load(self.tmp / "p.yml", self.tmp); self.page = self.pages["test-q"]
+        (self.tmp / "public/site/vendor").mkdir(parents=True)
+        for n, src in assemble.VENDOR_FILES: shutil.copyfile(src, self.tmp / "public/site/vendor" / n)
+        self.public, self.content = self.tmp / "public", self.tmp / "content"; self.ed = self.content / "questions/test-q"
+        self.old = frozen_builds(); self.new_jolts = variant_ref(self.old["jolts"], "build-20300101T000000Z-dddd", self.tmp / "variants")
+        self.working = self.tmp / "content/questions/test-q/story.md"; self.working.parent.mkdir(parents=True); self.working.write_text("A DRAFT EDIT NOT YET PUBLISHED\n")
+
+    def tearDown(self):
+        self.t.cleanup()
+
+    def publish(self, text=STORY, now=None, refs=None):
+        return service.publish(self.page, text, refs or self.old, "rev-1", self.tmp / "stage", self.public, self.content, now=now or self.D1)
+
+    def adapters(self, jobs=None, jolts=None, scan=None):
+        """Patch what each collection reports as its newest build (and the rejected list)."""
+        ps = [mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=jobs or self.old["jobs"]),
+              mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=jolts or self.old["jolts"])]
+        if scan is not None:
+            ps += [mock.patch.object(service.ADAPTERS[c], "_scan", return_value=([], scan)) for c in ("jobs", "jolts")]
+        else:
+            ps += [mock.patch.object(service.ADAPTERS[c], "_scan", return_value=([], [])) for c in ("jobs", "jolts")]
+        for x in ps: x.start()
+        self.addCleanup(lambda: [x.stop() for x in ps])
+
+    def refresh(self, now):
+        return service.refresh_question(self.page, self.public, self.content, self.tmp / "stage", now=now)
+
+    def test_refresh_publishes_a_new_snapshot_with_the_story_byte_identical_and_text_date_carried_forward(self):
+        first = self.publish(); self.assertEqual(first["text_updated_at"], self.D1); self.assertEqual(first["graphics_updated_at"], self.D1)
+        self.adapters(jolts=self.new_jolts)
+        res = self.refresh(self.D2)
+        self.assertEqual(res["status"], "published"); self.assertEqual(res["snapshot"], "2026-11-12")
+        self.assertEqual([(c["collection"], c["old"]["build_id"], c["new"]["build_id"]) for c in res["changes"]], [("jolts", self.old["jolts"].build_id, self.new_jolts.build_id)])
+        self.assertEqual(editions.snapshots(self.ed), ["2026-11-11", "2026-11-12"])
+        self.assertEqual((self.ed / "2026-11-12/story.md").read_bytes(), (self.ed / "2026-11-11/story.md").read_bytes())           # story byte-identical
+        rec = json.loads((self.ed / "2026-11-12/edition.json").read_text())
+        self.assertEqual(rec["text_updated_at"], self.D1); self.assertEqual(rec["graphics_updated_at"], self.D2)                    # text date NOT moved by a graphics refresh
+        self.assertEqual(rec["story_sha256"], first["story_sha256"])
+        self.assertEqual({s["collection"]: s["build_id"] for s in rec["sources"]}, {"jobs": self.old["jobs"].build_id, "jolts": self.new_jolts.build_id})
+        page = (self.public / "questions/test-q/2026-11-12/index.html").read_text()
+        self.assertIn("Graphics last updated: <time datetime=\"2026-11-12\">November 12, 2026</time>", page)
+        self.assertIn("Text last updated: <time datetime=\"2026-11-11\">November 11, 2026</time> (Both may diverge.)", page)
+        self.assertIn("through October 2026", page); self.assertIn("through September 2026", page)                                   # each source's vintage in the header
+        self.assertEqual(self.working.read_text(), "A DRAFT EDIT NOT YET PUBLISHED\n")                                              # the working draft is not published or touched
+        self.assertNotIn("DRAFT EDIT", (self.ed / "2026-11-12/story.md").read_text())
+
+    def test_editing_the_text_moves_the_text_date_but_a_later_refresh_does_not(self):
+        self.publish(now=self.D1); b = self.publish(STORY + "\nA new paragraph.\n", now=self.D2)
+        self.assertEqual(b["text_updated_at"], self.D2)                                                                             # changed content: new text date
+        self.adapters(jolts=self.new_jolts); self.refresh(self.D3)
+        rec = json.loads((self.ed / "2026-11-13/edition.json").read_text()); self.assertEqual((rec["text_updated_at"], rec["graphics_updated_at"]), (self.D2, self.D3))
+        self.assertIn("A new paragraph.", (self.ed / "2026-11-13/story.md").read_text())
+
+    def test_same_day_republish_of_identical_text_keeps_the_text_date(self):
+        self.publish(now=self.D1); again = self.publish(now="2026-11-11T20:00:00Z")
+        self.assertEqual(again["text_updated_at"], self.D1)
+
+    def test_same_day_refresh_replaces_that_days_snapshot(self):
+        self.publish(now=self.D1); self.adapters(jolts=self.new_jolts)
+        res = self.refresh("2026-11-11T22:00:00Z"); self.assertEqual(res["snapshot"], "2026-11-11"); self.assertEqual(editions.snapshots(self.ed), ["2026-11-11"])
+        self.assertEqual(json.loads((self.ed / "2026-11-11/edition.json").read_text())["text_updated_at"], self.D1)
+
+    def test_nothing_newer_publishes_nothing(self):
+        self.publish(); self.adapters()
+        res = self.refresh(self.D2); self.assertEqual((res["status"], res["changes"]), ("current", [])); self.assertEqual(editions.snapshots(self.ed), ["2026-11-11"])
+
+    def test_refusals_publish_nothing(self):
+        self.publish()
+        # 1) a collection has no eligible build
+        with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), \
+             mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", side_effect=BuildError("no eligible jolts build found")), \
+             mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])):
+            with self.assertRaisesRegex(BuildError, "jolts: no eligible"): self.refresh(self.D2)
+        # 2) the newest build is a rehearsal (or draft-only) build
+        for flag in ("rehearsal", "preview_only"):
+            bad = variant_ref(self.old["jolts"], "build-20300101T000000Z-" + ("e" if flag == "rehearsal" else "9") * 4, self.tmp / "variants"); setattr(bad, flag, True)
+            with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=bad), \
+                 mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])), mock.patch.object(service.ADAPTERS["jolts"], "_scan", return_value=([], [])):
+                with self.assertRaisesRegex(BuildError, "rehearsal or draft-only"): self.refresh(self.D2)
+        # 3) a NEWER build exists but failed validation: do not silently refresh onto the older valid one
+        with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=self.new_jolts), \
+             mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])), \
+             mock.patch.object(service.ADAPTERS["jolts"], "_scan", return_value=([], [("build-20300202T000000Z-ffff", "hash mismatch: charts/x/spec.json")])):
+            with self.assertRaisesRegex(BuildError, "failed validation"): self.refresh(self.D2)
+        # 4) a failed rehearsal build newer than the chosen one does NOT block (practice pulls are normal)
+        with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", return_value=self.old["jobs"]), mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=self.new_jolts), \
+             mock.patch.object(service.ADAPTERS["jobs"], "_scan", return_value=([], [])), \
+             mock.patch.object(service.ADAPTERS["jolts"], "_scan", return_value=([], [("build-20300202T000000Z-ffff", "rehearsal build")])):
+            self.assertEqual(self.refresh(self.D2)["status"], "published")
+        # the refusals left nothing behind; only the initial snapshot and the allowed refresh exist
+        self.assertEqual(editions.snapshots(self.ed), ["2026-11-11", "2026-11-12"])
+
+    def test_refusing_leaves_the_existing_snapshot_untouched(self):
+        self.publish(); before = {p.name: p.read_bytes() for p in (self.public / "questions/test-q/2026-11-11").iterdir() if p.is_file()}
+        with mock.patch.object(service.ADAPTERS["jobs"], "resolve_build", side_effect=BuildError("boom")), mock.patch.object(service.ADAPTERS["jolts"], "resolve_build", return_value=self.old["jolts"]):
+            with self.assertRaises(BuildError): self.refresh(self.D2)
+        self.assertEqual({p.name: p.read_bytes() for p in (self.public / "questions/test-q/2026-11-11").iterdir() if p.is_file()}, before)
+
+    def test_refresh_needs_a_snapshot_and_a_question_page(self):
+        with self.assertRaisesRegex(BuildError, "no published snapshot"): self.refresh(self.D1)
+        rel = registry.load()[0]["jobs"]
+        with self.assertRaisesRegex(BuildError, "only question pages"): service.refresh_question(rel)
+
+
+class RefreshCliTests(unittest.TestCase):
+    """The refresh and notify commands: messages, exit codes, and that --all-stale only touches stale questions."""
+    def setUp(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        self.t = tempfile.TemporaryDirectory(); root = Path(self.t.name); (root / "p.yml").write_text(PAGES.replace("test-q", "test-q"))
+        self.pages, _ = registry.load(root / "p.yml", root)
+        self.run_cli = lambda *argv: self._run(argv)
+    def tearDown(self): self.t.cleanup()
+
+    def _run(self, argv):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        from editor import __main__ as cli
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(registry, "load", return_value=(self.pages, {})), redirect_stdout(out), redirect_stderr(err):
+            code = cli.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_notify_prints_the_count_and_the_command_only_when_something_is_stale(self):
+        with mock.patch.object(service, "stale_questions", return_value={"test-q": [{"collection": "jolts"}]}):
+            code, out, _ = self.run_cli("questions", "notify")
+        self.assertEqual((code, out.strip()), (0, "1 question(s) now have newer data: run python3 -m editor questions refresh --all-stale"))
+        with mock.patch.object(service, "stale_questions", return_value={}):
+            self.assertEqual(self.run_cli("questions", "notify")[1], "")
+
+    def test_refresh_reports_each_collection_change_and_the_unchanged_text(self):
+        res = {"status": "published", "snapshot": "2026-11-12", "changes": [{"collection": "jolts", "old": {"build_id": "build-A", "reference_month": "2026-09"}, "new": {"build_id": "build-B", "reference_month": "2026-10"}}],
+               "record": {"text_updated_at": "2026-11-11T15:00:00Z"}}
+        with mock.patch.object(service, "refresh_question", return_value=res):
+            code, out, _ = self.run_cli("questions", "refresh", "test-q")
+        self.assertEqual(code, 0); self.assertIn("published snapshot 2026-11-12; text unchanged (text last updated 2026-11-11T15:00:00Z)", out)
+        self.assertIn("jolts: 2026-09 (build build-A) -> 2026-10 (build build-B)", out)
+
+    def test_refresh_refusal_exits_nonzero_and_says_why(self):
+        with mock.patch.object(service, "refresh_question", side_effect=BuildError("jolts: build X failed validation")):
+            code, out, err = self.run_cli("questions", "refresh", "test-q")
+        self.assertEqual(code, 1); self.assertIn("test-q: REFUSED: jolts: build X failed validation", err); self.assertEqual(out, "")
+
+    def test_all_stale_refreshes_only_stale_questions_and_argument_errors(self):
+        with mock.patch.object(service, "stale_questions", return_value={}), mock.patch.object(service, "refresh_question") as rq:
+            code, out, _ = self.run_cli("questions", "refresh", "--all-stale")
+        self.assertEqual((code, out.strip()), (0, "No question has newer data.")); rq.assert_not_called()
+        with mock.patch.object(service, "stale_questions", return_value={"test-q": [{}]}), mock.patch.object(service, "refresh_question", return_value={"status": "current", "changes": [], "snapshot": "2026-11-11"}) as rq:
+            self.assertEqual(self.run_cli("questions", "refresh", "--all-stale")[0], 0); rq.assert_called_once()
+        self.assertEqual(self.run_cli("questions", "refresh")[0], 2)                             # neither a slug nor --all-stale
+        self.assertEqual(self.run_cli("questions", "refresh", "test-q", "--all-stale")[0], 2)    # both
+        self.assertEqual(self.run_cli("questions", "refresh", "nope")[0], 2)                     # unknown question
+
+
 class ReleasesUnchangedTests(unittest.TestCase):
     def test_every_release_edition_rebuilds_byte_identical(self):
         """Rebuild all release editions into a copy of public/ and compare with the files on disk (the release path must not change)."""

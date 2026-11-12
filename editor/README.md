@@ -18,6 +18,7 @@ The browser bundle `editor/web/app.js` is committed. Rebuild it only if `editor/
     python3 -m editor preview --page jobs [--out DIR]   # static preview without the browser editor
     python3 -m editor seed --page jobs                  # one-time story seed from the curated edition (never overwrites)
     python3 -m editor rebuild-site                      # regenerate every published page in public/ from the frozen editions (offline)
+    python3 -m editor questions list|add|current|archive|refresh|notify   # question registry; `refresh <slug>` or `--all-stale` updates graphics to the newest data, text unchanged
 
 Tests: `editor/.venv/bin/python -m unittest discover -s editor/tests -t .` and `Rscript collections/jobs/tests/run_tests.R`.
 

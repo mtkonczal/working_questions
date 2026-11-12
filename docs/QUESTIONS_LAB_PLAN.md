@@ -20,7 +20,7 @@ Draft, 2026-11-11. Nothing here is built yet. Decisions marked **(decided)** com
 | Topic | Decision |
 |---|---|
 | How a question page changes | **Dated snapshots (decided).** Each publish is a new snapshot with a permanent URL; the bare URL shows the newest. |
-| Charts when new data lands | **Frozen until republished (decided).** The editor flags "newer build available" for any collection the page uses. |
+| Charts when new data lands | **Graphics refresh on command, independent of text (decided 2026-11-11, revises "frozen until republished").** A question's text is a slow-moving guide ("what we're watching, what we last saw"); its graphics update with each data release without touching the text. The editor flags "newer data available"; `python3 -m editor questions refresh <slug>` (or `--all-stale`, or the editor's "Update graphics" button) re-pins each collection to its newest validated, non-rehearsal build, carries the last published story forward byte-identical, and publishes a new dated snapshot (same-day replaces). Nothing runs automatically. |
 | Chart type on question pages | **Site renderer charts (decided).** No ggplot PNGs. |
 | Current vs. older questions | **`questions.yml` plus a CLI command (decided)** sets which questions are current (the homepage five) and their order. Every question, current or not, appears on an archive page in date order, with search. |
 | Lab form | **Interactive pieces, each its own page (decided).** Things to press, toggles, animation. The Lab link opens a picker page listing every piece. |
@@ -67,8 +67,17 @@ The current jobs collection pulls named series from the BLS API, not the CES fla
   day replaces that day's snapshot, the way republishing a month does for a release.
 - **Data vintage on the page:** each snapshot records each collection's reference month and build ID. The page footer says which
   data each chart uses (for example "CES through September 2026"), because one question can mix collections with different vintages.
-- **Staleness flag:** when a collection has a newer validated build than the one a question's latest snapshot uses, the editor shows
-  "newer data available". Nothing republishes on its own.
+- **Staleness flag and graphics refresh:** when a collection has a newer validated build than the one a question's latest snapshot uses, the editor shows
+  "newer data available" and `questions list` says so. Nothing republishes on its own. Updating is a deliberate command:
+  `python3 -m editor questions refresh <slug>` / `--all-stale` (no confirm prompt; prints each collection's old -> new vintage and build), or the editor's
+  **Update graphics** button on a question page. A refresh publishes the LAST PUBLISHED story (not the editor's working draft), so it never publishes unfinished
+  text. It refuses, publishing nothing, if a collection has no eligible build, its newest build is a rehearsal or draft-only build, or a newer build failed
+  validation. Each collection's release script ends with "N question(s) now have newer data: run python3 -m editor questions refresh --all-stale"
+  (`python3 -m editor questions notify`).
+- **Two dates, kept apart.** Each snapshot's record (`content/questions/<slug>/<date>/edition.json`, which is this plan's "snapshot.json") carries `graphics_updated_at`
+  (publish time) with each collection's data vintage in `sources`, and `text_updated_at`, the time the story content last CHANGED, found by comparing the story's
+  SHA-256 with the snapshot it replaces or follows (a refresh leaves it alone; the first snapshot sets it). The page prints, under the title (placeholder wording,
+  edit in `assemble.question_dateline`): "Graphics last updated: <date> (<source> through <Month YYYY>) · Text last updated: <date> (Both may diverge.)".
 - **Code changes:** generalize `editions.py` to route by kind (release: month key; question: date key). Drop the one-collection rule for
   questions only. Replace the `collections[0]` assumptions. Teach `rebuild-site` to rebuild question snapshots. The release path stays
   byte-for-byte the same: a test rebuilds every existing release edition and compares it with the current files.

@@ -81,7 +81,7 @@ def snapshot_date(published_at: str) -> str:
 
 
 def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None, png_titles=None, editor_preview=False, prior_publication=None,
-                 public_root: Path | None = None, content_root: Path | None = None) -> dict:
+                 public_root: Path | None = None, content_root: Path | None = None, text_updated_at: str | None = None) -> dict:
     """Write index.html, library.html and the asset directory into out_dir (created if needed). Returns a summary.
 
     draft:     assets/<hash>/ (everything, vendor libraries included) is copied next to the pages, so a preview is self-contained.
@@ -104,6 +104,8 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     r["meta"]["first_published_at"] = first or published_at
     r["meta"]["published_at"] = published_at or prior.get("published_at")
     r["meta"]["sources"] = r.get("sources", [])           # every collection's period is displayed, not just the first
+    r["meta"]["graphics_updated_at"] = r["meta"]["published_at"]        # question pages print both dates under the title: graphics (publish) and text (last content change)
+    r["meta"]["text_updated_at"] = text_updated_at or r["meta"]["published_at"]
     out_dir.mkdir(parents=True, exist_ok=True)
     if published:
         slug = editions.page_slug(page)
@@ -261,6 +263,24 @@ def _activate(stage: Path, public_root: Path, month_dir: Path, ver: str, record:
     tmp = month_dir / ".status.json.tmp"; tmp.write_text(json.dumps(record, indent=2) + "\n"); os.replace(tmp, month_dir / "status.json")
 
 
+def story_sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def text_updated_at(page, text: str, key: str, now: str, content_root: Path | None = None) -> str:
+    """When the story's content last CHANGED, for a question snapshot about to be frozen under date `key`. Compared by hash with the snapshot this one
+    replaces (the same date) or follows (the newest earlier one): identical text carries that snapshot's text_updated_at forward, so a graphics refresh does not
+    move it; changed text, or a first snapshot, gets `now`. Never derived from the publish time alone."""
+    ed = editions.editions_dir(page, content_root); snaps = editions.snapshots(ed)
+    prev = key if key in snaps else next((k for k in reversed(snaps) if k < key), None)
+    if prev:
+        fz = ed / prev; rec = _read_json(fz / "edition.json") or {}
+        prev_sha = rec.get("story_sha256") or story_sha256((fz / "story.md").read_text())
+        if prev_sha == story_sha256(text):
+            return rec.get("text_updated_at") or rec.get("published_at") or now
+    return now
+
+
 def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None,
             _fail_before_entry: bool = False, png_titles=None, now: str | None = None) -> dict:
     """Publish a releases/<slug> page (reference month YYYY-MM) or a questions/<slug> page (snapshot date YYYY-MM-DD, any number of collections;
@@ -285,8 +305,9 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
             raise BuildError(f"{coll} build {ref.build_id} is a REHEARSAL build and cannot be published")
     titles = png_titles if png_titles is not None else read_png_titles(page)
     stage = stage_root / secrets.token_hex(6)
+    txt_updated = text_updated_at(page, text, snapshot_date(now), now, content_root) if question else None
     try:
-        s = render_files(page, text, stage, mode="published", refs=refs, published_at=now, png_titles=titles, public_root=public_root, content_root=content_root)
+        s = render_files(page, text, stage, mode="published", refs=refs, published_at=now, png_titles=titles, public_root=public_root, content_root=content_root, text_updated_at=txt_updated)
         ver = validate_candidate(stage, s["charts"], public_root)
         meta = s["meta"]
         if question:
@@ -295,7 +316,8 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
             sources = [{"collection": c, "reference_month": r.reference_month, "run_id": r.run_id, "build_id": r.build_id, "built_at": r.built_at, "retrieved_at": r.retrieved_at,
                         "edition_id": r.edition_id} for c, r in s["builds"].items()]
             record = {"page": page.id, "kind": "question", "state": "published", "snapshot_date": key, "first_published_at": meta["first_published_at"], "published_at": now,
-                      "sources": sources, "story_revision": story_revision, "assets": ver, "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest()}
+                      "sources": sources, "story_revision": story_revision, "story_sha256": story_sha256(text), "graphics_updated_at": now, "text_updated_at": txt_updated,
+                      "assets": ver, "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest()}
             frozen = editions.stage_frozen_question(stage / "_frozen", text=text, png_titles=titles, record=record,
                                                     builds={c: (ADAPTERS[c].build_dir(r), Path(r.edition) if r.edition else None) for c, r in s["builds"].items()})
         else:
@@ -359,7 +381,7 @@ def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Pat
                 stage = Path(td) / "stage"
                 s = render_files(page, text, stage, mode="published", refs=refs, published_at=rec["published_at"], png_titles=titles,
                                  prior_publication={"first_published_at": rec.get("first_published_at"), "published_at": rec["published_at"]},
-                                 public_root=public_root, content_root=content_root)
+                                 public_root=public_root, content_root=content_root, text_updated_at=rec.get("text_updated_at") if question else None)
                 ver = validate_candidate(stage, s["charts"], public_root)
                 status = {**rec, "assets": ver, "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest()}
                 _activate(stage, public_root, public_root / page.route / key, ver, status)
@@ -390,4 +412,50 @@ def question_staleness(page, root: Path | None = None, content_root: Path | None
         if latest.build_id != src["build_id"]:
             out.append({"collection": c, "snapshot": snaps[-1], "snapshot_build_id": src["build_id"], "snapshot_reference_month": src["reference_month"],
                         "latest_build_id": latest.build_id, "latest_reference_month": latest.reference_month})
+    return out
+
+
+def refresh_question(page, public_root: Path | None = None, content_root: Path | None = None, stage_root: Path | None = None, now: str | None = None) -> dict:
+    """Update a question's GRAPHICS without touching its text. Re-pins each collection of the latest snapshot to its newest validated, non-rehearsal build,
+    carries that snapshot's story and PNG titles forward byte-identical (the working draft in content/questions/<slug>/story.md is NOT published), and
+    publishes a new dated snapshot (same-day replaces). text_updated_at is carried forward by the story-hash comparison in publish().
+    Returns {"status": "published"|"current", "changes": [{collection, old, new}], "record"}. Raises BuildError, publishing nothing, if any collection has no
+    eligible build, its newest build is a rehearsal or draft-only build, or a NEWER build failed validation (refreshing onto older data would mislead)."""
+    if not editions.is_question(page):
+        raise BuildError(f"page {page.id}: only question pages refresh their graphics")
+    ed_dir = editions.editions_dir(page, content_root); snaps = editions.snapshots(ed_dir)
+    if not snaps:
+        raise BuildError(f"{page.id} has no published snapshot yet; publish it once from the editor first")
+    last = snaps[-1]; rec = _read_json(ed_dir / last / "edition.json") or {}
+    text = (ed_dir / last / "story.md").read_text(); titles = _read_json(ed_dir / last / "png-titles.json") or {}
+    refs, changes = {}, []
+    for src in rec.get("sources", []):
+        c = src["collection"]; adapter = ADAPTERS[c]
+        try:
+            ref = adapter.resolve_build(ROOT)
+        except BuildError as e:
+            raise BuildError(f"{c}: {e}")
+        if getattr(ref, "rehearsal", False) or getattr(ref, "preview_only", False):
+            raise BuildError(f"{c}: the newest build {ref.build_id} is a rehearsal or draft-only build and cannot be published")
+        _, rejected = adapter._scan(ROOT)
+        newer_bad = [(n, why) for n, why in rejected if n > ref.build_id and "rehearsal" not in why]      # build ids sort by time
+        if newer_bad:
+            raise BuildError(f"{c}: build {newer_bad[-1][0]} is newer than {ref.build_id} but failed validation ({newer_bad[-1][1]}); not refreshing onto older data")
+        refs[c] = ref
+        if ref.build_id != src["build_id"]:
+            changes.append({"collection": c, "old": {"build_id": src["build_id"], "reference_month": src["reference_month"]},
+                            "new": {"build_id": ref.build_id, "reference_month": ref.reference_month}})
+    if not changes:
+        return {"status": "current", "changes": [], "snapshot": last}
+    record = publish(page, text, refs, rec.get("story_revision", ""), stage_root or ROOT / ".editor-work" / "stage", public_root, content_root, png_titles=titles, now=now)
+    return {"status": "published", "changes": changes, "record": record, "snapshot": record["snapshot_date"]}
+
+
+def stale_questions(pages: dict, content_root: Path | None = None) -> dict:
+    """slug -> question_staleness(...) for every question page whose newest snapshot froze an older build of some collection."""
+    out = {}
+    for p in pages.values():
+        if editions.is_question(p):
+            st = question_staleness(p, content_root=content_root)
+            if st: out[editions.question_slug(p)] = st
     return out

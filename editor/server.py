@@ -206,6 +206,18 @@ class State:
         record = service.publish(page, text, pinned, rec["story_revision"], WORK / "stage", png_titles=titles)
         return 200, {"record": record}
 
+    def update_graphics(self, page):
+        """The editor's "Update graphics" button: service.refresh_question for the open question. The story the editor holds is neither read nor published."""
+        if not editions.is_question(page):
+            return 400, {"error": "Only question pages have graphics to update."}
+        try:
+            res = service.refresh_question(page)
+        except BuildError as e:
+            return 409, {"reason": "refused", "error": str(e)}
+        self.pins.pop(page.id, None); self.library_cache.clear()
+        rec = res.get("record") or {}
+        return 200, {"status": res["status"], "changes": res["changes"], "snapshot": res["snapshot"], "text_updated_at": rec.get("text_updated_at"), "graphics_updated_at": rec.get("graphics_updated_at")}
+
     def preview(self, page, text: str, revision: str):
         token = secrets.token_hex(6)
         out = WORK / "preview" / page.id / token
@@ -376,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._guard(True): return
         p = urlparse(self.path).path
         try:
-            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/(refresh|ack|publish)", p)
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/(refresh|ack|publish|update-graphics)", p)
             if m:
                 page = self._page(m.group(1))
                 if not page: return
@@ -384,6 +396,8 @@ class Handler(BaseHTTPRequestHandler):
                 if m.group(2) == "publish":
                     code, body = self.st.publish(page, d.get("token", "")) if TOKEN_RE.match(d.get("token", "")) else (400, {"error": "bad token"})
                     return self._send(code, body)
+                if m.group(2) == "update-graphics":
+                    code, body = self.st.update_graphics(page); return self._send(code, body)
                 refs = self.st.pin(page, refresh=(m.group(2) == "refresh"))
                 if m.group(2) == "ack":
                     if refs: self.st.ack(page, refs)

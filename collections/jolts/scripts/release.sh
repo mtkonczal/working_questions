@@ -18,3 +18,4 @@ echo "run=$RUN build=$BUILD ref=$REF" > collections/jolts/work/latest.txt
 step rollover python3 -m editor rollover --page jolts || exit 1
 step preview collections/jolts/scripts/preview.sh || exit 1
 echo; echo "Build report:      collections/jolts/work/builds/$BUILD/report.md"; echo "Briefing preview:  collections/jolts/work/preview/index.html"; echo "Log: $LOG"
+(cd "$(dirname "$0")/../../.." && python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing

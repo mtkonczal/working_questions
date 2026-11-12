@@ -212,7 +212,12 @@ function renderPicker(filter) {
 // ---------- publish (explicit, only the exact previewed draft) and data-change notices
 function setPub(published, extra) {
   const e = $("#pub-state");
-  e.textContent = (published ? "Published: " + published.reference_month + " data, " + published.published_at.replace("T", " ").replace("Z", " UTC") + " (build " + published.build_id + "). " : "Not published yet, or showing the draft only. ") + (extra || "");
+  // A release record has one reference_month and build_id; a question snapshot has `sources` (one build per collection) and separate graphics and text dates.
+  const when = (t) => t.replace("T", " ").replace("Z", " UTC");
+  const line = !published ? "Not published yet, or showing the draft only. "
+    : published.sources ? "Published: today's snapshot " + (published.snapshot_date || "") + ", graphics " + when(published.graphics_updated_at || published.published_at) + ", text " + when(published.text_updated_at || published.published_at) + " (" + published.sources.map((x) => x.collection + " " + x.reference_month).join(", ") + "). "
+    : "Published: " + published.reference_month + " data, " + when(published.published_at) + " (build " + published.build_id + "). ";
+  e.textContent = line + (extra || "");
 }
 let publishing = false, readerRoute = "";
 function publishFeedback(message, state, record = null) {
@@ -256,6 +261,22 @@ async function publish() {
     publishFeedback("Publication could not be confirmed. Check the published page or reload before retrying. Your draft is kept.", "error");
   } finally {
     publishing = false; button.disabled = false; button.removeAttribute("aria-busy"); button.textContent = "Publish";
+  }
+}
+// Question pages only: re-pin every collection to its newest validated build and publish a new dated snapshot. The story is carried forward byte-identical
+// (the server reads the last published snapshot, not this editor), so the text date does not move.
+async function updateGraphics() {
+  const b = $("#graphics-btn"); b.disabled = true; b.setAttribute("aria-busy", "true"); b.textContent = "Updating…";
+  publishFeedback("Updating graphics. The text is not touched.", "pending");
+  try {
+    const r = await api("/api/page/" + PAGE + "/update-graphics", jsonOpt("POST", {}));
+    if (!r.ok) publishFeedback("Graphics not updated. " + (r.body.error || "Try again."), "error");
+    else if (r.body.status === "current") publishFeedback("Graphics already use the newest builds. Nothing was published.", "info");
+    else publishFeedback("Graphics updated: " + r.body.changes.map((c) => c.collection + " " + c.old.reference_month + " -> " + c.new.reference_month).join("; ") + ". The text is unchanged.", "success", {});
+  } catch (e) {
+    publishFeedback("The graphics update could not be confirmed. Check the published page before retrying.", "error");
+  } finally {
+    b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = "Update graphics";
   }
 }
 function banner(id, html, buttons) {
@@ -316,6 +337,11 @@ async function preview() {
   document.addEventListener("png-title-saved", refreshInfo);
   $("#preview-btn").disabled = $("#publish-btn").disabled = false;
   $("#preview-btn").onclick = preview; $("#publish-btn").onclick = publish;
+  if (readerRoute.indexOf("questions/") === 0) {
+    const gb = $("#graphics-btn"); gb.hidden = false; gb.onclick = updateGraphics;
+    const nd = r.body.newer_data || [];
+    if (nd.length) { gb.title = "Newer data: " + nd.map((x) => x.collection + " " + x.snapshot_reference_month + " -> " + x.latest_reference_month).join("; ") + ". The text is not changed."; gb.dataset.stale = "1"; }
+  }
   window.__published = r.body.published; setPub(r.body.published, ""); showChange(r.body.notice); checkNewer(); setInterval(checkNewer, 30000);
   window.addEventListener("beforeunload", (e) => { if (dirty || conflict) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && dirty && !conflict) save(); });

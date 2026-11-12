@@ -171,6 +171,24 @@ def edition_select(ed) -> str:
     return f'<select class="edition-select" aria-label="Edition">{opts}</select>'
 
 
+def question_dateline(meta) -> str:
+    """Under a question page's title: when the graphics and when the text last changed (they diverge: graphics refresh with each data release, the text is a slow guide).
+    Placeholder wording, edit here: "Graphics last updated: <date> (<source> through <Month YYYY>) · Text last updated: <date> (Both may diverge.)"."""
+    g, tx = meta.get("graphics_updated_at") or meta.get("published_at"), meta.get("text_updated_at") or meta.get("published_at")
+    if not g:
+        return ""
+    srcs = meta.get("sources") or []
+    def period(m): return month_label(m) if re.fullmatch(r"\d{4}-\d{2}", m or "") else m
+    def label(x):
+        who = data_source(x["collection"])
+        return f"{who} ({x['collection']}) through {period(x['reference_month'])}" if len(srcs) > 1 else f"{who} through {period(x['reference_month'])}"
+    parts = [label(x) for x in srcs]
+    d = lambda stamp: _date(stamp)
+    gd, td = d(g), d(tx)
+    return (f'<p class="dateline">Graphics last updated: <time datetime="{gd.isoformat()}">{gd:%B} {gd.day}, {gd.year}</time>'
+            f'{" (" + esc("; ".join(parts)) + ")" if parts else ""} &middot; Text last updated: <time datetime="{td.isoformat()}">{td:%B} {td.day}, {td.year}</time> (Both may diverge.)</p>')
+
+
 def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
                    asset_href=None, vendor_href=None, editions=None) -> str:
     """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
@@ -191,7 +209,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             parts.append(_card(b, r, title))
             if r.get("status") == "built":
                 specs[b.occurrence] = {**r["spec"], "png_title": title}
-    body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + _last_updated(meta.get("published_at")) + "\n".join(parts)
+    body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
         body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'

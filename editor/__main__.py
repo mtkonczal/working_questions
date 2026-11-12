@@ -38,6 +38,9 @@ def main(argv=None) -> int:
     p = q.add_parser("add"); p.add_argument("slug"); p.add_argument("--title", required=True); p.add_argument("--summary"); p.add_argument("--first-published", help="YYYY-MM-DD (default: today, New York)")
     p = q.add_parser("current"); p.add_argument("slug"); p.add_argument("--position", type=int); p.add_argument("--allow-more", action="store_true", help="allow more than five current questions")
     p = q.add_parser("archive"); p.add_argument("slug")
+    p = q.add_parser("refresh", help="update a question's graphics to the newest validated builds; the text is carried forward unchanged")
+    p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")
+    q.add_parser("notify", help="print how many questions have newer data (used by the release scripts)")
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "questions", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
@@ -89,11 +92,51 @@ def main(argv=None) -> int:
 
 
 
+def _vintage(x) -> str:
+    return f"{x['reference_month']} (build {x['build_id']})"
+
+
+def _refresh(a, pages, service) -> int:
+    from .adapters.base import BuildError
+    from . import editions
+    if bool(a.slug) == bool(a.all_stale):
+        print("questions refresh: give one question slug or --all-stale", file=sys.stderr); return 2
+    if a.slug:
+        page = pages.get(a.slug) if a.slug in pages and editions.is_question(pages[a.slug]) else next((p for p in pages.values() if editions.question_slug(p) == a.slug), None)
+        if page is None:
+            print(f"questions refresh: no question page {a.slug!r}; question pages: {', '.join(editions.question_slug(p) for p in pages.values() if editions.is_question(p)) or 'none'}", file=sys.stderr); return 2
+        targets = [page]
+    else:
+        stale = service.stale_questions(pages)
+        targets = [p for p in pages.values() if editions.is_question(p) and editions.question_slug(p) in stale]
+        if not targets:
+            print("No question has newer data."); return 0
+    failed = 0
+    for page in targets:
+        slug = editions.question_slug(page)
+        try:
+            res = service.refresh_question(page)
+        except BuildError as e:
+            print(f"{slug}: REFUSED: {e}", file=sys.stderr); failed += 1; continue
+        if res["status"] == "current":
+            print(f"{slug}: graphics already use the newest builds (snapshot {res['snapshot']}); nothing published"); continue
+        print(f"{slug}: published snapshot {res['snapshot']}; text unchanged (text last updated {res['record']['text_updated_at']})")
+        for c in res["changes"]:
+            print(f"  {c['collection']}: {_vintage(c['old'])} -> {_vintage(c['new'])}")
+    return 1 if failed else 0
+
+
 def _questions(a, pages, service) -> int:
     import datetime
     from zoneinfo import ZoneInfo
     from . import editions, questions, registry
     public = registry.ROOT / "public"
+    if a.qcmd == "refresh":
+        return _refresh(a, pages, service)
+    if a.qcmd == "notify":
+        n = len(service.stale_questions(pages))
+        if n: print(f"{n} question(s) now have newer data: run python3 -m editor questions refresh --all-stale")
+        return 0
     try:
         if a.qcmd == "add":
             first = a.first_published or datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
