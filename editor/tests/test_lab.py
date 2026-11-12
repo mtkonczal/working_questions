@@ -72,7 +72,7 @@ class CompletedFertilityContentTests(unittest.TestCase):
     def test_csv_matches_provenance_hash_and_shape(self):
         b = CSV.read_bytes(); h = hashlib.sha256(b).hexdigest()
         self.assertIn(h, (SRC / "data" / "PROVENANCE.md").read_text())
-        rows = b.decode().split("\n"); self.assertEqual(rows[0], "YEAR,AGE,avg_no_children,avg_no_children_3_year"); self.assertEqual(len(rows) - 1, 861)
+        rows = b.decode().rstrip("\n").split("\n"); self.assertEqual(rows[0], "YEAR,AGE,avg_no_children,avg_no_children_3_year"); self.assertEqual(len(rows) - 1, 861)
         years = {int(r.split(",")[0]) for r in rows[1:]}; ages = {int(r.split(",")[1]) for r in rows[1:]}
         self.assertEqual((min(years), max(years), min(ages), max(ages)), (1976, 2024, 14, 44))
 
