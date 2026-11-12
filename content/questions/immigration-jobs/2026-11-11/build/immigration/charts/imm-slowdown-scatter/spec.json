@@ -774,7 +774,9 @@
       "x": 14.799,
       "y": -5.567,
       "label": true,
-      "label_pos": "right"
+      "label_text": "Warehousing",
+      "label_pos": "above",
+      "label_pos_narrow": "right"
     },
     {
       "name": "Electric power generation, transmission and distribution",
@@ -1083,7 +1085,8 @@
       "y": -6.275,
       "label": true,
       "label_text": "Home health care",
-      "label_pos": "left"
+      "label_pos": "right",
+      "label_pos_narrow": "left"
     },
     {
       "name": "Other ambulatory health care services",
@@ -1200,7 +1203,8 @@
       "x": 13.618,
       "y": -6.358,
       "label": true,
-      "label_pos": "below"
+      "label_pos": "below",
+      "label_pos_narrow": "below"
     },
     {
       "name": "Drinking places, alcoholic beverages",

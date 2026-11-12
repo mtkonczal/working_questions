@@ -4,22 +4,22 @@
   "state": "published",
   "snapshot_date": "2026-11-11",
   "first_published_at": "2026-11-12T03:14:44Z",
-  "published_at": "2026-11-12T03:30:17Z",
+  "published_at": "2026-11-12T03:37:15Z",
   "sources": [
     {
       "collection": "immigration",
       "reference_month": "2026-09",
       "run_id": "run-20261112T030540Z-bf39",
-      "build_id": "build-20261112T032632Z-1352",
-      "built_at": "2026-11-12T03:26:36Z",
+      "build_id": "build-20261112T033546Z-2956",
+      "built_at": "2026-11-12T03:35:50Z",
       "retrieved_at": "2026-11-12T03:05:12Z",
       "edition_id": null
     }
   ],
   "story_revision": "06d86a885cf76c5b",
   "story_sha256": "06d86a885cf76c5b8a4d14037ac35e39be1f2f4d589b9954dbef469e6fe2a3b7",
-  "graphics_updated_at": "2026-11-12T03:30:17Z",
+  "graphics_updated_at": "2026-11-12T03:37:15Z",
   "text_updated_at": "2026-11-12T03:15:33Z",
-  "assets": "fa2de36f49",
-  "content_hash": "2a4f2dd8bab1f70fbe683856e8e70f607406a3d359daa35d5c8d87f0fb61a7d5"
+  "assets": "80cfd1b26d",
+  "content_hash": "c64feb7f70af60243e0321faf32d05457786648c3adb397f8be92ba8f6a3734e"
 }
