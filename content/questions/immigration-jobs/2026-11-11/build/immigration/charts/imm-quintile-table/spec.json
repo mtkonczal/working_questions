@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "imm-quintile-table",
+  "type": "table",
+  "title": "Non-citizen quintiles: industries, share range and share of jobs",
+  "subtitle": "Industries per quintile, non-citizen share range, and share of jobs in the matched industries.",
+  "caption": "BLS CES, seasonally adjusted; Census ACS 2024 non-citizen share. Unweighted quintiles. Mike Konczal.",
+  "row_key": "quintile",
+  "row_header": "Non-citizen quintile",
+  "columns": [
+    {
+      "key": "n",
+      "label": "Industries",
+      "decimals": 0
+    },
+    {
+      "key": "min_nc",
+      "label": "Min share",
+      "decimals": 1,
+      "suffix": "%"
+    },
+    {
+      "key": "max_nc",
+      "label": "Max share",
+      "decimals": 1,
+      "suffix": "%"
+    },
+    {
+      "key": "pct_jobs",
+      "label": "Share of jobs",
+      "decimals": 1,
+      "suffix": "%"
+    }
+  ],
+  "rows": [
+    {
+      "quintile": "Q1 (lowest)",
+      "n": 50,
+      "min_nc": 0.1,
+      "max_nc": 5.2,
+      "pct_jobs": 24.1
+    },
+    {
+      "quintile": "Q2",
+      "n": 51,
+      "min_nc": 5.3,
+      "max_nc": 6.4,
+      "pct_jobs": 16.1
+    },
+    {
+      "quintile": "Q3",
+      "n": 48,
+      "min_nc": 6.5,
+      "max_nc": 8.5,
+      "pct_jobs": 17.6
+    },
+    {
+      "quintile": "Q4",
+      "n": 50,
+      "min_nc": 8.7,
+      "max_nc": 12.3,
+      "pct_jobs": 15.1
+    },
+    {
+      "quintile": "Q5 (highest)",
+      "n": 50,
+      "min_nc": 12.3,
+      "max_nc": 28.9,
+      "pct_jobs": 27.2
+    }
+  ]
+}

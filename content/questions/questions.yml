@@ -29,5 +29,6 @@ questions:
 - slug: immigration-jobs
   title: Are industries with the most non-citizen workers driving the job slowdown and rebound?
   first_published: '2026-11-11'
-  status: draft
-  summary: 'Proposed wording, pending the user.'
+  status: current
+  order: 6
+  summary: Proposed wording, pending the user.

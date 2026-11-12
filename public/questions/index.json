@@ -59,12 +59,14 @@
       "slug": "immigration-jobs",
       "title": "Are industries with the most non-citizen workers driving the job slowdown and rebound?",
       "first_published": "2026-11-11",
-      "status": "draft",
-      "order": null,
+      "status": "current",
+      "order": 6,
       "summary": "Proposed wording, pending the user.",
-      "latest": null,
-      "last_published_at": null,
-      "snapshots": []
+      "latest": "2026-11-11",
+      "last_published_at": "2026-11-12T03:15:33Z",
+      "snapshots": [
+        "2026-11-11"
+      ]
     }
   ],
   "current": [
@@ -72,6 +74,7 @@
     "ai-effects",
     "inflation-control",
     "affordability",
-    "tariffs"
+    "tariffs",
+    "immigration-jobs"
   ]
 }
