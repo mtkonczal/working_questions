@@ -581,6 +581,53 @@
     return responsiveChart(draw);
   }
 
+  // type "scatter": one dot per row, x against y, optional least-squares line and point labels.
+  //   spec.data: [{name, x, y, group?, label?: true, tip?: string}]   (rows with a null x or y are skipped)
+  //   spec.x, spec.y: {label, decimals, prefix, suffix, signed} axis titles and number formats (fmtValue)
+  //   spec.groups: [{id, label, color}] colors dots by row.group and draws a legend; without it every dot uses spec.color or navy.
+  //   spec.fit: true adds the ordinary least-squares line over ALL plotted rows (unweighted); spec.fit_label names it in the legend.
+  //   spec.label_names: true labels every dot with its name; otherwise only rows with label:true are labeled.
+  //   spec.x_domain / spec.y_domain: [lo, hi] to pin an axis (default: the data range, padded).
+  function renderScatter(container, spec) {
+    var xf = spec.x || {}, yf = spec.y || {};
+    var rows = spec.data.filter(function (r) { return r.x != null && r.y != null && !isNaN(r.x) && !isNaN(r.y); });
+    var groups = spec.groups || [], colorOf = {};
+    groups.forEach(function (g) { colorOf[g.id] = g.color; });
+    var bar = el("div", { class: "chart-controls" }), dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
+    addDownloads(bar, dl, spec);
+    var legendItems = groups.map(function (g) { var i = el("i"); i.style.background = g.color; return el("span", {}, [i, document.createTextNode(g.label)]); });
+    if (spec.fit) { var li = el("i"); li.style.background = NAVY; legendItems.push(el("span", {}, [li, document.createTextNode(spec.fit_label || "Linear fit")])); }
+    var legend = el("div", { class: "chart-legend" }, legendItems);
+    var fig = el("div", { class: "chart-figure", role: "img", "aria-label": spec.title });
+    container.replaceChildren(bar, legend, fig);
+    var svg;
+    function pad(lo, hi) { var p = (hi - lo) * 0.06 || 1; return [lo - p, hi + p]; }
+    function build(width, height) {
+      var xd = spec.x_domain || pad(d3.min(rows, function (r) { return r.x; }), d3.max(rows, function (r) { return r.x; }));
+      var yd = spec.y_domain || pad(d3.min(rows, function (r) { return r.y; }), d3.max(rows, function (r) { return r.y; }));
+      var fill = function (r) { return colorOf[r.group] || spec.color || NAVY; };
+      var labeled = rows.filter(function (r) { return spec.label_names || r.label; });
+      var marks = [Plot.ruleX([0], { stroke: "#999" }), Plot.ruleY([0], { stroke: "#999" })];
+      if (spec.fit) marks.push(Plot.linearRegressionY(rows, { x: "x", y: "y", stroke: NAVY, strokeWidth: 1.6, ci: 0 }));
+      marks.push(Plot.dot(rows, { x: "x", y: "y", fill: fill, fillOpacity: 0.78, r: 4, stroke: "white", strokeWidth: 0.6 }));
+      if (labeled.length) marks.push(Plot.text(labeled, { x: "x", y: "y", text: "name", dy: -9, fontSize: 11.5, fontWeight: 600, fill: NAVY, stroke: "white", strokeWidth: 3, paintOrder: "stroke" }));
+      marks.push(Plot.tip(rows, Plot.pointer({ x: "x", y: "y", title: function (d) {
+        return (d.tip || [d.name, (xf.label || "x") + ": " + fmtValue(d.x, xf), (yf.label || "y") + ": " + fmtValue(d.y, yf)].join("\n")); } })));
+      return Plot.plot({ width: width, height: height, marginLeft: 52, marginBottom: 44, marginRight: 16,
+        style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
+        x: { label: xf.label ? xf.label + " \u2192" : null, labelAnchor: "center", domain: xd, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, xf, { signed: false })); } },
+        y: { label: yf.label ? "\u2191 " + yf.label : null, domain: yd, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, yf, { signed: false })); } },
+        marks: marks });
+    }
+    function draw() {
+      var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 900));
+      svg = build(width, container.closest(".briefing") ? 360 : Math.round(Math.max(320, Math.min(600, width * 0.62))));
+      fig.replaceChildren(svg);
+    }
+    choosePngTitle(dl, spec, function (exportSpec) { toPng(exportSpec, svg, spec.id + ".png", container); });
+    return responsiveChart(draw);
+  }
+
   // [G3 additive] spec.facets: [{id,label,series:[{key,label,color,dash?}]}] = small multiples of line panels with free y
   //   scales sharing one date window (spec.windows/default_window as usual). spec.legend: [{label,color,dash?}] drawn once.
   //   Panels are composed into ONE svg so the shared PNG path works unchanged.
@@ -654,6 +701,7 @@
     options = options || {};
     if (spec.type === "category_bar") return renderCategoryBars(container, spec);
     if (spec.type === "month_lines") return renderMonthLines(container, spec);   // [G3 additive]
+    if (spec.type === "scatter") return renderScatter(container, spec);
     // Apply the display layout to frozen builds as well as new releases.
     var reasons = spec.id === "jobs-unemployment-reasons";
     if ((reasons || spec.id === "jobs-prime-age") && !spec.facets) {
