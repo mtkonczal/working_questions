@@ -19,7 +19,9 @@ import shutil
 from pathlib import Path
 
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ROUTE_SLUG_RE = re.compile(r"^releases/([a-z0-9][a-z0-9-]*)$")
+QUESTION_SLUG_RE = re.compile(r"^questions/([a-z0-9][a-z0-9-]*)$")
 
 
 def release_slug(page) -> str | None:
@@ -27,10 +29,31 @@ def release_slug(page) -> str | None:
     return m.group(1) if m else None
 
 
+def question_slug(page) -> str | None:
+    """Slug of a questions/<slug> page (a dated-snapshot page), else None. Subroutes such as questions/<slug>/<sub> are not snapshot pages."""
+    m = QUESTION_SLUG_RE.match(page.route)
+    return m.group(1) if m else None
+
+
+def is_question(page) -> bool:
+    return question_slug(page) is not None
+
+
+def page_slug(page) -> str | None:
+    """The slug of any page that publishes frozen editions: releases/<slug> (month key) or questions/<slug> (date key)."""
+    return release_slug(page) or question_slug(page)
+
+
+def edition_key_re(page):
+    return DATE_RE if is_question(page) else MONTH_RE
+
+
 def editions_dir(page, content_root: Path | None = None) -> Path:
-    """Folder holding the frozen month folders: content/releases/<slug>/ (or the same path under another content root)."""
+    """Folder holding the frozen edition folders: content/releases/<slug>/ or content/questions/<slug>/ (or the same path under another content root)."""
     slug = release_slug(page)
-    return (content_root / "releases" / slug) if content_root else page.story_path.parent
+    if slug:
+        return (content_root / "releases" / slug) if content_root else page.story_path.parent
+    return (content_root / "questions" / question_slug(page)) if content_root else page.story_path.parent
 
 
 def months(ed_dir: Path) -> list:
@@ -38,6 +61,13 @@ def months(ed_dir: Path) -> list:
     if not ed_dir.is_dir():
         return []
     return sorted(d.name for d in ed_dir.iterdir() if d.is_dir() and MONTH_RE.match(d.name) and (d / "edition.json").is_file())
+
+
+def snapshots(ed_dir: Path) -> list:
+    """Frozen question snapshots (YYYY-MM-DD folders), oldest first. A snapshot counts only if its edition.json exists."""
+    if not ed_dir.is_dir():
+        return []
+    return sorted(d.name for d in ed_dir.iterdir() if d.is_dir() and DATE_RE.match(d.name) and (d / "edition.json").is_file())
 
 
 def _sha256(p: Path) -> str:
@@ -73,6 +103,25 @@ def stage_frozen(dest: Path, *, text: str, png_titles: dict, record: dict, sourc
     return dest
 
 
+def stage_frozen_question(dest: Path, *, text: str, png_titles: dict, record: dict, builds: dict) -> Path:
+    """Like stage_frozen, for a question snapshot that uses several collections. `builds` maps collection -> (source build dir, headlines file or None).
+    Each collection gets its own frozen folder build/<collection>/ (manifest.json, charts/, a fresh SHA256SUMS) and, when an edition file was used,
+    headlines/<collection>.yml."""
+    dest.mkdir(parents=True)
+    (dest / "story.md").write_text(text)
+    (dest / "png-titles.json").write_text(json.dumps(png_titles or {}, indent=2, ensure_ascii=False) + "\n")
+    (dest / "edition.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+    for coll, (src, headlines) in builds.items():
+        b = dest / "build" / coll; b.mkdir(parents=True)
+        shutil.copyfile(src / "manifest.json", b / "manifest.json")
+        copy_tree(src / "charts", b / "charts")
+        write_sums(b)
+        if headlines is not None and Path(headlines).is_file():
+            (dest / "headlines").mkdir(exist_ok=True)
+            shutil.copyfile(headlines, dest / "headlines" / f"{coll}.yml")
+    return dest
+
+
 def place_frozen(staged: Path, final: Path) -> None:
     """Replace ONE month folder. Other months are never touched."""
     final.parent.mkdir(parents=True, exist_ok=True)
@@ -97,11 +146,13 @@ def _atomic_write(path: Path, text: str) -> None:
 
 
 def redirect_html(month: str) -> str:
-    """public/releases/<slug>/index.html: a minimal redirect to the newest edition (meta refresh plus a plain link)."""
-    from .assemble import month_label
+    """public/releases/<slug>/index.html (or questions/<slug>/): a minimal redirect to the newest edition (meta refresh plus a plain link).
+    The key is a month (releases) or a YYYY-MM-DD date (questions)."""
+    from .assemble import date_label, month_label
+    label = date_label(month) if DATE_RE.match(month) else month_label(month)
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Latest edition</title><meta http-equiv="refresh" content="0; url={month}/index.html"></head>'
-            f'<body><p><a href="{month}/index.html">Latest edition: {month_label(month)}</a></p></body></html>\n')
+            f'<body><p><a href="{month}/index.html">Latest edition: {label}</a></p></body></html>\n')
 
 
 def refresh_indexes(public_root: Path, titles: dict | None = None, frequencies: dict | None = None) -> dict:
@@ -129,13 +180,14 @@ def refresh_indexes(public_root: Path, titles: dict | None = None, frequencies: 
 
 
 def prune_assets(public_root: Path) -> list:
-    """Delete public/assets/<hash>/ folders that no published page references. Only rebuild-site calls this."""
+    """Delete public/assets/<hash>/ folders that no published page references (releases and questions). Only rebuild-site calls this."""
     assets = public_root / "assets"
     if not assets.is_dir():
         return []
     used = set()
-    for f in (public_root / "releases").rglob("*.html") if (public_root / "releases").is_dir() else []:
-        used.update(re.findall(r"assets/([0-9a-f]{10})/", f.read_text()))
+    for section in ("releases", "questions"):
+        for f in (public_root / section).rglob("*.html") if (public_root / section).is_dir() else []:
+            used.update(re.findall(r"assets/([0-9a-f]{10})/", f.read_text()))
     gone = []
     for d in assets.iterdir():
         if d.is_dir() and re.fullmatch(r"[0-9a-f]{10}", d.name) and d.name not in used:

@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -137,6 +138,11 @@ def month_label(ym: str) -> str:
     return f"{MONTHS[int(ym[5:7]) - 1]} {ym[:4]}"
 
 
+def date_label(ymd: str) -> str:
+    """A question snapshot's key, YYYY-MM-DD -> "November 11, 2026"."""
+    return f"{MONTHS[int(ymd[5:7]) - 1]} {int(ymd[8:10])}, {ymd[:4]}"
+
+
 def quarter_label(ym: str) -> str:
     """The edition key of a quarterly release is the last month of the quarter: 2026-09 -> "2026 Q3"."""
     return f"{ym[:4]} Q{(int(ym[5:7]) - 1) // 3 + 1}"
@@ -148,6 +154,7 @@ def edition_attrs(ed) -> str:
     if not ed:
         return ""
     freq = ' data-edition-frequency="quarterly"' if ed.get("frequency") == "quarterly" else ""
+    freq += ' data-edition-section="questions"' if ed.get("section") == "questions" else ""     # dated snapshots: keys are YYYY-MM-DD, index is questions/index.json
     return (f' data-edition-slug="{esc(ed["slug"])}" data-edition-months="{esc(",".join(ed["months"]))}" '
             f'data-edition-current="{esc(ed["current"])}" data-edition-kind="{esc(ed["kind"])}"{freq}')
 
@@ -158,7 +165,7 @@ def edition_select(ed) -> str:
     editions.js refreshes the list from releases/index.json and re-applies that rule."""
     if not ed or len(ed["months"]) < 2:
         return ""
-    label = quarter_label if ed.get("frequency") == "quarterly" else month_label
+    label = date_label if ed.get("section") == "questions" else quarter_label if ed.get("frequency") == "quarterly" else month_label
     opts = "".join(f'<option value="{esc(m)}"{" selected" if m == ed["current"] else ""}>{esc(label(m))}{" (latest)" if i == 0 else ""}</option>'
                    for i, m in enumerate(ed["months"]))
     return f'<select class="edition-select" aria-label="Edition">{opts}</select>'
@@ -192,8 +199,9 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     tail = (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at")
             else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
     srcs = meta.get("sources") or []
-    if len(srcs) > 1:       # cross-collection page: show every source's own period
-        data = "Sources: " + "; ".join(f"{esc(x['collection'])} {esc(x['reference_month'])} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
+    if len(srcs) > 1 or page.kind == "question":       # cross-collection or question page: show every source's own period
+        def period(m): return month_label(m) if re.fullmatch(r"\d{4}-\d{2}", m or "") else m
+        data = "Data: " + "; ".join(f"{esc(x['collection'])} through {esc(period(x['reference_month']))} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
     else:
         source = data_source(srcs[0]["collection"] if srcs else (page.collections[0] if page.collections else ""))
         data = f"Data: {esc(source)}. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "

@@ -3,6 +3,7 @@
 Safety: Host and Origin are checked (DNS rebinding / cross-site writes); page ids are looked up in the registry; file paths
 and subprocess arguments are built server-side from validated ids, never from request text.
 """
+import datetime
 import hashlib
 import json
 import mimetypes
@@ -16,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import assemble, registry, service, thumbs as thumbs_mod
+from . import assemble, editions, registry, service, thumbs as thumbs_mod
 from .adapters.base import BuildError
 from .story import parse
 
@@ -162,7 +163,8 @@ class State:
         diff = self.latest_differs(page)
         if diff:
             return 409, {"reason": "data_changed", "error": "A newer data build arrived after this preview. Refresh data, preview, then publish that version.", "latest": diff}
-        if any(ref.build_id != rec["build_id"] for ref in pinned.values()):
+        # Each collection's pinned build must be the one previewed (older previews recorded only the first build_id).
+        if any(ref.build_id != (rec.get("builds") or {}).get(c, rec["build_id"]) for c, ref in pinned.items()):
             return 409, {"reason": "data_changed", "error": "The draft is pinned to different data than this preview. Preview again."}
         problems = [d for d in parse(text).diagnostics if d["level"] == "error"]
         info = self.card_info(page, text)
@@ -184,6 +186,7 @@ class State:
         s = service.render_files(page, text, out, mode="draft", refs=refs, png_titles=titles, editor_preview=True)
         (out / "story.md").write_text(text)
         (out / "preview.json").write_text(json.dumps({"page": page.id, "png_titles": titles, "story_revision": revision, "meta": s["meta"], "assets": s["assets"], "build_id": s["meta"]["build_id"],
+                                                      "builds": {c: r.build_id for c, r in s["builds"].items()},
                                                       "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
         # keep only the newest few previews; an open preview stays pinned to its own directory
         dirs = sorted((WORK / "preview" / page.id).iterdir(), key=lambda d: d.stat().st_mtime)
@@ -390,11 +393,15 @@ class Handler(BaseHTTPRequestHandler):
         refs = self.st.pin(page, refresh=True)               # opening a draft adopts the newest eligible build
         notice = self.st.change_notice(page, refs)
         info = self.st.card_info(page, text)
-        month = next((r.reference_month for r in refs.values()), None)      # the record of the month this draft will publish
+        if editions.is_question(page):                                       # a question's record is today's snapshot (keyed by date); it may not exist yet
+            month = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"); month = service.snapshot_date(month)
+        else:
+            month = next((r.reference_month for r in refs.values()), None)      # the record of the month this draft will publish
         try: published = json.loads((page.out_dir / month / "status.json").read_text()) if month else None
         except Exception: published = None
         self._send(200, {"notice": notice, "published": published, "page": {"id": page.id, "title": page.title, "route": page.route}, "text": text, "revision": rev,
-                         "info": info, "chrome": bool(thumbs_mod.chrome_path())})
+                         "info": info, "chrome": bool(thumbs_mod.chrome_path()),
+                         "newer_data": service.question_staleness(page) if editions.is_question(page) else []})   # "newer data available" for a question page
 
     def _get_library(self, pid):
         page = self._page(pid)

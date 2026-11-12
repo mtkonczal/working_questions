@@ -1,0 +1,183 @@
+"""Question registry: content/questions/questions.yml is the source of truth for which questions exist and which are current.
+
+Each entry: slug, title (the question as the homepage prints it), first_published (YYYY-MM-DD), status (current | archived | draft),
+order (position among current questions, 1 = first), optional one-line summary.
+
+Every change goes through the CLI (python3 -m editor questions ...), which edits questions.yml and then regenerates the two files readers use:
+  public/questions/index.json   the registry plus each question's published snapshots (the homepage and the edition dropdown read it)
+  public/questions/index.html   the archive: every question, newest first, with a title/summary filter. The list is baked into the page, so it works
+                                when opened from disk (no fetch) and the filter is plain DOM code.
+Nothing in this module reads the clock: `add` takes first_published from its caller.
+"""
+import html
+import json
+import os
+import re
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+STATUSES = ("current", "archived", "draft")
+MAX_CURRENT = 5
+HEADER = ("# Question registry. Edit with `python3 -m editor questions ...` (it also regenerates public/questions/index.json and the archive).\n"
+          "# status: current (shown on the homepage, ordered by `order`), archived (archive page only), draft (no page yet).\n")
+
+
+class QuestionsError(Exception):
+    pass
+
+
+def registry_path(content_root: Path | None = None) -> Path:
+    return (content_root or ROOT / "content") / "questions" / "questions.yml"
+
+
+def load(content_root: Path | None = None) -> list:
+    """Validated entries, in file order. A missing file is an empty registry."""
+    p = registry_path(content_root)
+    cfg = yaml.safe_load(p.read_text()) if p.is_file() else None
+    entries, seen = [], set()
+    for e in (cfg or {}).get("questions") or []:
+        slug = e.get("slug", "")
+        if not SLUG_RE.match(str(slug)): raise QuestionsError(f"bad question slug {slug!r}")
+        if slug in seen: raise QuestionsError(f"duplicate question slug {slug!r}")
+        seen.add(slug)
+        if e.get("status") not in STATUSES: raise QuestionsError(f"{slug}: status must be one of {', '.join(STATUSES)}, not {e.get('status')!r}")
+        if not str(e.get("title") or "").strip(): raise QuestionsError(f"{slug}: title is required")
+        if not DATE_RE.match(str(e.get("first_published") or "")): raise QuestionsError(f"{slug}: first_published must be YYYY-MM-DD")
+        entries.append({"slug": slug, "title": str(e["title"]).strip(), "first_published": str(e["first_published"]), "status": e["status"],
+                        "order": e.get("order"), "summary": (str(e["summary"]).strip() if e.get("summary") else None)})
+    return entries
+
+
+def save(entries: list, content_root: Path | None = None) -> None:
+    p = registry_path(content_root); p.parent.mkdir(parents=True, exist_ok=True)
+    rows = [{k: v for k, v in e.items() if v is not None} for e in entries]
+    tmp = p.with_name(f".{p.name}.tmp")
+    tmp.write_text(HEADER + yaml.safe_dump({"questions": rows}, sort_keys=False, allow_unicode=True, width=120)); os.replace(tmp, p)
+
+
+def current(entries: list) -> list:
+    return sorted((e for e in entries if e["status"] == "current"), key=lambda e: (e["order"] or 0, e["slug"]))
+
+
+def _renumber(entries: list) -> None:
+    for i, e in enumerate(current(entries), start=1):
+        e["order"] = i
+    for e in entries:
+        if e["status"] != "current":
+            e["order"] = None
+
+
+def add(slug: str, title: str, first_published: str, summary: str | None = None, content_root: Path | None = None) -> list:
+    """Register a new question as a draft (not on the homepage until `current`)."""
+    entries = load(content_root)
+    if any(e["slug"] == slug for e in entries): raise QuestionsError(f"question {slug!r} already exists")
+    if not SLUG_RE.match(slug): raise QuestionsError(f"bad question slug {slug!r}")
+    entries.append({"slug": slug, "title": title.strip(), "first_published": first_published, "status": "draft", "order": None, "summary": summary})
+    save(entries, content_root); load(content_root)      # load re-validates what was written
+    return entries
+
+
+def set_current(slug: str, position: int | None = None, allow_more: bool = False, content_root: Path | None = None) -> list:
+    """Make `slug` a current question at `position` (1-based; default last). Refuses to leave more than MAX_CURRENT unless allow_more."""
+    entries = load(content_root)
+    e = next((x for x in entries if x["slug"] == slug), None)
+    if e is None: raise QuestionsError(f"unknown question {slug!r}; registered: {', '.join(x['slug'] for x in entries) or 'none'}")
+    others = [x for x in current(entries) if x is not e]
+    if len(others) + 1 > MAX_CURRENT and not allow_more:
+        raise QuestionsError(f"{len(others)} questions are already current; the homepage is meant to hold {MAX_CURRENT}. Archive one first or pass --allow-more.")
+    if position is not None and position < 1: raise QuestionsError("--position starts at 1")
+    at = len(others) if position is None else min(position - 1, len(others))
+    e["status"] = "current"
+    others.insert(at, e)
+    for i, x in enumerate(others, start=1):
+        x["order"] = i
+    _renumber(entries); save(entries, content_root)
+    return entries
+
+
+def archive(slug: str, content_root: Path | None = None) -> list:
+    entries = load(content_root)
+    e = next((x for x in entries if x["slug"] == slug), None)
+    if e is None: raise QuestionsError(f"unknown question {slug!r}")
+    e["status"] = "archived"
+    _renumber(entries); save(entries, content_root)
+    return entries
+
+
+def snapshots_of(slug: str, public_root: Path) -> list:
+    """Published snapshot dates, newest first. A snapshot counts when its public status.json exists."""
+    d = public_root / "questions" / slug
+    return sorted((m.name for m in d.iterdir() if m.is_dir() and DATE_RE.match(m.name) and (m / "status.json").is_file()), reverse=True) if d.is_dir() else []
+
+
+def _read(p: Path):
+    try: return json.loads(p.read_text())
+    except Exception: return None
+
+
+def build_index(public_root: Path, content_root: Path | None = None, titles: dict | None = None) -> dict:
+    """The registry joined with what is published. `titles` (slug -> page title) names a published question that has no registry entry yet;
+    such a question is listed with status "draft" so it is visible rather than silently missing."""
+    entries = load(content_root)
+    known = {e["slug"] for e in entries}
+    qdir = public_root / "questions"
+    for d in sorted(p for p in qdir.iterdir() if p.is_dir()) if qdir.is_dir() else []:
+        if d.name not in known and snapshots_of(d.name, public_root):
+            first = sorted(snapshots_of(d.name, public_root))[0]
+            entries.append({"slug": d.name, "title": (titles or {}).get(d.name) or d.name, "first_published": first, "status": "draft", "order": None, "summary": None})
+    out = []
+    for e in entries:
+        snaps = snapshots_of(e["slug"], public_root)
+        status = _read(qdir / e["slug"] / snaps[0] / "status.json") if snaps else None
+        out.append({**e, "latest": snaps[0] if snaps else None, "last_published_at": (status or {}).get("published_at"), "snapshots": snaps})
+    return {"questions": out, "current": [e["slug"] for e in current(entries)]}
+
+
+def _atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp"); tmp.write_text(text); os.replace(tmp, path)
+
+
+def _redirect(latest: str) -> str:
+    from .editions import redirect_html
+    return redirect_html(latest)
+
+
+def _fmt(ymd: str | None) -> str:
+    from .assemble import date_label
+    return date_label(ymd) if ymd else ""
+
+
+def archive_html(index: dict) -> str:
+    esc = html.escape
+    rows = sorted(index["questions"], key=lambda q: (q["last_published_at"] or q["first_published"], q["slug"]), reverse=True)    # newest first
+    items = []
+    for q in rows:
+        title = f'<a href="{esc(q["slug"])}/index.html">{esc(q["title"])}</a>' if q["latest"] else esc(q["title"])
+        tag = {"current": "Current", "archived": "Archived", "draft": "Not yet published"}[q["status"]] if q["latest"] or q["status"] != "current" else "Not yet published"
+        updated = f' &middot; Last updated {esc(_fmt(q["latest"]))}' if q["latest"] else ""
+        summary = f'<p class="summary">{esc(q["summary"])}</p>' if q["summary"] else ""
+        text = esc((q["title"] + " " + (q["summary"] or "")).lower(), quote=True)
+        items.append(f'<li class="q" data-text="{text}"><h2>{title}</h2><p class="meta"><span class="tag {esc(q["status"])}">{tag}</span> First published {esc(_fmt(q["first_published"]))}{updated}</p>{summary}</li>')
+    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
+            '<title>Past questions</title><link rel="stylesheet" href="../site/theme.css"><link rel="stylesheet" href="../site/questions.css"></head>\n'
+            '<body><main class="wrap archive"><p class="back"><a href="../index.html">Working Questions</a></p><h1>All questions</h1>'
+            '<label class="find"><span>Search questions</span><input id="find" type="search" autocomplete="off" placeholder="Search titles and summaries"></label>'
+            f'<ul class="q-list" id="qlist">{"".join(items)}</ul><p id="none" hidden>No questions match.</p></main>'
+            '<script src="../site/questions.js"></script></body></html>\n')
+
+
+def write_index(public_root: Path, content_root: Path | None = None, titles: dict | None = None) -> dict:
+    """Regenerate public/questions/index.json, the archive page and each question's redirect to its newest snapshot."""
+    index = build_index(public_root, content_root, titles)
+    qdir = public_root / "questions"
+    for q in index["questions"]:
+        if q["latest"]:
+            _atomic(qdir / q["slug"] / "index.html", _redirect(q["latest"]))
+    _atomic(qdir / "index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    _atomic(qdir / "index.html", archive_html(index))
+    return index

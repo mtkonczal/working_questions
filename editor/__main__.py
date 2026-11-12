@@ -5,6 +5,7 @@
   rollover --page cpi               new reference month: archive the story, keep section order and chart IDs, blank the prose; same month: no change
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
+  questions list|add|current|archive   the question registry (content/questions/questions.yml); each change regenerates public/questions/index.json and the archive
   rebuild-site                      regenerate every published page in public/ from the frozen editions in content/releases/, rewrite the
                                     redirects and releases/index.json, delete unreferenced public/assets/<hash>/ (offline, reproducible)
 """
@@ -32,8 +33,13 @@ def main(argv=None) -> int:
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     sub.add_parser("rebuild-site")
+    q = sub.add_parser("questions").add_subparsers(dest="qcmd", required=True)
+    q.add_parser("list")
+    p = q.add_parser("add"); p.add_argument("slug"); p.add_argument("--title", required=True); p.add_argument("--summary"); p.add_argument("--first-published", help="YYYY-MM-DD (default: today, New York)")
+    p = q.add_parser("current"); p.add_argument("slug"); p.add_argument("--position", type=int); p.add_argument("--allow-more", action="store_true", help="allow more than five current questions")
+    p = q.add_parser("archive"); p.add_argument("slug")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "questions", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
     if a.cmd not in ("pointer",):
@@ -53,6 +59,8 @@ def main(argv=None) -> int:
         server.serve(a.port, page, a.open); return 0
     from . import service
     pages, _ = registry.load()
+    if a.cmd == "questions":
+        return _questions(a, pages, service)
     if a.cmd == "rebuild-site":
         res = service.rebuild_site(pages)
         print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0
@@ -79,6 +87,32 @@ def main(argv=None) -> int:
         print(f"  line {d['line']}: {d['level']}: {d['message']}")
     return 0
 
+
+
+def _questions(a, pages, service) -> int:
+    import datetime
+    from zoneinfo import ZoneInfo
+    from . import editions, questions, registry
+    public = registry.ROOT / "public"
+    try:
+        if a.qcmd == "add":
+            first = a.first_published or datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+            questions.add(a.slug, a.title, first, a.summary)
+        elif a.qcmd == "current":
+            questions.set_current(a.slug, a.position, a.allow_more)
+        elif a.qcmd == "archive":
+            questions.archive(a.slug)
+        titles = {editions.question_slug(p): p.title for p in pages.values() if editions.question_slug(p)}
+        index = questions.write_index(public, titles=titles)
+    except questions.QuestionsError as e:
+        print(f"questions: {e}", file=sys.stderr); return 1
+    stale = {q["slug"]: service.question_staleness(pages[q["slug"]]) for q in index["questions"] if q["slug"] in pages}
+    for q in index["questions"]:
+        pos = f"#{q['order']}" if q["status"] == "current" else "  "
+        snap = f"latest {q['latest']} ({len(q['snapshots'])} snapshot(s))" if q["latest"] else "no snapshot"
+        flag = "; newer data available: " + ", ".join(f"{s['collection']} {s['snapshot_reference_month']} -> {s['latest_reference_month']}" for s in stale.get(q["slug"], [])) if stale.get(q["slug"]) else ""
+        print(f"{pos:3} {q['status']:9} {q['slug']:28} {snap}{flag}  | {q['title']}")
+    return 0
 
 
 if __name__ == "__main__":

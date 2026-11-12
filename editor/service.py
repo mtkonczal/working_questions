@@ -7,7 +7,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import assemble, editions, registry
+from . import assemble, editions, questions, registry
 from .adapters.base import BuildError, CollectionAdapter
 from .story import Chart, directive_text, parse
 
@@ -64,6 +64,11 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
     return result
 
 
+def snapshot_date(published_at: str) -> str:
+    """The date key (America/New_York, like the page's "Last updated" line) of a question snapshot published at `published_at` (UTC stamp)."""
+    return assemble._date(published_at).isoformat()
+
+
 def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None, png_titles=None, editor_preview=False, prior_publication=None,
                  public_root: Path | None = None, content_root: Path | None = None) -> dict:
     """Write index.html, library.html and the asset directory into out_dir (created if needed). Returns a summary.
@@ -76,34 +81,38 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
     r = resolve_page(page, text, refs)
     if r["meta"] is None:
         raise BuildError("; ".join(r["errors"]) or "no data build available")
-    month = r["meta"]["reference_month"]
+    question = editions.is_question(page)
+    # A release edition is keyed by its reference month; a question snapshot by its publication date (None for a draft: it has no prior record).
+    month = (snapshot_date(published_at) if published_at else None) if question else r["meta"]["reference_month"]
     published = mode == "published"
     pub = public_root or page.root / "public"
     release_dir = (public_root / page.route) if public_root else page.out_dir          # public/releases/<slug>
     # The record of the month being published: first and last published times (rebuilds and republishing keep the original first time).
-    prior = prior_publication if prior_publication is not None else (_read_json(release_dir / month / "status.json") or {})
+    prior = prior_publication if prior_publication is not None else ((_read_json(release_dir / month / "status.json") or {}) if month else {})
     first = prior.get("first_published_at") or prior.get("published_at")
     r["meta"]["first_published_at"] = first or published_at
     r["meta"]["published_at"] = published_at or prior.get("published_at")
     r["meta"]["sources"] = r.get("sources", [])           # every collection's period is displayed, not just the first
     out_dir.mkdir(parents=True, exist_ok=True)
     if published:
-        slug = editions.release_slug(page)
-        if not slug: raise BuildError(f"page {page.id}: only releases/<slug> pages are published as editions")
+        slug = editions.page_slug(page)
+        if not slug: raise BuildError(f"page {page.id}: only releases/<slug> and questions/<slug> pages are published as editions")
+        if month is None: raise BuildError(f"page {page.id}: a published question snapshot needs a publication time")
         ver = assemble.copy_assets(out_dir, shared=True)
         final = pub / page.route / month
         asset_href = os.path.relpath(pub / "assets" / ver, final).replace(os.sep, "/")
         vendor_href = os.path.relpath(pub / "site" / "vendor", final).replace(os.sep, "/")
         home = os.path.relpath(pub / "index.html", final).replace(os.sep, "/")
-        known = sorted(set(editions.months(editions.editions_dir(page, content_root))) | {month}, reverse=True)   # frozen months, newest first
-        ed_info = {"slug": slug, "months": known, "current": month, "frequency": page.frequency}
+        frozen = editions.snapshots if question else editions.months
+        known = sorted(set(frozen(editions.editions_dir(page, content_root))) | {month}, reverse=True)   # frozen months (or snapshot dates), newest first
+        ed_info = {"slug": slug, "months": known, "current": month, "frequency": page.frequency, **({"section": "questions"} if question else {})}
     else:
         ver = assemble.copy_assets(out_dir)
         asset_href = vendor_href = ed_info = None
         home = assemble.relhome(out_dir)
     index = None
     # Library: neutral titles for every registered chart of the first collection that offers one (none => no library page).
-    lib_coll = next((c for c in page.collections if getattr(ADAPTERS[c], "HAS_LIBRARY", False) and c in r["builds"]), None)
+    lib_coll = None if question else next((c for c in page.collections if getattr(ADAPTERS[c], "HAS_LIBRARY", False) and c in r["builds"]), None)   # question pages have no chartbook
     pairs = [("index.html", index)]
     if lib_coll:
         ref = r["builds"][lib_coll]
@@ -243,7 +252,9 @@ def _activate(stage: Path, public_root: Path, month_dir: Path, ver: str, record:
 
 def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None,
             _fail_before_entry: bool = False, png_titles=None) -> dict:
-    """Publish reference month YYYY-MM of a releases/<slug> page. Stage a complete candidate, validate it, then activate:
+    """Publish a releases/<slug> page (reference month YYYY-MM) or a questions/<slug> page (snapshot date YYYY-MM-DD, any number of collections;
+    a question freezes content/questions/<slug>/<date>/ with one build folder per collection and rewrites public/questions/index.json and archive).
+    Release flow: Stage a complete candidate, validate it, then activate:
       public/releases/<slug>/<YYYY-MM>/{index.html, library.html, status.json}   (commit point = atomic replace of index.html)
       content/releases/<slug>/<YYYY-MM>/                                          the frozen edition (see editions.py)
       public/releases/<slug>/index.html (the redirect to the newest edition) and public/releases/index.json
@@ -251,9 +262,10 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     so a failure at any earlier step leaves the previous page and its assets untouched. status.json is written after the commit."""
     import datetime, secrets
     public_root = public_root or ROOT / "public"
-    slug = editions.release_slug(page)
+    slug = editions.page_slug(page)
+    question = editions.is_question(page)
     if not slug:
-        raise BuildError(f"page {page.id}: only releases/<slug> pages are published as editions (route {page.route})")
+        raise BuildError(f"page {page.id}: only releases/<slug> and questions/<slug> pages are published as editions (route {page.route})")
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for coll, ref in (refs or {}).items():       # a rehearsal pull is practice data: previewable, never publishable
         if getattr(ref, "preview_only", False):
@@ -265,19 +277,33 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     try:
         s = render_files(page, text, stage, mode="published", refs=refs, published_at=now, png_titles=titles, public_root=public_root, content_root=content_root)
         ver = validate_candidate(stage, s["charts"], public_root)
-        if len(s["builds"]) != 1:
-            raise BuildError("a release edition freezes exactly one collection's build")
-        coll, ref = next(iter(s["builds"].items()))
-        meta = s["meta"]; month = meta["reference_month"]
-        record = {"page": page.id, "collection": coll, "state": "published", "reference_month": month, "first_published_at": meta["first_published_at"], "published_at": now,
-                  "run_id": meta["run_id"], "build_id": meta["build_id"], "edition_id": meta.get("edition_id"), "story_revision": story_revision, "assets": ver,
-                  "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest(), "built_at": ref.built_at, "retrieved_at": ref.retrieved_at}
-        frozen = editions.stage_frozen(stage / "_frozen", text=text, png_titles=titles, record=record, source_build_dir=ADAPTERS[coll].build_dir(ref),
-                                       headlines=Path(ref.edition) if ref.edition else None)
-        month_dir = public_root / page.route / month
+        meta = s["meta"]
+        if question:
+            # A question snapshot freezes one build per collection it uses, keyed by publication date. Same-day republish replaces that day.
+            key = snapshot_date(now)
+            sources = [{"collection": c, "reference_month": r.reference_month, "run_id": r.run_id, "build_id": r.build_id, "built_at": r.built_at, "retrieved_at": r.retrieved_at,
+                        "edition_id": r.edition_id} for c, r in s["builds"].items()]
+            record = {"page": page.id, "kind": "question", "state": "published", "snapshot_date": key, "first_published_at": meta["first_published_at"], "published_at": now,
+                      "sources": sources, "story_revision": story_revision, "assets": ver, "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest()}
+            frozen = editions.stage_frozen_question(stage / "_frozen", text=text, png_titles=titles, record=record,
+                                                    builds={c: (ADAPTERS[c].build_dir(r), Path(r.edition) if r.edition else None) for c, r in s["builds"].items()})
+        else:
+            if len(s["builds"]) != 1:
+                raise BuildError("a release edition freezes exactly one collection's build")
+            coll, ref = next(iter(s["builds"].items()))
+            key = meta["reference_month"]
+            record = {"page": page.id, "collection": coll, "state": "published", "reference_month": key, "first_published_at": meta["first_published_at"], "published_at": now,
+                      "run_id": meta["run_id"], "build_id": meta["build_id"], "edition_id": meta.get("edition_id"), "story_revision": story_revision, "assets": ver,
+                      "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest(), "built_at": ref.built_at, "retrieved_at": ref.retrieved_at}
+            frozen = editions.stage_frozen(stage / "_frozen", text=text, png_titles=titles, record=record, source_build_dir=ADAPTERS[coll].build_dir(ref),
+                                           headlines=Path(ref.edition) if ref.edition else None)
+        month_dir = public_root / page.route / key
         _activate(stage, public_root, month_dir, ver, record, _fail_before_entry)
-        editions.place_frozen(frozen, editions.editions_dir(page, content_root) / month)
-        editions.refresh_indexes(public_root, {slug: page.title}, {slug: page.frequency})
+        editions.place_frozen(frozen, editions.editions_dir(page, content_root) / key)
+        if question:
+            questions.write_index(public_root, content_root, titles={slug: page.title})
+        else:
+            editions.refresh_indexes(public_root, {slug: page.title}, {slug: page.frequency})
         return record
     finally:
         shutil.rmtree(stage, ignore_errors=True)
@@ -294,27 +320,61 @@ def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Pat
     public_root = public_root or ROOT / "public"
     done = []
     for page in pages.values():
-        slug = editions.release_slug(page)
+        slug = editions.page_slug(page)
         if not slug: continue
+        question = editions.is_question(page)
         ed_dir = editions.editions_dir(page, content_root)
-        for month in editions.months(ed_dir):
-            fz = ed_dir / month
+        for key in (editions.snapshots if question else editions.months)(ed_dir):
+            fz = ed_dir / key
             rec = json.loads((fz / "edition.json").read_text())
-            verify_hashes(fz / "build")
-            ref = BuildRef(rec["build_id"], rec["run_id"], rec["reference_month"], rec.get("built_at", ""), edition_id=rec.get("edition_id"),
-                           retrieved_at=rec.get("retrieved_at"), dir=str(fz / "build"))
-            ref.edition = str(fz / "headlines.yml") if (fz / "headlines.yml").is_file() else None
-            ref.rehearsal = False; ref.preview_only = False
+            if question:
+                refs = {}
+                for src in rec["sources"]:
+                    c = src["collection"]; verify_hashes(fz / "build" / c)
+                    ref = BuildRef(src["build_id"], src["run_id"], src["reference_month"], src.get("built_at", ""), edition_id=src.get("edition_id"),
+                                   retrieved_at=src.get("retrieved_at"), dir=str(fz / "build" / c))
+                    ref.edition = str(fz / "headlines" / f"{c}.yml") if (fz / "headlines" / f"{c}.yml").is_file() else None
+                    ref.rehearsal = False; ref.preview_only = False
+                    refs[c] = ref
+            else:
+                verify_hashes(fz / "build")
+                ref = BuildRef(rec["build_id"], rec["run_id"], rec["reference_month"], rec.get("built_at", ""), edition_id=rec.get("edition_id"),
+                               retrieved_at=rec.get("retrieved_at"), dir=str(fz / "build"))
+                ref.edition = str(fz / "headlines.yml") if (fz / "headlines.yml").is_file() else None
+                ref.rehearsal = False; ref.preview_only = False
+                refs = {rec["collection"]: ref}
             text = (fz / "story.md").read_text(); titles = _read_json(fz / "png-titles.json") or {}
             with tempfile.TemporaryDirectory() as td:
                 stage = Path(td) / "stage"
-                s = render_files(page, text, stage, mode="published", refs={rec["collection"]: ref}, published_at=rec["published_at"], png_titles=titles,
+                s = render_files(page, text, stage, mode="published", refs=refs, published_at=rec["published_at"], png_titles=titles,
                                  prior_publication={"first_published_at": rec.get("first_published_at"), "published_at": rec["published_at"]},
                                  public_root=public_root, content_root=content_root)
                 ver = validate_candidate(stage, s["charts"], public_root)
                 status = {**rec, "assets": ver, "content_hash": hashlib.sha256((stage / "index.html").read_bytes()).hexdigest()}
-                _activate(stage, public_root, public_root / page.route / month, ver, status)
-            done.append(f"{slug}/{month}")
+                _activate(stage, public_root, public_root / page.route / key, ver, status)
+            done.append(f"{slug}/{key}")
     titles = {editions.release_slug(p): p.title for p in pages.values() if editions.release_slug(p)}
     editions.refresh_indexes(public_root, titles, {editions.release_slug(p): p.frequency for p in pages.values() if editions.release_slug(p)})
+    questions.write_index(public_root, content_root, titles={editions.question_slug(p): p.title for p in pages.values() if editions.question_slug(p)})
     return {"rebuilt": done, "pruned_assets": editions.prune_assets(public_root)}
+
+
+def question_staleness(page, root: Path | None = None, content_root: Path | None = None) -> list:
+    """Collections whose newest eligible build differs from the build the question's latest snapshot froze. Empty when current or never published.
+    Read-only (no edition staging). The editor shows these as "newer data available"; nothing republishes on its own."""
+    ed_dir = editions.editions_dir(page, content_root)
+    snaps = editions.snapshots(ed_dir)
+    if not snaps:
+        return []
+    rec = _read_json(ed_dir / snaps[-1] / "edition.json") or {}
+    out = []
+    for src in rec.get("sources", []):
+        c = src["collection"]
+        try:
+            latest = ADAPTERS[c].select_build(root or ROOT, [])
+        except BuildError:
+            continue
+        if latest.build_id != src["build_id"]:
+            out.append({"collection": c, "snapshot": snaps[-1], "snapshot_build_id": src["build_id"], "snapshot_reference_month": src["reference_month"],
+                        "latest_build_id": latest.build_id, "latest_reference_month": latest.reference_month})
+    return out
