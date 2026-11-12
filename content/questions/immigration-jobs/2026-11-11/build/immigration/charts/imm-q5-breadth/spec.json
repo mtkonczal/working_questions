@@ -22,7 +22,8 @@
     {
       "value": 50,
       "label": "50%",
-      "color": "#888888"
+      "color": "#888888",
+      "label_at": "start"
     }
   ],
   "vlines": [

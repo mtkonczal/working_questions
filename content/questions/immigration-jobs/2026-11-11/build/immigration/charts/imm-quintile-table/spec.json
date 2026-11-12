@@ -16,13 +16,13 @@
     {
       "key": "min_nc",
       "label": "Min share",
-      "decimals": 1,
+      "decimals": 2,
       "suffix": "%"
     },
     {
       "key": "max_nc",
       "label": "Max share",
-      "decimals": 1,
+      "decimals": 2,
       "suffix": "%"
     },
     {
@@ -36,28 +36,28 @@
     {
       "quintile": "Q1 (lowest)",
       "n": 50,
-      "min_nc": 0.1,
-      "max_nc": 5.2,
+      "min_nc": 0.08,
+      "max_nc": 5.24,
       "pct_jobs": 24.1
     },
     {
       "quintile": "Q2",
       "n": 51,
-      "min_nc": 5.3,
-      "max_nc": 6.4,
+      "min_nc": 5.26,
+      "max_nc": 6.44,
       "pct_jobs": 16.1
     },
     {
       "quintile": "Q3",
       "n": 48,
-      "min_nc": 6.5,
-      "max_nc": 8.5,
+      "min_nc": 6.45,
+      "max_nc": 8.45,
       "pct_jobs": 17.6
     },
     {
       "quintile": "Q4",
       "n": 50,
-      "min_nc": 8.7,
+      "min_nc": 8.68,
       "max_nc": 12.3,
       "pct_jobs": 15.1
     },
@@ -65,7 +65,7 @@
       "quintile": "Q5 (highest)",
       "n": 50,
       "min_nc": 12.3,
-      "max_nc": 28.9,
+      "max_nc": 28.93,
       "pct_jobs": 27.2
     }
   ]

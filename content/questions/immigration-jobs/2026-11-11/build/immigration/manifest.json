@@ -1,9 +1,9 @@
 {
-  "build_id": "build-20261112T031353Z-292e",
+  "build_id": "build-20261112T032632Z-1352",
   "run_id": "run-20261112T030540Z-bf39",
   "reference_month": "2026-09",
   "newest_month": "2026-10",
-  "built_at": "2026-11-12T03:13:57Z",
+  "built_at": "2026-11-12T03:26:36Z",
   "run_status": "complete",
   "rehearsal": false,
   "run_note": "Phase 3 page pin",
@@ -18,7 +18,7 @@
   "code_sha256": {
     "collections/immigration/R/calc.R": "fed86f6bb79d591f532bf85f876ef036bdd9764f197ca19489f77070dbc81500",
     "collections/immigration/R/ces.R": "893b70de983cacfc740dca4364dce608676a3d48e50fa9bfaf995dbbf1755e88",
-    "collections/immigration/R/charts.R": "8fdd37406e1fde4d77e2225ebec8bb84efaf5093042a8116a2b58eb85bd63b08",
+    "collections/immigration/R/charts.R": "838bd73120e8b5e4018a40a09d070d22715243b97ec24964e8f115d3371519bd",
     "collections/immigration/R/checks.R": "d218acc428e121b7177fa426d8c452bfa0e0e7289222215050403dbbd807c43b",
     "collections/immigration/R/shares.R": "2b5545528ec6bf720a493ff886c52cf3587f41d43c1b3c9a628253ac08cae5b4",
     "collections/immigration/charts/imm-ed-health.yml": "0ebf509a8b97b14d0a7a37eb3a895184893d0ed57538e031efa8db27301b43d4",
@@ -30,13 +30,13 @@
     "collections/immigration/charts/imm-quintile-periods.yml": "75f7052164abe4470c883402a441deb525cfd248f645295bbea2f950e26c888f",
     "collections/immigration/charts/imm-quintile-table.yml": "b7788551adf11625f50450efe7ceb95e0d0ccf673395c193f9d5bb290478d84b",
     "collections/immigration/charts/imm-rebound-scatter.yml": "742413f6ade10b6e1fab9bbcd1b919433ad7628e4e2163503c50272bcc9ded25",
-    "collections/immigration/charts/imm-slowdown-scatter.yml": "5c4b0c26e6a4c2fe82c15dd8fbc8fe5c128f2334c1a91d48c960cdd320f1fc77",
+    "collections/immigration/charts/imm-slowdown-scatter.yml": "4cea7d3431dc44d0628a2b545c5c8c97a30cd519e010e6dc5ecf44ddcf04f33d",
     "collections/immigration/charts/imm-supersector.yml": "fdf2461427a90b8091ee5be97b2bd2b9868c67452163d6dce8dd6cc321abcc9c",
     "collections/immigration/charts/imm-wage-accel-all.yml": "f145e3661df35045170d022dd3766e7c1fc9d62f492712f7d56058649edcc842",
     "collections/immigration/charts/imm-wage-accel.yml": "30b3a437569aa832374a37351003e514fd20faaf7122c57dcc223de02671e872",
     "collections/immigration/charts/imm-wage-growth-nonsup.yml": "624136f0656195f999de659389b58c42fa9607967c939ba19eff501e0508ed60",
     "collections/immigration/config.yml": "630781593b98c45d0787416c95bd2b1d463124cfcff342f524018bc46e665589",
-    "public/site/renderer.js": "dab82ba8e2f7c0a55bc381d72b59607624a7886934482b64beeaeecdc56d0d12"
+    "public/site/renderer.js": "acfe4f81852df967416ccda0d61d799a1328d683ee132fa073218bdb31bc4dc0"
   },
   "results": {
     "imm-ed-health": {

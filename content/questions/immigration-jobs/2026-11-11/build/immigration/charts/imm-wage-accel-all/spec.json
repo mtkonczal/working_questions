@@ -10,10 +10,14 @@
     "decimals": 2,
     "signed": true
   },
+  "row_height": 66,
+  "bar_padding": 0.2,
+  "font_size": "14px",
+  "panel_columns": 1,
   "groups": [
     {
       "id": "accel",
-      "label": "Year-over-year wage growth in Sep 2026 minus Sep 2025 (percentage points)"
+      "label": "Sep 2026 minus Sep 2025 (pp)"
     }
   ],
   "data": [

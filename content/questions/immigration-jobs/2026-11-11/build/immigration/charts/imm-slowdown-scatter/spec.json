@@ -552,8 +552,7 @@
     {
       "name": "Wholesale trade agents and brokers",
       "x": 8.274,
-      "y": 3.442,
-      "label": true
+      "y": 3.442
     },
     {
       "name": "Automobile dealers",
@@ -608,8 +607,7 @@
     {
       "name": "Department stores",
       "x": 8.262,
-      "y": 4.05,
-      "label": true
+      "y": 4.05
     },
     {
       "name": "Warehouse clubs, supercenters, and other general merchandise retailers",
@@ -649,8 +647,7 @@
     {
       "name": "Sporting goods, hobby, and musical instrument retailers",
       "x": 3.85,
-      "y": 4.242,
-      "label": true
+      "y": 4.242
     },
     {
       "name": "Book retailers and news dealers",
@@ -776,7 +773,8 @@
       "name": "Warehousing and storage",
       "x": 14.799,
       "y": -5.567,
-      "label": true
+      "label": true,
+      "label_pos": "right"
     },
     {
       "name": "Electric power generation, transmission and distribution",
@@ -1032,8 +1030,7 @@
     {
       "name": "Private junior colleges, colleges, universities, and professional schools",
       "x": 5.513,
-      "y": -7.008,
-      "label": true
+      "y": -7.008
     },
     {
       "name": "Private business schools and computer and management training",
@@ -1084,7 +1081,9 @@
       "name": "Home health care services",
       "x": 10.921,
       "y": -6.275,
-      "label": true
+      "label": true,
+      "label_text": "Home health care",
+      "label_pos": "left"
     },
     {
       "name": "Other ambulatory health care services",
@@ -1129,8 +1128,7 @@
     {
       "name": "Individual and family services",
       "x": 7.099,
-      "y": -7.025,
-      "label": true
+      "y": -7.025
     },
     {
       "name": "Community food and housing, and emergency and other relief services",
@@ -1201,7 +1199,8 @@
       "name": "Special food services",
       "x": 13.618,
       "y": -6.358,
-      "label": true
+      "label": true,
+      "label_pos": "below"
     },
     {
       "name": "Drinking places, alcoholic beverages",
@@ -1212,7 +1211,8 @@
       "name": "Restaurants and other eating places",
       "x": 13.618,
       "y": 10.542,
-      "label": true
+      "label": true,
+      "label_text": "Restaurants"
     },
     {
       "name": "Automotive repair and maintenance",

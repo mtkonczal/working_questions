@@ -10,6 +10,10 @@
     "decimals": 1,
     "signed": true
   },
+  "row_height": 66,
+  "bar_padding": 0.2,
+  "font_size": "14px",
+  "panel_columns": 2,
   "groups": [
     {
       "id": "2024",

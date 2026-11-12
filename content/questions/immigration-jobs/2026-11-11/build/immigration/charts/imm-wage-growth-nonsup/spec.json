@@ -90,7 +90,8 @@
     }
   ],
   "legend": [],
-  "facet_columns": 3,
+  "facet_columns": 2,
+  "panel_height": 250,
   "y": {
     "suffix": "%",
     "decimals": 1,
