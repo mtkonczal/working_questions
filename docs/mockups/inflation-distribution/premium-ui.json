@@ -1,0 +1,1 @@
+{"profile":"product-admin","sourceRoots":["shell.html","app.js","style.css"],"locale":"en-US","ownership":{"Select/Listbox":"native"},"commands":{"browser":"python3 docs/mockups/inflation-distribution/check.py"}}
