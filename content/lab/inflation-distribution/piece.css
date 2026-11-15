@@ -1,23 +1,40 @@
-/* Inflation distribution: Lab-specific styling. Consumes theme.css variables only; visual design is a later step. */
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
-.lab-piece{max-width:1000px;margin:0 auto;padding:20px 16px 64px}
-.lab-piece a{color:var(--ink)}
-.lab-piece a:hover{color:var(--accent)}
-.crumbs{margin:0;font-size:.9rem;color:var(--muted)}
-.lab-piece h1{font:700 clamp(1.9rem,5vw,2.6rem)/1.1 var(--display);margin:.35em 0 .5em}
-.lab-piece h2{font:600 1.05rem/1.3 var(--body);margin:1.6em 0 .3em}
-.lab-piece h3{font:600 .95rem/1.3 var(--body);margin:.9em 0 .3em}
-.intro{font:400 1.05rem/1.6 var(--prose);max-width:46rem;margin:0 0 .6rem}
-.vintage{margin:0 0 1rem;font-size:.85rem;color:var(--muted)}
-.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);padding:10px 14px;margin:0 0 .5rem}
-.controls label{display:flex;gap:6px;align-items:center;font-size:.9rem}
-.controls input[type=number]{width:4.2rem}
-.controls select,.controls input{font:inherit;color:var(--ink)}
-.sent{font-size:1.05rem;line-height:1.5;margin:.8em 0 .2em;max-width:52rem}
-.hint{color:var(--muted);font-size:.85rem;margin:.3em 0}
-.warn{color:#9a3412;font-size:.85rem}
-#charts svg{display:block;max-width:100%;width:100%;height:auto}
-#items table{border-collapse:collapse;font-size:.85rem;margin-top:4px}
-#items td,#items th{border-bottom:1px solid var(--rule);padding:3px 10px;text-align:left}
-.method ul{padding-left:1.2rem;line-height:1.5;font-size:.92rem;max-width:52rem}
-@media (max-width:560px){.controls{flex-direction:column;align-items:flex-start}}
+:root{--scroll-thumb:var(--muted);--scroll-track:var(--bg);--scroll-hover:var(--accent);--scroll-active:var(--ink);--second:#a64a27;color-scheme:light;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:auto}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:var(--scroll-track)}::-webkit-scrollbar-thumb{background:var(--scroll-thumb)}::-webkit-scrollbar-thumb:hover{background:var(--scroll-hover)}::-webkit-scrollbar-thumb:active{background:var(--scroll-active)}button,select,input{font:inherit;color:inherit;border:1px solid var(--muted);border-radius:2px;background:var(--surface);min-height:44px;padding:8px 13px}button,select,summary,a{cursor:pointer}button:hover,select:hover{background:var(--tint)}button:active{transform:translateY(1px)}button:disabled{cursor:default;transform:none;color:var(--muted)}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}a{color:inherit}p{margin:0 0 12px}h1,h2{font-family:var(--display);font-weight:500;line-height:1.15;margin:0}h1{font-size:54px}h2{font-size:27px}label,legend{font-size:15px;font-weight:600}label{display:flex;flex-direction:column;gap:6px}input,select{width:100%;font-weight:400}fieldset{border:0;padding:0;margin:0;min-width:0}legend{margin-bottom:6px;padding:0}main{max-width:1240px;margin:auto;padding:24px 48px 32px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;font-size:15px}.brand{font-family:var(--display);font-size:27px;text-decoration:none}.brand:hover{text-decoration:underline}.intro{margin-bottom:26px;display:flex;align-items:end;gap:60px}.intro h1{flex:0 0 46%}.intro p{max-width:510px;margin:0;font-size:19px}.figure{padding:27px 32px 17px;background:var(--surface)}.figure-head{display:flex;justify-content:space-between;gap:24px;align-items:start}.figure-head p{color:var(--muted);margin:6px 0 0}.figure-head button{white-space:nowrap;font-size:15px}#legend{display:flex;gap:30px;min-height:36px;align-items:center;font-size:16px}.key{display:inline-flex;align-items:center;gap:8px}.swatch{width:30px;border-top:3px solid var(--accent)}.key.compare .swatch{border-color:var(--second);border-top-style:dashed}.plot{position:relative;min-height:270px}svg{display:block;width:100%;height:auto}#unavailable{padding:65px 20px;font-size:22px;max-width:700px}#caption{font-size:14px;color:var(--muted);margin:0}.workbench{padding:23px 0 15px}.primary-controls{display:grid;grid-template-columns:1fr 1fr 1.4fr 1.1fr;gap:22px}.secondary-controls{display:flex;flex-wrap:wrap;align-items:end;gap:24px;margin-top:18px}.segments{display:flex}.segments button{font-size:15px}.segments button+button{border-left:0}.segments button[aria-pressed=true],#calculate{background:var(--accent);color:var(--surface)}.segments button:hover,#calculate:hover{background:var(--ink);color:var(--surface)}#year{font-size:15px;margin-left:auto}.help{font-size:14px;color:var(--muted);margin:12px 0 0}.analysis{display:grid;grid-template-columns:1.6fr 1fr;gap:55px;margin-top:25px}.analysis h2{font-size:26px;margin-bottom:17px}.threshold-controls{display:flex;align-items:end;gap:12px}.threshold-controls label:first-child{width:110px}.threshold-controls label:nth-child(2){max-width:185px}.threshold-controls button{font-size:15px}#threshold-error{font-size:15px;min-height:23px;margin:5px 0}#results{min-height:110px}.numbers{display:flex;gap:44px}.number strong{display:block;font-size:42px;font-weight:500;line-height:1.15;font-variant-numeric:tabular-nums}.number span{font-size:16px}.result-date{font-size:15px;margin-bottom:10px}.compare-result{font-size:15px;margin-top:12px}aside p,details{font-size:15px}summary{text-decoration:underline;margin-bottom:10px}footer{font-size:14px;color:var(--muted);margin-top:35px}#status{min-height:24px;font-size:15px;margin-top:8px}
+@media(max-width:760px){main{padding:20px!important}header{margin-bottom:24px}header span{display:none}.intro{display:block!important;text-align:left!important;margin-bottom:22px!important}.intro h1{font-size:40px!important;margin-bottom:12px}.intro p{font-size:17px!important}.figure{padding:18px 14px!important}.figure-head{display:block}.figure-head h2{font-size:25px!important}.figure-head button{margin:12px 0}#legend{gap:15px;flex-wrap:wrap;font-size:14px}.plot{min-height:220px}.primary-controls{grid-template-columns:1fr 1fr;gap:15px}.secondary-controls{gap:18px}.secondary-controls>label{width:100%}#year{margin-left:0}.analysis{grid-template-columns:1fr!important;gap:24px}.analysis h2{font-size:25px}.threshold-controls{flex-wrap:wrap}.numbers{gap:26px}.number strong{font-size:40px!important}.workbench{padding:20px 0!important}body[data-design=desk] .workbench,body[data-design=signal] .workbench{padding:20px 14px!important}body[data-design=plum] .analysis{padding:20px}.figure-head p{font-size:15px}#caption{font-size:13px}#unavailable{padding:30px 5px;font-size:18px}}
+@media(forced-colors:active){:root{scrollbar-color:auto}button[aria-pressed=true]{outline:2px solid Highlight}.swatch{border-color:CanvasText}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Chart Desk follow-ups: shared structure and palette, three type hierarchies. */
+body.desk-hybrid main{max-width:1400px}
+body.desk-hybrid .figure{padding:22px 28px 15px}
+body.desk-hybrid .workbench{background:var(--ink);color:var(--surface);padding:22px 28px}
+body.desk-hybrid .workbench select,body.desk-hybrid .workbench button{color:var(--ink)}
+body.desk-hybrid .workbench button[aria-pressed=true]{background:var(--tint)}
+body.desk-hybrid .workbench button:hover{background:var(--tint)}
+body.desk-hybrid .workbench :focus-visible{outline-color:var(--surface)}
+body.desk-hybrid .help{color:var(--surface)}
+body.desk-hybrid .analysis{grid-template-columns:1.8fr 1fr}
+body.desk-hybrid .intro p{font-family:'Libre Caslon Text',Georgia,serif;font-size:18px;line-height:1.6}
+body.desk-hybrid .figure-head h2{font-size:31px}
+body.desk-hybrid .number strong{font-size:56px;line-height:1.1}
+@media(max-width:760px){
+ body.desk-hybrid .workbench{padding:20px 14px!important}
+ body.desk-hybrid .intro h1{font-size:48px!important;line-height:1.08}
+ body.desk-hybrid .intro p{font-size:17px!important}
+
+
+ body.desk-hybrid .number strong{font-size:46px!important}
+}
+
+/* Selected direction: existing Lab title typography, without f-l ligatures. */
+body[data-design=desk-standard]{font-variant-ligatures:none}
+body[data-design=desk-standard] .intro{display:block;margin-bottom:26px}
+body[data-design=desk-standard] .intro h1{font:700 clamp(1.9rem,5vw,2.6rem)/1.1 var(--display);margin:0 0 16px}
+body[data-design=desk-standard] .intro p{max-width:860px;font-family:var(--body);font-size:19px;line-height:1.5}
+body[data-design=desk-standard] .figure-head h2,body[data-design=desk-standard] .analysis h2{font-family:var(--body);font-weight:600;font-size:26px}
+body[data-design=desk-standard] .number strong{font-size:42px}
+@media(max-width:760px){body[data-design=desk-standard] .intro h1{font-size:32px!important}body[data-design=desk-standard] .intro p{font-size:17px!important}}
+body[data-design=desk-standard] h1,body[data-design=desk-standard] h2{font-variant-ligatures:none}
+body[data-design=desk-standard] .intro h1{font-variant-ligatures:none}
+
+@media(max-width:760px){header{align-items:flex-start;flex-direction:column;gap:5px}header a:last-child{font-size:14px}}

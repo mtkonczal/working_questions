@@ -155,122 +155,74 @@ const InflationMath = (() => {
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = InflationMath;
 
-if (typeof document !== 'undefined') (async () => {
-  const $ = id => document.getElementById(id);
-  const pct = (x, d = 1) => Number.isFinite(x) ? (100 * x).toFixed(d) + '%' : 'n/a';
-  const monthName = ym => new Date(ym + '-01T12:00:00Z').toLocaleDateString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
-  let data, meta;
-  try {
-    data = JSON.parse($('distribution-data').textContent); meta = JSON.parse($('metadata-data').textContent);
-    if (data.schema !== 2 || meta.schema !== 2) throw Error('expected schema 2');
-  } catch (e) { $('s1').textContent = 'The data could not be read: ' + e.message; return; }
-  const src = meta.sources;
-  $('vintage').textContent = ['CPI', 'PCE'].map(k => `${k} through ${monthName(src[k].reference_month)} (retrieved ${src[k].retrieved_utc.slice(0, 10)})`).join(' \u00b7 ');
+if (typeof document !== 'undefined') (() => {
+let DATA, META;
+try {
+ DATA=JSON.parse(document.getElementById('distribution-data').textContent);
+ META=JSON.parse(document.getElementById('metadata-data').textContent);
+ if(DATA.schema!==2 || META.schema!==2) throw Error('Unsupported data schema');
+} catch(error) {
+ const message=document.getElementById('unavailable');message.hidden=false;message.textContent='The data could not be read. Reload the page to try again.';
+ document.getElementById('chart').style.display='none';document.querySelectorAll('button,select,input').forEach(el=>el.disabled=true);return;
+}
+const $ = id => document.getElementById(id);
+let state={form:'density',mode:'spend',threshold:3,side:'above'}, current, comparison, exportLines=[];
+const pct=x=>(100*x).toFixed(1)+'%';
+const monthLabel=m=>new Date(m+'-01T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+function populate(){const m=DATA.measures[$('measure').value], old=$('month').value, cmp=$('comparison').value; const months=m.months.filter((v,i)=>i>=12).slice().reverse();$('month').replaceChildren(...months.map(v=>new Option(monthLabel(v),v)));$('comparison').replaceChildren(new Option('No comparison',''),...months.map(v=>new Option(monthLabel(v),v)));if(months.includes(old))$('month').value=old;else $('month').value=months.find(v=>InflationMath.sliceStats(m,m.months.indexOf(v),+$('window').value).available)||months[0];if(months.includes(cmp))$('comparison').value=cmp;}
+function year(){const [y,m]=$('month').value.split('-'),v=(+y-1)+'-'+m; if([...$('comparison').options].some(o=>o.value===v)){$('comparison').value=v;draw();}else $('status').textContent='No comparison month exists one year earlier.';}
+function quantile(items,p){return d3.quantileSorted(items.map(i=>i.rate).sort((a,b)=>a-b),p);}
+function palette(){const s=getComputedStyle(document.body);return Object.fromEntries(['ink','muted','accent','second','rule','surface'].map(k=>[k,s.getPropertyValue('--'+k).trim()]));}
+function draw(){
+ const measure=$('measure').value,m=DATA.measures[measure],k=+$('window').value;
+ current=InflationMath.sliceStats(m,m.months.indexOf($('month').value),k,{mode:state.mode,threshold:state.threshold/100});
+ comparison=$('comparison').value?InflationMath.sliceStats(m,m.months.indexOf($('comparison').value),k,{mode:state.mode,threshold:state.threshold/100}):null;
+ const c=palette(),small=innerWidth<760,W=small?620:1100,H=small?410:345,margin={left:55,right:18,top:25,bottom:60};
+ const svg=d3.select('#chart').attr('viewBox',`0 0 ${W} ${H}`);svg.selectAll('*').remove();
+ const annual=k<12?'Annualized price change (%)':'12-month price change (%)';
+ $('subtitle').textContent=state.form==='density'?`${state.mode==='spend'?'Basket-weighted':'Equal-item'} density (per pp) · ${annual}`:`${state.mode==='spend'?'Covered basket':'Items'} per 1 pp bin (%) · ${annual}`;
+ $('caption').textContent=`${measure==='CPI'?'BLS, CPI-U, '+(k===12?'unadjusted':'mixed seasonal adjustment'):'BEA, PCE'}. No price interpolation. Mike Konczal.`;
+ $('legend').replaceChildren();
+ for(const [date,cls] of [[$('month').value,''],...(comparison?.available?[[$('comparison').value,'compare']]:[])]){const key=document.createElement('span');key.className='key '+cls;const sw=document.createElement('span');sw.className='swatch';key.append(sw,document.createTextNode(measure+' · '+monthLabel(date)));$('legend').append(key);}
+ $('unavailable').hidden=current.available;$('chart').style.display=current.available?'block':'none';$('unavailable').textContent=current.available?'':InflationMath.reason(m,current,k);$('download').disabled=!current.available;
+ $('coverage').textContent=`${current.nItems} eligible items cover ${pct(current.covered)} of the basket. ${InflationMath.weightNote(current)} Every date uses its own eligible basket.`;
+ $('comparison-note').textContent=comparison&&!comparison.available?'Comparison unavailable: '+InflationMath.reason(m,comparison,k):comparison?`${monthLabel($('comparison').value)}: ${comparison.nItems} items, ${pct(comparison.covered)} coverage. ${InflationMath.weightNote(comparison)}`:'Add an earlier month to compare the shape and spread.';
+ $('vintage').textContent=Object.entries(META.sources).map(([key,v])=>`${key}: ${v.run_id}, retrieved ${v.retrieved_utc}.`).join(' ');
+ if(!current.available){$('cropnote').textContent='Choose another month or window. No missing prices are filled.';renderResults();return;}
+ const sets=[current,...(comparison?.available?[comparison]:[])],tail=+$('tails').value/100;
+ let lo=d3.min(sets,s=>quantile(s.items,tail)),hi=d3.max(sets,s=>quantile(s.items,1-tail));
+ const pad=Math.max((hi-lo)*.06,.002);lo-=pad;hi+=pad;
+ const x=d3.scaleLinear().domain([lo*100,hi*100]).range([margin.left,W-margin.right]);
+ let paths=[],bins=[];
+ if(state.form==='density')paths=sets.map(s=>InflationMath.density(s.items.map(i=>i.rate),s.w,lo,hi,state.mode==='spend'));
+ else bins=sets.map(s=>{const map=new Map();s.items.forEach((it,i)=>{const b=Math.floor(it.rate*100);map.set(b,(map.get(b)||0)+s.w[i]*100);});return [...map].map(([a,v])=>({a,b:a+1,v})).filter(b=>b.b>lo*100&&b.a<hi*100);});
+ const max=state.form==='density'?d3.max(paths,p=>d3.max(p.y)/100):d3.max(bins,b=>d3.max(b,d=>d.v));
+ const y=d3.scaleLinear().domain([0,max*1.1||1]).nice().range([H-margin.bottom,margin.top]);
+ svg.append('defs').append('clipPath').attr('id','plotclip').append('rect').attr('x',margin.left).attr('y',margin.top).attr('width',W-margin.left-margin.right).attr('height',H-margin.top-margin.bottom);
+ for(const tick of y.ticks(4)){svg.append('line').attr('x1',margin.left).attr('x2',W-margin.right).attr('y1',y(tick)).attr('y2',y(tick)).attr('stroke',c.rule);svg.append('text').attr('x',margin.left-10).attr('y',y(tick)+5).attr('text-anchor','end').text(d3.format('.2~f')(tick));}
+ const plot=svg.append('g').attr('clip-path','url(#plotclip)');
+ if(paths.length)paths.forEach((p,i)=>{const line=d3.line().x((v,j)=>x(p.x[j]*100)).y(v=>y(v/100));plot.append('path').attr('d',line(p.y)).attr('fill','none').attr('stroke',i?c.second:c.accent).attr('stroke-width',i?3:4).attr('stroke-dasharray',i?'9 6':null);});
+ else bins.forEach((bs,i)=>bs.forEach(b=>plot.append('rect').attr('x',x(b.a)+1).attr('width',Math.max(1,x(b.b)-x(b.a)-2)).attr('y',y(b.v)).attr('height',y(0)-y(b.v)).attr('fill',i?'none':c.accent).attr('stroke',i?c.second:c.accent).attr('stroke-width',i?2:0).attr('stroke-dasharray',i?'5 3':null)));
+ const t=x(state.threshold);if(t>=margin.left&&t<=W-margin.right){plot.append('line').attr('x1',t).attr('x2',t).attr('y1',margin.top).attr('y2',H-margin.bottom).attr('stroke',c.ink).attr('stroke-dasharray','3 5');svg.append('text').attr('x',Math.min(t+8,W-110)).attr('y',18).text(state.threshold+'% threshold');}
+ for(const tick of x.ticks(small?5:9)){svg.append('text').attr('x',x(tick)).attr('y',H-margin.bottom+25).attr('text-anchor','middle').text(d3.format('.2~f')(tick)+'%');}
+ svg.append('text').attr('x',(W+margin.left)/2).attr('y',H-10).attr('text-anchor','middle').text(annual);
+ svg.selectAll('text').attr('font-family','Arial, sans-serif').attr('font-size',small?20:15).attr('fill',c.ink);
+ const hidden=sets.map((s,i)=>{const outside=s.items.filter(it=>it.rate<lo||it.rate>hi);return `${monthLabel(i?$('comparison').value:$('month').value)}: ${outside.length} items, ${pct(outside.reduce((a,it)=>a+it.weight,0))} of covered weight outside view`;});
+ $('cropnote').textContent=`${tail?`View uses the central ${100-2*tail*100}% of items for each date, with shared axes and a small margin.`:'Full item range shown.'} ${hidden.join('; ')}. Statistics use all eligible items.`;
+ exportLines=[$('cropnote').textContent,$('coverage').textContent,$('comparison-note').textContent];
+ renderResults();
+}
+function result(s){if(!s?.available)return null;const its=s.items.filter(i=>state.side==='above'?i.rate>state.threshold/100:i.rate<state.threshold/100);return {n:its.length,item:its.length/s.nItems,weight:its.reduce((a,i)=>a+i.weight,0)};}
+function renderResults(){const r=result(current),rc=result(comparison);$('results').replaceChildren();if(!r){$('results').textContent='Shares unavailable for this selection.';return;}const desc=document.createElement('p');desc.className='result-date';desc.textContent=`${monthLabel($('month').value)} · strictly ${state.side} ${state.threshold}%`;const nums=document.createElement('div');nums.className='numbers';for(const [val,label]of [[pct(r.item),`${r.n} of ${current.nItems} items`],[pct(r.weight),'of covered basket weight']]){const d=document.createElement('div');d.className='number';const strong=document.createElement('strong');strong.textContent=val;const span=document.createElement('span');span.textContent=label;d.append(strong,span);nums.append(d);}$('results').append(desc,nums);if(rc){const p=document.createElement('p');p.className='compare-result';p.textContent=`${monthLabel($('comparison').value)}: ${pct(rc.item)} of items · ${pct(rc.weight)} of covered basket weight`; $('results').append(p);}}
+function calculate(){const raw=$('threshold').value,v=Number(raw);if(raw.trim()===''||!Number.isFinite(v)){$('threshold-error').textContent='Enter a finite inflation rate.';$('threshold').setAttribute('aria-invalid','true');$('threshold').focus();return;}$('threshold-error').textContent='';$('threshold').removeAttribute('aria-invalid');state.threshold=v;state.side=$('side').value;draw();}
+$('threshold').onkeydown=e=>{if(e.key==='Enter')calculate();};
+for(const id of ['window','month','comparison','tails'])$(id).onchange=draw;
+$('measure').onchange=()=>{populate();draw();};
+function choose(b){const key=b.dataset.form?'form':'mode';state[key]=b.dataset[key];document.querySelectorAll(`[data-${key}]`).forEach(el=>el.setAttribute('aria-pressed',el===b));draw();};
+async function downloadPNG(){const b=$('download');b.disabled=true;b.setAttribute('aria-busy','true');try{const width=1500,canvas=document.createElement('canvas');canvas.width=width;canvas.height=1000;const ctx=canvas.getContext('2d'),c=palette();ctx.fillStyle=c.surface;ctx.fillRect(0,0,width,1000);ctx.fillStyle=c.ink;ctx.font='32px Arial';ctx.fillText('Inflation across price categories',55,55);ctx.font='21px Arial';ctx.fillText($('subtitle').textContent,55,95);let lx=55;for(const [i,key] of [...$('legend').children].entries()){ctx.strokeStyle=i?c.second:c.accent;ctx.lineWidth=3;ctx.setLineDash(i?[9,6]:[]);ctx.beginPath();ctx.moveTo(lx,125);ctx.lineTo(lx+35,125);ctx.stroke();ctx.setLineDash([]);ctx.fillText(key.textContent,lx+47,132);lx+=310;}const clone=$('chart').cloneNode(true);clone.setAttribute('xmlns',$('chart').namespaceURI);const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}),url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();ctx.drawImage(img,40,155,1420,510);}finally{URL.revokeObjectURL(url);}ctx.font='18px Arial';let yy=710;for(const text of [$('caption').textContent,...exportLines,$('results').innerText.replace(/\n/g,' · ')]){let line='';for(const word of text.split(' ')){if(ctx.measureText(line+word).width>1380){ctx.fillText(line,55,yy);yy+=25;line='';}line+=word+' ';}ctx.fillText(line,55,yy);yy+=30;}const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!png)throw Error('PNG encoding failed');const u=URL.createObjectURL(png),a=document.createElement('a');a.href=u;a.download=`inflation-${$('measure').value}-${$('month').value}-${$('window').value}m.png`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('status').textContent='PNG downloaded with dates, source, coverage and tail disclosure.';}catch(e){$('status').textContent='Download failed. Please try again. '+e.message;}finally{b.disabled=!current.available;b.removeAttribute('aria-busy');}};
+populate();year();draw();
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,100);});
 
-  const state = {measure: 'CPI', k: 12, pos: null, mode: 'spend', thr: 3, trim: 25, cmp: '', bin: null};
-  const M = () => data.measures[state.measure];
-  const opts = () => ({threshold: state.thr / 100, trim: state.trim / 100, mode: state.mode});
-  const latestAvailable = () => { const m = M(); for (let p = m.months.length - 1; p >= 0; p--) if (InflationMath.sliceStats(m, p, state.k, opts()).available) return p; return m.months.length - 1; };
+$('download').addEventListener('click',downloadPNG);$('year').addEventListener('click',year);$('calculate').addEventListener('click',calculate);document.querySelectorAll('[data-form],[data-mode]').forEach(b=>b.addEventListener('click',()=>choose(b)));
 
-  function fillMonths(keep) {
-    const m = M(); let h = '', c = '<option value="">none</option>';
-    for (let i = m.months.length - 1; i >= 0; i--) { h += `<option value="${i}">${m.months[i]}</option>`; c += `<option value="${i}">${m.months[i]}</option>`; }
-    $('month').innerHTML = h; $('cmp').innerHTML = c;
-    state.pos = keep != null ? keep : latestAvailable(); state.cmp = '';
-    $('month').value = state.pos; $('cmp').value = '';
-  }
-  function bindControls() {
-    $('measure').onchange = e => { const old = M().months[state.pos]; state.measure = e.target.value; const j = M().months.indexOf(old);
-      fillMonths(j >= 0 ? j : null); state.bin = null; render(); };
-    $('month').onchange = e => { state.pos = +e.target.value; state.bin = null; render(); };
-    $('window').onchange = e => { state.k = +e.target.value; state.bin = null; render(); };
-    $('mode').onchange = e => { state.mode = e.target.value; render(); };
-    $('thr').oninput = e => { const v = +e.target.value; if (Number.isFinite(v)) { state.thr = v; render(); } };
-    $('trim').oninput = e => { const v = +e.target.value; if (Number.isFinite(v) && v >= 0 && v < 50) { state.trim = v; render(); } };
-    $('cmp').onchange = e => { state.cmp = e.target.value; render(); };
-  }
-
-  const W = () => Math.max(560, Math.min(980, $('charts').clientWidth || 900));
-  const mg = {l: 54, r: 16, t: 14, b: 34};
-  function svgIn(id, h) { const w = W(); const s = d3.select('#' + id); s.selectAll('*').remove(); s.attr('viewBox', `0 0 ${w} ${h}`).attr('width', '100%'); return {s, w, h}; }
-
-  function histogram(cur, cmp) {
-    const {s, w, h} = svgIn('hist', 280); const nb = InflationMath.NBINS, innerW = w - mg.l - mg.r, innerH = h - mg.t - mg.b;
-    if (!cur.available) { s.append('text').attr('x', mg.l).attr('y', 40).text('Histogram not shown: slice unavailable.'); return; }
-    const val = (st, b) => state.mode === 'count' ? st.hist.count[b] : 100 * st.hist.share[b];
-    const maxv = d3.max([...Array(nb).keys()], b => Math.max(val(cur, b), cmp && cmp.available ? val(cmp, b) : 0)) || 1;
-    const x = b => mg.l + innerW * b / nb, y = d3.scaleLinear([0, maxv * 1.08], [h - mg.b, mg.t]).nice();
-    const bw = innerW / nb;
-    s.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => state.mode === 'count' ? d : d + '%')).call(g => g.select('.domain').remove());
-    s.selectAll('rect.bar').data([...Array(nb).keys()]).join('rect').attr('class', 'bar').attr('x', b => x(b) + 1).attr('width', bw - 2)
-      .attr('y', b => y(val(cur, b))).attr('height', b => Math.max(0, y(0) - y(val(cur, b))))
-      .attr('fill', b => state.bin === b ? '#c2410c' : (b === 0 || b === nb - 1 ? '#8aa0b5' : '#2f5d8a')).style('cursor', 'pointer')
-      .on('click', (e, b) => { state.bin = state.bin === b ? null : b; render(); });
-    if (cmp && cmp.available) {
-      const pts = [...Array(nb).keys()].map(b => [x(b), y(val(cmp, b))]); pts.push([x(nb), pts[nb - 1][1]]);
-      s.append('path').attr('d', d3.line().curve(d3.curveStepAfter)(pts)).attr('fill', 'none').attr('stroke', '#111').attr('stroke-width', 1.6).attr('stroke-dasharray', '4 2');
-    }
-    const tx = state.thr; if (tx >= -10 && tx <= 20) s.append('line').attr('x1', x(tx + 11)).attr('x2', x(tx + 11)).attr('y1', mg.t).attr('y2', h - mg.b).attr('stroke', '#b91c1c').attr('stroke-dasharray', '3 3');
-    const ticks = [[0.5, '<-10%'], ...[-5, 0, 5, 10, 15].map(e => [e + 11, e + '%']), [nb - 0.5, '20%+']];
-    s.selectAll('text.tk').data(ticks).join('text').attr('class', 'tk').attr('x', d => x(d[0])).attr('y', h - 14).attr('text-anchor', 'middle').attr('font-size', 11).text(d => d[1]);
-    s.append('text').attr('x', w - mg.r).attr('y', h - 2).attr('text-anchor', 'end').attr('font-size', 11).text('annualized change; end bins are open (below -10%, 20% and above)');
-  }
-
-  function itemList(cur) {
-    const el = $('items'); if (state.bin == null || !cur.available) { el.innerHTML = '<p class="hint">Click a bar to list the items in it.</p>'; return; }
-    const rows = cur.items.filter(x => x.bin === state.bin).sort((a, b) => b.weight - a.weight);
-    const lo = InflationMath.EDGES[state.bin], hi = InflationMath.EDGES[state.bin + 1];
-    const lab = (lo === -Infinity ? 'below -10%' : hi === Infinity ? '20% and above' : `${(100 * lo).toFixed(0)}% to ${(100 * hi).toFixed(0)}%`);
-    el.innerHTML = `<h3>${rows.length} items in the bin ${lab}</h3>` + (rows.length ? '<table><tr><th>Item</th><th>Rate</th><th>Weight (share of covered basket)</th></tr>' +
-      rows.map(x => `<tr><td>${x.name}</td><td>${pct(x.rate)}</td><td>${pct(x.weight, 2)}</td></tr>`).join('') + '</table>' : '');
-  }
-
-  function series(cur) {
-    const {s, w, h} = svgIn('ts', 220), m = M(), innerW = w - mg.l - mg.r;
-    const pts = m.months.map((_, p) => { const st = InflationMath.sliceStats(m, p, state.k, opts());
-      return {p, v: st.available ? (state.mode === 'count' ? st.nAbove : 100 * st.shareAbove) : null}; });
-    const x = d3.scaleLinear([0, m.months.length - 1], [mg.l, w - mg.r]);
-    const ymax = state.mode === 'count' ? d3.max(pts, d => d.v) || 1 : 100, y = d3.scaleLinear([0, ymax], [h - mg.b, mg.t]).nice();
-    s.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => state.mode === 'count' ? d : d + '%')).call(g => g.select('.domain').remove());
-    const yrs = m.months.map((l, i) => [l, i]).filter(d => d[0].endsWith('-01') && (+d[0].slice(0, 4)) % 5 === 0);
-    s.selectAll('text.yr').data(yrs).join('text').attr('class', 'yr').attr('x', d => x(d[1])).attr('y', h - 14).attr('text-anchor', 'middle').attr('font-size', 11).text(d => d[0].slice(0, 4));
-    s.append('path').attr('d', d3.line().defined(d => d.v != null).x(d => x(d.p)).y(d => y(d.v))(pts)).attr('fill', 'none').attr('stroke', '#2f5d8a').attr('stroke-width', 1.6);
-    s.append('line').attr('x1', x(state.pos)).attr('x2', x(state.pos)).attr('y1', mg.t).attr('y2', h - mg.b).attr('stroke', '#c2410c');
-    const un = pts.filter(d => d.v == null).length;
-    s.append('text').attr('x', w - mg.r).attr('y', h - 2).attr('text-anchor', 'end').attr('font-size', 11).text(`${un} of ${pts.length} months unavailable (gaps)`);
-  }
-
-  function densityChart(cur, cmp) {
-    const {s, w, h} = svgIn('dens', 240); $('densnote').textContent = '';
-    if (!cur.available || cur.nItems < 2) { s.append('text').attr('x', mg.l).attr('y', 40).text('Density not shown: slice unavailable.'); return; }
-    const wb = state.mode === 'spend', from = -0.10, to = 0.20, d1 = InflationMath.density(cur.items.map(x => x.rate), cur.w, from, to, wb);
-    const d2 = cmp && cmp.available && cmp.nItems > 1 ? InflationMath.density(cmp.items.map(x => x.rate), cmp.w, from, to, wb) : null;
-    const x = d3.scaleLinear([from, to], [mg.l, w - mg.r]), ymax = Math.max(d3.max(d1.y), d2 ? d3.max(d2.y) : 0);
-    const y = d3.scaleLinear([0, ymax * 1.05], [h - mg.b, mg.t]);
-    const line = d => d3.line().x((_, i) => x(d.x[i])).y(v => y(v))(d.y);
-    s.append('path').attr('d', line(d1)).attr('fill', 'none').attr('stroke', '#2f5d8a').attr('stroke-width', 2);
-    if (d2) s.append('path').attr('d', line(d2)).attr('fill', 'none').attr('stroke', '#111').attr('stroke-dasharray', '4 2');
-    s.append('g').attr('transform', `translate(0,${h - mg.b})`).call(d3.axisBottom(x).ticks(7).tickFormat(d => (100 * d).toFixed(0) + '%'));
-    $('densnote').textContent = `Gaussian kernel, bandwidth ${(100 * d1.bw).toFixed(2)} points; ${state.mode === 'count' ? 'each item counts once, bandwidth by the standard rule 0.9 x min(sd, IQR/1.34) x n^(-1/5)' : 'weighted by spending share; bandwidth by the same rule using the weighted sd and weighted quartiles and the effective sample size 1 / sum of squared weights'}. Shown from -10% to 20%.`;
-  }
-
-  function render() {
-    const m = M(), cur = InflationMath.sliceStats(m, state.pos, state.k, opts());
-    const cmp = state.cmp !== '' ? InflationMath.sliceStats(m, +state.cmp, state.k, opts()) : null;
-    const lab = m.months[state.pos], win = `${state.k}-month change${state.k < 12 ? ', annualized' : ''}`;
-    const modeTxt = state.mode === 'count' ? 'count-weighted' : 'spending-weighted';
-    const wn = InflationMath.weightNote(cur);
-    if (!cur.available) {
-      $('s1').textContent = `${state.measure}, ${lab}, ${win}: not available. ${InflationMath.reason(m, cur, state.k)} ${wn}`;
-      $('s2').textContent = '';
-    } else {
-      $('s1').innerHTML = `${state.measure}, ${lab}, ${win}: <b>${cur.nItems} items</b> covering <b>${(100 * cur.covered).toFixed(1)} percent</b> of the basket. Headline (published all-items index): <b>${pct(cur.headline)}</b>. Weighted median: <b>${pct(cur.weightedMedian)}</b>. Trimmed mean (${state.trim}% per tail): <b>${pct(cur.trimmedMean)}</b>. <span class="hint">(median and trimmed mean are ${modeTxt})</span>${wn ? ` <span class="warn">${wn}</span>` : ''}`;
-      $('s2').innerHTML = `<b>${cur.nAbove} items</b> (${(100 * cur.shareAbove).toFixed(1)} percent of the basket) rose more than <b>${state.thr} percent</b>.`;
-    }
-    $('cmpnote').textContent = cmp ? (cmp.available ? `Dashed outline: ${m.months[+state.cmp]}, ${cmp.nItems} items, ${(100 * cmp.covered).toFixed(1)}% covered. ${InflationMath.weightNote(cmp)}` : `Comparison ${m.months[+state.cmp]} unavailable. ${InflationMath.reason(m, cmp, state.k)}`) : '';
-    histogram(cur, cmp); itemList(cur); series(cur); densityChart(cur, cmp);
-  }
-
-  bindControls(); fillMonths(null); render();
-  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
 })();

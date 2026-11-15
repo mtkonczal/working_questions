@@ -1,6 +1,6 @@
 # Inflation across price categories
 
-A single-version Lab piece (`versions: single` in `lab.yml`): published to `public/lab/inflation-distribution/index.html`, no date folder. It shows how many CPI or PCE items, and how much of the spending basket, rose by more than a chosen rate over 1, 3, 6 or 12 months, with a histogram, a share-over-time line and a smoothed density. Everything is computed in the browser from the inlined `data/distribution.json`; the method is in `support/PROVENANCE.md` and the project spec is `distribution.md` at the repository root.
+A single-version Lab piece (`versions: single` in `lab.yml`): published to `public/lab/inflation-distribution/index.html`, no date folder. It shows how many CPI or PCE items, and how much of the spending basket, rose by more than a chosen rate over 1, 3, 6 or 12 months, with switchable histogram/density views, a same-chart date overlay, and threshold shares. Everything is computed in the browser from the inlined `data/distribution.json`; the method is in `support/PROVENANCE.md` and the project spec is `distribution.md` at the repository root.
 
 Update and publish, from the repository root:
 
@@ -19,3 +19,5 @@ Tests, from the repository root:
     python3 -m unittest editor.tests.test_lab
 
 `distribution.checks.R` runs the method checks (weight coverage, weight dating, headline reproduction, PCE gap, trimmed mean against the Dallas Fed series with `--fred`); it takes a few minutes. The browser test needs Python Playwright and Chrome and opens the published page from disk.
+
+The approved Chart Desk layout uses display-only item-percentile tail cropping, 1 percentage point histogram bins, and PNG export with source, coverage and crop disclosure. The mathematical module is unchanged. Item drilldown and the separate threshold history chart are removed. Browser tests exercise the current published page at desktop and phone widths.

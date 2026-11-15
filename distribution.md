@@ -1,3 +1,5 @@
+> November 15 UI update: the approved Chart Desk is now the current single-version page, with overlays, view-only tail cropping, threshold shares and PNG export. The mathematical module and artifact are unchanged. Earlier status notes below describe previous stages.
+
 # Inflation distribution project: agreed method and remaining work
 
 ## Status (updated 2026-11-14)

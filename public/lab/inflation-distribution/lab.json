@@ -2,11 +2,11 @@
   "slug": "inflation-distribution",
   "title": "Inflation across price categories",
   "description": "How many items, and how much of household spending, rose by more than a chosen rate, in CPI and PCE.",
-  "date": "2026-11-14",
-  "published_at": "2026-11-14T22:52:33-05:00",
+  "date": "2026-11-15",
+  "published_at": "2026-11-15T12:23:54-05:00",
   "data_mode": "static",
   "thumbnail": null,
-  "assets": "80cfd1b26d",
+  "assets": "08ac9861f5",
   "data": {
     "distribution.json": "2d72ae8f591bd10539279fb2d7ce6859ce6d818b6c3ae4ab8dc0b62f87fc9d60",
     "metadata.json": "ff07305a3acc7d92138fa032d3df174f23c8d6a25dd6cf050af50742284f02c0"
