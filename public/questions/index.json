@@ -56,6 +56,19 @@
       "snapshots": [
         "2026-11-11"
       ]
+    },
+    {
+      "slug": "doordash",
+      "title": "Are young people spending all their money on DoorDash?",
+      "first_published": "2026-11-14",
+      "status": "current",
+      "order": 6,
+      "summary": "Food spending before the pandemic and in 2025, by age and income quintile.",
+      "latest": "2026-11-14",
+      "last_published_at": "2026-11-15T03:59:27Z",
+      "snapshots": [
+        "2026-11-14"
+      ]
     }
   ],
   "current": [
@@ -63,6 +76,7 @@
     "labor-market",
     "ai-effects",
     "inflation-control",
-    "affordability"
+    "affordability",
+    "doordash"
   ]
 }

@@ -54,7 +54,9 @@ def source_label(collection, reference_month, root: Path = ROOT) -> str:
     The label never contains parentheses (the header wraps all of them in one pair)."""
     ed = editor_config(collection, root)
     if re.fullmatch(r"\d{4}-\d{2}", reference_month or ""):
-        when = quarter_label(reference_month) if ed.get("period") == "quarterly" else month_label(reference_month)
+        period = ed.get("period")
+        when = (reference_month[:4] if period == "annual" else
+                quarter_label(reference_month) if period == "quarterly" else month_label(reference_month))
     else:
         when = reference_month
     return str(ed.get("header_source") or f"{collection} through {{period}}").replace("{period}", when)

@@ -7,6 +7,7 @@ collections:
   jolts: {}
   gdp: {}
   eci: {}
+  cex: {}
   immigration: {}                 # frozen builds for question pages only (no briefing page, no release route)
 pages:
   - id: jobs
@@ -58,3 +59,9 @@ pages:
     route: questions/immigration-jobs   # dated snapshots: /questions/immigration-jobs/<YYYY-MM-DD>/; the bare URL redirects to the newest
     story: content/questions/immigration-jobs/story.md
     collections: [immigration]
+  - id: doordash
+    title: Are young people spending all their money on DoorDash?
+    kind: question
+    route: questions/doordash
+    story: content/questions/doordash/story.md
+    collections: [cex]

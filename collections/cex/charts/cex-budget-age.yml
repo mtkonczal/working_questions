@@ -1,0 +1,8 @@
+id: cex-budget-age
+title_neutral: Food spending by age
+topics:
+- food spending
+tier: core
+status: migrated
+section: '01'
+seq: 1

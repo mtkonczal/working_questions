@@ -1,6 +1,7 @@
 title: Inflation across price categories
-description: Compare equal-weight distributions of CPI and PCE category price changes across months and horizons.
+description: How many items, and how much of household spending, rose by more than a chosen rate, in CPI and PCE.
 status: published
+versions: single
 data:
   mode: static
   files:

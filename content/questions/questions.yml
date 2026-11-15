@@ -27,3 +27,9 @@ questions:
   status: current
   order: 1
   summary: Proposed wording, pending the user.
+- slug: doordash
+  title: Are young people spending all their money on DoorDash?
+  first_published: '2026-11-14'
+  status: current
+  order: 6
+  summary: Food spending before the pandemic and in 2025, by age and income quintile.

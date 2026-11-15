@@ -123,3 +123,10 @@ CodeMirror chart block widgets have no vertical margins, and asynchronous thumbn
 ## Publication masthead
 
 Crossover is the Working Questions masthead. `public/site/working-questions.svg` holds the desk illustration (embedded PNG) and the title as Bodoni Moda outlines. The homepage does not use this SVG; its title is live Bodoni Moda text beside the illustration. The calendar, briefing, and chart library use it as the link back to the homepage.
+
+
+## Inflation across price categories Lab
+
+The inflation Lab reuses the Blue paper theme and native labeled selects. It is a single-version Lab piece (`versions: single`), published at `public/lab/inflation-distribution/index.html`. The current page is a plain, working version of the views and controls: one global control set, two summary sentences, a fixed-bin histogram with click-to-list items, a share-over-time line and a weighted density, all drawn with d3 in `piece.js` and styled by theme variables in `piece.css`. Its visual design (colors, type, layout polish) is deliberately a later step; the old equal-weight page and its two local series colors are retired.
+
+Selected months persist when the measure or window changes. An unavailable slice stays on the page and says why in words (missing prices, missing weights, or under the 90 percent coverage floor); it is never interpolated or zero-filled. When a month has no published weights the page says which earlier month's weights it used. The methods list is on the page and in `support/PROVENANCE.md`. Local publication uses the static Lab publisher, with independent CPI and PCE data vintages shown from the artifact's metadata.

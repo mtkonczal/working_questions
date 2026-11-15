@@ -6,7 +6,7 @@
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
   questions list|add|current|archive   the question registry (content/questions/questions.yml); each change regenerates public/questions/index.json and the archive
-  lab publish <slug>|list           Data Visualization Lab: publish content/lab/<slug>/ as public/lab/<slug>/<today>/ (static data mode only) and refresh the picker
+  lab publish <slug>|list           Data Visualization Lab: publish content/lab/<slug>/ as public/lab/<slug>/<today>/ (or, with versions: single in lab.yml, straight to public/lab/<slug>/) and refresh the picker
   rebuild-site                      regenerate every published page in public/ from the frozen editions in content/releases/, rewrite the
                                     redirects and releases/index.json, delete unreferenced public/assets/<hash>/ (offline, reproducible)
 """
@@ -140,7 +140,7 @@ def _lab(a) -> int:
     if a.lcmd == "list":
         pieces = lab.published_pieces(public)
         for p in pieces:
-            print(f"{p['slug']:28} latest {p['date']} ({len(p['versions'])} version(s))  | {p['title']}")
+            print(f"{p['slug']:28} latest {p['date']} ({len(p['versions'])} version(s){', single' if p.get('layout') == 'single' else ''})  | {p['title']}")
         if not pieces: print("No Lab pieces published.")
         return 0
     now = datetime.datetime.now(ZoneInfo("America/New_York"))
@@ -148,7 +148,8 @@ def _lab(a) -> int:
         rec = lab.publish(a.slug, now.date().isoformat(), now.isoformat(timespec="seconds"))
     except lab.LabError as e:
         print(f"lab publish: {e}", file=sys.stderr); return 1
-    print(f"published public/lab/{a.slug}/{rec['date']}/ (data: {', '.join(rec['data'])}); bare URL and picker refreshed")
+    if rec.get("layout") == "single": print(f"published public/lab/{a.slug}/ (single version; data: {', '.join(rec['data'])}); picker refreshed")
+    else: print(f"published public/lab/{a.slug}/{rec['date']}/ (data: {', '.join(rec['data'])}); bare URL and picker refreshed")
     return 0
 
 

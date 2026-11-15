@@ -1,0 +1,76 @@
+series_id,year,value,demographics_code,characteristics_code,demographics_text,characteristics_text,item_text,total_expend,percent_expenditure
+CXUFOODAWAYLB0101M,2025,4142,LB01,01,Quintiles of income before taxes,All Consumer Units,Food away from home,81905,0.05057078322446737
+CXUFOODAWAYLB0102M,2025,1556,LB01,02,Quintiles of income before taxes,Lowest 20 percent income quintile,Food away from home,37935,0.04101752998550152
+CXUFOODAWAYLB0103M,2025,2389,LB01,03,Quintiles of income before taxes,Second 20 percent income quintile,Food away from home,51405,0.04647407839704309
+CXUFOODAWAYLB0104M,2025,3699,LB01,04,Quintiles of income before taxes,Third 20 percent income quintile,Food away from home,68983,0.05362190684661439
+CXUFOODAWAYLB0105M,2025,4999,LB01,05,Quintiles of income before taxes,Fourth 20 percent income quintile,Food away from home,92250,0.05418970189701897
+CXUFOODAWAYLB0106M,2025,8108,LB01,06,Quintiles of income before taxes,Highest 20 percent income quintile,Food away from home,159512,0.050830031596368924
+CXUFOODAWAYLB0401M,2025,4142,LB04,01,Age of reference person,All Consumer Units,Food away from home,81905,0.05057078322446737
+CXUFOODAWAYLB0402M,2025,3580,LB04,02,Age of reference person,Reference person under age 25,Food away from home,54136,0.06612974730308852
+CXUFOODAWAYLB0403M,2025,4529,LB04,03,Age of reference person,Reference person from age 25 to 34,Food away from home,78579,0.05763626414181906
+CXUFOODAWAYLB0404M,2025,4978,LB04,04,Age of reference person,Reference person from age 35 to 44,Food away from home,93650,0.05315536572343833
+CXUFOODAWAYLB0405M,2025,5749,LB04,05,Age of reference person,Reference person from age 45 to 54,Food away from home,106658,0.05390125447692625
+CXUFOODAWAYLB0406M,2025,3800,LB04,06,Age of reference person,Reference person from age 55 to 64,Food away from home,85442,0.04447461435827813
+CXUFOODAWAYLB0407M,2025,2818,LB04,07,Age of reference person,Reference person age 65 or over,Food away from home,64445,0.04372720924819613
+CXUFOODAWAYLB0408M,2025,3184,LB04,08,Age of reference person,Reference person from age 65 to 74,Food away from home,69333,0.04592329770816206
+CXUFOODAWAYLB0409M,2025,2321,LB04,09,Age of reference person,Reference person age 75 or over,Food away from home,57959,0.04004554944012147
+CXUFOODHOMELB0101M,2025,6491,LB01,01,Quintiles of income before taxes,All Consumer Units,Food at home,81905,0.07925035101642146
+CXUFOODHOMELB0102M,2025,3600,LB01,02,Quintiles of income before taxes,Lowest 20 percent income quintile,Food at home,37935,0.09489916963226572
+CXUFOODHOMELB0103M,2025,5079,LB01,03,Quintiles of income before taxes,Second 20 percent income quintile,Food at home,51405,0.09880361832506565
+CXUFOODHOMELB0104M,2025,6002,LB01,04,Quintiles of income before taxes,Third 20 percent income quintile,Food at home,68983,0.08700694373976198
+CXUFOODHOMELB0105M,2025,7504,LB01,05,Quintiles of income before taxes,Fourth 20 percent income quintile,Food at home,92250,0.08134417344173442
+CXUFOODHOMELB0106M,2025,10308,LB01,06,Quintiles of income before taxes,Highest 20 percent income quintile,Food at home,159512,0.06462209739706104
+CXUFOODHOMELB0401M,2025,6491,LB04,01,Age of reference person,All Consumer Units,Food at home,81905,0.07925035101642146
+CXUFOODHOMELB0402M,2025,4375,LB04,02,Age of reference person,Reference person under age 25,Food at home,54136,0.08081498448352298
+CXUFOODHOMELB0403M,2025,5425,LB04,03,Age of reference person,Reference person from age 25 to 34,Food at home,78579,0.06903880171547105
+CXUFOODHOMELB0404M,2025,7165,LB04,04,Age of reference person,Reference person from age 35 to 44,Food at home,93650,0.07650827549386012
+CXUFOODHOMELB0405M,2025,9335,LB04,05,Age of reference person,Reference person from age 45 to 54,Food at home,106658,0.08752273622231806
+CXUFOODHOMELB0406M,2025,6427,LB04,06,Age of reference person,Reference person from age 55 to 64,Food at home,85442,0.07522061749490883
+CXUFOODHOMELB0407M,2025,5408,LB04,07,Age of reference person,Reference person age 65 or over,Food at home,64445,0.08391651796105205
+CXUFOODHOMELB0408M,2025,5853,LB04,08,Age of reference person,Reference person from age 65 to 74,Food at home,69333,0.08441867508978408
+CXUFOODHOMELB0409M,2025,4791,LB04,09,Age of reference person,Reference person age 75 or over,Food at home,57959,0.08266188167497714
+CXUFOODTOTLLB0101M,2025,10633,LB01,01,Quintiles of income before taxes,All Consumer Units,Food,81905,0.12982113424088884
+CXUFOODTOTLLB0102M,2025,5156,LB01,02,Quintiles of income before taxes,Lowest 20 percent income quintile,Food,37935,0.13591669961776723
+CXUFOODTOTLLB0103M,2025,7468,LB01,03,Quintiles of income before taxes,Second 20 percent income quintile,Food,51405,0.14527769672210875
+CXUFOODTOTLLB0104M,2025,9701,LB01,04,Quintiles of income before taxes,Third 20 percent income quintile,Food,68983,0.14062885058637636
+CXUFOODTOTLLB0105M,2025,12503,LB01,05,Quintiles of income before taxes,Fourth 20 percent income quintile,Food,92250,0.13553387533875338
+CXUFOODTOTLLB0106M,2025,18415,LB01,06,Quintiles of income before taxes,Highest 20 percent income quintile,Food,159512,0.11544585987261147
+CXUFOODTOTLLB0401M,2025,10633,LB04,01,Age of reference person,All Consumer Units,Food,81905,0.12982113424088884
+CXUFOODTOTLLB0402M,2025,7955,LB04,02,Age of reference person,Reference person under age 25,Food,54136,0.1469447317866115
+CXUFOODTOTLLB0403M,2025,9955,LB04,03,Age of reference person,Reference person from age 25 to 34,Food,78579,0.12668779190368928
+CXUFOODTOTLLB0404M,2025,12143,LB04,04,Age of reference person,Reference person from age 35 to 44,Food,93650,0.12966364121729845
+CXUFOODTOTLLB0405M,2025,15083,LB04,05,Age of reference person,Reference person from age 45 to 54,Food,106658,0.14141461493746366
+CXUFOODTOTLLB0406M,2025,10226,LB04,06,Age of reference person,Reference person from age 55 to 64,Food,85442,0.1196835280073032
+CXUFOODTOTLLB0407M,2025,8226,LB04,07,Age of reference person,Reference person age 65 or over,Food,64445,0.1276437272092482
+CXUFOODTOTLLB0408M,2025,9037,LB04,08,Age of reference person,Reference person from age 65 to 74,Food,69333,0.13034197279794615
+CXUFOODTOTLLB0409M,2025,7112,LB04,09,Age of reference person,Reference person age 75 or over,Food,57959,0.1227074311150986
+CXUINCBEFTXLB0101M,2025,110847,LB01,01,Quintiles of income before taxes,All Consumer Units,Income before taxes,81905,NA
+CXUINCBEFTXLB0102M,2025,18125,LB01,02,Quintiles of income before taxes,Lowest 20 percent income quintile,Income before taxes,37935,NA
+CXUINCBEFTXLB0103M,2025,46080,LB01,03,Quintiles of income before taxes,Second 20 percent income quintile,Income before taxes,51405,NA
+CXUINCBEFTXLB0104M,2025,78584,LB01,04,Quintiles of income before taxes,Third 20 percent income quintile,Income before taxes,68983,NA
+CXUINCBEFTXLB0105M,2025,126349,LB01,05,Quintiles of income before taxes,Fourth 20 percent income quintile,Income before taxes,92250,NA
+CXUINCBEFTXLB0106M,2025,286188,LB01,06,Quintiles of income before taxes,Highest 20 percent income quintile,Income before taxes,159512,NA
+CXUINCBEFTXLB0401M,2025,110847,LB04,01,Age of reference person,All Consumer Units,Income before taxes,81905,NA
+CXUINCBEFTXLB0402M,2025,52178,LB04,02,Age of reference person,Reference person under age 25,Income before taxes,54136,NA
+CXUINCBEFTXLB0403M,2025,115828,LB04,03,Age of reference person,Reference person from age 25 to 34,Income before taxes,78579,NA
+CXUINCBEFTXLB0404M,2025,139176,LB04,04,Age of reference person,Reference person from age 35 to 44,Income before taxes,93650,NA
+CXUINCBEFTXLB0405M,2025,148365,LB04,05,Age of reference person,Reference person from age 45 to 54,Income before taxes,106658,NA
+CXUINCBEFTXLB0406M,2025,125333,LB04,06,Age of reference person,Reference person from age 55 to 64,Income before taxes,85442,NA
+CXUINCBEFTXLB0407M,2025,69497,LB04,07,Age of reference person,Reference person age 65 or over,Income before taxes,64445,NA
+CXUINCBEFTXLB0408M,2025,78221,LB04,08,Age of reference person,Reference person from age 65 to 74,Income before taxes,69333,NA
+CXUINCBEFTXLB0409M,2025,58124,LB04,09,Age of reference person,Reference person age 75 or over,Income before taxes,57959,NA
+CXUTOTALEXPLB0101M,2025,81905,LB01,01,Quintiles of income before taxes,All Consumer Units,Average annual expenditures,81905,1
+CXUTOTALEXPLB0102M,2025,37935,LB01,02,Quintiles of income before taxes,Lowest 20 percent income quintile,Average annual expenditures,37935,1
+CXUTOTALEXPLB0103M,2025,51405,LB01,03,Quintiles of income before taxes,Second 20 percent income quintile,Average annual expenditures,51405,1
+CXUTOTALEXPLB0104M,2025,68983,LB01,04,Quintiles of income before taxes,Third 20 percent income quintile,Average annual expenditures,68983,1
+CXUTOTALEXPLB0105M,2025,92250,LB01,05,Quintiles of income before taxes,Fourth 20 percent income quintile,Average annual expenditures,92250,1
+CXUTOTALEXPLB0106M,2025,159512,LB01,06,Quintiles of income before taxes,Highest 20 percent income quintile,Average annual expenditures,159512,1
+CXUTOTALEXPLB0401M,2025,81905,LB04,01,Age of reference person,All Consumer Units,Average annual expenditures,81905,1
+CXUTOTALEXPLB0402M,2025,54136,LB04,02,Age of reference person,Reference person under age 25,Average annual expenditures,54136,1
+CXUTOTALEXPLB0403M,2025,78579,LB04,03,Age of reference person,Reference person from age 25 to 34,Average annual expenditures,78579,1
+CXUTOTALEXPLB0404M,2025,93650,LB04,04,Age of reference person,Reference person from age 35 to 44,Average annual expenditures,93650,1
+CXUTOTALEXPLB0405M,2025,106658,LB04,05,Age of reference person,Reference person from age 45 to 54,Average annual expenditures,106658,1
+CXUTOTALEXPLB0406M,2025,85442,LB04,06,Age of reference person,Reference person from age 55 to 64,Average annual expenditures,85442,1
+CXUTOTALEXPLB0407M,2025,64445,LB04,07,Age of reference person,Reference person age 65 or over,Average annual expenditures,64445,1
+CXUTOTALEXPLB0408M,2025,69333,LB04,08,Age of reference person,Reference person from age 65 to 74,Average annual expenditures,69333,1
+CXUTOTALEXPLB0409M,2025,57959,LB04,09,Age of reference person,Reference person age 75 or over,Average annual expenditures,57959,1

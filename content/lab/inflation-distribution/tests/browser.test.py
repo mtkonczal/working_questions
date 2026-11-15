@@ -1,117 +1,86 @@
-"""Real browser checks against a temporary static publication, no server/downloads.
-Requires Python Playwright and installed Chrome. Run from repository root.
+"""Smoke test for the published inflation-distribution page, opened from disk (file://) in real Chrome via Playwright.
+Stages a temporary publication with the real publisher. Run from the repository root:
+    python3 content/lab/inflation-distribution/tests/browser.test.py
 """
-import json, os, sys, tempfile, unittest
+import sys, tempfile, unittest
 from pathlib import Path
-from urllib.parse import quote
 from playwright.sync_api import sync_playwright
-ROOT=Path(__file__).resolve().parents[4]
-sys.path.insert(0,str(ROOT))
+ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT))
 from editor import lab, thumbs
 
-class InflationBrowserTests(unittest.TestCase):
+
+class PieceSmokeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp=tempfile.TemporaryDirectory();pub=Path(cls.tmp.name)/'public';pub.mkdir();(pub/'site').symlink_to(ROOT/'public/site',target_is_directory=True)
-        lab.publish('inflation-distribution','2026-11-14','2026-11-14T12:00:00-05:00',public_root=pub)
-        cls.url=(pub/'lab/inflation-distribution/2026-11-14/index.html').as_uri()
-        cls.playwright=sync_playwright().start();chrome=thumbs.chrome_path()
-        if not chrome:raise RuntimeError('Chrome required for inflation browser checks')
-        cls.browser=cls.playwright.chromium.launch(executable_path=chrome,headless=True,args=['--no-sandbox','--allow-file-access-from-files'])
+        cls.tmp = tempfile.TemporaryDirectory(); pub = Path(cls.tmp.name) / "public"; pub.mkdir(); (pub / "site").symlink_to(ROOT / "public/site", target_is_directory=True)
+        lab.publish("inflation-distribution", "2026-11-14", "2026-11-14T12:00:00-05:00", public_root=pub)
+        cls.root = pub / "lab/inflation-distribution"; cls.url = (cls.root / "index.html").as_uri()
+        chrome = thumbs.chrome_path()
+        if not chrome: raise RuntimeError("Chrome required (set CHROME_BIN)")
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch(executable_path=chrome, headless=True, args=["--no-sandbox", "--allow-file-access-from-files"])
     @classmethod
-    def tearDownClass(cls):
-        cls.browser.close();cls.playwright.stop();cls.tmp.cleanup()
-    def setUp(self):
-        self.page=self.browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
-        self.errors=[];self.remote=[]
-        self.page.on('pageerror',lambda e:self.errors.append(str(e)))
-        self.page.on('request',lambda r:self.remote.append(r.url) if r.url.startswith(('http:','https:')) else None)
-        self.page.goto(self.url);self.page.wait_for_function('!!window.inflationLab')
-    def tearDown(self):
-        self.assertEqual(self.errors,[]);self.assertEqual(self.remote,[]);self.page.close()
-    def pce(self):self.page.locator('input[value=PCE]').check()
-    def state(self):return self.page.evaluate('inflationLab.getState()')
-    def test_latest_cpi_unavailable_preserves_month_and_explicit_recovery(self):
-        self.assertEqual(self.page.locator('.density-line').count(),0)
-        self.assertIn('2 of 140',self.page.locator('#ledger').inner_text())
-        self.assertIn('No distribution estimated',self.page.locator('#chart-note').inner_text())
-        self.assertNotIn('reduce tail',self.page.locator('#chart').inner_text())
-        self.page.locator('#window-0').select_option('12')
-        self.assertEqual(self.state()['periods'][0]['date'],'2026-09')
-        self.page.locator('#window-0').select_option('1')
-        self.page.get_by_role('button',name='Use January 2023').first.click()
-        self.assertEqual(self.state()['periods'][0]['date'],'2023-01')
-        self.assertEqual(self.page.locator('.density-line').count(),1)
-        self.assertIn('0 missing',self.page.locator('#ledger').inner_text())
-    def test_all_kernels_palettes_and_no_silent_date_switch(self):
-        self.pce();self.assertEqual(self.page.locator('.density-line').count(),2)
-        self.page.locator('.settings').evaluate('(e)=>e.open=true')
-        for k in ['gaussian','epanechnikov','rectangular','triangular','biweight','cosine','optcosine']:
-            self.page.locator('#kernel').select_option(k)
-            self.assertEqual(self.page.locator('.density-line').count(),2)
-            self.assertNotIn('NaN',self.page.locator('.density-line').first.get_attribute('d'))
-        palettes=self.page.locator('#palette option').evaluate_all('(os)=>os.map(o=>o.value)')
-        self.assertEqual(len(palettes),18)
-        for p in palettes:self.page.locator('#palette').select_option(p)
-        before=self.state()['periods'];self.page.locator('input[value=CPI]').check()
-        self.assertEqual(before,self.state()['periods']);self.assertEqual(self.page.locator('.density-line').count(),0)
-    def test_duplicate_third_comparison_and_slot_stability(self):
-        self.pce();self.page.locator('#add').click()
-        self.page.locator('#month-2').select_option('2026-09')
-        self.assertEqual(self.page.locator('.density-line').count(),2)
-        self.assertIn('Period 3 matches Period 1',self.page.locator('#ledger').inner_text())
-        self.page.get_by_role('button',name='Remove Period 2').click()
-        self.assertEqual([p['slot'] for p in self.state()['periods']],[0,2])
-        self.page.locator('#month-2').select_option('2024-09')
-        self.assertEqual(self.page.locator('.density-line').count(),2)
-        self.assertEqual(self.page.locator('.density-line').last.get_attribute('data-slot'),'2')
-    def test_trim_invalid_and_empty_density_states(self):
-        self.pce();self.page.locator('#trim').fill('51');self.page.locator('#trim').press('Tab')
-        self.assertEqual(self.state()['trim'],3)
-        self.assertEqual(self.page.locator('#trim').get_attribute('aria-invalid'),'true')
-        self.assertEqual(self.page.locator('.density-line').count(),2)
-        self.page.locator('#trim').fill('50');self.page.locator('#trim').press('Enter')
-        self.assertEqual(self.state()['trim'],50)
-        self.assertEqual(self.page.locator('.density-line').count(),0)
-        self.assertIn('Reduce tail exclusion',self.page.locator('#chart').inner_text())
-        self.assertTrue(self.page.locator('#png').is_disabled())
-    def test_history_and_shared_state(self):
-        self.pce();self.page.locator('#window-0').select_option('6');self.page.go_back()
-        self.assertEqual(self.state()['periods'][0]['k'],1)
-        self.page.go_forward();self.assertEqual(self.state()['periods'][0]['k'],6)
-        url=self.page.url;self.page.reload();self.page.wait_for_function('!!window.inflationLab')
-        self.assertEqual(self.state()['measure'],'PCE');self.assertEqual(self.state()['periods'][0]['k'],6)
-        self.assertEqual(self.page.url,url)
-        bad={'v':1,'measure':'PCE','kernel':'unknown','trim':3,'palette':'site','periods':[{'slot':0,'date':'1900-01','k':6}]}
-        self.page.goto(self.url+'#'+quote(json.dumps(bad)));self.page.wait_for_timeout(100)
-        # Same-document hash navigation deliberately uses a real reload, like a shared link.
-        self.page.reload();self.page.wait_for_function('!!window.inflationLab')
-        self.assertEqual(self.state()['periods'][0]['date'],'1900-01')
-        self.assertEqual(self.page.locator('.density-line').count(),0)
-        self.assertIn('Unsupported kernel',self.page.locator('#notice').inner_text())
-    def test_csv_png_exports_and_missing_status(self):
-        with self.page.expect_download() as event:self.page.locator('#csv').click()
-        content=Path(event.value.path()).read_text()
-        self.assertIn('Missing published endpoint',content);self.assertIn('full slice unavailable',content)
-        self.pce()
-        with self.page.expect_download() as event:self.page.locator('#csv').click()
-        text=Path(event.value.path()).read_text();self.assertIn('Retained',text);self.assertIn('Excluded by tail quantile',text)
-        with self.page.expect_download() as event:self.page.locator('#png').click()
-        self.assertEqual(Path(event.value.path()).read_bytes()[:8],b'\x89PNG\r\n\x1a\n')
-        self.assertIn('PNG downloaded',self.page.locator('#action-status').inner_text())
-    def test_exact_mobile_viewports_and_open_disclosures(self):
-        self.pce()
-        for width in [390,320]:
-            self.page.set_viewport_size({'width':width,'height':900})
-            self.page.locator('.about').evaluate('(e)=>e.open=true')
-            self.page.locator('.observations').evaluate('(e)=>e.open=true')
-            self.page.wait_for_timeout(50)
-            metrics=self.page.evaluate('({w:innerWidth,c:document.documentElement.clientWidth,s:document.documentElement.scrollWidth,m:matchMedia("(max-width:479px)").matches})')
-            self.assertEqual(metrics,{'w':width,'c':width,'s':width,'m':True})
-            self.assertEqual(self.page.locator('.density-line').count(),2)
-            self.assertLessEqual(self.page.locator('#chart').bounding_box()['width'],width)
-            self.page.locator('#next').click();self.assertIn('Page 2',self.page.locator('#page-count').inner_text())
-            self.page.locator('#prev').click()
-        self.page.locator('#trim').focus();self.assertEqual(self.page.evaluate('document.activeElement.id'),'trim')
+    def tearDownClass(cls): cls.browser.close(); cls.pw.stop(); cls.tmp.cleanup()
 
-if __name__=='__main__':unittest.main(verbosity=2)
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 1200, "height": 1400}); self.errors = []; self.remote = []
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
+        self.page.on("request", lambda r: self.remote.append(r.url) if r.url.startswith(("http:", "https:")) else None)
+        self.page.goto(self.url); self.page.wait_for_selector("#hist rect.bar")
+    def tearDown(self):
+        self.assertEqual(self.errors, []); self.assertEqual(self.remote, []); self.page.close()
+
+    def s1(self): return self.page.inner_text("#s1")
+    def choose(self, sel, **kw): self.page.select_option(sel, **kw); self.page.wait_for_timeout(150)
+
+    def test_published_layout_and_first_view(self):
+        self.assertTrue((self.root / "index.html").is_file()); self.assertEqual([p.name for p in self.root.iterdir() if p.is_dir()], ["data"])   # no date folder
+        self.assertIn("CPI through", self.page.inner_text("#vintage")); self.assertIn("PCE through", self.page.inner_text("#vintage"))
+        self.assertIn("12-month change", self.s1()); self.assertRegex(self.s1(), r"\d+ items covering \d+\.\d percent")
+        self.assertEqual(self.page.locator("#hist rect.bar").count(), 32)
+        self.assertGreater(self.page.locator("#ts path").count(), 0); self.assertGreater(self.page.locator("#dens path").count(), 0)
+        self.assertRegex(self.page.inner_text("#s2"), r"\d+ items \(\d+\.\d percent of the basket\) rose more than 3 percent")
+
+    def test_each_control_changes_the_output(self):
+        base, s2 = self.s1(), self.page.inner_text("#s2"); hist = self.page.locator("#hist").inner_html(); dens = self.page.locator("#dens").inner_html()
+        self.choose("#measure", value="PCE"); self.assertTrue(self.s1().startswith("PCE")); self.assertNotEqual(self.s1(), base)
+        self.choose("#window", value="1"); self.assertIn("1-month change, annualized", self.s1()); one = self.s1()
+        self.choose("#month", index=3); self.assertNotEqual(self.s1(), one)
+        self.assertNotEqual(self.page.locator("#hist").inner_html(), hist)
+        self.choose("#measure", value="CPI"); self.choose("#window", value="12")
+        before = self.page.locator("#hist").inner_html(); note = self.page.inner_text("#densnote")
+        self.choose("#mode", value="count"); self.assertNotEqual(self.page.inner_text("#densnote"), note)
+        self.assertNotEqual(self.page.locator("#hist").inner_html(), before); self.assertIn("each item counts once", self.page.inner_text("#densnote"))
+        self.choose("#mode", value="spend"); self.assertIn("weighted sd", self.page.inner_text("#densnote"))
+        t0 = self.page.inner_text("#s2"); self.page.fill("#thr", "5"); self.page.wait_for_timeout(150)
+        self.assertNotEqual(self.page.inner_text("#s2"), t0); self.assertIn("5 percent", self.page.inner_text("#s2"))
+        s1 = self.s1(); self.page.fill("#trim", "10"); self.page.wait_for_timeout(150)
+        self.assertNotEqual(self.s1(), s1); self.assertIn("10% per tail", self.s1())
+        self.assertEqual(self.page.locator("#hist path").count(), 0)
+        self.choose("#cmp", label="2025-08")
+        self.assertEqual(self.page.locator("#hist path").count(), 1); self.assertIn("Dashed outline", self.page.inner_text("#cmpnote"))
+
+    def test_clicking_a_bar_lists_its_items(self):
+        self.assertIn("Click a bar", self.page.inner_text("#items"))
+        n = self.page.locator("#hist rect.bar").count(); counts = []
+        for b in range(n):
+            self.page.locator("#hist rect.bar").nth(b).click(); t = self.page.inner_text("#items")
+            if "0 items in the bin" not in t and "Click a bar" not in t: counts.append(b); break
+        self.assertTrue(counts, "no bar listed items")
+        text = self.page.inner_text("#items"); self.assertRegex(text, r"\d+ items in the bin"); self.assertIn("Weight", text); self.assertGreater(self.page.locator("#items tr").count(), 1)
+        self.page.locator("#hist rect.bar").nth(counts[0]).click(); self.assertIn("Click a bar", self.page.inner_text("#items"))     # clicking again clears it
+
+    def test_unavailable_slices_explain_themselves(self):
+        self.choose("#month", label="2026-10"); t = self.s1()                                  # 12-month: 2025-10 prices are almost all unpublished
+        self.assertIn("not available", t); self.assertIn("Missing prices", t); self.assertIn("No weights were published for 2025-11", t)
+        self.assertEqual(self.page.locator("#hist rect.bar").count(), 0)
+        self.choose("#month", label="2012-03"); self.assertIn("Missing weights", self.s1()); self.assertIn("not available", self.s1())          # prices exist, but no weights at or before the base month
+        self.choose("#month", label="2011-03"); self.assertIn("no price history", self.s1())
+        self.choose("#month", label="2026-09"); t = self.s1()                                 # available, on weights from an earlier month
+        self.assertNotIn("not available", t); self.assertIn("latest earlier month with weights, 2025-09", t)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -169,6 +169,12 @@ Built, scoped to what `completed-fertility` needs (code in `editor/lab.py`, test
 - **Content is frozen, styling follows the site.** A published Lab version's `piece.js`, `piece.css`, data and thumbnail never change after publish, but its page's link to the shared theme does: `rebuild-site` repoints every Lab version at the current `public/assets/<hash>/` (`editor/lab.py` `rebuild()`) before it prunes old assets, so a later theme change reaches old versions too. A published piece does NOT keep the theme it was published with.
 - The homepage Lab box links to `lab/index.html` ("On hold" removed). Lab styling lives in `public/site/lab.css` (picker) and each piece's own `piece.css`.
 
+- **Single-version pieces (opt-in).** `lab.yml` may say `versions: single` (default `dated`, which is everything above). A single-version piece has exactly one current
+  version: `lab publish` writes the page itself to `public/lab/<slug>/index.html` with `piece.js`, `piece.css`, `data/`, the thumbnail and `lab.json` beside it. There is no
+  date folder and no redirect page; the picker links straight to the page and the page's asset and vendor paths are two levels deep instead of three. A publish stages a
+  complete new folder and swaps it in, so a failed publish keeps the previous page, and it deletes any old dated folders for that slug. `lab list`, `rebuild-site` (which
+  repoints the page's assets hash and never replaces its `index.html`) and the picker handle both layouts. First user: `inflation-distribution`.
+
 **Deferred: the `frozen` and `tracking` data modes**, `lab refresh`, and the stale-piece notice in release scripts. `lab publish` refuses a piece that names either mode.
 `rebuild-site` does not touch `public/lab`: pieces are hand-written and re-published with `lab publish`.
 

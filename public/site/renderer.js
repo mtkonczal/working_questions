@@ -35,7 +35,7 @@
   function tok(name, fallback) { return (cs && cs.getPropertyValue(name).trim()) || fallback; }
   var NAVY = tok("--chart-1", "#2c3254"), GREEN = tok("--chart-2", "#70ad8f"), CORAL = tok("--chart-3", "#ff8361"), CREAM = tok("--chart-paper", "#f4f2e4");
   var FONT = tok("--chart-font", "Helvetica, Arial, sans-serif");
-  var fmtMonth = d3.utcFormat("%B %Y");
+  var fmtMonth = d3.utcFormat("%B %Y"), fmtYear = d3.utcFormat("%Y");
 
   function fmtValue(v, y) {
     if (v == null || isNaN(v)) return "No data";
@@ -147,6 +147,13 @@
     };
 
     (spec.ref_lines || []).forEach(function (rl) {
+      if (rl.start && rl.end && view.length) {
+        var from = new Date(Math.max(+view[0].date, Date.parse(rl.start)));
+        var to = new Date(Math.min(+view[view.length - 1].date, Date.parse(rl.end)));
+        if (from < to) marks.push(Plot.ruleY([{from: from, to: to, value: rl.value}],
+          { x1: "from", x2: "to", y: "value", stroke: rl.color || "#777", strokeDasharray: "2,4", strokeWidth: 1.4 }));
+        return;
+      }
       marks.push(Plot.ruleY([rl.value], { stroke: rl.color || "#777", strokeDasharray: "2,4", strokeWidth: 1.4 }));
       // Label sits just under the line, unless the line is in the bottom ~12% of the plot: then it goes above it, so it never
       // lands on the x-axis tick labels (the latest-month label now always occupies the bottom-right corner).
@@ -276,7 +283,7 @@
 
     // Crosshair + tooltip (one tooltip listing every series at the nearest month).
     var tipText = function (d) {
-      var lines = [fmtMonth(d.date)];
+      var lines = [spec.annual ? fmtYear(d.date) : fmtMonth(d.date)];
       var ty = y.tip_decimals != null ? Object.assign({}, y, { decimals: y.tip_decimals }) : y;   // [G3 additive] y.tip_decimals
       var sy = function (s) { return Object.assign({}, ty, s.suffix != null ? { suffix: s.suffix } : {}, s.decimals != null ? { decimals: s.decimals } : {}, s.signed != null ? { signed: s.signed } : {}); };   // [G5 additive] per-series format
       // [G3 additive] series[].tip_key: read the tooltip value from another data key (e.g. an unmasked series whose
@@ -308,13 +315,18 @@
     }
 
     var lastDate = view.length ? latestDataDate(view, series.concat(spec.overlay_lines || [])) : null;
-    var xTicks = lastDate ? axisTicks(view[0].date, lastDate, width) : null;   // latest-anchored (see dateBreaksGg)
+    var xTicks = lastDate ? axisTicks(view[0].date, lastDate, width) : null;
+    if (spec.annual && lastDate) {
+      var span = lastDate.getUTCFullYear() - view[0].date.getUTCFullYear();
+      var step = d3.tickStep(0, Math.max(1, span), Math.max(2, Math.floor(width / 68)));
+      xTicks = d3.range(0, span + 1, Math.max(1, step)).reverse().map(function (n) { return d3.utcYear.offset(lastDate, -n); });
+    }   // latest-anchored (see dateBreaksGg)
     var conf = {
       // Month and year occupy two lines, both of which must fit inside the exported SVG.
       marginBottom: opts.compact ? 40 : 46,
       width: width, height: height, marginRight: spec.show_latest ? 64 : 20, marginLeft: Math.max(48, 16 + 7.4 * fmtValue(-8.88, Object.assign({}, y, { signed: false })).length),   // [G5 additive] fit long tick labels
       style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
-      x: { label: null, type: spec.type === "line" ? "utc" : "band", ticks: spec.type === "line" && xTicks ? xTicks : undefined, tickFormat: spec.type === "line" ? AXIS_LABEL : undefined },
+      x: { label: null, type: spec.type === "line" ? "utc" : "band", ticks: spec.type === "line" && xTicks ? xTicks : undefined, tickFormat: spec.type === "line" ? (spec.annual ? fmtYear : AXIS_LABEL) : undefined },
       y: { label: null, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false, decimals: y.tick_decimals != null ? y.tick_decimals : y.decimals })); } },
       marks: marks
     };
@@ -618,6 +630,7 @@
       var labeled = rows.filter(function (r) { return spec.label_names || r.label; });
       var marks = [Plot.ruleX([0], { stroke: "#999" }), Plot.ruleY([0], { stroke: "#999" })];
       if (spec.fit) marks.push(Plot.linearRegressionY(rows, { x: "x", y: "y", stroke: NAVY, strokeWidth: 1.6, fill: NAVY, fillOpacity: 0.12, ci: spec.fit_ci > 0 && spec.fit_ci < 1 ? spec.fit_ci : 0 }));
+      if (spec.curves) marks.push(Plot.line(spec.curves, { x: "x", y: "y", z: "group", stroke: fill, strokeWidth: 1.6 }));
       marks.push(Plot.dot(rows, { x: "x", y: "y", fill: fill, fillOpacity: 0.78, r: 4, stroke: "white", strokeWidth: 0.6 }));
       // Labels stay inside the plot: a label near the left edge starts at its dot, near the right edge ends at it, otherwise it is centered; a dot in the top
       // tenth gets its label below. A row's label_text (a shortened name) replaces its name on the plot only; the tooltip keeps the full name.
@@ -663,7 +676,7 @@
     var rows = parseRows(spec), wins = spec.windows || [{ id: "max", label: "Max", start: null }];
     var current = wins.filter(function (w) { return w.id === spec.default_window; })[0] || wins[wins.length - 1];
     var bar = el("div", { class: "chart-controls" });
-    var presets = windowPresets(container, wins, current);
+    var presets = spec.annual ? wins : windowPresets(container, wins, current);
     var btns = presets.map(function (w) { var b = el("button", { type: "button", text: w.label, "data-w": w.id });
       b.addEventListener("click", function () { current = w; sel.value = ""; draw(); }); bar.appendChild(b); return b; });
     var years = d3.range(d3.min(rows, function (r) { return r.date.getUTCFullYear(); }), d3.max(rows, function (r) { return r.date.getUTCFullYear(); }) + 1);
@@ -696,7 +709,7 @@
       outer.style.overflow = "visible";
       spec.facets.forEach(function (f, i) {
         var cx = (i % cols) * (pw + gap), cy = Math.floor(i / cols) * (ph + head + 8);
-        var sub = { type: spec.facet_type || "line", series: f.series, y: spec.y, ref_lines: f.ref_lines, bridge_dates: spec.bridge_dates, show_latest: (spec.facet_type || "line") === "line", data: spec.data };   // only line panels carry an end label; columns get no dead right margin
+        var sub = { type: spec.facet_type || "line", series: f.series, y: spec.y, annual: spec.annual, ref_lines: f.ref_lines, bridge_dates: spec.bridge_dates, show_latest: (spec.facet_type || "line") === "line", data: spec.data };   // only line panels carry an end label; columns get no dead right margin
         var p = buildPlot(sub, rows, start, pw, { height: ph, panel: true, compact: wrapTitles });
         p.setAttribute("x", cx); p.setAttribute("y", cy + head);
         // Unpainted space in a nested SVG targets its parent rather than the panel's pointer handler.

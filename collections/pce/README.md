@@ -83,3 +83,18 @@ evaluated on `tidyusmacro::getPCEInflation` output from the saved run. The parit
 - **Status `stale`**: BEA has not published the reference month yet. Check the release schedule and refresh again later.
 - **"Could not identify the chained-dollar base year"**: a comprehensive update changed the base year or real and nominal no longer agree
   in exactly one full year. Read the Table 2.8.6 notes before changing anything.
+
+
+## Inflation distribution Lab artifact
+
+After a successful collection build, `release.sh` automatically runs the inflation Lab's offline exporter using this refresh's exact run ID and the other measure's last-good recorded run. It never downloads again or publishes the website. A separate **LAB UPDATE FAILED** message and nonzero final exit report an export failure while preserving the previous good Lab artifact; the briefing workflow continues. The initial two-run export must exist first.
+
+To retry only the offline Lab step, use the actual run ID from the release log:
+
+    Rscript content/lab/inflation-distribution/scripts/update.R --collection pce --run-id <run-id>
+
+The exporter verifies saved-run hashes, freezes the approved baskets (140 CPI SA series and 126 PCE unique price series), uses exact calendar denominators and no interpolation, and flags whole unavailable slices instead of dropping expected categories. Artifact update is separate from publication:
+
+    python3 -m editor lab publish inflation-distribution
+
+See `content/lab/inflation-distribution/README.md` and its data provenance for reproduction and the documented corrections to the legacy app.

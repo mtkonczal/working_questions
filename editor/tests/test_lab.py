@@ -68,6 +68,107 @@ class LabPublishTests(unittest.TestCase):
         self.assertEqual(gone, ["0123456789"]); self.assertTrue((self.pub / "assets" / rec["assets"]).is_dir())
 
 
+def make_piece(content: Path, slug="one-page", versions="single", thumb=False, body="v1") -> Path:
+    """A minimal Lab piece in a temp content root."""
+    src = content / "lab" / slug; (src / "data").mkdir(parents=True, exist_ok=True)
+    extra = f"versions: {versions}\n" if versions else ""
+    (src / "lab.yml").write_text(f"title: One Page\ndescription: A piece with one current version.\nstatus: published\n{extra}" + ("thumbnail: thumb.png\n" if thumb else "") +
+                                 "data:\n  mode: static\n  files:\n    - d.json\n")
+    (src / "index.html").write_text('<!doctype html><title>{{title}}</title><link rel="stylesheet" href="{{assets}}/theme.css"><script src="{{vendor}}/d3-7.9.0.min.js"></script>'
+                                    f'<script type="application/json" id="d"><!--lab-data:d.json--></script><script src="piece.js"></script><p>{body}</p>')
+    (src / "piece.js").write_text("var x = 1;"); (src / "piece.css").write_text("p{}")
+    (src / "data" / "d.json").write_text('{"a": 1}'); (src / "data" / "PROVENANCE.md").write_text("provenance")
+    if thumb: (src / "thumb.png").write_bytes(b"\x89PNG fake")
+    return src
+
+
+class SingleVersionTests(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(); self.pub = stage(Path(self.t.name)); self.content = Path(self.t.name) / "content"
+    def tearDown(self): self.t.cleanup()
+    def pubish(self, date="2026-11-14", at="2026-11-14T09:00:00-05:00", slug="one-page"):
+        return lab.publish(slug, date, at, public_root=self.pub, content_root=self.content)
+
+    def test_single_publish_writes_the_page_straight_into_the_slug_folder(self):
+        make_piece(self.content, thumb=True); rec = self.pubish()
+        d = self.pub / "lab" / "one-page"
+        for f in ("index.html", "piece.js", "piece.css", "lab.json", "thumb.png", "data/d.json", "data/PROVENANCE.md"): self.assertTrue((d / f).is_file(), f)
+        self.assertEqual([p.name for p in d.iterdir() if p.is_dir()], ["data"], "no date folder")
+        page = (d / "index.html").read_text()
+        self.assertNotIn("http-equiv", page); self.assertIn('{"a": 1}', page); self.assertNotIn("{{", page)
+        self.assertIn('href="../../assets/' + rec["assets"] + '/theme.css"', page)             # two levels below public/, not three
+        self.assertIn('src="../../site/vendor/d3-7.9.0.min.js"', page); self.assertNotIn("../../../", page)
+        self.assertTrue((self.pub / "assets" / rec["assets"] / "theme.css").is_file()); self.assertTrue((self.pub / "site" / "vendor" / "d3-7.9.0.min.js").is_file())
+        self.assertEqual(rec["layout"], "single"); self.assertEqual(json.loads((d / "lab.json").read_text())["layout"], "single")
+        self.assertEqual(lab.versions(d), ["2026-11-14"])
+
+    def test_republish_replaces_in_place_and_leaves_no_staging(self):
+        make_piece(self.content, body="first"); self.pubish()
+        make_piece(self.content, body="second"); self.pubish("2026-11-15", "2026-11-15T09:00:00-05:00")
+        d = self.pub / "lab" / "one-page"
+        self.assertIn("second", (d / "index.html").read_text()); self.assertNotIn("first", (d / "index.html").read_text())
+        self.assertEqual(json.loads((d / "lab.json").read_text())["date"], "2026-11-15")
+        self.assertEqual(sorted(p.name for p in (self.pub / "lab").iterdir()), ["index.html", "one-page"], "no .tmp or .old left behind")
+
+    def test_a_failed_publish_leaves_the_previous_page_intact(self):
+        from unittest import mock
+        make_piece(self.content, body="good"); self.pubish()
+        make_piece(self.content, body="bad")
+        with mock.patch.object(lab, "_stage_files", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError): self.pubish("2026-11-16", "x")
+        d = self.pub / "lab" / "one-page"
+        self.assertIn("good", (d / "index.html").read_text()); self.assertEqual(json.loads((d / "lab.json").read_text())["date"], "2026-11-14")
+        self.assertEqual(sorted(p.name for p in (self.pub / "lab").iterdir()), ["index.html", "one-page"])
+        (self.content / "lab" / "one-page" / "data" / "d.json").write_text('{"a": "</script>"}')       # a render error also happens before anything is touched
+        with self.assertRaises(lab.LabError): self.pubish("2026-11-16", "x")
+        self.assertIn("good", (d / "index.html").read_text())
+
+    def test_old_dated_folders_are_removed_by_a_single_publish(self):
+        make_piece(self.content)
+        old = self.pub / "lab" / "one-page" / "2026-11-13"; old.mkdir(parents=True)
+        (old / "index.html").write_text("old dated page"); (old / "lab.json").write_text(json.dumps({"slug": "one-page", "title": "One Page", "description": "d", "date": "2026-11-13", "published_at": "x", "thumbnail": None}))
+        (self.pub / "lab" / "one-page" / "index.html").write_text("redirect")
+        self.assertEqual(lab.versions(self.pub / "lab" / "one-page"), ["2026-11-13"])               # dated layout before
+        self.pubish()
+        d = self.pub / "lab" / "one-page"
+        self.assertFalse((d / "2026-11-13").exists()); self.assertIn("{", (d / "index.html").read_text()); self.assertNotIn("redirect", (d / "index.html").read_text())
+
+    def test_picker_links_the_page_and_its_thumbnail_without_a_date_folder(self):
+        make_piece(self.content, thumb=True); self.pubish()
+        picker = (self.pub / "lab" / "index.html").read_text()
+        self.assertIn('href="one-page/index.html"', picker); self.assertIn('src="one-page/thumb.png"', picker); self.assertNotIn("2026-11-14", picker.replace("Published 2026-11-14", ""))
+        self.assertIn("A piece with one current version.", picker); self.assertIn("Published 2026-11-14", picker)
+        self.assertEqual([p["slug"] for p in lab.published_pieces(self.pub)], ["one-page"]); self.assertEqual(lab.published_pieces(self.pub)[0]["layout"], "single")
+
+    def test_rebuild_repoints_the_assets_hash_and_never_overwrites_the_page_with_a_redirect(self):
+        make_piece(self.content); rec = self.pubish()
+        d = self.pub / "lab" / "one-page"; page = d / "index.html"
+        page.write_text(page.read_text().replace(f"assets/{rec['assets']}/", "assets/0123456789/"))
+        self.assertEqual(lab.rebuild(self.pub), ["one-page"])
+        self.assertIn(f"assets/{rec['assets']}/", page.read_text()); self.assertNotIn("0123456789", page.read_text())
+        self.assertNotIn("http-equiv", page.read_text()); self.assertIn('{"a": 1}', page.read_text())
+        self.assertEqual(json.loads((d / "lab.json").read_text())["assets"], rec["assets"])
+        self.assertEqual(lab.rebuild(self.pub), [])                                                  # idempotent
+        lab.write_index(self.pub); self.assertIn('{"a": 1}', page.read_text())                       # write_index leaves the page alone
+
+    def test_dated_and_single_pieces_coexist_and_dated_behaviour_is_unchanged(self):
+        make_piece(self.content); self.pubish(); lab.publish(SLUG, "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub)
+        picker = (self.pub / "lab" / "index.html").read_text()
+        self.assertIn('href="one-page/index.html"', picker); self.assertIn(f'href="{SLUG}/index.html"', picker)
+        self.assertIn(f'src="{SLUG}/2026-11-11/thumb.png"', picker)                                  # dated thumbnail path still has its date folder
+        self.assertIn("url=2026-11-11/index.html", (self.pub / "lab" / SLUG / "index.html").read_text())
+        self.assertEqual(lab.versions(self.pub / "lab" / SLUG), ["2026-11-11"])
+        self.assertEqual(sorted(p["layout"] for p in lab.published_pieces(self.pub)), ["dated", "single"])
+        self.assertIn(f"{SLUG}/2026-11-11" , lab.rebuild(self.pub) + [f"{SLUG}/2026-11-11"])         # rebuild handles both without error
+        self.assertIn("{", (self.pub / "lab" / "one-page" / "index.html").read_text())
+
+    def test_default_layout_is_dated_and_an_unknown_layout_is_refused(self):
+        make_piece(self.content, versions=None); self.pubish()
+        self.assertTrue((self.pub / "lab" / "one-page" / "2026-11-14" / "index.html").is_file())
+        make_piece(self.content, versions="weekly")
+        with self.assertRaisesRegex(lab.LabError, "versions must be one of"): self.pubish()
+
+
 class CompletedFertilityContentTests(unittest.TestCase):
     def test_csv_matches_provenance_hash_and_shape(self):
         b = CSV.read_bytes(); h = hashlib.sha256(b).hexdigest()

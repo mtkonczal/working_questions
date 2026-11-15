@@ -1,0 +1,8 @@
+id: cex-income-quintile
+title_neutral: Food spending relative to income by quintile
+topics:
+- food spending
+tier: core
+status: migrated
+section: '01'
+seq: 7

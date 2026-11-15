@@ -1,0 +1,4 @@
+editor:
+  data_source: BLS Consumer Expenditure Surveys
+  header_source: BLS Consumer Expenditure Surveys through {period}
+  period: annual

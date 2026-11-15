@@ -1,49 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{description}}"><title>{{title}}</title>
-<link rel="stylesheet" href="{{assets}}/theme.css"><link rel="stylesheet" href="piece.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{description}}">
+<title>{{title}}</title>
+<link rel="stylesheet" href="{{assets}}/theme.css">
+<link rel="stylesheet" href="piece.css">
 </head>
 <body>
 <main class="wrap lab-piece">
-<p class="crumbs"><a href="../../../index.html">Working Questions</a> &middot; <a href="../../index.html">Data Visualization Lab</a></p>
-<h1>Inflation across price categories</h1>
-<p class="intro">Compare price changes across selected CPI or PCE categories. Each category receives equal weight; these curves do not represent household inflation rates or expenditure-weighted inflation.</p>
-<fieldset class="measure"><legend>Price index</legend><label><input type="radio" name="measure" value="CPI" checked> CPI</label><label><input type="radio" name="measure" value="PCE"> PCE</label></fieldset>
-<p class="vintages" id="vintages">Data vintages are recorded in the frozen export below.</p>
-<p class="notice" id="notice" role="status" aria-live="polite"></p>
-<div class="workspace">
-<aside class="controls" aria-label="Comparison settings">
-<h2>Compare periods</h2><div id="periods"></div>
-<button type="button" id="add">Add comparison</button>
-<div class="trimming"><label for="trim">Exclude from each tail (%)</label><input id="trim" type="number" min="0" max="50" step="1" value="3" aria-describedby="trim-help trim-error"><p id="trim-help">Exclude the selected percentage from each tail before smoothing. Ties can affect the number removed.</p><p id="trim-error" class="error" aria-live="polite"></p></div>
-<p id="smoothing">Gaussian smoothing</p>
-<details class="settings"><summary>More settings</summary><label for="kernel">Density kernel</label><select id="kernel"><option value="gaussian">Gaussian</option><option value="epanechnikov">Epanechnikov</option><option value="rectangular">Rectangular</option><option value="triangular">Triangular</option><option value="biweight">Biweight</option><option value="cosine">Cosine</option><option value="optcosine">Optcosine</option></select><label for="palette">Color palette</label><select id="palette"><option value="site">Working Questions</option> <option>Accent</option><option>Dark2</option><option>Paired</option><option>Pastel1</option><option>Pastel2</option><option>Set1</option><option>Set2</option><option>Set3</option><option>BrBG</option><option>PiYG</option><option>PRGn</option><option>PuOr</option><option>RdBu</option><option>RdGy</option><option>RdYlBu</option><option>RdYlGn</option><option>Spectral</option></select><p>Line patterns also identify periods. Palette choice does not change values.</p></details>
-</aside>
-<section class="chart-panel" aria-labelledby="chart-title">
-<h2 id="chart-title">Price-category distributions</h2>
-<p class="chart-sub">1-, 3-, and 6-month changes are annualized; 12-month changes are actual changes.</p>
-<div id="ledger" class="ledger" aria-live="polite"></div>
-<div class="chart" id="chart"><noscript>This interactive chart needs JavaScript. Download the frozen data and methodology below.</noscript></div>
-<p class="chart-note" id="chart-note">Categories receive equal weight. No interpolation.</p>
-<p class="source" id="source">Source: BLS CPI and BEA PCE. Calculations by Mike Konczal.</p>
-<div class="actions"><button type="button" id="png">Download PNG</button><button type="button" id="csv">Download selected data</button><button type="button" id="copy">Copy link</button></div>
-<p id="action-status" role="status" aria-live="polite"></p>
-<input id="link-fallback" aria-label="Link to this comparison" readonly hidden>
-</section>
-</div>
-<details class="observations"><summary>Selected category observations</summary><p id="table-summary"></p><div class="table-scroll"><table><caption>Price changes, percent; retained and excluded observations identified separately</caption><thead><tr><th scope="col">Period</th><th scope="col">Category</th><th scope="col">Change (%)</th><th scope="col">Status</th></tr></thead><tbody id="observations"></tbody></table></div><div class="table-actions"><button type="button" id="prev">Previous rows</button><span id="page-count"></span><button type="button" id="next">Next rows</button></div></details>
-<details class="about"><summary>How this is calculated</summary>
-<p>Each of the 140 selected CPI series or 126 selected PCE series receives one equal weight. CPI series are seasonally adjusted monthly indexes for the US city average. PCE uses the selected price indexes in BEA table 2.4.4U. This is a distribution across price categories, not households.</p>
-<p>Changes use exact calendar endpoints: (current index / earlier index)<sup>12 / months</sup> − 1. Published CPI values are used without interpolation. If any required category has no usable published endpoint, the entire period/window is unavailable for estimation. Missing observations are counted separately from tail exclusion. The selected date remains visible until you choose another date.</p>
-<p>Tail exclusion uses inclusive unweighted type-7 quantiles separately for each period, before density estimation. Ties can change the actual number excluded. Curves use the selected R-compatible kernel, nrd0 bandwidth, adjustment 1, and 512 evaluation points on a common estimation range. The x axis formats decimal rates as percentages. Density height is per unit of decimal rate, not a percentage or number of categories.</p>
-<p>The earlier app contained incorrect PCE six- and twelve-month denominators and repeated table appearances. These are corrected to six and twelve calendar months, with identical repeated series verified and counted once. The approved baskets retain the original matching series: 39 original CPI names without seasonal matches and five unmatched PCE labels are documented structural exclusions, separate from missing observations.</p>
-<div id="mapping-details"></div>
-<p><a href="data/distribution.json" download>Full frozen data (JSON)</a> &middot; <a href="data/metadata.json">Source vintages and structural exclusions</a> &middot; <a href="data/PROVENANCE.md">Provenance, decisions and reproduction</a></p>
-</details>
+  <p class="crumbs"><a href="../../index.html">Working Questions</a> &middot; <a href="../index.html">Data Visualization Lab</a></p>
+  <h1>{{title}}</h1>
+  <p class="intro">Is inflation concentrated in a few items, or spread across the basket? Pick a month and a window to see how many items, and how much of household spending, rose more than a threshold you choose.</p>
+  <p class="vintage" id="vintage"></p>
+
+  <fieldset class="controls" aria-label="Controls">
+    <label>Measure <select id="measure"><option>CPI</option><option>PCE</option></select></label>
+    <label>Month <select id="month"></select></label>
+    <label>Window <select id="window"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option></select></label>
+    <label>Weight by <select id="mode"><option value="spend">spending share</option><option value="count">item count</option></select></label>
+    <label>Threshold <input id="thr" type="number" value="3" step="0.5"> %</label>
+    <label>Trim per tail <input id="trim" type="number" value="25" min="0" max="49" step="1"> %</label>
+    <label>Compare with <select id="cmp"></select></label>
+  </fieldset>
+
+  <p class="sent" id="s1" aria-live="polite">Loading...</p>
+  <p class="sent" id="s2" aria-live="polite"></p>
+
+  <div id="charts">
+    <h2>Distribution of item price changes</h2>
+    <svg id="hist" role="img" aria-label="Histogram of item price changes"></svg>
+    <p class="hint" id="cmpnote"></p>
+    <div id="items"></div>
+    <h2>Above the threshold over time (same window)</h2>
+    <svg id="ts" role="img" aria-label="Share above the threshold over time"></svg>
+    <h2>Smoothed density</h2>
+    <svg id="dens" role="img" aria-label="Smoothed density of item price changes"></svg>
+    <p class="hint" id="densnote"></p>
+  </div>
+
+  <section class="method">
+    <h2>How this is computed</h2>
+    <ul>
+      <li>Items: the CPI basket is rebuilt each month from published relative-importance weights (US city average); the PCE basket is the 177 components used by the Dallas Fed trimmed mean.</li>
+      <li>Rate: (index now / index at the start of the window)<sup>12/window</sup> &minus; 1, so windows shorter than 12 months are annualized. Both published endpoints must exist.</li>
+      <li>Weights: each item's spending share at the start of the window, renormalized over the items shown. CPI uses the weight dated the month after the window starts; in tests that weight, not the one dated at the start, best reproduces the published all-items change.</li>
+      <li>CPI series: unadjusted for 12 months; seasonally adjusted for shorter windows where both endpoints exist, otherwise unadjusted.</li>
+      <li>A slice is shown only when the items cover at least 90 percent of the basket. When a month has no published weights, the latest earlier month with weights is used and the page says so. Prices are never interpolated.</li>
+      <li>The headline rate is the published all-items index, not an average of the items. The weighted median and trimmed mean are computed from the items.</li>
+    </ul>
+    <p class="hint">Data: <a href="data/distribution.json">distribution.json</a>, <a href="data/metadata.json">metadata.json</a>, <a href="data/PROVENANCE.md">provenance</a>.</p>
+  </section>
+
+  <script type="application/json" id="distribution-data"><!--lab-data:distribution.json--></script>
+  <script type="application/json" id="metadata-data"><!--lab-data:metadata.json--></script>
 </main>
-<script type="application/json" id="distribution-data"><!--lab-data:distribution.json--></script>
-<script type="application/json" id="metadata-data"><!--lab-data:metadata.json--></script>
 <script src="{{vendor}}/d3-7.9.0.min.js"></script><script src="piece.js"></script>
-</body></html>
+</body>
+</html>
