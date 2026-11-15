@@ -1,0 +1,130 @@
+SeriesCode,LineNo,SeriesLabel
+DNEARG,6,New autos
+DNWTRG,9,New light trucks
+DNPURG,13,Used autos
+DUTRRG,17,Used light trucks
+DTATRG,21,Tires
+DPAARG,22,Accessories and parts
+DFNRRG,25,Furniture
+DCLFRG,26,"Clocks, lamps, lighting fixtures, and other household decorative items"
+DFLRRG,27,Carpets and other floor coverings
+DWCTRG,28,Window coverings
+DMHARG,30,Major household appliances
+DSEARG,31,Small electric household appliances
+DCHNRG,33,Dishes and flatware
+DNECRG,34,Nonelectric cookware and tableware
+DHDWRG,36,"Tools, hardware, and supplies"
+DLWNRG,37,Outdoor equipment and supplies
+DVAARG,40,Video and audio equipment
+DCAMRG,47,Photographic equipment
+DIPERG,48,Information processing equipment
+DMCYRG,54,Motorcycles
+DBCYRG,55,Bicycles and accessories
+DBARRG,56,"Pleasure boats, aircraft, and other recreational vehicles"
+DJLYRG,64,Jewelry
+DWTCRG,65,Watches
+DTMERG,67,Therapeutic medical equipment
+DEYERG,68,Corrective eyeglasses and contact lenses
+DFOFRG,75,Food purchased for off-premises consumption
+DNBVRG,96,Nonalcoholic beverages purchased for off-premises consumption
+DLIQRG,100,Spirits
+DWINRG,101,Wine
+DMLTRG,102,Beer
+DCSMRG,110,Clothing materials
+DMICRG,111,Standard clothing issued to military personnel
+DSHURG,112,Shoes and other footwear
+DGASRG,115,Gasoline and other motor fuel
+DLUBRG,116,Lubricants and fluids
+DOILRG,118,Fuel oil
+DLPFRG,119,Other fuels
+DPNPRG,122,Pharmaceutical products
+DOMPRG,125,Other medical products
+DDOLRG,127,"Games, toys, and hobbies"
+DPRPRG,128,Pets and related products
+DFLORG,129,"Flowers, seeds, and potted plants"
+DFLMRG,130,Film and photographic supplies
+DCLERG,132,Household cleaning products
+DPAPRG,133,Household paper products
+DLINRG,134,Household linens
+DSEWRG,135,Sewing items
+DMHPRG,136,Miscellaneous household products
+DOPHRG,138,"Hair, dental, shaving, and miscellaneous personal care products except electrical products"
+DCOSRG,139,Cosmetic / perfumes / bath / nail preparations and implements
+DEAPRG,140,Electric appliances for personal care
+DMAGRG,143,Newspapers and periodicals
+DSTYRG,144,Stationery and miscellaneous printed materials
+DABDRG,146,Expenditures abroad by U.S. residents
+DREMRG,149,Less: Personal remittances in kind to nonresidents
+DTENRG,154,Rental of tenant-occupied nonfarm housing (20)
+DOWNRG,160,Imputed rental of owner-occupied nonfarm housing (21)
+DFARRG,163,Rental value of farm dwellings (22)
+DGRHRG,164,Group housing (23)
+DWRSRG,166,Water supply and sanitation (25)
+DELGRG,169,Electricity and gas
+DPHYRG,174,Physician services (44)
+DDENRG,175,Dental services (45)
+DPMSRG,176,Paramedical services (46)
+DHSPRG,183,Hospitals (51)
+DNRSRG,187,Nursing homes (52)
+DVMRRG,192,Motor vehicle maintenance and repair (60)
+DOVSRG,193,Other motor vehicle services (61)
+DGRDRG,200,Ground transportation (63)
+DAITRG,207,Air transportation (64)
+DWATRG,208,Water transportation (65)
+DMDFRG,211,Membership clubs and participant sports centers
+DORSRG,212,"Amusement parks, campgrounds, and related recreational services"
+DADMRG,213,Admissions to specified spectator amusements
+DMUSRG,217,Museums and libraries
+DCTVRG,219,"Cable, satellite, and other live television services"
+DFDVRG,220,Photo processing
+DPICRG,221,Photo studios
+DAPIRG,222,"Repair and rental of audio-visual, photographic, and information processing equipment"
+DVIDRG,223,Video and audio streaming and rental
+DCASRG,227,Casino gambling
+DLOTRG,228,Lotteries
+DPARRG,229,Pari-mutuel net receipts
+DVETRG,231,Veterinary and other services for pets
+DHOLRG,232,Package tours
+DRRERG,233,Maintenance and repair of recreational vehicles and sports equipment
+DPMBRG,236,Purchased meals and beverages (102)
+DFOORG,246,Food furnished to employees (including military) (103)
+DHOTRG,250,Hotels and motels
+DSCHRG,251,Housing at schools
+DIMPRG,254,Financial services furnished without payment (107)
+DOFIRG,258,"Financial service charges, fees, and commissions (108)"
+DLIFRG,271,Life insurance (110)
+DFINRG,272,Net household insurance (111)
+DHINRG,275,Net health insurance (112)
+DTINRG,279,Net motor vehicle and other transportation insurance (116)
+DTCSRG,282,Telecommunication services (71)
+DPSSRG,286,Postal and delivery services (68)
+DINTRG,289,Internet access (72)
+DHEDRG,291,Higher education (97)
+DNEHRG,294,"Nursery, elementary, and secondary schools (98)"
+DVEDRG,297,Commercial and vocational schools (99)
+DGALRG,299,Legal services
+DPRORG,300,Accounting and other business services
+DUNSRG,304,Labor organization dues
+DAXSRG,305,Professional association dues
+DFUNRG,306,Funeral and burial services
+DPCSRG,308,Personal care services
+DCFSRG,311,Clothing and footwear services
+DCHCRG,316,Child care
+DSCWRG,317,Social assistance
+DSADRG,324,Social advocacy and civic and social organizations
+DRELRG,325,Religious organizations' services to households
+DGIVRG,326,Foundations and grantmaking and giving services to households
+DDMSRG,328,Domestic services
+DMSERG,329,"Moving, storage, and freight services"
+DFRERG,330,"Repair of furniture, furnishings, and floor coverings"
+DERERG,331,Repair of household appliances
+DMHSRG,332,Other household services
+DFTRRG,334,Foreign travel by U.S. residents (129)
+DEXFRG,338,Less: Expenditures in the United States by nonresidents (130)
+DOUGRG,345,"Outpatient services, gross output"
+DHSORG,346,"Nonprofit hospitals, gross output"
+DNXORG,347,"Nonprofit nursing homes, gross output"
+DOUSRG,358,Outpatient services to households
+DRELRG,364,Religious organizations' services to households
+DGIVRG,365,Foundations and grantmaking and giving services to households
+DCHCRG,397,Child care

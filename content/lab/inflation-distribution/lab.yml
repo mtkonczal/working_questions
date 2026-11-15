@@ -1,0 +1,8 @@
+title: Inflation across price categories
+description: Compare equal-weight distributions of CPI and PCE category price changes across months and horizons.
+status: published
+data:
+  mode: static
+  files:
+    - distribution.json
+    - metadata.json
