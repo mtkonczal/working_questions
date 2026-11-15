@@ -1,0 +1,33 @@
+id: cpi-food-energy
+title_neutral: 'Food and energy: contribution to inflation'
+topics:
+- headline
+- contributions
+tier: core
+refresh: every_release
+status: migrated
+order: '04'
+calc: contrib
+needs:
+- index
+- weight
+seasonal: SA
+units: percent (annualized) or percentage points
+basket: Food, Energy
+denominator: All items
+horizon: 1 month, annualized by compounding
+weight_column: weight
+params:
+  items:
+  - Energy
+  - Food
+  display_start: '2019-01-01'
+  palette: RdYlGn
+  basket_label: Food and energy contributions.
+source:
+  script: 0_run_analysis.R ('Graphic 5')
+  outputs:
+  - graphics/energy_food.png
+  note: Stale title 'Energy Starts to Fall' replaced.
+seq: 7
+section: '04'

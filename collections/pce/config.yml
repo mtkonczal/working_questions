@@ -1,0 +1,58 @@
+# PCE release defaults. No credentials: the BEA flat files are public and keyless.
+release: pce
+timezone: America/New_York
+bea:
+  base_url: https://apps.bea.gov/national/Release/TXT/
+  files: [SeriesRegister.txt, TablesRegister.txt, nipadataM.txt]   # BEA overwrites these in place; each run keeps its own copy
+# NIPA tables the build reads. Underlying-detail tables (U...) carry the monthly price indexes and nominal spending.
+tables:
+  price: U20404      # Table 2.4.4U, price indexes, 2017=100
+  nominal: U20405    # Table 2.4.5U, nominal PCE, $ millions, SAAR (weights = share of total PCE)
+  real: T20806       # Table 2.8.6, real PCE, chained dollars, $ millions, SAAR
+# Series are selected by SeriesCode + LineNo, never by label (twelve labels sit on two lines of Table 2.4.4U).
+# `label` is the label BEA carried on 2026-10-29; the build stops if the code, the line or the label has changed.
+# A price series' nominal counterpart sits on the same line of the nominal table.
+series:
+  price:
+    total:              {code: DPCERG,   nominal_code: DPCERC,   line: 1,   label: Personal consumption expenditures}
+    goods:              {code: DGDSRG,   nominal_code: DGDSRC,   line: 2,   label: Goods}
+    food_off_premises:  {code: DFXARG,   nominal_code: DFXARC,   line: 73,  label: Food and beverages purchased for off-premises consumption}
+    gasoline:           {code: DGOERG,   nominal_code: DGOERC,   line: 113, label: Gasoline and other energy goods}
+    services:           {code: DSERRG,   nominal_code: DSERRC,   line: 150, label: Services}
+    housing:            {code: DHSGRG,   nominal_code: DHSGRC,   line: 153, label: Housing}
+    electricity_gas:    {code: DELGRG,   nominal_code: DELGRC,   line: 169, label: Electricity and gas}
+    food_energy:        {code: DPFERG,   nominal_code: DPFERC,   line: 370, label: PCE food and energy}
+    core:               {code: DPCCRG,   nominal_code: DPCCRC,   line: 374, label: PCE excluding food and energy}
+    core_goods:         {code: IA000062, nominal_code: LA000062, line: 375, label: PCE goods excluding food and energy}
+    services_ex_energy: {code: IA000063, nominal_code: LA000063, line: 376, label: PCE services excluding energy}
+  real:
+    total:       {code: DPCERX,   line: 1,  label: Personal consumption expenditures}
+    durable:     {code: DDURRX,   line: 3,  label: Durable goods}
+    nondurable:  {code: DNDGRX,   line: 8,  label: Nondurable goods}
+    nhs:         {code: LB001260, line: 28, label: PCE services excluding energy and housing}
+    housing:     {code: DHSGRX,   line: 29, label: Housing}
+display:
+  palette: {navy: "#2c3254", green: "#70ad8f", coral: "#ff8361", cream: "#f4f2e4", gold: "#ebc382", pink: "#ffbfa7", grey: "#caccd4"}
+  byline: "Mike Konczal"
+# Log-linear trend window on the real-spending charts (source: 2_pce_spending.R, inclusive on both ends: 37 monthly points).
+trend: {start: "2021-12-01", end: "2024-12-01"}
+# BEA published every month through the 2025 lapse in appropriations, so there are no known gaps. Every lag in the source is
+# positional, so the build stops if any series it uses skips a month (collections/pce/R/calc.R::assert_contiguous).
+known_gaps: {}
+
+# "All graphics" page (collections/_shared/R/chartbook.R). Each chart YAML names its `section` (a key below) and `seq`.
+library:
+  title: All PCE graphics
+  dateline_label: PCE
+  sections:
+    '01': What is driving inflation
+    '02': Core momentum
+    '03': Consumer spending
+    '04': Other measures
+
+# Editor adapter (editor/adapters/base.py). A PCE rehearsal pull may be previewed, never published.
+editor:
+  library_title: All PCE graphics
+  allow_rehearsal_preview: true
+  data_source: BEA                 # agency named in the page footer ("Data: BEA."); the default is BLS
+  header_source: "BEA personal income and outlays through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)

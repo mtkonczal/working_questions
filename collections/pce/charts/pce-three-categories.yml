@@ -1,0 +1,22 @@
+id: pce-three-categories
+title_neutral: 'Contributions to total PCE inflation from core goods, housing and core services excluding housing'
+topics: [core, contributions]
+tier: core
+refresh: every_release
+status: migrated
+calc: three_categories
+seasonal: SA
+units: annualized percentage points
+basket: Core goods; Housing; Core services excluding housing (the three sum to core PCE's contribution to total PCE inflation, not to core PCE inflation)
+denominator: Total PCE (nominal share, Table 2.4.5U, lagged one month)
+horizon: 1 month, contribution annualized by compounding
+weight_column: lagged nominal share
+params:
+  display_start: '2023-01-01'
+  bar_floor: -0.02
+source:
+  script: 1_three_dashboard_graphics.R:117-192
+  outputs: [graphics/three_categories.png]
+  note: "Interpretive title 'Core Non-Housing Services Remains Elevated' replaced by a neutral title. Core goods = Goods - Food and beverages off-premises - Gasoline and other energy goods; core services excluding housing = Services - Electricity and gas - Housing; subtraction on 1-month contributions, then (1 + w)^12 - 1. Source drops values at or below -0.02."
+section: '01'
+seq: 3

@@ -1,0 +1,25 @@
+id: cpi-negative-share
+title_neutral: Share of listed items with falling prices over 12 months
+topics:
+- breadth
+tier: reserve
+refresh: every_release
+status: migrated
+order: '05'
+calc: negative_share
+needs:
+- index
+seasonal: SA
+units: percent (annualized) or percentage points
+basket: All items listed in most_prices.csv (lowest == 1)
+denominator: Items in basket with a 12-month change that month (count)
+horizon: 12 months, calendar-matched
+weight_column: none (unweighted)
+params: {}
+source:
+  script: 5_percent_3p_growth.R
+  outputs:
+  - graphics/percent_negative.png
+  note: Stale title 'Falling Rapidly in 2025' replaced. 12-month change from the SA index ratio, calendar-matched.
+seq: 15
+section: '05'

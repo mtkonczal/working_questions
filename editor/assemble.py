@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -14,10 +15,51 @@ from markdown_it import MarkdownIt
 from .story import Chart, Prose, Parsed
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = ROOT / "site"
-ASSET_FILES = [("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"), ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"),
-               ("d3-7.9.0.min.js", SITE / "vendor" / "d3-7.9.0.min.js"), ("plot-0.6.16.umd.min.js", SITE / "vendor" / "plot-0.6.16.umd.min.js")]
+SITE = ROOT / "public" / "site"
+SHARED_ASSET_FILES = [("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"),
+                      ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"), ("editions.js", SITE / "editions.js")]
+# theme.css declares @font-face as url(fonts/<file>), so the font files travel with it: assets/<hash>/fonts/<file>.
+FONT_FILES = [(f"fonts/{p.name}", p) for p in sorted((SITE / "fonts").glob("*.ttf"))]
+SHARED_ASSET_FILES += FONT_FILES
+VENDOR_FILES = [("d3-7.9.0.min.js", SITE / "vendor" / "d3-7.9.0.min.js"), ("plot-0.6.16.umd.min.js", SITE / "vendor" / "plot-0.6.16.umd.min.js")]
+ASSET_FILES = SHARED_ASSET_FILES + VENDOR_FILES        # a draft preview copies all of these next to itself
 VERSION = "3"   # bump to invalidate caches when assembly markup changes
+
+
+def data_source(collection, root: Path = ROOT) -> str:
+    """Agency named in the page footer: collections/<name>/config.yml `editor.data_source`, default "BLS"."""
+    import yaml
+    p = root / "collections" / str(collection) / "config.yml"
+    try:
+        cfg = yaml.safe_load(p.read_text()) if p.is_file() else {}
+    except (OSError, yaml.YAMLError):
+        cfg = {}
+    return str(((cfg or {}).get("editor") or {}).get("data_source") or "BLS")
+
+
+def editor_config(collection, root: Path = ROOT) -> dict:
+    """collections/<name>/config.yml `editor:` block ({} when the collection or file is absent)."""
+    import yaml
+    p = root / "collections" / str(collection) / "config.yml"
+    try:
+        cfg = yaml.safe_load(p.read_text()) if p.is_file() else {}
+    except (OSError, yaml.YAMLError):
+        cfg = {}
+    return (cfg or {}).get("editor") or {}
+
+
+def source_label(collection, reference_month, root: Path = ROOT) -> str:
+    """Public label of one collection's data and its own period for a question page's header and footer: collections/<name>/config.yml
+    editor.header_source with {period} replaced (the month, or "2026 Q3" for editor.period: quarterly). A collection without a label reads "<name> through <period>".
+    The label never contains parentheses (the header wraps all of them in one pair)."""
+    ed = editor_config(collection, root)
+    if re.fullmatch(r"\d{4}-\d{2}", reference_month or ""):
+        period = ed.get("period")
+        when = (reference_month[:4] if period == "annual" else
+                quarter_label(reference_month) if period == "quarterly" else month_label(reference_month))
+    else:
+        when = reference_month
+    return str(ed.get("header_source") or f"{collection} through {{period}}").replace("{period}", when)
 
 
 def _md() -> MarkdownIt:
@@ -31,21 +73,30 @@ def render_prose(text: str) -> str:
     return _md().render(text)
 
 
-def asset_version() -> str:
+def asset_version(files=None) -> str:
     h = hashlib.sha256(VERSION.encode())
-    for name, p in ASSET_FILES:
+    for name, p in (ASSET_FILES if files is None else files):
         h.update(name.encode()); h.update(p.read_bytes())
     return h.hexdigest()[:10]
 
 
-def copy_assets(out_dir: Path) -> str:
-    """Immutable, versioned asset directory: assets/<hash>/. Re-copying the same version is a no-op."""
-    ver = asset_version()
+def public_asset_version() -> str:
+    """Version of the site-level asset directory (public/assets/<hash>/): shared files only; d3 and Plot load from public/site/vendor/."""
+    return asset_version(SHARED_ASSET_FILES)
+
+
+def copy_assets(out_dir: Path, shared: bool = False) -> str:
+    """Immutable, versioned asset directory: assets/<hash>/. Re-copying the same version is a no-op.
+    A draft preview (shared=False) copies every file, vendor libraries included, next to itself. shared=True copies only the files
+    that live in public/assets/<hash>/."""
+    files = SHARED_ASSET_FILES if shared else ASSET_FILES
+    ver = asset_version(files)
     dest = out_dir / "assets" / ver
     if not dest.exists():
         tmp = out_dir / "assets" / f".{ver}.tmp"
         shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True)
-        for name, p in ASSET_FILES:
+        for name, p in files:
+            (tmp / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p, tmp / name)
         tmp.rename(dest)
     return ver
@@ -81,26 +132,86 @@ MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs
             'document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.occ];if(s)JobsChart.render(m,s)})})()</script>')
 
 
-def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=False) -> str:
+def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=False, asset_href=None, vendor_href=None, libs=True, editions=None) -> str:
     banner = ('<div class="banner rehearsal">DRAFT preview, not reviewed or published.' + (" REHEARSAL data: a practice pull, not a release vintage." if rehearsal else "") + "</div>") if mode != "published" else ""
     robots = '<meta name="robots" content="noindex">' if mode != "published" else ""
-    a = f"assets/{ver}"
+    a = asset_href or f"assets/{ver}"          # draft: assets next to the page; published: the site-level public/assets/<hash>/
+    v = vendor_href or a                       # published pages load d3 and Plot straight from public/site/vendor/
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
-            f'<header class="site"><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>'
+            f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>{edition_select(editions)}'
             f'</div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
-            f'<script src="{a}/d3-7.9.0.min.js"></script><script src="{a}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>{scripts}</body></html>')
+            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions else '') + f'{scripts}</body></html>')
+
+
+def _date(stamp):
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date()
 
 
 def _last_updated(stamp):
     if not stamp:
         return ""
-    date = datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date()
+    date = _date(stamp)
     return f'<p class="dateline">Last updated <time datetime="{date.isoformat()}">{date:%B} {date.day}, {date.year}</time></p>'
 
 
-def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None) -> str:
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def month_label(ym: str) -> str:
+    return f"{MONTHS[int(ym[5:7]) - 1]} {ym[:4]}"
+
+
+def date_label(ymd: str) -> str:
+    """A question snapshot's key, YYYY-MM-DD -> "November 11, 2026"."""
+    return f"{MONTHS[int(ymd[5:7]) - 1]} {int(ymd[8:10])}, {ymd[:4]}"
+
+
+def quarter_label(ym: str) -> str:
+    """The edition key of a quarterly release is the last month of the quarter: 2026-09 -> "2026 Q3"."""
+    return f"{ym[:4]} Q{(int(ym[5:7]) - 1) // 3 + 1}"
+
+
+def edition_attrs(ed) -> str:
+    """Data attributes on <header class="site"> read by editions.js (published pages only). ed: {"slug","months" (newest first),"current","kind",
+    optional "frequency"}. The frequency attribute is written only for a quarterly release, so a monthly page's markup is unchanged."""
+    if not ed:
+        return ""
+    freq = ' data-edition-frequency="quarterly"' if ed.get("frequency") == "quarterly" else ""
+    freq += ' data-edition-section="questions"' if ed.get("section") == "questions" else ""     # dated snapshots: keys are YYYY-MM-DD, index is questions/index.json
+    return (f' data-edition-slug="{esc(ed["slug"])}" data-edition-months="{esc(",".join(ed["months"]))}" '
+            f'data-edition-current="{esc(ed["current"])}" data-edition-kind="{esc(ed["kind"])}"{freq}')
+
+
+def edition_select(ed) -> str:
+    """Edition dropdown for the site header: every published month, newest first, the page's own month selected, the newest marked (latest).
+    Navigates to the same kind of page (index.html or library.html) of the chosen month. None when there is nothing to choose between;
+    editions.js refreshes the list from releases/index.json and re-applies that rule."""
+    if not ed or len(ed["months"]) < 2:
+        return ""
+    label = date_label if ed.get("section") == "questions" else quarter_label if ed.get("frequency") == "quarterly" else month_label
+    opts = "".join(f'<option value="{esc(m)}"{" selected" if m == ed["current"] else ""}>{esc(label(m))}{" (latest)" if i == 0 else ""}</option>'
+                   for i, m in enumerate(ed["months"]))
+    return f'<select class="edition-select" aria-label="Edition">{opts}</select>'
+
+
+def question_dateline(meta) -> str:
+    """Under a question page's title: when the graphics and when the text last changed (they diverge: graphics refresh with each data release, the text is a slow guide).
+    Placeholder wording, edit here: "Graphics last updated: <date> (<source> through <Month YYYY>) · Text last updated: <date> (Both may diverge.)"."""
+    g, tx = meta.get("graphics_updated_at") or meta.get("published_at"), meta.get("text_updated_at") or meta.get("published_at")
+    if not g:
+        return ""
+    srcs = meta.get("sources") or []
+    parts = [source_label(x["collection"], x["reference_month"]) for x in srcs]
+    d = lambda stamp: _date(stamp)
+    gd, td = d(g), d(tx)
+    return (f'<p class="dateline">Graphics last updated: <time datetime="{gd.isoformat()}">{gd:%B} {gd.day}, {gd.year}</time>'
+            f'{" (" + esc("; ".join(parts)) + ")" if parts else ""} &middot; Text last updated: <time datetime="{td.isoformat()}">{td:%B} {td.day}, {td.year}</time> (Both may diverge.)</p>')
+
+
+def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
+                   asset_href=None, vendor_href=None, editions=None) -> str:
     """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
     parts, specs = [], {}
     md = _md()
@@ -119,7 +230,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             parts.append(_card(b, r, title))
             if r.get("status") == "built":
                 specs[b.occurrence] = {**r["spec"], "png_title": title}
-    body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + _last_updated(meta.get("published_at")) + "\n".join(parts)
+    body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
         body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'
@@ -127,21 +238,25 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     tail = (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at")
             else f"Edition {ed} ({esc(meta.get('edition_status') or 'n/a')}).")
     srcs = meta.get("sources") or []
-    if len(srcs) > 1:       # cross-collection page: show every source's own period
-        data = "Sources: " + "; ".join(f"{esc(x['collection'])} {esc(x['reference_month'])} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
+    if len(srcs) > 1 or page.kind == "question":       # cross-collection or question page: show every source's own period
+        data = "Data: " + "; ".join(f"{esc(source_label(x['collection'], x['reference_month']))} (build <code>{esc(x['build_id'])}</code>)" for x in srcs) + ". "
     else:
-        data = f"Data: BLS. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
-    footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
+        source = data_source(srcs[0]["collection"] if srcs else (page.collections[0] if page.collections else ""))
+        data = f"Data: {esc(source)}. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
+    if page.kind == "question":          # a question page has no edition or headline review: only the data and, once published, when
+        footer = data + (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at") else "")
+    else:
+        footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
     return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href,
-                  footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")))
+                  footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 
-def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False, png_titles=None, editor_page=None):
-    footer = f"Data: BLS. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
+def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False, png_titles=None, editor_page=None, asset_href=None, vendor_href=None, editions=None, source="BLS"):
+    footer = f"Data: {esc(source)}. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
     editor_script = (f'<script src="/static/editor/png-title.js" data-editor-page="{esc(editor_page)}"></script>' if editor_page else "")
     return _shell(title=title, body=body, ver=ver, mode=mode, home_href=home_href,
-                  footer=footer, scripts=editor_script + f'<script id="png-titles" type="application/json">{_json(png_titles or {})}</script>' + MOUNT_JS + f'<script src="assets/{ver}/chartbook.js"></script>', rehearsal=rehearsal)
+                  footer=footer, scripts=editor_script + f'<script id="png-titles" type="application/json">{_json(png_titles or {})}</script>' + MOUNT_JS + f'<script src="{asset_href or f"assets/{ver}"}/chartbook.js"></script>', rehearsal=rehearsal, asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 
 def relhome(out_dir: Path) -> str:
-    return os.path.relpath(ROOT / "index.html", out_dir).replace(os.sep, "/")
+    return os.path.relpath(ROOT / "public" / "index.html", out_dir).replace(os.sep, "/")

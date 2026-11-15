@@ -15,19 +15,19 @@ const setInfo = StateEffect.define();
 
 // ---------- thumbnails: poll the service until the headless-Chrome render is cached; failures show a retry affordance
 const thumbUrls = new Map();   // key -> object URL, so a rebuilt card shows its image at once instead of refetching
-function loadThumb(key, box) {
+function loadThumb(key, box, onLayout = () => {}) {
   let tries = 0, stopped = false; box.classList.remove("failed");
-  if (thumbUrls.has(key)) { const img = new Image(); img.alt = ""; img.src = thumbUrls.get(key); box.replaceChildren(img); return; }
+  if (thumbUrls.has(key)) { const img = new Image(); img.alt = ""; img.onload = onLayout; img.src = thumbUrls.get(key); box.replaceChildren(img); onLayout(); return; }
   const attempt = async () => {
     if (stopped || !box.isConnected) return;
     const r = await fetch("/thumb/" + key + ".png");
-    if (r.ok) { const u = URL.createObjectURL(await r.blob()); thumbUrls.set(key, u); const img = new Image(); img.alt = ""; img.src = u; box.replaceChildren(img); return; }
+    if (r.ok) { const u = URL.createObjectURL(await r.blob()); thumbUrls.set(key, u); const img = new Image(); img.alt = ""; img.onload = onLayout; img.src = u; box.replaceChildren(img); onLayout(); return; }
     const j = await r.json().catch(() => ({}));
     if (j.state === "error" || ++tries > 60) {
       box.classList.add("failed");
       const b = document.createElement("button"); b.type = "button"; b.textContent = "Thumbnail failed. Retry";
-      b.onclick = async () => { await api("/api/thumb/" + key + "/retry", jsonOpt("POST", {})); box.textContent = ""; loadThumb(key, box); };
-      box.replaceChildren(b); return;
+      b.onclick = async () => { await api("/api/thumb/" + key + "/retry", jsonOpt("POST", {})); box.textContent = ""; loadThumb(key, box, onLayout); };
+      box.replaceChildren(b); onLayout(); return;
     }
     setTimeout(attempt, 900);
   };
@@ -84,7 +84,7 @@ class CardWidget extends WidgetType {
     }
     side.append(titleButton, label);
     body.append(side); el.append(body);
-    if (i.thumb && (!i.status || i.status === "built")) loadThumb(i.thumb, th);
+    if (i.thumb && (!i.status || i.status === "built")) loadThumb(i.thumb, th, () => v.requestMeasure());
     return el;
   }
 }
@@ -212,22 +212,75 @@ function renderPicker(filter) {
 // ---------- publish (explicit, only the exact previewed draft) and data-change notices
 function setPub(published, extra) {
   const e = $("#pub-state");
-  e.textContent = (published ? "Published: " + published.reference_month + " data, " + published.published_at.replace("T", " ").replace("Z", " UTC") + " (build " + published.build_id + "). " : "Not published yet, or showing the draft only. ") + (extra || "");
+  // A release record has one reference_month and build_id; a question snapshot has `sources` (one build per collection) and separate graphics and text dates.
+  const when = (t) => t.replace("T", " ").replace("Z", " UTC");
+  const line = !published ? "Not published yet, or showing the draft only. "
+    : published.sources ? "Published: today's snapshot " + (published.snapshot_date || "") + ", graphics " + when(published.graphics_updated_at || published.published_at) + ", text " + when(published.text_updated_at || published.published_at) + " (" + published.sources.map((x) => x.collection + " " + x.reference_month).join(", ") + "). "
+    : "Published: " + published.reference_month + " data, " + when(published.published_at) + " (build " + published.build_id + "). ";
+  e.textContent = line + (extra || "");
+}
+let publishing = false, readerRoute = "";
+function publishFeedback(message, state, record = null) {
+  const box = $("#publish-feedback"); box.hidden = false; box.dataset.state = state;
+  $("#publish-message").textContent = message;
+  const link = $("#published-link"); link.hidden = !record;
+  if (record) link.href = "/" + readerRoute + "/";
+}
+function confirmPublication(message) {
+  const dialog = $("#publish-confirm"); $("#publish-confirm-details").textContent = message;
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "publish"), { once: true });
+    dialog.returnValue = "cancel"; dialog.showModal();
+  });
 }
 async function publish() {
+  if (publishing) return;
+  publishing = true;
+  const button = $("#publish-btn"); button.disabled = true; button.setAttribute("aria-busy", "true"); button.textContent = "Publishing…";
+  publishFeedback("Publishing… Saving your draft and preparing the page.", "pending");
+  try {
   // One click: save, build the exact draft server-side (no preview window), and publish that build.
   clearTimeout(saveTimer); await save();
+  if (dirty || conflict) { publishFeedback("Not published. Resolve the save problem, then try Publish again.", "error"); return; }
   const pv = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", { text: view.state.doc.toString(), base_revision: revision }));
-  if (!pv.ok) { if (pv.status === 409) showConflict(pv.body); else setSave("failed", "Publish failed: " + (pv.body.error || pv.status)); return; }
+  if (!pv.ok) { if (pv.status === 409) showConflict(pv.body); publishFeedback("Not published. " + (pv.body.error || "Could not prepare the page. Try again."), "error"); return; }
   revision = pv.body.revision; lastPreview = { token: pv.body.url.split("/").filter(Boolean)[2], revision: pv.body.revision, build_id: pv.body.meta.build_id };
   await refreshInfo();
   const prop = Object.entries(info.cards || {}).filter(([, c]) => c.headline_status === "proposed").map(([k]) => k.split("|")[0]);
   const held = Object.entries(info.cards || {}).filter(([, c]) => c.status && c.status !== "built").map(([k, c]) => k.split("|")[0] + " (" + c.status + ")");
   // Only interrupt for things worth a second look; a clean draft publishes immediately.
-  if ((prop.length || held.length) && !confirm("Publish anyway?" + (prop.length ? "\n\nHeadlines still marked PROPOSED: " + prop.join(", ") : "") + (held.length ? "\n\nCharts not available in this build: " + held.join(", ") : ""))) { setPub(window.__published, "Not published."); return; }
+  if ((prop.length || held.length) && !await confirmPublication((prop.length ? "Headlines still marked PROPOSED: " + prop.join(", ") : "") + (held.length ? "\nCharts not available in this build: " + held.join(", ") : ""))) { publishFeedback("Not published. Your draft is saved.", "info"); return; }
+  publishFeedback("Publishing… Updating the reader page.", "pending");
   const r = await api("/api/page/" + PAGE + "/publish", jsonOpt("POST", { token: lastPreview.token }));
-  if (r.ok) { window.__published = r.body.record; lastPreview = null; setPub(r.body.record, "Published. Reader page updated."); }
-  else { const pr = (r.body.problems || []).map((p) => (p.line ? "line " + p.line + ": " : "") + p.message).join("; "); setPub(window.__published, "NOT published. " + r.body.error + (pr ? " " + pr : "")); if (r.body.reason === "data_changed") checkNewer(); }
+  if (r.ok) { window.__published = r.body.record; lastPreview = null; setPub(r.body.record, "Published. Reader page updated.");
+    const time = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York",hour:"numeric",minute:"2-digit",second:"2-digit",timeZoneName:"short"}).format(new Date(r.body.record.published_at));
+    publishFeedback("Published at " + time + ". The reader page is updated.", "success", r.body.record);
+  }
+  else { const pr = (r.body.problems || []).map((p) => (p.line ? "line " + p.line + ": " : "") + p.message).join("; "); const message = "Not published. " + (r.body.error || "Try again.") + (pr ? " " + pr : ""); setPub(window.__published, message); publishFeedback(message, "error"); if (r.body.reason === "data_changed") checkNewer(); }
+  } catch (e) {
+    publishFeedback("Publication could not be confirmed. Check the published page or reload before retrying. Your draft is kept.", "error");
+  } finally {
+    publishing = false; button.disabled = false; button.removeAttribute("aria-busy"); button.textContent = "Publish";
+  }
+}
+// Question pages only: re-pin every collection to its newest validated build and publish a new dated snapshot. The story is carried forward byte-identical
+// (the server reads the last published snapshot, not this editor), so the text date does not move.
+async function updateGraphics() {
+  const b = $("#graphics-btn"); b.disabled = true; b.setAttribute("aria-busy", "true"); b.textContent = "Updating…";
+  publishFeedback("Updating graphics. The text is not touched.", "pending");
+  try {
+    const r = await api("/api/page/" + PAGE + "/update-graphics", jsonOpt("POST", {}));
+    if (!r.ok) publishFeedback("Graphics not updated. " + (r.body.error || "Try again."), "error");
+    else if (r.body.status === "current") publishFeedback("Graphics already use the newest builds. Nothing was published.", "info");
+    else {
+      setPub(r.body.record, "");        // the status line shows the new snapshot at once, no reload
+      publishFeedback("Graphics updated: " + r.body.changes.map((c) => c.collection + " " + c.old.reference_month + " -> " + c.new.reference_month).join("; ") + ". The text is unchanged.", "success", {});
+    }
+  } catch (e) {
+    publishFeedback("The graphics update could not be confirmed. Check the published page before retrying.", "error");
+  } finally {
+    b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = "Update graphics";
+  }
 }
 function banner(id, html, buttons) {
   const b = $(id); b.hidden = false; b.replaceChildren(); const p = document.createElement("p"); p.textContent = html; b.append(p);
@@ -262,6 +315,7 @@ async function preview() {
   const r = await api("/api/page/" + PAGE);
   if (!r.ok) { document.body.textContent = "Unknown page."; return; }
   revision = r.body.revision; info = r.body.info; $("#page-title").textContent = r.body.page.title; document.title = "Edit: " + r.body.page.title;
+  readerRoute = r.body.page.route;
   $("#chrome-warn").hidden = r.body.chrome;
   view = new EditorView({
     parent: $("#editor"),
@@ -274,12 +328,23 @@ async function preview() {
     }),
   });
   window.__view = view;   // exposed for local verification only
+  $("#add-paragraph").onclick = () => {
+    const doc = view.state.doc, end = doc.length;
+    const insert = end === 0 || doc.line(doc.lines).length === 0 ? "" : "\n\n";
+    view.dispatch({ changes: { from: end, insert }, selection: { anchor: end + insert.length }, scrollIntoView: true, userEvent: "input" });
+    view.focus();
+  };
   renderStatus(); setSave("saved", "Saved");
   const lib = await api("/api/page/" + PAGE + "/library"); library = lib.body.charts || []; if (lib.body.error) { const p = document.createElement("p"); p.className = "err"; p.textContent = lib.body.error; $("#notices").append(p); }
   renderPicker(""); $("#picker-search").addEventListener("input", (e) => renderPicker(e.target.value));
   document.addEventListener("png-title-saved", refreshInfo);
   $("#preview-btn").disabled = $("#publish-btn").disabled = false;
   $("#preview-btn").onclick = preview; $("#publish-btn").onclick = publish;
+  if (readerRoute.indexOf("questions/") === 0) {
+    const gb = $("#graphics-btn"); gb.hidden = false; gb.onclick = updateGraphics;
+    const nd = r.body.newer_data || [];
+    if (nd.length) { gb.title = "Newer data: " + nd.map((x) => x.collection + " " + x.snapshot_reference_month + " -> " + x.latest_reference_month).join("; ") + ". The text is not changed."; gb.dataset.stale = "1"; }
+  }
   window.__published = r.body.published; setPub(r.body.published, ""); showChange(r.body.notice); checkNewer(); setInterval(checkNewer, 30000);
   window.addEventListener("beforeunload", (e) => { if (dirty || conflict) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && dirty && !conflict) save(); });

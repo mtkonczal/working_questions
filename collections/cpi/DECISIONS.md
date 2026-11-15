@@ -1,0 +1,21 @@
+# CPI decisions and open questions
+
+## Decided by the plan (implemented as written)
+- Weights: `tidyusmacro::getBLSFiles("cpi", email)` (`weight`, `weight_12mo`, `effect_1m`, `effect_12m`). The observation-month `weight` is used as is, never lagged. Published effects are used for published contributions and in the review.
+- Raw-file retention: refresh wraps the package's internal `bls_get()` for the duration of the one fetch and keeps the bytes; build replays the same package code from those bytes. Anything not saved is an error, so replay cannot reach the network.
+- Horizons are matched by calendar month. 12-month October 2026 comparisons report "unavailable" when the October 2025 index is absent (tested).
+
+## Departures from the source repo, for Mike to confirm
+1. **Calendar vs positional lag** (plan-required). On the September run, 3/6/12-month changes differ from the source's positional `lag()` in 71/187/376 cells, all on 18-21 intermittently priced items whose rows are absent; headline, core, supercore, shelter, food, energy, services and core goods are identical (`cpi/tests/parity.R` proves both). 1-month figures are identical wherever both are defined.
+2. **Geometric-mean interpolation is applied at the store stage, to every figure** (Mike, Nov 9). Refresh stores `value` as published and adds `value_interp` / `interpolated` beside it, using the source rule (`fill_single_na_geomean`: a series with exactly one missing published observation and both neighbours positive gets the geometric mean of its neighbours; annual M13 rows untouched). September run: 2,746 series filled, all for October 2025 (682 U.S. city average). Figures use `value_interp` and their captions name the interpolated month. The review and the BLS Table 6/7 reconciliation use published values, so October 2026 year-over-year still reads "unavailable" there. Relative-importance weights are not interpolated: weighted figures still have no October and November 2025 contribution (BLS publishes no weights for those months).
+3. **Onions are drawn stacked** rather than as faceted panels with a 2017-19 line, so the parts visibly sum to the denominator. Numbers are the source's. Per-part baselines are not drawn. Say if you want facets back (needs a renderer change).
+4. **Neutral titles** replace every month-specific editorial title in the source (e.g. "CPI Services High in April", "Energy Starts to Fall").
+5. **Weighted breadth is new** (the plan asks for it); the source's breadth is an unweighted item count, kept as the other two breadth figures.
+6. **Source name joins are stale.** `most_prices.csv`, `mediancpi_component_table.csv` and a few hard-coded names no longer all match `cu.item`. In the September run: 140 of 179 listed breadth items match (the source subtitle says 140); 'Motor vehicle fees' is gone from the transportation-services breakdown (the source drops it silently, here the caption says so); 7 of 44 median-basket components are not found. This is reported, not fixed; fixing means choosing item codes, which changes the basket.
+
+## Open questions
+- **Two annualization conventions.** The three-part core onion keeps the source rule (compound the monthly contribution); the five-part headline onion multiplies the published effect by 12. The same component (e.g. shelter) therefore differs slightly between the two charts. Pick one convention for both, or keep the source rules?
+- **Ridgeline** is HELD: the shared renderer has no density chart. Options: add a ridgeline type to `site/renderer.js`, or leave it off the page.
+- **`cpi/support/` copies** of two source CSVs (most_prices, mediancpi) are pinned from `BLS-CPI-Inflation-Analysis` commit `b9691f1` (sha256 `21b8cbce...23b4` and `6220055d...50db`; every build records the hash of the files it used under `code_sha256`). They will drift from the source repo unless you decide which copy is canonical.
+- `collections/_shared/R/story.R` holds the headline/window resolution (`apply_edition_item`, `apply_window`) used by every collection (moved there from `jobs/R/story.R` in the November 2026 restructure, which removed the cross-dependency).
+- The contact address for BLS downloads must be supplied in `BLS_CONTACT_EMAIL` each run (not stored in the repo, not added to `~/.Renviron` here).

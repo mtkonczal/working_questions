@@ -3,6 +3,7 @@
 Safety: Host and Origin are checked (DNS rebinding / cross-site writes); page ids are looked up in the registry; file paths
 and subprocess arguments are built server-side from validated ids, never from request text.
 """
+import datetime
 import hashlib
 import json
 import mimetypes
@@ -16,14 +17,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import assemble, registry, service, thumbs as thumbs_mod
-from .adapters import jobs as jobs_adapter
+from . import assemble, editions, registry, service, thumbs as thumbs_mod
+from .adapters.base import BuildError
 from .story import parse
 
 ROOT = registry.ROOT
 WORK = ROOT / ".editor-work"
 WEB = ROOT / "editor" / "web"
 READER_ASSETS = {n: p for n, p in assemble.ASSET_FILES}
+VENDOR_ASSETS = {n for n, _ in assemble.VENDOR_FILES}
+PUBLIC = ROOT / "public"
 KEY_RE = re.compile(r"^[0-9a-f]{24}$")
 TOKEN_RE = re.compile(r"^[0-9a-f]{12}$")
 
@@ -38,16 +41,23 @@ class State:
         self.pages = pages if pages is not None else registry.load()[0]
         self.thumbs = thumbs_mod.Thumbs(WORK / "thumbs", lambda: self.port)
         self.library_cache: dict[str, dict] = {}
+        self.pin_errors: dict[str, dict] = {}        # page id -> {collection: "collection: reason"} from the last pin()
         self.pins: dict[str, dict] = {}              # page id -> {collection: BuildRef}; the build a draft is pinned to while open
         self.lock = __import__("threading").Lock()
 
     # ---- data pinning and "what changed" notices
     def pin(self, page, refresh: bool = False):
         if refresh or page.id not in self.pins:
-            try:
-                self.pins[page.id] = {c: service.ADAPTERS[c].resolve_build() for c in page.collections}
-            except jobs_adapter.BuildError:
+            pins, errors = {}, {}
+            for c in page.collections:
+                try:
+                    pins[c] = service.ADAPTERS[c].resolve_build()
+                except BuildError as e:
+                    errors[c] = f"{c}: {e}"          # name the collection: a multi-collection page must say WHICH one has no eligible build
+            self.pin_errors[page.id] = errors
+            if errors:
                 self.pins.pop(page.id, None); return {}      # no eligible build: the story stays editable and the failure is shown
+            self.pins[page.id] = pins
         return self.pins[page.id]
 
     def latest_differs(self, page):
@@ -56,7 +66,7 @@ class State:
         for c in page.collections:
             try:
                 cur = service.ADAPTERS[c].resolve_build()
-            except jobs_adapter.BuildError as e:
+            except BuildError as e:
                 out[c] = {"error": str(e)}; continue
             old = pinned.get(c)
             if old and cur.build_id != old.build_id:
@@ -65,25 +75,46 @@ class State:
 
     def _seen_path(self, page): return WORK / "state" / f"{page.id}.json"
 
-    def change_notice(self, page, refs):
-        """Compare the data this draft last acknowledged with what it now resolves to. First open records silently."""
-        if not refs: return None
-        ref = next(iter(refs.values()))
-        p = self._seen_path(page)
-        try: seen = json.loads(p.read_text())
-        except Exception: seen = None
-        if seen is None:
-            self.ack(page, ref); return None
-        if seen["build_id"] == ref.build_id: return None
-        same = seen["reference_month"] == ref.reference_month
-        return {"old": seen, "new": {"build_id": ref.build_id, "reference_month": ref.reference_month}, "same_month": same,
-                "message": (f"Data was rebuilt for {ref.reference_month} (build {seen['build_id']} -> {ref.build_id}). Review figures and release-specific headlines before publishing."
-                            if same else f"New data: reference month {seen['reference_month']} -> {ref.reference_month} (build {seen['build_id']} -> {ref.build_id}). "
-                                         "Prose and chart choices were kept. Revise the story for the new month; last month's headlines do not carry forward.")}
+    def _seen(self, page) -> dict | None:
+        """What this draft last acknowledged, per collection: {collection: {build_id, reference_month}}. None before the first open.
+        Older state files hold one record at the top level (the page's first collection); both shapes are read."""
+        try: raw = json.loads(self._seen_path(page).read_text())
+        except Exception: return None
+        if isinstance(raw.get("collections"), dict): return raw["collections"]
+        return {page.collections[0]: {"build_id": raw["build_id"], "reference_month": raw["reference_month"]}} if "build_id" in raw else None
 
-    def ack(self, page, ref):
+    def change_notice(self, page, refs):
+        """Compare the data this draft last acknowledged with what it now resolves to, collection by collection (a new build of ANY of the page's
+        collections raises it). First open records silently. The notice keeps its single-collection shape (old/new/same_month/message) for the first
+        changed collection and adds "collection" and "changes" (all of them)."""
+        if not refs: return None
+        seen = self._seen(page)
+        if seen is None:
+            self.ack(page, refs); return None
+        changes = []
+        for c, ref in refs.items():
+            old = seen.get(c)
+            if old is None:                                   # a collection added to the page since the last open: record it, no notice
+                continue
+            if old["build_id"] != ref.build_id:
+                changes.append({"collection": c, "old": old, "new": {"build_id": ref.build_id, "reference_month": ref.reference_month}, "same_month": old["reference_month"] == ref.reference_month})
+        if not changes:
+            if any(c not in seen for c in refs): self.ack(page, refs)
+            return None
+        ch = changes[0]; old, new, c = ch["old"], ch["new"], ch["collection"]
+        who = f"{c}: " if len(page.collections) > 1 else ""
+        return {"old": old, "new": new, "same_month": ch["same_month"], "collection": c, "changes": changes,
+                "message": (f"{who}Data was rebuilt for {new['reference_month']} (build {old['build_id']} -> {new['build_id']}). Review figures and release-specific headlines before publishing."
+                            if ch["same_month"] else f"{who}New data: reference month {old['reference_month']} -> {new['reference_month']} (build {old['build_id']} -> {new['build_id']}). "
+                                                     "Prose and chart choices were kept. Revise the story for the new month; last month's headlines do not carry forward.")
+                           + (f" ({len(changes)} collections changed.)" if len(changes) > 1 else "")}
+
+    def ack(self, page, refs):
+        """Record every collection's build as seen. Also writes the first collection at the top level, the shape older state files used."""
         p = self._seen_path(page); p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"build_id": ref.build_id, "reference_month": ref.reference_month}))
+        recs = {c: {"build_id": r.build_id, "reference_month": r.reference_month} for c, r in refs.items()}
+        first = next(iter(recs.values()))
+        p.write_text(json.dumps({**first, "collections": recs}))
 
     def page(self, pid: str):
         p = self.pages.get(pid)
@@ -160,12 +191,10 @@ class State:
         diff = self.latest_differs(page)
         if diff:
             return 409, {"reason": "data_changed", "error": "A newer data build arrived after this preview. Refresh data, preview, then publish that version.", "latest": diff}
-        if any(ref.build_id != rec["build_id"] for ref in pinned.values()):
+        # Each collection's pinned build must be the one previewed (older previews recorded only the first build_id).
+        if any(ref.build_id != (rec.get("builds") or {}).get(c, rec["build_id"]) for c, ref in pinned.items()):
             return 409, {"reason": "data_changed", "error": "The draft is pinned to different data than this preview. Preview again."}
-        problems = [d for d in parse(text).diagnostics if d["level"] == "error"]
-        info = self.card_info(page, text)
-        problems += [{"line": 0, "message": f"{k.split('|')[0]}: {c.get('reason') or c.get('status')}"} for k, c in info["cards"].items() if c.get("status") in ("unknown", "unavailable", "absent")]
-        problems += [{"line": 0, "message": f"{k.split('|')[0]}: {c.get('window_reason')}"} for k, c in info["cards"].items() if c.get("window_ok") is False]
+        problems = service.publish_problems(page, text, pinned)      # shared with graphics refresh (service.refresh_question)
         if problems:
             return 409, {"reason": "blocked", "error": "Fix these before publishing.", "problems": problems}
         titles = service.read_png_titles(page)
@@ -173,6 +202,18 @@ class State:
             return 409, {"reason": "titles_changed", "error": "A PNG title changed. Preview again before publishing."}
         record = service.publish(page, text, pinned, rec["story_revision"], WORK / "stage", png_titles=titles)
         return 200, {"record": record}
+
+    def update_graphics(self, page):
+        """The editor's "Update graphics" button: service.refresh_question for the open question. The story the editor holds is neither read nor published."""
+        if not editions.is_question(page):
+            return 400, {"error": "Only question pages have graphics to update."}
+        try:
+            res = service.refresh_question(page)
+        except BuildError as e:
+            return 409, {"reason": "refused", "error": str(e)}
+        self.pins.pop(page.id, None); self.library_cache.clear()
+        rec = res.get("record") or {}
+        return 200, {"status": res["status"], "changes": res["changes"], "snapshot": res["snapshot"], "text_updated_at": rec.get("text_updated_at"), "graphics_updated_at": rec.get("graphics_updated_at"), "record": rec or None}
 
     def preview(self, page, text: str, revision: str):
         token = secrets.token_hex(6)
@@ -182,6 +223,7 @@ class State:
         s = service.render_files(page, text, out, mode="draft", refs=refs, png_titles=titles, editor_preview=True)
         (out / "story.md").write_text(text)
         (out / "preview.json").write_text(json.dumps({"page": page.id, "png_titles": titles, "story_revision": revision, "meta": s["meta"], "assets": s["assets"], "build_id": s["meta"]["build_id"],
+                                                      "builds": {c: r.build_id for c, r in s["builds"].items()},
                                                       "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
         # keep only the newest few previews; an open preview stays pinned to its own directory
         dirs = sorted((WORK / "preview" / page.id).iterdir(), key=lambda d: d.stat().st_mtime)
@@ -248,18 +290,22 @@ class Handler(BaseHTTPRequestHandler):
             # serve only its public navigation targets and explicitly named assets.
             if p in {"/index.html", "/calendar/index.html", "/calendar/assets/calendar.js",
                      "/site/home.css", "/site/home.js", "/site/theme.css", "/site/calendar.css",
-                     "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg"}:
-                return self._file(ROOT / p[1:])
-            for page in self.st.pages.values():
-                prefix = f"/{page.route}/"
-                if p.startswith(prefix):
-                    name = p[len(prefix):] or "index.html"
-                    if name in {"index.html", "library.html", "status.json"}:
-                        return self._file(page.out_dir / name)
-                    asset = re.fullmatch(r"assets/[0-9a-f]{10}/([^/]+)", name)
-                    if asset and asset[1] in READER_ASSETS:
-                        return self._file(page.out_dir / name)
-                    return self._send(404, {"error": "not found"})
+                     "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg",
+                     "/site/wide-collaboration.png"} or re.fullmatch(r"/site/fonts/[a-z0-9-]+\.ttf", p):
+                return self._file(ROOT / "public" / p[1:])
+            # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
+            # the shared asset directory and the vendor libraries.
+            if p == "/releases/index.json":
+                return self._file(PUBLIC / "releases/index.json")
+            m = re.fullmatch(r"/releases/([a-z0-9][a-z0-9-]*)/(\d{4}-\d{2}/)?(index\.html|library\.html|status\.json)?", p)
+            if m and ((m.group(2) or "") or (m.group(3) or "index.html") == "index.html"):     # the release folder serves only its redirect
+                return self._file(PUBLIC / "releases" / m.group(1) / (m.group(2) or "") / (m.group(3) or "index.html"))
+            m = re.fullmatch(r"/assets/([0-9a-f]{10})/((?:fonts/)?[^/]+)", p)
+            if m and m.group(2) in READER_ASSETS:
+                return self._file(PUBLIC / "assets" / m.group(1) / m.group(2))
+            m = re.fullmatch(r"/site/vendor/([^/]+)", p)
+            if m and m.group(1) in VENDOR_ASSETS:
+                return self._file(PUBLIC / "site/vendor" / m.group(1))
             if p.startswith("/p/") and re.fullmatch(r"/p/[a-z0-9-]+", p):
                 return self._file(WEB / "editor.html", "text/html") if p[3:] in self.st.pages else self._send(404, {"error": "unknown page"})
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
@@ -267,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
                 n = p.rsplit("/", 1)[1]
                 return self._file(WEB / n) if n in ("app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
-                n = p.rsplit("/", 1)[1]
+                n = p[len("/static/reader/"):]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
             if p == "/api/pages":
                 return self._send(200, [{"id": x.id, "title": x.title, "route": x.route, "kind": x.kind} for x in self.st.pages.values()])
@@ -339,7 +385,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._guard(True): return
         p = urlparse(self.path).path
         try:
-            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/(refresh|ack|publish)", p)
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/(refresh|ack|publish|update-graphics)", p)
             if m:
                 page = self._page(m.group(1))
                 if not page: return
@@ -347,9 +393,11 @@ class Handler(BaseHTTPRequestHandler):
                 if m.group(2) == "publish":
                     code, body = self.st.publish(page, d.get("token", "")) if TOKEN_RE.match(d.get("token", "")) else (400, {"error": "bad token"})
                     return self._send(code, body)
+                if m.group(2) == "update-graphics":
+                    code, body = self.st.update_graphics(page); return self._send(code, body)
                 refs = self.st.pin(page, refresh=(m.group(2) == "refresh"))
                 if m.group(2) == "ack":
-                    if refs: self.st.ack(page, next(iter(refs.values())))
+                    if refs: self.st.ack(page, refs)
                     return self._send(200, {})
                 notice = self.st.change_notice(page, refs)
                 self.st.library_cache.clear()
@@ -384,19 +432,25 @@ class Handler(BaseHTTPRequestHandler):
         refs = self.st.pin(page, refresh=True)               # opening a draft adopts the newest eligible build
         notice = self.st.change_notice(page, refs)
         info = self.st.card_info(page, text)
-        try: published = json.loads((page.out_dir / "status.json").read_text())
+        if editions.is_question(page):                                       # a question's record is today's snapshot (keyed by date); it may not exist yet
+            month = service.today_snapshot_date()
+        else:
+            month = next((r.reference_month for r in refs.values()), None)      # the record of the month this draft will publish
+        try: published = json.loads((page.out_dir / month / "status.json").read_text()) if month else None
         except Exception: published = None
         self._send(200, {"notice": notice, "published": published, "page": {"id": page.id, "title": page.title, "route": page.route}, "text": text, "revision": rev,
-                         "info": info, "chrome": bool(thumbs_mod.chrome_path())})
+                         "info": info, "chrome": bool(thumbs_mod.chrome_path()),
+                         "newer_data": service.question_staleness(page) if editions.is_question(page) else [],
+                         "pin_errors": list(self.st.pin_errors.get(page.id, {}).values())})   # "newer data available" for a question page
 
     def _get_library(self, pid):
         page = self._page(pid)
         if not page: return
         try:
             pins = self.st.pin(page)
-            if not pins: raise jobs_adapter.BuildError("no eligible build found")
+            if not pins: raise BuildError("no eligible build found")
             coll, ref = next(iter(pins.items())); self._send(200, self.st.library(ref, coll))
-        except jobs_adapter.BuildError as e:
+        except BuildError as e:
             self._send(200, {"charts": [], "error": str(e)})
 
     def _get_thumb(self, key, q):

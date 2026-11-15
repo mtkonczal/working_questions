@@ -1,0 +1,28 @@
+id: cpi-electricity-since
+title_neutral: Electricity prices since December 2024
+topics:
+- energy
+tier: reserve
+refresh: every_release
+status: migrated
+order: '04'
+calc: since
+needs:
+- index
+seasonal: SA
+units: percent (annualized) or percentage points
+basket: Electricity (SEHF01)
+denominator: n/a (index growth)
+horizon: since Dec 2024
+weight_column: none
+params:
+  item_name: Electricity
+  base_month: '2024-12-01'
+  display_start: '2023-01-01'
+source:
+  script: 6_energy.R
+  outputs:
+  - graphics/electricity.png
+  note: Base month December 2024 is the source's choice; it is a parameter, not a neutral default. Stale title 'Price of Electricity is Increasing Fast' replaced.
+seq: 16
+section: '04'

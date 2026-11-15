@@ -3,17 +3,65 @@
 collections:
   jobs: {adapter: jobs}
   cpi: {adapter: cpi}
+  pce: {}                         # no adapter key: the plain CollectionAdapter (editor/adapters/base.py)
+  jolts: {}
+  gdp: {}
+  eci: {}
+  cex: {}
+  immigration: {}                 # frozen builds for question pages only (no briefing page, no release route)
 pages:
   - id: jobs
     title: Job Reports Briefing
     kind: update
-    route: updates/jobs            # served at /updates/jobs/ (directory index)
-    story: content/updates/jobs/story.md
+    route: releases/jobs            # /releases/jobs/ redirects to the latest edition; each month lives at /releases/jobs/<YYYY-MM>/
+    story: content/releases/jobs/story.md
     collections: [jobs]
   - id: cpi
     title: CPI Briefing
     kind: update
-    route: updates/cpi             # served at /updates/cpi/ (directory index); the full chartbook is updates/cpi/library.html
-    story: content/updates/cpi/story.md
+    route: releases/cpi             # /releases/cpi/ redirects to the latest edition; the full chartbook is /releases/cpi/<YYYY-MM>/library.html
+    story: content/releases/cpi/story.md
     collections: [cpi]
     library_title: All CPI graphics
+  - id: pce
+    title: PCE Briefing
+    kind: update
+    route: releases/pce             # /releases/pce/ redirects to the latest edition; the full chartbook is /releases/pce/<YYYY-MM>/library.html
+    story: content/releases/pce/story.md
+    collections: [pce]
+    library_title: All PCE graphics
+  - id: jolts
+    title: JOLTS Briefing
+    kind: update
+    route: releases/jolts           # /releases/jolts/ redirects to the latest edition; the full chartbook is /releases/jolts/<YYYY-MM>/library.html
+    story: content/releases/jolts/story.md
+    collections: [jolts]
+    library_title: All JOLTS graphics
+  - id: gdp
+    title: GDP Briefing
+    kind: update
+    route: releases/gdp             # quarterly: the edition key is the last month of the quarter (2026 Q3 = 2026-09); /releases/gdp/ redirects to the latest
+    story: content/releases/gdp/story.md
+    collections: [gdp]
+    library_title: All GDP graphics
+    frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month
+  - id: eci
+    title: ECI Briefing
+    kind: update
+    route: releases/eci             # quarterly: the edition key is the last month of the quarter (2026 Q3 = 2026-09); /releases/eci/ redirects to the latest
+    story: content/releases/eci/story.md
+    collections: [eci]
+    library_title: All ECI graphics
+    frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month
+  - id: immigration-jobs
+    title: Are industries with the most non-citizen workers driving the job slowdown and rebound?   # wording is a PROPOSAL pending the user
+    kind: question
+    route: questions/immigration-jobs   # dated snapshots: /questions/immigration-jobs/<YYYY-MM-DD>/; the bare URL redirects to the newest
+    story: content/questions/immigration-jobs/story.md
+    collections: [immigration]
+  - id: doordash
+    title: Are young people spending all their money on DoorDash?
+    kind: question
+    route: questions/doordash
+    story: content/questions/doordash/story.md
+    collections: [cex]

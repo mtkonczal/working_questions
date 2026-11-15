@@ -1,0 +1,16 @@
+id: imm-supersector
+title_neutral: Job growth by supersector, two periods
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: supersector
+seasonal: SA
+units: thousands of jobs a month; percent (employment-weighted non-citizen share)
+horizon: see chart
+section: '03'
+seq: 11
+source:
+  script: May post graphic 3. Weights are CES employment at the latest full month.

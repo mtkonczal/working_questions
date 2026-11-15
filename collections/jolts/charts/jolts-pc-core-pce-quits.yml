@@ -1,0 +1,14 @@
+id: jolts-pc-core-pce-quits
+title_neutral: 'Core PCE inflation against quits as a share of payroll employment'
+topics: [phillips-curve, quits, inflation]
+tier: archive
+refresh: every_release
+status: held
+hold_reason: "Scatter with a regression line (no such chart type) and needs BEA core PCE and CES payrolls (FRED PCEPILFE, PAYEMS, JTSQUL). In the source it runs as a side effect of sourcing the function file."
+calc: null
+seasonal: SA
+params: {}
+source:
+  script: "scripts/02_jolts_scripts.R:280-359 -> graphics/jolts_PC_quits.png"
+section: '04'
+seq: 11

@@ -1,0 +1,16 @@
+id: eci-unrate-cross
+title_neutral: 'Change in ECI private wage growth against the unemployment rate'
+topics: [wages, unemployment]
+tier: reserve
+refresh: every_release
+status: held
+hold_reason: "A scatter with a regression line needs a chart type the shared renderer does not have, and the source stitches the frozen SIC 12-month history to the NAICS series at 2002 Q1 with an rbind on date and na.omit(), which has not been verified. It also needs the unemployment rate (LNS14000000). The source title 'This is clearly not a demand shock, and more like a supply one' is an interpretation a scatter against the unemployment rate does not establish."
+calc: null
+seasonal: SA
+params: {}
+source:
+  script: 02_ECI_analysis.R::draw_eci_unemployment (53-105)
+  outputs: [graphics/unrate_versus_eci.png]
+  note: Uses the frozen file support/sic_eci_yoy_long.csv (copied, not read by any build).
+section: '05'
+seq: 9

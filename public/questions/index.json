@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "slug": "labor-market",
+      "title": "How is the labor market doing?",
+      "first_published": "2026-11-11",
+      "status": "current",
+      "order": 2,
+      "summary": null,
+      "latest": null,
+      "last_published_at": null,
+      "snapshots": []
+    },
+    {
+      "slug": "ai-effects",
+      "title": "Can we see the effects of AI?",
+      "first_published": "2026-11-11",
+      "status": "current",
+      "order": 3,
+      "summary": null,
+      "latest": null,
+      "last_published_at": null,
+      "snapshots": []
+    },
+    {
+      "slug": "inflation-control",
+      "title": "Are we losing control of inflation?",
+      "first_published": "2026-11-11",
+      "status": "current",
+      "order": 4,
+      "summary": null,
+      "latest": null,
+      "last_published_at": null,
+      "snapshots": []
+    },
+    {
+      "slug": "affordability",
+      "title": "Why is everyone discontented about the economy and affordability?",
+      "first_published": "2026-11-11",
+      "status": "current",
+      "order": 5,
+      "summary": null,
+      "latest": null,
+      "last_published_at": null,
+      "snapshots": []
+    },
+    {
+      "slug": "immigration-jobs",
+      "title": "Are industries with the most non-citizen workers driving the job slowdown and rebound?",
+      "first_published": "2026-11-11",
+      "status": "current",
+      "order": 1,
+      "summary": "Proposed wording, pending the user.",
+      "latest": "2026-11-11",
+      "last_published_at": "2026-11-12T03:37:15Z",
+      "snapshots": [
+        "2026-11-11"
+      ]
+    },
+    {
+      "slug": "doordash",
+      "title": "Are young people spending all their money on DoorDash?",
+      "first_published": "2026-11-14",
+      "status": "current",
+      "order": 6,
+      "summary": "Food spending before the pandemic and in 2025, by age and income quintile.",
+      "latest": "2026-11-14",
+      "last_published_at": "2026-11-15T03:59:27Z",
+      "snapshots": [
+        "2026-11-14"
+      ]
+    }
+  ],
+  "current": [
+    "immigration-jobs",
+    "labor-market",
+    "ai-effects",
+    "inflation-control",
+    "affordability",
+    "doordash"
+  ]
+}

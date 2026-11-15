@@ -1,0 +1,19 @@
+id: imm-wage-accel
+title_neutral: Nonsupervisory wage growth, change from a year earlier, by non-citizen quintile
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: wage_accel
+seasonal: SA
+units: percentage points (change in year-over-year hourly earnings growth)
+horizon: latest wage month against 12 months earlier
+section: '04'
+seq: 13
+params:
+  measure: ahe_nonsup
+  min_industries: min_industries_nonsup_wages
+source:
+  script: April post graphic 7 (production and nonsupervisory; CONFIRMED). Wage parity with the published post is NOT verified.

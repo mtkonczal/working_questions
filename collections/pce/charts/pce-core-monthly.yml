@@ -1,0 +1,24 @@
+id: pce-core-monthly
+title_neutral: 'Core PCE inflation, month by month'
+topics: [core, momentum]
+tier: core
+refresh: every_release
+status: migrated
+calc: core_monthly
+seasonal: SA
+units: percent, annualized
+basket: PCE excluding food and energy (DPCCRG, Table 2.4.4U line 374)
+denominator: n/a (index growth)
+horizon: 1 month, annualized by compounding
+weight_column: none
+params:
+  series: core
+  basket_label: PCE excluding food and energy
+  display_start: '2022-01-01'
+  bar_floor: -0.04
+source:
+  script: 1_three_dashboard_graphics.R:10-51
+  outputs: [graphics/g1_core.png]
+  note: "Month-specific title 'PCE Inflation Fell Last Month' replaced by a neutral title. Source drops months at or below -0.04 (none in the window today) and prints value labels from 2025 on; the column renderer has no value labels."
+section: '02'
+seq: 4

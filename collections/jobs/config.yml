@@ -1,0 +1,57 @@
+# Release defaults and display settings. No credentials (BLS_KEY comes from the environment).
+release: jobs
+timezone: America/New_York
+bls:
+  base_url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+  max_tries: 3
+display:
+  palette:
+    navy: "#2c3254"
+    green: "#70ad8f"
+    coral: "#ff8361"
+    cream: "#f4f2e4"
+  byline: "Mike Konczal"
+  # Months whose missing value a line chart draws STRAIGHT ACROSS (display only; the data stays missing, tooltips say "No data").
+  # Mike (2026-11-05): the missing October 2025 household survey and the November 2025 CPS flows it removes (flows compare
+  # consecutive months). Every other gap stays a break.
+  bridge_dates: ["2025-10-01", "2025-11-01"]
+# Months with legitimately no value (not data errors). Per series, or "*" for all CPS series.
+known_gaps:
+  cps: ["2025-10-01"]   # no October 2025 household survey (lapse in appropriations)
+# Extra known gaps by series-ID prefix. CPS gross flows (LNS17..., LNS18...) compare consecutive months,
+# so no October 2025 survey also removes the November 2025 flows (no valid prior-month match).
+known_gaps_by_prefix:
+  LNS17: ["2025-11-01"]
+  LNS18: ["2025-11-01"]
+
+# "All graphics" page (collections/_shared/R/chartbook.R). Each chart YAML names its `section` (a key below) and `seq`.
+# Keys are quoted so YAML keeps them strings.
+library:
+  title: All graphics
+  dateline_label: Jobs report
+  sections:
+    '01': Headline figures
+    '02': Breadth and recession indicators
+    '03': Participation
+    '04': Industry and gender
+    '05': Goods-producing jobs
+    '07': Youth unemployment
+    '08': Nativity
+    '09': Unemployment and earnings
+    '10': Worker flows
+    10b: Gross flows
+    10c: Unemployment dynamics
+    10d: Labor force transitions
+    10e: Transition probabilities
+    '11': Unemployment duration
+    '12': Unemployment by group
+    '13': Cyclical industries
+    '14': Wage dispersion
+    '15': Job openings
+    '16': Employment summary
+
+# Editor adapter (editor/adapters/base.py). A jobs rehearsal pull is rejected outright.
+editor:
+  library_title: All graphics
+  allow_rehearsal_preview: false
+  header_source: "BLS jobs report through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)

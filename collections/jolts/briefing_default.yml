@@ -1,0 +1,3 @@
+# Default figure selection and order for a NEW JOLTS briefing story (used by `editor rollover` only when a new month starts with no story).
+# Library order (seq). After that the story file is the source of truth.
+charts: [jolts-three-measures, jolts-openings-vs-unemployed, jolts-three-measures-2017, jolts-three-measures-2017-18, jolts-openings-by-industry, jolts-matching-efficiency]

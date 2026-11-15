@@ -1,0 +1,25 @@
+id: jolts-three-measures-2017-18
+title_neutral: 'Hires, quits and job openings rates against their 2017-18 average'
+topics: [hires, quits, openings]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: three_measures
+seasonal: SA
+units: percent
+population: Total private
+denominator: Employment (hires, quits); employment plus job openings (openings)
+horizon: monthly rate; dashed line is the mean over the baseline window
+series: [JTS100000000000000HIR, JTS100000000000000QUR, JTS100000000000000JOR]
+params:
+  display_start: '2021-01-01'
+  baseline_start: '2017-07-01'
+  baseline_end: '2018-06-01'
+  baseline_label: '2017-18 avg'
+  baseline_legend: 'July 2017 to June 2018'
+  unrate_target: 0.041
+  caption_note: ' Unemployment averaged 4.1% over the baseline.'
+source:
+  script: 01_monthly_analysis.R:61-74 -> graphics/three_measures_2017_18_unrate_4_1.png. Interpretive title 'In 2017-18, With 4.1% Unemployment, Hiring and Quits Ran Higher Than Today' replaced by a neutral title. The window is editorial (chosen by the unemployment rate); the source's check that unemployment averaged 4.1% over it is kept.
+section: '01'
+seq: 4

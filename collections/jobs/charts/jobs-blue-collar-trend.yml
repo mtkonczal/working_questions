@@ -1,0 +1,24 @@
+id: jobs-blue-collar-trend
+title_neutral: "Blue-collar industry employment versus log-linear trend"
+topics: [composition, industry]
+tier: reserve
+refresh: every_release
+status: migrated
+method_version: 1
+source: api
+seasonal: SA
+population: "Nonfarm payroll employment (CES), all employees, thousands"
+units: "thousands of jobs"
+series:
+  - {id: CES1000000001, start_year: 2020, label: "Mining and logging (thousands, SA)"}
+  - {id: CES2000000001, start_year: 2020, label: "Construction (thousands, SA)"}
+  - {id: CES3000000001, start_year: 2020, label: "Manufacturing (thousands, SA)"}
+  - {id: CES4300000001, start_year: 2020, label: "Transportation and warehousing (thousands, SA)"}
+  - {id: CES4422000001, start_year: 2020, label: "Utilities (thousands, SA)"}
+calc: blue_collar_trend.R
+legacy:
+  script: 05_goods_loglines.R
+  outputs: [05_blue_collar_components_loglinear.png]
+  note: "Log-linear trend: lm(log(employment) ~ date) calibrated on 2022-12-01..2024-12-01, projected from 2022-12-01 onward, per series (tidyusmacro::logLinearProjection 0.3.0, vendored). Trend is descriptive, not a counterfactual. Faceted, free y scales."
+section: '05'
+seq: 0

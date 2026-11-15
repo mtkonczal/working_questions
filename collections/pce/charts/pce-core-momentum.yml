@@ -1,0 +1,24 @@
+id: pce-core-momentum
+title_neutral: 'Core PCE: 1-, 3- and 6-month change'
+topics: [core, momentum]
+tier: core
+refresh: every_release
+status: migrated
+calc: momentum
+seasonal: SA
+units: percent, annualized
+basket: PCE excluding food and energy (DPCCRG, Table 2.4.4U line 374)
+denominator: n/a (index growth)
+horizon: 3 and 6 months annualized (lines), 1 month annualized (bars)
+weight_column: none
+params:
+  index: core
+  basket_label: PCE excluding food and energy
+  display_start: '2019-01-01'
+  bar_floor: -0.02
+source:
+  script: 1_three_dashboard_graphics.R:54-114
+  outputs: [graphics/three_six_core_inflation.png]
+  note: "Interpretive title 'Core PCE Inflation Now at 2 Percent?!' replaced by a neutral title. Lags on the full history, display from 2019. Source drops 1-month bars at or below -0.02 (April 2020)."
+section: '02'
+seq: 5

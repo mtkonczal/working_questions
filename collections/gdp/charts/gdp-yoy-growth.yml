@@ -1,0 +1,21 @@
+id: gdp-yoy-growth
+title_neutral: 'Real GDP and final sales to private domestic purchasers: growth over four quarters'
+topics: [headline, growth]
+tier: core
+refresh: every_release
+status: migrated
+calc: growth_yoy
+seasonal: SA
+units: percent
+basket: Real GDP (T10106 line 1, chained dollars) and real final sales to private domestic purchasers (T10403 line 8, quantity index)
+denominator: the same quarter one year earlier
+horizon: 4 quarters (positional lag, guarded by a contiguity check)
+weight_column: none
+params:
+  display_start: '2022-01-01'
+source:
+  script: 01_real_gdp.R:307-386
+  outputs: [graphics/g1_yoy_gdp.png]
+  note: "Stale title 'Real Growth Values Slowed in 2025' replaced by a neutral title. Computed from levels, so unrounded. The source's highlighted fourth-quarter points (2023 to 2025) are not drawn."
+section: '01'
+seq: 2

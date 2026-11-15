@@ -14,12 +14,13 @@ The browser bundle `editor/web/app.js` is committed. Rebuild it only if `editor/
 
     python3 -m editor --open          # page list in your browser (reuses a running editor); no --open just prints the URL
     python3 -m editor --open jobs     # opens the Jobs page directly; the port is 8767, next free port if busy
-    python3 -m editor --open cpi      # the CPI briefing (see cpi/README.md for the release runbook)
+    python3 -m editor --open cpi      # the CPI briefing (see collections/cpi/README.md for the release runbook)
     python3 -m editor preview --page jobs [--out DIR]   # static preview without the browser editor
     python3 -m editor seed --page jobs                  # one-time story seed from the curated edition (never overwrites)
+    python3 -m editor rebuild-site                      # regenerate every published page in public/ from the frozen editions (offline)
+    python3 -m editor questions list|add|current|archive|refresh|notify   # question registry; `refresh <slug>` or `--all-stale` updates graphics to the newest data, text unchanged
 
-Tests: `editor/.venv/bin/python -m unittest discover -s editor/tests -t .` and `Rscript jobs/tests/run_tests.R`
-(the R suite has 5 Node-related errors that predate this work: `renderer.js` needs a DOM under Node 26).
+Tests: `editor/.venv/bin/python -m unittest discover -s editor/tests -t .` and `Rscript collections/jobs/tests/run_tests.R`.
 
 ## Story format
 
@@ -30,22 +31,31 @@ Malformed directives stay in the text and are reported.
 
 ## Layout
 
-- `pages.yml`: registered pages (id, title, route, story path, allowed collections)
-- `adapters/jobs.py`: eligible-build selection, edition lookup, calls `jobs/scripts/resolve.R` (R owns headline and window resolution)
+- `pages.yml`: registered collections (an entry with no `adapter:` key gets the plain `CollectionAdapter`; a new release needs no Python) and pages (id, title, route `releases/<slug>`, story path, allowed collections)
+- `adapters/base.py` (`CollectionAdapter`, shared) with `adapters/jobs.py` and `adapters/cpi.py` as small subclasses: eligible-build selection, edition lookup, calls `collections/_shared/scripts/resolve.R --collection <name>` (R owns headline and window resolution)
 - `assemble.py`: reader page shell (Python owns prose, mounts keyed by occurrence, draft vs published wording)
-- `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `site/renderer.js` and caches a PNG
+- `editions.py`: frozen editions (`content/releases/<slug>/<YYYY-MM>/`), `public/releases/index.json`, the per-release redirect to the newest edition and asset pruning
+- `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `public/site/renderer.js` and caches a PNG
 - `server.py`: loopback service with Host/Origin checks. Previews live in `.editor-work/` (ignored).
 
 ## Data, refresh and publish
 
-- **Which data.** `jobs/scripts/release.sh` writes `jobs/work/released.json` only after a complete, non-rehearsal run whose build hashes verify.
+- **Which data.** `collections/jobs/scripts/release.sh` writes `collections/jobs/work/released.json` only after a complete, non-rehearsal run whose build hashes verify.
   The editor re-validates it on every open and falls back to scanning builds (newest reference month, then build time). Opening a draft
   adopts the newest eligible build; a build that arrives while it is open shows a banner and the draft stays pinned until "Refresh data".
 - **Headlines.** Same-month rebuild: the curated edition is copied to `.editor-work/editions/` for the new build; accepted headlines whose chart
   spec changed become PROPOSED. New month: neutral titles; last month's headlines are not carried forward. The curated edition is never edited.
 - **Publish** is one click: it saves, builds the exact draft and publishes it immediately (blocked if the data changed or a chart is unresolved; it asks first only when headlines are still PROPOSED or charts are unavailable). Preview remains for a look without publishing. It stages a full
-  candidate, validates it, adds immutable `assets/<hash>/`, then atomically replaces `index.html` (the commit point) and writes `status.json`
-  (reference month, run/build IDs, content hash, time). The homepage and calendar read `status.json`; autosaves never touch it.
+  candidate, validates it, adds the immutable site-level `public/assets/<hash>/`, then atomically replaces
+  `public/releases/<slug>/<YYYY-MM>/index.html` (the commit point) and writes that month's `status.json` (reference month, run/build IDs,
+  content hash, times). It then freezes the edition in `content/releases/<slug>/<YYYY-MM>/` (`story.md`, `png-titles.json`, `edition.json`,
+  `headlines.yml` when an edition file was used, and `build/` with the build's `manifest.json`, `charts/` and a fresh `SHA256SUMS`) and rewrites
+  the redirect `public/releases/<slug>/index.html` (meta refresh plus a plain link to the newest month) and `public/releases/index.json` (title, latest month, last published time and months, newest
+  first), which the homepage and calendar read. Republishing a month overwrites that month only; a new month never touches an older one.
+  A release with two or more published months gets an **Edition** dropdown at the right of the site header on its published edition and library pages (newest first, "(latest)" on the newest, own month selected; hidden with one month; never in drafts). The page bakes the months known when it was rendered and `public/site/editions.js` refreshes the list from `releases/index.json` on load, so older editions, which are never rewritten by a new publish, still offer newer months; if the fetch fails (file://) the baked list stays. There are no footer edition links.
+- **`rebuild-site`** re-renders every frozen edition into `public/` using `content/releases/` for story, headlines and chart data (hashes verified), plus the current working tree for the chart YAMLs (`seq`, `section`, titles, jobs caption credit fields), `config.yml` library labels, `collections/jobs/R/hooks.R` and `public/site/`, so later edits to those change older editions on rebuild. Published times come from `edition.json`, never the clock, so a rebuild is reproducible. Itd times come from
+  rewrites the indexes, and deletes `public/assets/<hash>/` folders no page
+  references. Only this command prunes assets. Preview the site with `python3 -m http.server --directory public`.
 
 For Jobs and CPI, start each section of the story with a Markdown level-two heading (`##`). Write its paragraphs, then insert its charts in reading order. Each figure keeps the measure, units and source. **Show title above this chart** adds `show-title` to that placement, after any window setting.
 

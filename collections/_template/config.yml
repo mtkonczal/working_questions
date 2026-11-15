@@ -1,0 +1,17 @@
+# Copy to collections/<name>/config.yml. See collections/_template/README.md.
+release: example
+timezone: America/New_York
+
+# "All graphics" page. Quote numeric-looking keys so YAML keeps them strings.
+library:
+  title: All graphics
+  dateline_label: Example release
+  sections:
+    '01': Headline figures
+    '02': Components
+
+# Editor adapter (editor/adapters/base.py).
+editor:
+  library_title: All graphics
+  allow_rehearsal_preview: false
+  data_source: BLS                 # agency named in the page footer ("Data: BLS."); BLS when omitted

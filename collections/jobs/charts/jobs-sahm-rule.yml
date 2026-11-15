@@ -1,0 +1,22 @@
+id: jobs-sahm-rule
+title_neutral: "Sahm rule indicator: 3-month average unemployment minus its prior-year low"
+topics: [unemployment, recession-signals]
+tier: core
+refresh: every_release
+status: migrated
+method_version: 2
+method_note: "Calendar windows that skip the missing Oct 2025 survey month (min 2 of 3 months, 10 of 12 averages); identical to the legacy rolling calculation wherever its windows contain no gap. Mike delegated the choice 2026-11-05."
+source: api
+seasonal: SA
+population: "Civilian labor force, 16 and over"
+units: "percentage points"
+series:
+  - {id: LNS13000000, start_year: 2011, label: "Unemployed level, 16+, SA (thousands)", family: cps}
+  - {id: LNS11000000, start_year: 2011, label: "Civilian labor force level, 16+, SA (thousands)", family: cps}
+calc: sahm_rule.R
+legacy:
+  script: 02_unrate_jobs.R
+  outputs: [02f_sahm_rule.png]
+  note: "Unemployment rate = unemployed level / labor force level (unrounded). Helper make_Sahm from graphic_scripts.R (row-based rollapply). Display filter year > 2022."
+section: '02'
+seq: 22

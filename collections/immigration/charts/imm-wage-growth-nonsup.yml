@@ -1,0 +1,16 @@
+id: imm-wage-growth-nonsup
+title_neutral: Nonsupervisory wage growth by non-citizen quintile
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: wage_growth
+seasonal: SA
+units: percent, year over year
+horizon: see chart
+section: '04'
+seq: 12
+source:
+  script: April post graphic 6. Panels share a y scale. Wage and hours parity with the published post is NOT verified (tests/run_tests.R header).

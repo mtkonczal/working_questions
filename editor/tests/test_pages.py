@@ -8,7 +8,7 @@ from editor import registry, server, service
 from editor.adapters import jobs
 
 REAL = Path(__file__).resolve().parents[2]
-HAVE_BUILD = (REAL / "jobs/work/builds/build-20261106T133612Z-967a/manifest.json").exists()
+HAVE_BUILD = (REAL / "collections/jobs/work/builds/build-20261106T133612Z-967a/manifest.json").exists()
 
 
 class FxAdapter:
@@ -84,7 +84,7 @@ class MultiPageTests(unittest.TestCase):
         page = self.pages["fxmix"]; text = "Mixed.\n\n{{chart jobs/jobs-unemployment-rate}}\n\n{{chart fx/series-1}}\n"
         out = self.root / "out_mix"; s = service.render_files(page, text, out)
         idx = (out / "index.html").read_text()
-        self.assertIn("jobs 2026-10", idx); self.assertIn("fx 2026-Q3", idx)
+        self.assertIn("BLS jobs report through October 2026", idx); self.assertIn("fx through 2026-Q3", idx)   # footer prints each collection's own vintage
         self.assertEqual(idx.count('class="mount" data-occ='), 2)
         self.assertEqual({x["collection"] for x in s["meta"]["sources"]}, {"jobs", "fx"})
 

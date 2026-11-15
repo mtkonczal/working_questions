@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{description}}">
+<title>{{title}}</title>
+<link rel="stylesheet" href="{{assets}}/theme.css">
+<link rel="stylesheet" href="piece.css">
+</head>
+<body>
+<main class="wrap lab-piece">
+  <p class="crumbs"><a href="../../index.html">Working Questions</a> &middot; <a href="../index.html">Data Visualization Lab</a></p>
+  <h1>{{title}}</h1>
+  <p class="intro">Is inflation concentrated in a few items, or spread across the basket? Pick a month and a window to see how many items, and how much of household spending, rose more than a threshold you choose.</p>
+  <p class="vintage" id="vintage"></p>
+
+  <fieldset class="controls" aria-label="Controls">
+    <label>Measure <select id="measure"><option>CPI</option><option>PCE</option></select></label>
+    <label>Month <select id="month"></select></label>
+    <label>Window <select id="window"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option></select></label>
+    <label>Weight by <select id="mode"><option value="spend">spending share</option><option value="count">item count</option></select></label>
+    <label>Threshold <input id="thr" type="number" value="3" step="0.5"> %</label>
+    <label>Trim per tail <input id="trim" type="number" value="25" min="0" max="49" step="1"> %</label>
+    <label>Compare with <select id="cmp"></select></label>
+  </fieldset>
+
+  <p class="sent" id="s1" aria-live="polite">Loading...</p>
+  <p class="sent" id="s2" aria-live="polite"></p>
+
+  <div id="charts">
+    <h2>Distribution of item price changes</h2>
+    <svg id="hist" role="img" aria-label="Histogram of item price changes"></svg>
+    <p class="hint" id="cmpnote"></p>
+    <div id="items"></div>
+    <h2>Above the threshold over time (same window)</h2>
+    <svg id="ts" role="img" aria-label="Share above the threshold over time"></svg>
+    <h2>Smoothed density</h2>
+    <svg id="dens" role="img" aria-label="Smoothed density of item price changes"></svg>
+    <p class="hint" id="densnote"></p>
+  </div>
+
+  <section class="method">
+    <h2>How this is computed</h2>
+    <ul>
+      <li>Items: the CPI basket is rebuilt each month from published relative-importance weights (US city average); the PCE basket is the 177 components used by the Dallas Fed trimmed mean.</li>
+      <li>Rate: (index now / index at the start of the window)<sup>12/window</sup> &minus; 1, so windows shorter than 12 months are annualized. Both published endpoints must exist.</li>
+      <li>Weights: each item's spending share at the start of the window, renormalized over the items shown. CPI uses the weight dated the month after the window starts; in tests that weight, not the one dated at the start, best reproduces the published all-items change.</li>
+      <li>CPI series: unadjusted for 12 months; seasonally adjusted for shorter windows where both endpoints exist, otherwise unadjusted.</li>
+      <li>A slice is shown only when the items cover at least 90 percent of the basket. When a month has no published weights, the latest earlier month with weights is used and the page says so. Prices are never interpolated.</li>
+      <li>The headline rate is the published all-items index, not an average of the items. The weighted median and trimmed mean are computed from the items.</li>
+    </ul>
+    <p class="hint">Data: <a href="data/distribution.json">distribution.json</a>, <a href="data/metadata.json">metadata.json</a>, <a href="data/PROVENANCE.md">provenance</a>.</p>
+  </section>
+
+  <script type="application/json" id="distribution-data"><!--lab-data:distribution.json--></script>
+  <script type="application/json" id="metadata-data"><!--lab-data:metadata.json--></script>
+</main>
+<script src="{{vendor}}/d3-7.9.0.min.js"></script><script src="piece.js"></script>
+</body>
+</html>

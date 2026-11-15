@@ -1,0 +1,283 @@
+{
+ "schema": 1,
+ "id": "fixture-scatter",
+ "type": "scatter",
+ "title": "Fixture scatter",
+ "subtitle": "Fixture subtitle.",
+ "caption": "Fixture data. Mike Konczal.",
+ "x": {
+  "label": "Share (%)",
+  "decimals": 0,
+  "suffix": "%"
+ },
+ "y": {
+  "label": "Change (thousands)",
+  "decimals": 1,
+  "signed": true
+ },
+ "groups": [
+  {
+   "id": "hi",
+   "label": "High share",
+   "color": "#ff8361"
+  },
+  {
+   "id": "lo",
+   "label": "Low share",
+   "color": "#2c3254"
+  }
+ ],
+ "fit": true,
+ "fit_ci": 0.95,
+ "fit_label": "Linear fit",
+ "data": [
+  {
+   "name": "Industry 0",
+   "x": 9.7,
+   "y": 2.32,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 1",
+   "x": 2.2,
+   "y": 3.15,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 2",
+   "x": 16.1,
+   "y": 1.05,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 3",
+   "x": 15.2,
+   "y": 1.46,
+   "group": "hi",
+   "label": true
+  },
+  {
+   "name": "Industry 4",
+   "x": 1.1,
+   "y": 2.17,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 5",
+   "x": 2.7,
+   "y": 2.39,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 6",
+   "x": 12.7,
+   "y": 1.65,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 7",
+   "x": 6.7,
+   "y": 1.65,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 8",
+   "x": 18.8,
+   "y": 1.87,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 9",
+   "x": 11.9,
+   "y": 1.25,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 10",
+   "x": 29.3,
+   "y": 1.48,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 11",
+   "x": 8.7,
+   "y": 2.2,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 12",
+   "x": 4.3,
+   "y": 2.6,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 13",
+   "x": 24.5,
+   "y": 0.95,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 14",
+   "x": 5.4,
+   "y": 1.2,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 15",
+   "x": 11.2,
+   "y": 1.11,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 16",
+   "x": 16.4,
+   "y": 1.41,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 17",
+   "x": 6.2,
+   "y": 2.1,
+   "group": "lo",
+   "label": true
+  },
+  {
+   "name": "Industry 18",
+   "x": 20.4,
+   "y": 0.32,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 19",
+   "x": 17.6,
+   "y": 1.36,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 20",
+   "x": 13.6,
+   "y": 1.03,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 21",
+   "x": 21.0,
+   "y": 2.0,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 22",
+   "x": 7.3,
+   "y": 1.15,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 23",
+   "x": 26.3,
+   "y": 0.01,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 24",
+   "x": 21.9,
+   "y": 0.29,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 25",
+   "x": 3.5,
+   "y": 4.12,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 26",
+   "x": 12.5,
+   "y": 1.52,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 27",
+   "x": 14.7,
+   "y": 0.92,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 28",
+   "x": 1.2,
+   "y": 1.82,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 29",
+   "x": 17.2,
+   "y": 0.09,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 30",
+   "x": 26.3,
+   "y": -0.02,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 31",
+   "x": 17.8,
+   "y": 2.07,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 32",
+   "x": 17.4,
+   "y": -0.18,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 33",
+   "x": 28.3,
+   "y": 0.6,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 34",
+   "x": 14.2,
+   "y": 1.24,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 35",
+   "x": 21.0,
+   "y": 0.61,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 36",
+   "x": 19.4,
+   "y": 2.25,
+   "group": "hi"
+  },
+  {
+   "name": "Industry 37",
+   "x": 8.5,
+   "y": 1.76,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 38",
+   "x": 11.6,
+   "y": 1.5,
+   "group": "lo"
+  },
+  {
+   "name": "Industry 39",
+   "x": 13.9,
+   "y": 1.26,
+   "group": "lo"
+  },
+  {
+   "name": "Missing y",
+   "x": 5.0,
+   "y": null,
+   "group": "lo"
+  }
+ ]
+}

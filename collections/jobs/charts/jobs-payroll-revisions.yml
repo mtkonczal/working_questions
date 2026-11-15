@@ -1,0 +1,21 @@
+id: jobs-payroll-revisions
+title_neutral: "Monthly payroll change: first, second and third estimates"
+topics: [payrolls, revisions]
+tier: core
+refresh: every_release
+status: migrated
+method_version: 1
+source: api+ces_revisions
+aux_source: ces_revisions          # needs a validated ces_revisions run passed to build.R via --aux-run
+seasonal: SA
+population: "Total nonfarm payrolls (CES), establishment survey"
+units: "thousands of jobs, change over the month"
+series:
+  - {id: CES0000000001, start_year: 2011, label: "Total nonfarm payrolls, level (thousands)", family: ces}
+calc: headline_revisions.R
+legacy:
+  script: 01_initial_tweet.R
+  outputs: [01_initial_tweet.png (left panel), tweet.txt (revision sentence)]
+  note: "Left panel of the legacy combined chart. Revisions from the BLS cesnaicsrev page (99_download_jobs_revisions.py). Pace statement uses current-vintage CES levels (Dec-over-Dec/12 vs YTD), not first prints."
+section: '01'
+seq: 20

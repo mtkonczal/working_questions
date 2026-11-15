@@ -1,0 +1,18 @@
+# October CPI working analysis: editorial checks
+
+Source: Mike's November 10, 2026 Twitter thread supplied in chat. The working analysis preserves its sequence and opening, removes Twitter metadata and post numbering, and corrects “drozen” to “frozen.” Not published.
+
+Pinned data: run `run-20261110T133246Z-19a4`, build `build-20261110T140151Z-4344`. The five-part onion was restored in a new offline build from the same snapshot, with no new CPI download.
+
+Opening revised at Mike's request: only the five-part headline onion appears. Separate food/energy and goods/services breakdown charts were removed from the opening; both three- and five-part onions remain in the full graphics library. The restored five-part version uses the source's published monthly effects times 12 and arithmetic 2017-19 baselines; the three-part version retains its original compounded rule. Chart-text checks pass. October's sum is 4.224 annualized percentage points, with a monthly headline residual of 0.001715 percentage point; the source's 0.2-point warning triggers in historical months, not October.
+
+Validation: the new five-part parity comparison passes for all 118 plotted months, including missing-value coverage; the three-part comparison also passes. The broader parity suite reports one failure in the unchanged core-breadth chart (source share 0.5875 versus stored 0.5949367). This chart is not selected in the working analysis; no basket or missing-observation rule was changed here. Visual inspection remains unperformed because local-file browser access was blocked earlier. Generated page structure and asset checks pass.
+
+- Corrected “2.7% over the past year” to the six-month annualized pace. The saved result is 2.687%; the three-month result is 3.746%. Published October year-over-year CPI comparisons are unavailable because October 2025 was not collected. Clarified that the Fed's target refers to PCE, not CPI.
+- Paired “over half of items” with unweighted all-items breadth: 58.7% of 138 items with data, from 179 listed items. This is not the weighted breadth measure (70.36%).
+- Replaced “real wages are getting crushed” with the November 10 BLS release: all-employee real hourly and weekly earnings unchanged month over month; production/nonsupervisory real hourly +0.1%, weekly -0.3%. Source: https://www.bls.gov/news.release/realer.nr0.htm (read November 10, 2026). No current real-wage graphic exists in the pinned CPI build; did not substitute a nominal-wage or stale purchasing-power figure.
+- Replaced “unemployment flat for years now at 4.1%” with October 4.1% and the BLS range of 4.1% to 4.3% since March. October payroll gain: 165,000. Source: https://www.bls.gov/news.release/archives/empsit_11062026.htm (read November 10, 2026).
+- Removed “historically uniquely” pending a defined horizon and verification of the CPI/PCE comparison. The softer-CPI argument remains Mike's characterization of the dovish case; no refreshed CPI/PCE comparison graphic is available in this build.
+- Framed wage catch-up and AI/COLA concerns as conditional interpretation rather than an established causal result. The opening's “hot” descriptions remain Mike's qualitative assessment; monthly and momentum views need not tell the same story.
+
+Preview remains diagnostic: the saved run is marked stale for unavailable 12-month effects, and reconciliation flags a check with zero available T7 effects. All available comparisons match at published precision. No validation status or immutable artifact was changed. The regular editor's automatic build selection still excludes this run; use the explicitly pinned diagnostic preview for the October draft.

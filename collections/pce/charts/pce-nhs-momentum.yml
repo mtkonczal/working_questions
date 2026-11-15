@@ -1,0 +1,25 @@
+id: pce-nhs-momentum
+title_neutral: 'Core services excluding housing: 1-, 3- and 6-month change'
+topics: [services, momentum]
+tier: core
+refresh: every_release
+status: migrated
+calc: momentum
+seasonal: SA
+units: percent, annualized
+basket: PCE services excluding energy and housing, index built by hand from services excluding energy (line 376) less housing (line 153)
+denominator: n/a (constructed index)
+horizon: 3 and 6 months annualized (lines), 1 month annualized (bars)
+weight_column: lagged nominal share in the numerator, same-month share in the denominator
+params:
+  index: nhs
+  basket_label: PCE services excluding energy and housing
+  caption_note: ' Index built from BEA components.'
+  display_start: '2022-01-01'
+  bar_floor: -0.03
+source:
+  script: 3_nhs_supercore.R
+  outputs: [graphics/pce_nhs_inflation.png]
+  note: "Month-specific title 'PCE Non-Housing Core Services Jumped Up This Month' replaced by a neutral title. The hand-built index is kept as coded; BEA's published index (IA001260, Table 2.8.4 line 28) is in the saved file and is NOT used (INVENTORY.md flag 4)."
+section: '02'
+seq: 6

@@ -1,0 +1,3 @@
+# Default figure selection and order for a NEW PCE briefing story (used by `editor rollover` only when a new month starts with no story).
+# Library order (seq). After that the story file is the source of truth.
+charts: [pce-three-categories, pce-core-monthly, pce-core-momentum, pce-nhs-momentum, pce-real-spending, pce-real-spending-categories]

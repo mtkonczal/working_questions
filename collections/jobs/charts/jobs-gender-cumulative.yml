@@ -1,0 +1,26 @@
+id: jobs-gender-cumulative
+title_neutral: "Cumulative change in nonfarm employment since December 2024: men and women"
+topics: [composition, gender]
+tier: reserve
+refresh: every_release
+status: migrated
+method_version: 1
+source: api
+seasonal: SA
+population: "Nonfarm payroll employment (CES establishment survey), all employees, thousands"
+units: "thousands of jobs"
+variant: gender_cumulative
+series:
+  - {id: CES6562000001, start_year: 2020, label: "Health care and social assistance, all employees (thousands, SA)"}
+  - {id: CES0600000001, start_year: 2020, label: "Goods-producing, all employees (thousands, SA)"}
+  - {id: CES4300000001, start_year: 2020, label: "Transportation and warehousing, all employees (thousands, SA)"}
+  - {id: CES4422000001, start_year: 2020, label: "Utilities, all employees (thousands, SA)"}
+  - {id: CES0000000001, start_year: 2020, label: "Total nonfarm, all employees (thousands, SA)"}
+  - {id: CES0000000010, start_year: 2020, label: "Women employees, total nonfarm (thousands, SA)"}
+calc: composition.R
+legacy:
+  script: 04_health_care_gender.R
+  outputs: [graphics/04_gender_cumulative.png]
+  note: "Baseline month = term_start minus one month = 2024-12-01 (legacy share_base_date). Levels differenced from the baseline. Shares are shares of a NET change and can exceed 100%."
+section: '04'
+seq: 10

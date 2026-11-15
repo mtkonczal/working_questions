@@ -1,0 +1,14 @@
+id: jobs-flow-rates-panel
+title_neutral: "Monthly transition probabilities for the six labor force flows"
+topics: [flows]
+tier: archive
+refresh: every_release
+status: held
+hold_reason: "Needs small-multiple panels and recession shading (renderer has neither). Calculation = flow / lagged origin stock; ranks since 1994 INCLUDE 2020 while plotted lines omit 2020-03..2020-12."
+method_version: 0
+source: api
+legacy:
+  script: 10b_flows_deep_dive.R
+  outputs: [10b_4_rates_panel.png]
+section: '10b'
+seq: 6

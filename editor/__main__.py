@@ -4,7 +4,11 @@
   seed --page jobs                  one-time story seed from the curated edition (never overwrites)
   rollover --page cpi               new reference month: archive the story, keep section order and chart IDs, blank the prose; same month: no change
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
-  pointer --build <build-id>        write jobs/work/released.json for a validated build (used by release.sh)
+  pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
+  questions list|add|current|archive   the question registry (content/questions/questions.yml); each change regenerates public/questions/index.json and the archive
+  lab publish <slug>|list           Data Visualization Lab: publish content/lab/<slug>/ as public/lab/<slug>/<today>/ (or, with versions: single in lab.yml, straight to public/lab/<slug>/) and refresh the picker
+  rebuild-site                      regenerate every published page in public/ from the frozen editions in content/releases/, rewrite the
+                                    redirects and releases/index.json, delete unreferenced public/assets/<hash>/ (offline, reproducible)
 """
 import argparse
 import sys
@@ -29,11 +33,23 @@ def main(argv=None) -> int:
         p = sub.add_parser(name); p.add_argument("--page", required=True); p.add_argument("--out")
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
+    sub.add_parser("rebuild-site")
+    lb = sub.add_parser("lab").add_subparsers(dest="lcmd", required=True)
+    p = lb.add_parser("publish"); p.add_argument("slug")
+    lb.add_parser("list")
+    q = sub.add_parser("questions").add_subparsers(dest="qcmd", required=True)
+    q.add_parser("list")
+    p = q.add_parser("add"); p.add_argument("slug"); p.add_argument("--title", required=True); p.add_argument("--summary"); p.add_argument("--first-published", help="YYYY-MM-DD (default: today, New York)")
+    p = q.add_parser("current"); p.add_argument("slug"); p.add_argument("--position", type=int); p.add_argument("--allow-more", action="store_true", help="allow more than five current questions")
+    p = q.add_parser("archive"); p.add_argument("slug")
+    p = q.add_parser("refresh", help="update a question's graphics to the newest validated builds; the text is carried forward unchanged")
+    p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")
+    q.add_parser("notify", help="print how many questions have newer data (used by the release scripts)")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "questions", "lab", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
-    if a.cmd != "pointer":
+    if a.cmd not in ("pointer",):
         _ensure_venv()           # pointer uses only the standard library (release.sh may call it without the venv)
         from . import registry
     if a.cmd == "pointer":
@@ -50,6 +66,13 @@ def main(argv=None) -> int:
         server.serve(a.port, page, a.open); return 0
     from . import service
     pages, _ = registry.load()
+    if a.cmd == "questions":
+        return _questions(a, pages, service)
+    if a.cmd == "lab":
+        return _lab(a)
+    if a.cmd == "rebuild-site":
+        res = service.rebuild_site(pages)
+        print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; Lab versions repointed: {', '.join(res['lab_repointed']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0
     if a.page not in pages:
         print(f"unknown page {a.page!r}; registered: {', '.join(pages)}", file=sys.stderr); return 2
     page = pages[a.page]
@@ -57,7 +80,7 @@ def main(argv=None) -> int:
         import yaml
         adapter = service.ADAPTERS[page.collections[0]]
         ref = adapter.resolve_build()
-        d = registry.ROOT / page.collections[0] / "briefing_default.yml"
+        d = registry.ROOT / "collections" / page.collections[0] / "briefing_default.yml"
         ids = (yaml.safe_load(d.read_text()) or {}).get("charts", []) if d.exists() else []
         print(service.rollover_story(page, ref, ids)); return 0
     if a.cmd == "seed":
@@ -73,6 +96,95 @@ def main(argv=None) -> int:
         print(f"  line {d['line']}: {d['level']}: {d['message']}")
     return 0
 
+
+
+def _vintage(x) -> str:
+    return f"{x['reference_month']} (build {x['build_id']})"
+
+
+def _refresh(a, pages, service) -> int:
+    from .adapters.base import BuildError
+    from . import editions
+    if bool(a.slug) == bool(a.all_stale):
+        print("questions refresh: give one question slug or --all-stale", file=sys.stderr); return 2
+    if a.slug:
+        page = pages.get(a.slug) if a.slug in pages and editions.is_question(pages[a.slug]) else next((p for p in pages.values() if editions.question_slug(p) == a.slug), None)
+        if page is None:
+            print(f"questions refresh: no question page {a.slug!r}; question pages: {', '.join(editions.question_slug(p) for p in pages.values() if editions.is_question(p)) or 'none'}", file=sys.stderr); return 2
+        targets = [page]
+    else:
+        stale = service.stale_questions(pages)
+        targets = [p for p in pages.values() if editions.is_question(p) and editions.question_slug(p) in stale]
+        if not targets:
+            print("No question has newer data."); return 0
+    failed = 0
+    for page in targets:
+        slug = editions.question_slug(page)
+        try:
+            res = service.refresh_question(page)
+        except BuildError as e:
+            print(f"{slug}: REFUSED: {e}", file=sys.stderr); failed += 1; continue
+        if res["status"] == "current":
+            print(f"{slug}: graphics already use the newest builds (snapshot {res['snapshot']}); nothing published"); continue
+        print(f"{slug}: published snapshot {res['snapshot']}; text unchanged (text last updated {res['record']['text_updated_at']})")
+        for c in res["changes"]:
+            print(f"  {c['collection']}: {_vintage(c['old'])} -> {_vintage(c['new'])}")
+    return 1 if failed else 0
+
+
+def _lab(a) -> int:
+    import datetime
+    from zoneinfo import ZoneInfo
+    from . import lab, registry
+    public = registry.ROOT / "public"
+    if a.lcmd == "list":
+        pieces = lab.published_pieces(public)
+        for p in pieces:
+            print(f"{p['slug']:28} latest {p['date']} ({len(p['versions'])} version(s){', single' if p.get('layout') == 'single' else ''})  | {p['title']}")
+        if not pieces: print("No Lab pieces published.")
+        return 0
+    now = datetime.datetime.now(ZoneInfo("America/New_York"))
+    try:
+        rec = lab.publish(a.slug, now.date().isoformat(), now.isoformat(timespec="seconds"))
+    except lab.LabError as e:
+        print(f"lab publish: {e}", file=sys.stderr); return 1
+    if rec.get("layout") == "single": print(f"published public/lab/{a.slug}/ (single version; data: {', '.join(rec['data'])}); picker refreshed")
+    else: print(f"published public/lab/{a.slug}/{rec['date']}/ (data: {', '.join(rec['data'])}); bare URL and picker refreshed")
+    return 0
+
+
+def _questions(a, pages, service) -> int:
+    import datetime
+    from zoneinfo import ZoneInfo
+    from . import editions, questions, registry
+    public = registry.ROOT / "public"
+    if a.qcmd == "refresh":
+        return _refresh(a, pages, service)
+    if a.qcmd == "notify":
+        n = len(service.stale_questions(pages))
+        if n: print(f"{n} question(s) now have newer data: run python3 -m editor questions refresh --all-stale")
+        return 0
+    try:
+        if a.qcmd == "add":
+            first = a.first_published or datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+            questions.add(a.slug, a.title, first, a.summary)
+        elif a.qcmd == "current":
+            questions.set_current(a.slug, a.position, a.allow_more)
+        elif a.qcmd == "archive":
+            questions.archive(a.slug)
+        titles = {editions.question_slug(p): p.title for p in pages.values() if editions.question_slug(p)}
+        index = questions.write_index(public, titles=titles)
+    except questions.QuestionsError as e:
+        print(f"questions: {e}", file=sys.stderr); return 1
+    for w in questions.homepage_warnings(questions.load(), public):
+        print(f"WARNING: {w}", file=sys.stderr)
+    stale = {q["slug"]: service.question_staleness(pages[q["slug"]]) for q in index["questions"] if q["slug"] in pages}
+    for q in index["questions"]:
+        pos = f"#{q['order']}" if q["status"] == "current" else "  "
+        snap = f"latest {q['latest']} ({len(q['snapshots'])} snapshot(s))" if q["latest"] else "no snapshot"
+        flag = "; newer data available: " + ", ".join(f"{s['collection']} {s['snapshot_reference_month']} -> {s['latest_reference_month']}" for s in stale.get(q["slug"], [])) if stale.get(q["slug"]) else ""
+        print(f"{pos:3} {q['status']:9} {q['slug']:28} {snap}{flag}  | {q['title']}")
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,20 @@
+id: jolts-openings-vs-unemployed
+title_neutral: 'Job openings versus unemployed workers'
+topics: [openings, unemployment, cross-release]
+tier: core
+refresh: every_release
+status: migrated
+caption_lines: 2   # second caption line allowed: the caveats change how the chart is read (conductor, 2026-11-11; awaits Mike)
+calc: openings_vs_unemployed
+seasonal: SA
+units: millions
+population: Total nonfarm job openings; civilian unemployed, 16 and over
+denominator: n/a (levels)
+horizon: monthly levels since January 2023
+series: [JTS000000000000000JOL, LNS13000000]
+params:
+  display_start: '2023-01-01'
+source:
+  script: "Jobs repo 15_openings_vs_unemployed.R (verbatim copy at collections/jobs/support/legacy_snapshot/) -> 15_openings_vs_unemployed.png. Assigned to the JOLTS module by Mike, 2026-11-05 (collections/jobs/charts/jobs-openings-vs-unemployed.yml). The legacy title was chosen by the data; a neutral title is used."
+section: '01'
+seq: 2

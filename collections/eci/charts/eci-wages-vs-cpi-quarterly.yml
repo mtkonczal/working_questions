@@ -1,0 +1,22 @@
+id: eci-wages-vs-cpi-quarterly
+title_neutral: 'ECI private wages and headline CPI, quarterly change'
+topics: [wages, inflation, real-wages]
+tier: core
+refresh: every_release
+status: migrated
+calc: wages_vs_cpi
+seasonal: SA
+units: percent, annualized
+basket: ECI wages and salaries, private industry (CIS2020000000000Q) against CPI-U all items SA (CUSR0000SA0)
+denominator: n/a
+horizon: 3-month change annualized, from 2018 Q1; CPI-U 3-month change on the monthly series, joined at the ECI quarter-end month
+weight_column: none
+params:
+  mode: quarterly
+  display_after_year: 2017
+source:
+  script: 02_ECI_analysis.R::eci_versus_inflation_graph (231-255) and draw_real_wage_ribbon (199-226)
+  outputs: [graphics/eci_difference.png]
+  note: "Interpretive title 'Inflation Outran ECI Wages in Q3 2026' replaced by a neutral title. Two lines; the source's shaded gap (green where wages exceed CPI, red where CPI exceeds wages) is not drawn: the renderer has no band between two lines. Headline CPI-U is the only deflator, as in the source."
+section: '02'
+seq: 4

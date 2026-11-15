@@ -1,0 +1,16 @@
+id: imm-ed-health
+title_neutral: Private education and health against all other private job gains
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: ed_health
+seasonal: SA
+units: thousands of jobs a month
+horizon: see chart
+section: '03'
+seq: 10
+source:
+  script: May post graphic 2.

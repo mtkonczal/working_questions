@@ -1,0 +1,35 @@
+id: jobs-flow-contributions
+title_neutral: "Contributions of gross labor force flows to the monthly change in the unemployment rate"
+topics: [flows, unemployment]
+tier: core
+refresh: every_release
+status: migrated
+method_version: 1
+source: api
+seasonal: SA
+population: "Civilian noninstitutional population, 16 and over (CPS gross flows)"
+units: "percentage points of the unemployment rate"
+series:
+  - {id: LNS17000000, start_year: 1990, label: "Employed to employed", family: cps}
+  - {id: LNS17100000, start_year: 1990, label: "Unemployed to employed", family: cps}
+  - {id: LNS17200000, start_year: 1990, label: "Not in LF to employed", family: cps}
+  - {id: LNS17300000, start_year: 1990, label: "Marginal inflows to employed", family: cps}
+  - {id: LNS17400000, start_year: 1990, label: "Employed to unemployed", family: cps}
+  - {id: LNS17500000, start_year: 1990, label: "Unemployed to unemployed", family: cps}
+  - {id: LNS17600000, start_year: 1990, label: "Not in LF to unemployed", family: cps}
+  - {id: LNS17700000, start_year: 1990, label: "Marginal inflows to unemployed", family: cps}
+  - {id: LNS17800000, start_year: 1990, label: "Employed to not in LF", family: cps}
+  - {id: LNS17900000, start_year: 1990, label: "Unemployed to not in LF", family: cps}
+  - {id: LNS18000000, start_year: 1990, label: "Not in LF to not in LF", family: cps}
+  - {id: LNS18100000, start_year: 1990, label: "Marginal inflows to not in LF", family: cps}
+  - {id: LNS12000000, start_year: 1990, label: "Employment level (CPS)", family: cps}
+  - {id: LNS13000000, start_year: 1990, label: "Unemployment level", family: cps}
+  - {id: LNS11000000, start_year: 1990, label: "Civilian labor force level", family: cps}
+  - {id: LNS15000000, start_year: 1990, label: "Not in labor force level", family: cps}
+calc: flows.R
+legacy:
+  script: scripts/flows_data.R + 10b_flows_deep_dive.R
+  outputs: [10b_3_contrib_bars.png]
+  note: "Exact decomposition; LF reconstructed as E + U (retained). Remainder = E-to-N + N-to-E + population/sample margin. Display = last 12 contiguous readings. Source-quality checks enforced in calc (completeness, flow-vs-stock reconciliation, identity, residual size)."
+section: '10b'
+seq: 3

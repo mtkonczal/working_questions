@@ -1,0 +1,141 @@
+# JOLTS chart calculations. Each builder takes a context (see calc.R::make_context) and a registry entry and returns
+# list(spec, csv, summary). Specs use the shared renderer (public/site/renderer.js, schema 1); values are in display units.
+# A builder that cannot honestly produce a figure calls stop(); build.R records that as PENDING with the message, never as current.
+# Chart text follows .claude/skills/chart-text: subtitle = what the axis measures, caption = source + caveat + byline, one line each.
+
+pal <- function(cfg) cfg$display$palette
+rows_of <- function(df, keys) {   # df has date + keys; NA values are omitted so the renderer sees null (a gap in a line)
+  lapply(seq_len(nrow(df)), function(i) { r <- list(date = format(df$date[i]))
+    for (k in keys) if (!is.na(df[[k]][i])) r[[k]] <- round(df[[k]][i], 4); r })
+}
+ym <- function(d) format(d, "%Y-%m")
+credit <- function(cfg, source, notes = "") paste0(source, notes, " ", cfg$display$byline, ".")
+max_label <- function(start) paste0("Max (", format(as.Date(start), "%Y"), ")")
+# Months inside the plotted range where a plotted series has no value (the October 2025 household survey). Named in the caption.
+gap_months <- function(d, keys) { g <- as.Date(character()); for (k in keys) { v <- d$date[!is.na(d[[k]])]; if (length(v)) g <- c(g, d$date[d$date > min(v) & d$date < max(v) & is.na(d[[k]])]) }; sort(unique(g)) }
+
+# ---- hires, quits and job openings rates against a baseline average (scripts/02_jolts_scripts.R::draw_three_headlines) ------------------
+# Rule: the published rate, no transformation. Dashed line per panel = arithmetic mean over the inclusive baseline window.
+# params: baseline_start, baseline_end, baseline_label (ref-line label), display_start; optional unrate_target guards the window
+# with the source's check that unemployment averaged that rate over it (01_monthly_analysis.R:63-65).
+build_three_measures <- function(ctx, ch) {
+  p <- ch$params; cfg <- ctx$cfg; cl <- pal(cfg); j <- cfg$series$jolts
+  parts <- list(Hires = j$hires_rate, Quits = j$quits_rate, `Job openings` = j$openings_rate)   # panel order of the source
+  x <- lapply(parts, \(s) get_series(ctx, s$id))
+  for (k in names(parts)) { stop_if_stale(x[[k]], ctx$ref, paste(k, "rate")); if (!identical(x[[k]]$date, x[[1]]$date)) stop("The three rates do not cover the same months.", call. = FALSE) }
+  ur_mean <- if (!is.null(p$unrate_target)) check_unrate_window(ctx, p$baseline_start, p$baseline_end, p$unrate_target) else NULL
+  base <- vapply(names(parts), \(k) baseline_mean(x[[k]], p$baseline_start, p$baseline_end, paste(k, "rate")), 0)
+  d <- data.frame(date = x[[1]]$date, check.names = FALSE); for (k in names(parts)) d[[k]] <- x[[k]]$value
+  d <- d[d$date >= as.Date(p$display_start), ]
+  last <- d[d$date == ctx$ref, ]
+  if (nrow(last) != 1 || anyNA(last[names(parts)])) stop("Rates are unavailable for the reference month (", ym(ctx$ref), ").", call. = FALSE)
+  spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
+    subtitle = "Total private. Hires and quits as a percent of employment; openings as a percent of employment plus openings.",
+    caption = credit(cfg, "BLS, JOLTS, seasonally adjusted.", paste0(p$caption_note %||% "", preliminary_note(ctx, vapply(parts, \(s) s$id, "")))),
+    series = lapply(names(parts), \(k) list(key = k, label = k, color = cl$navy)),
+    facets = lapply(names(parts), \(k) list(id = k, label = k, series = list(list(key = k, label = k, color = cl$navy)),
+      ref_lines = list(list(value = round(base[[k]], 4), label = p$baseline_label, color = cl$coral)))),
+    legend = list(list(label = "Monthly rate", color = cl$navy), list(label = paste(p$baseline_legend, "average"), color = cl$coral, dash = "2,4")),
+    y = list(suffix = "%", decimals = 1),
+    windows = list(list(id = "1y", label = "1 Year", months = 12), list(id = "3y", label = "3 Years", months = 36), list(id = "max", label = max_label(p$display_start), start = NULL)),
+    default_window = "max", data = rows_of(d, names(parts)))
+  list(spec = spec, csv = d, summary = c(list(latest_observation = ym(ctx$ref), baseline_window = paste(p$baseline_start, "to", p$baseline_end, "(inclusive)")),
+    setNames(lapply(names(parts), \(k) last[[k]]), c("hires_rate_pct", "quits_rate_pct", "openings_rate_pct")),
+    setNames(lapply(names(parts), \(k) round(base[[k]], 5)), c("hires_baseline_pct", "quits_baseline_pct", "openings_baseline_pct")),
+    if (!is.null(ur_mean)) list(unemployment_rate_mean_over_baseline = round(ur_mean, 5))))
+}
+
+# ---- job openings rate by industry (scripts/02_jolts_scripts.R::job_openings_by_industry) --------------------------------------------------
+# Rule: the published job openings rate for total private and eleven industries (IDs pinned in config.yml), display from display_start,
+# dashed line = each panel's calendar-baseline-year mean. Panels in alphabetical order of the (renamed) label, as in the source.
+build_openings_by_industry <- function(ctx, ch) {
+  p <- ch$params; cfg <- ctx$cfg; cl <- pal(cfg); ind <- cfg$series$industries
+  if (length(ind) != 12) stop("config.yml must pin exactly 12 industry series (total private plus eleven); found ", length(ind), ".", call. = FALSE)
+  labels <- vapply(ind, \(s) s$label, ""); ids <- vapply(ind, \(s) s$id, ""); o <- order(labels); labels <- labels[o]; ids <- ids[o]
+  x <- lapply(setNames(ids, labels), \(id) get_series(ctx, id))
+  for (k in labels) { stop_if_stale(x[[k]], ctx$ref, paste(k, "job openings rate")); if (!identical(x[[k]]$date, x[[1]]$date)) stop("Industry series do not cover the same months.", call. = FALSE) }
+  yr <- as.integer(p$baseline_year); bs <- sprintf("%d-01-01", yr); be <- sprintf("%d-12-01", yr)
+  base <- vapply(labels, \(k) baseline_mean(x[[k]], bs, be, k), 0)
+  d <- data.frame(date = x[[1]]$date, check.names = FALSE); for (k in labels) d[[k]] <- x[[k]]$value
+  d <- d[d$date >= as.Date(p$display_start), ]
+  last <- d[d$date == ctx$ref, ]
+  if (nrow(last) != 1 || anyNA(last[labels])) stop("Industry rates are unavailable for the reference month (", ym(ctx$ref), ").", call. = FALSE)
+  spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
+    subtitle = "Job openings as a percent of employment plus job openings.",
+    caption = credit(cfg, "BLS, JOLTS, seasonally adjusted.", preliminary_note(ctx, ids)),
+    series = lapply(labels, \(k) list(key = k, label = k, color = cl$navy)),
+    facets = lapply(labels, \(k) list(id = k, label = k, title_lines = as.list(strwrap(k, 24)), series = list(list(key = k, label = k, color = cl$navy)),   # long names wrap in narrow panels
+      ref_lines = list(list(value = round(base[[k]], 4), label = paste(yr, "avg"), color = cl$coral)))),
+    legend = list(list(label = "Monthly rate", color = cl$navy), list(label = paste(yr, "average"), color = cl$coral, dash = "2,4")),
+    facet_columns = 3L, y = list(suffix = "%", decimals = 1),
+    windows = list(list(id = "1y", label = "1 Year", months = 12), list(id = "3y", label = "3 Years", months = 36), list(id = "max", label = max_label(p$display_start), start = NULL)),
+    default_window = "max", data = rows_of(d, labels))
+  list(spec = spec, csv = d, summary = list(latest_observation = ym(ctx$ref), panels = length(labels), baseline_year = yr,
+    latest_pct = as.list(setNames(unlist(last[labels]), labels)), baseline_pct = as.list(round(base, 5))))
+}
+
+# ---- matching efficiency (scripts/02_jolts_scripts.R::draw_efficiency_curve) ---------------------------------------------------------------
+# Rule: calc.R::matching_efficiency, full history. A month without an unemployment rate has no value (NA in data.csv, null in the spec).
+# The line is drawn straight across config display.bridge_dates only (October 2025), the jobs-page rule; any other gap breaks the line.
+build_matching_efficiency <- function(ctx, ch) {
+  p <- ch$params; cfg <- ctx$cfg; cl <- pal(cfg); j <- cfg$series$jolts
+  stop_if_stale(get_series(ctx, j$hires_rate$id), ctx$ref, "Hires rate"); stop_if_stale(get_series(ctx, j$openings_rate$id), ctx$ref, "Job openings rate")
+  m <- matching_efficiency(ctx, alpha = p$alpha, base = as.Date(p$base_month))
+  d <- data.frame(date = m$date, index = m$matching_efficiencyN)
+  last <- d[d$date == ctx$ref, ]
+  if (nrow(last) != 1 || is.na(last$index)) stop("Matching efficiency is unavailable for the reference month (", ym(ctx$ref), "): no unemployment rate or JOLTS rate for that month.", call. = FALSE)
+  gaps <- gap_months(d, "index")
+  # The caption states what the index is (two lines allowed for this chart: charts/jolts-matching-efficiency.yml caption_lines).
+  note <- paste0(" Total private hires rate / (civilian unemployment rate^", p$alpha, " x total private job openings rate^", 1 - p$alpha, "), ",
+    format(as.Date(p$base_month), "%B %Y"), " = 1.", if (length(gaps)) paste0(" No ", paste(format(gaps, "%B %Y"), collapse = ", "), " unemployment rate."),
+    preliminary_note(ctx, c(j$hires_rate$id, j$openings_rate$id)))
+  spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
+    subtitle = "Hires rate relative to the unemployment and job openings rates. Index.",
+    caption = credit(cfg, "BLS JOLTS and CPS, seasonally adjusted.", note),
+    series = list(list(key = "index", label = "Matching efficiency", color = cl$navy)),
+    bridge_dates = as.list(unlist(cfg$display$bridge_dates)),   # display only: the line is drawn straight across; the value stays missing
+    y = list(decimals = 2), show_latest = TRUE, ref_lines = list(list(value = 1, label = format(as.Date(p$base_month), "%b %Y"), color = cl$coral)),
+    windows = list(list(id = "3y", label = "3 Years", months = 36), list(id = "10y", label = "10 Years", months = 120), list(id = "max", label = max_label(min(d$date)), start = NULL)),
+    default_window = "max", data = rows_of(d, "index"))
+  list(spec = spec, csv = m, summary = list(latest_observation = ym(ctx$ref), index = round(last$index, 5), alpha = p$alpha, base_month = p$base_month,
+    months_without_unemployment_rate = as.list(ym(gaps))))
+}
+
+# ---- job openings against unemployed workers (jobs repo 15_openings_vs_unemployed.R) -----------------------------------------------------
+# Rule: levels in millions, from display_start. The unemployed line may run one month past openings (CPS is ahead of JOLTS), as in the source.
+# The missing October 2025 unemployed point stays missing in the data; the line is drawn straight across it (display.bridge_dates), as the
+# legacy chart did and as the jobs page does. The caption says where each line ends and names the missing survey month.
+build_openings_vs_unemployed <- function(ctx, ch) {
+  p <- ch$params; cfg <- ctx$cfg; cl <- pal(cfg)
+  stop_if_stale(get_series(ctx, cfg$series$jolts$openings_level$id), ctx$ref, "Job openings"); stop_if_stale(get_series(ctx, cfg$series$cps$unemployed$id), ctx$ref, "Unemployed")
+  d <- openings_vs_unemployed(ctx); d <- d[d$date >= as.Date(p$display_start), ]
+  last <- d[d$date == ctx$ref, ]
+  if (nrow(last) != 1 || anyNA(last[c("openings", "unemployed")])) stop("Openings or unemployed is unavailable for the reference month (", ym(ctx$ref), ").", call. = FALSE)
+  gaps <- gap_months(d, c("unemployed", "openings"))
+  spec <- list(schema = 1L, id = ch$id, type = "line", title = ch$title_neutral,
+    subtitle = "Total nonfarm job openings and unemployed workers. Millions.",
+    caption = credit(cfg, "BLS, JOLTS and CPS, seasonally adjusted.", paste0(
+      " Openings through ", format(max(d$date[!is.na(d$openings)]), "%B %Y"), if (nzchar(preliminary_note(ctx, cfg$series$jolts$openings_level$id))) " (preliminary)" else "",
+      "; unemployed through ", format(max(d$date[!is.na(d$unemployed)]), "%B %Y"), ".",
+      if (length(gaps)) paste0(" No ", paste(format(gaps, "%B %Y"), collapse = ", "), " household survey.") else "")),
+    series = list(list(key = "unemployed", label = "Unemployed workers", color = cl$coral), list(key = "openings", label = "Job openings", color = cl$navy)),
+    bridge_dates = as.list(unlist(cfg$display$bridge_dates)),   # display only, as on the jobs page
+    y = list(decimals = 1), show_latest = TRUE,
+    windows = list(list(id = "1y", label = "1 Year", months = 12), list(id = "2y", label = "2 Years", months = 24), list(id = "max", label = max_label(p$display_start), start = NULL)),
+    default_window = "max", data = rows_of(d, c("unemployed", "openings")))
+  list(spec = spec, csv = d, summary = list(latest_observation = ym(ctx$ref), openings_millions = round(last$openings, 4), unemployed_millions = round(last$unemployed, 4),
+    openings_per_unemployed = round(last$openings / last$unemployed, 4), unemployed_through = ym(max(d$date[!is.na(d$unemployed)])), months_without_unemployed = as.list(ym(gaps))))
+}
+
+BUILDERS <- list(three_measures = build_three_measures, openings_by_industry = build_openings_by_industry,
+                 matching_efficiency = build_matching_efficiency, openings_vs_unemployed = build_openings_vs_unemployed)
+
+# Series IDs behind a chart (for metadata.json).
+series_for_chart <- function(ctx, ch) {
+  j <- ctx$cfg$series$jolts; c <- ctx$cfg$series$cps
+  switch(ch$calc,
+    three_measures = c(j$hires_rate$id, j$quits_rate$id, j$openings_rate$id, if (!is.null(ch$params$unrate_target)) c$unrate$id),
+    openings_by_industry = vapply(ctx$cfg$series$industries, \(s) s$id, ""),
+    matching_efficiency = c(j$hires_rate$id, j$openings_rate$id, c$unrate$id),
+    openings_vs_unemployed = c(j$openings_level$id, c$unemployed$id), character())
+}

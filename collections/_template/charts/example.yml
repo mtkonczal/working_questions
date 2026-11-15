@@ -1,0 +1,13 @@
+# Copy to collections/<name>/charts/<id>.yml. One chart per file; the build script reads `calc` and its parameters.
+id: example-headline
+title_neutral: Headline measure, monthly change
+topics: [headline]
+tier: core                  # core | reserve | archive
+refresh: every_release      # every_release | on_request | frozen
+status: migrated            # migrated builds; held does not (then set hold_reason)
+calc: headline              # the builder the collection's build script dispatches on
+seasonal: SA
+units: percent
+horizon: 1 month
+section: '01'               # a key of library.sections in config.yml
+seq: 0                      # order inside the "All graphics" page

@@ -1,0 +1,14 @@
+id: jolts-quits-beveridge
+title_neutral: 'Quits rate against the unemployment rate'
+topics: [beveridge, quits, unemployment]
+tier: reserve
+refresh: every_release
+status: held
+hold_reason: "The shared renderer has no scatter or path chart type. Total private quits rate against the unemployment rate; not like for like with the openings curve (INVENTORY.md flag 3)."
+calc: null
+seasonal: SA
+params: {}
+source:
+  script: "01_monthly_analysis.R:82-84 -> graphics/jolts_quits_bc.png"
+section: '03'
+seq: 7

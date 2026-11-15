@@ -1,0 +1,61 @@
+# ECI release defaults. No credentials here: BLS_KEY comes from the environment (or ~/.Renviron) and is never written to disk.
+# The ECI is QUARTERLY. A quarter is keyed by its last month (2026 Q3 = 2026-09), the date tidyusmacro gives it (Q01..Q04 -> months
+# 3, 6, 9, 12) and the edition key the site uses. There is one release per quarter and no later estimates.
+release: eci
+timezone: America/New_York
+bls:
+  base_url: https://api.bls.gov/publicAPI/v2/timeseries/data/
+  max_tries: 3
+  start_year: 1999        # CPI-U needs 1999 for the year-over-year chart; every ECI series starts later
+# Every series the migrated charts need, pinned by ID. ECI IDs: CI + S (seasonally adjusted) or U (not) + owner (1 civilian, 2 private)
+# + estimate (01 total compensation, 02 wages and salaries, 03 benefits, 15 health insurance) + industry/occupation/... + subcell
+# + periodicity (Q 3-month change, A 12-month change, I index). The source read these from the ci flat files through
+# tidyusmacro::getBLSFiles("eci"); here they come from the BLS API v2, and the first refresh was compared with the flat files
+# (DECISIONS.md). `label` is the description used in this collection; `bls_title` is BLS's own series title from ci.series.
+series:
+  eci:
+    wages_private_sa:    {id: CIS2020000000000Q, label: "Wages and salaries, private industry workers, 3-month change, SA"}
+    wages_civilian_sa:   {id: CIS1020000000000Q, label: "Wages and salaries, all civilian workers, 3-month change, SA"}
+    comp_private_sa:     {id: CIS2010000000000Q, label: "Total compensation, private industry workers, 3-month change, SA"}
+    comp_civilian_sa:    {id: CIS1010000000000Q, label: "Total compensation, all civilian workers, 3-month change, SA"}
+    wages_private_index: {id: CIS2020000000000I, label: "Wages and salaries, private industry workers, index, SA"}
+    wages_excl_incentive_nsa: {id: CIU2020000000710Q, label: "Wages and salaries, private industry, excluding incentive paid occupations, 3-month change, NSA"}
+    union_12m_nsa:       {id: CIU2020000000510A, label: "Wages and salaries, private industry, union workers, 12-month change, NSA", panel_label: Union}          # ci.subcell 23
+    nonunion_12m_nsa:    {id: CIU2020000000520A, label: "Wages and salaries, private industry, nonunion workers, 12-month change, NSA", panel_label: Nonunion}   # ci.subcell 24
+    health_12m_nsa:      {id: CIU2150000000000A, label: "Health insurance, private industry, 12-month change, NSA"}
+    wages_12m_nsa:       {id: CIU2020000000000A, label: "Wages and salaries, private industry, 12-month change, NSA"}
+  cpi:
+    cpi_u_sa:            {id: CUSR0000SA0, label: "CPI-U, all items, U.S. city average, SA, 1982-84=100"}
+display:
+  palette: {navy: "#2c3254", green: "#70ad8f", coral: "#ff8361", cream: "#f4f2e4", gold: "#ebc382", pink: "#ffbfa7", grey: "#caccd4", blue: "#2D779C", purple: "#5b6180"}
+  byline: "Mike Konczal"
+# Frozen pre-2006 history that BLS no longer updates, from https://www.bls.gov/eci/data.htm, copied verbatim from the source repo
+# (support/). Two files with two date conventions: eci_long.csv stores the month AFTER quarter end and is shifted back one month in code;
+# sic_eci_yoy_long.csv already stores quarter-end months (used only by the held scatter chart; kept for the record).
+frozen:
+  sic_3month: support/eci_long.csv
+  sic_yoy: support/sic_eci_yoy_long.csv
+# Months with legitimately no value. CPI: no October 2025 collection (lapse in appropriations); it is not a quarter-end month, so no ECI
+# chart uses it, but the monthly series keeps the row so lags stay calendar lags. ECI: no known gaps (a quarter missing is an error).
+known_gaps:
+  cpi: ["2025-10-01"]
+  eci: []
+
+# "All graphics" page (collections/_shared/R/chartbook.R). Each chart YAML names its `section` (a key below) and `seq`.
+library:
+  title: All ECI graphics
+  dateline_label: ECI
+  sections:
+    '01': Wage growth
+    '02': Wages and inflation
+    '03': Union and nonunion
+    '04': Health insurance
+    '05': Wages and unemployment
+
+# Editor adapter (editor/adapters/base.py). An ECI rehearsal pull may be previewed, never published.
+editor:
+  library_title: All ECI graphics
+  allow_rehearsal_preview: true
+  data_source: BLS
+  header_source: "BLS ECI through {period}"      # public label and period printed in a question page's header; {period} is the reference month (or quarter, with period: quarterly)
+  period: quarterly                 # a quarterly collection prints '2026 Q3', not the quarter-end month

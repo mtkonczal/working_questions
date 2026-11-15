@@ -1,7 +1,7 @@
 # Release calendar
 
-Static calendar of BLS and BEA releases. `calendar/index.html` and the homepage agenda read only
-`calendar/assets/calendar.json`. They never contact an agency. See `PLAN.md` for the agreed design.
+Static calendar of BLS and BEA releases. This folder is the pipeline only. The site pages are `public/calendar/index.html` and the
+homepage agenda, which read only `public/calendar/assets/calendar.json` (build.R also writes `calendar.js` beside it). They never contact an agency. See `PLAN.md` for the agreed design.
 
 ## Commands (run from the repository root)
 
@@ -15,7 +15,7 @@ Static calendar of BLS and BEA releases. `calendar/index.html` and the homepage 
     Rscript calendar/tests/run_tests.R
 
     # Preview.
-    python3 -m http.server 8766 --bind 127.0.0.1 --directory .      # open /calendar/index.html
+    python3 -m http.server 8766 --bind 127.0.0.1 --directory public      # open /calendar/index.html
 
 `CALENDAR_CONTACT_EMAIL` is needed only for BLS, which rejects scripted requests whose User-Agent has no contact.
 The address is read from the environment and never written to the repository. BEA needs no credentials.
@@ -60,16 +60,15 @@ Publication date is separate from reference period. Missing times stay empty, TB
 
 ## Coverage
 
-`config/coverage.csv` (hand edited, keyed by agency and release type; paths are repo-root relative). "Covered here"
-requires a usable analysis page in this repository; build fails if the file is missing. Coverage describes a release
+`config/coverage.csv` (hand edited, keyed by agency and release type; paths are relative to `public/`). "Covered here"
+requires a usable analysis page in this repository (a path under `public/`, e.g. `releases/jobs/`); build fails if it is missing. Coverage describes a release
 family, so the link reads "Latest available analysis: <period> · <status>". Changing the file needs only a rebuild from
 the same snapshots.
 
-Currently covered: BLS Employment Situation, linking to `jobs/work/site-preview/index.html` (October 2026, Draft). Edit the
-period and status by hand when the edition changes.
+Currently covered: BLS Employment Situation (`releases/jobs/index.html`), Consumer Price Index (`releases/cpi/index.html`) and Job Openings and Labor Turnover Survey (`releases/jolts/index.html`), and BEA Personal Income and Outlays (`releases/pce/index.html`) Gross Domestic Product (`releases/gdp/index.html`) and the BLS Employment Cost Index (`releases/eci/index.html`). Those links redirect to each release's newest edition. The label shown to readers comes from `public/releases/index.json` at page load; the period and status in the CSV are the fallback.
 
 ## Version control
 
 `work/snapshots/*/raw/` is large and reproducible from a manifest but not from the web later; keep it out of git
 and back it up if provenance matters. Manifests, `events.csv`, reports, diffs, and `work/builds/` records are small
-and tracked. `assets/calendar.json` is the deployed artifact and is tracked.
+and tracked. `public/calendar/assets/calendar.json` is the deployed artifact and is tracked.

@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # Import an agency's published schedule for one year into a new, immutable candidate snapshot.
 # Usage: Rscript calendar/scripts/import.R --year 2026 --agencies bls,bea
-# Does not touch assets/calendar.json. Review the printed report, then run scripts/build.R.
+# Does not touch public/calendar/assets/calendar.json. Review the printed report, then run scripts/build.R.
 # BLS needs CALENDAR_CONTACT_EMAIL in the environment (BLS requires a contact in the User-Agent).
 
 suppressMessages({ library(tibble) })
@@ -13,7 +13,7 @@ args <- parse_args()
 year <- as.integer(args$year %||% format(Sys.Date(), "%Y"))
 agencies <- toupper(strsplit(args$agencies %||% "bls,bea", ",")[[1]])
 if (!all(agencies %in% c("BLS", "BEA"))) stop("--agencies must be bls, bea, or bls,bea")
-current_path <- args$current %||% file.path(cal, "assets", "calendar.json")
+current_path <- args$current %||% file.path(dirname(cal), "public", "calendar", "assets", "calendar.json")
 snap_root <- file.path(cal, "work", "snapshots")
 current <- load_calendar_json(current_path)
 prev_for <- function(agency) {

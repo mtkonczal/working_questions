@@ -1,0 +1,16 @@
+id: imm-rebound-scatter
+title_neutral: Job growth rebound against non-citizen share by industry
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: rebound_scatter
+seasonal: SA
+units: thousands of jobs a month (change in average monthly job growth)
+horizon: see chart
+section: '01'
+seq: 2
+source:
+  script: May post graphic 4. Dec 2024-Sep 2025 against Oct 2025 onward.

@@ -1,0 +1,35 @@
+id: imm-slowdown-scatter
+title_neutral: 'Job growth against non-citizen share by industry: last 12 months versus 2024'
+topics:
+- immigration
+- jobs
+tier: core
+refresh: every_release
+status: migrated
+calc: slowdown_scatter
+seasonal: SA
+units: thousands of jobs a month (change in average monthly job growth)
+horizon: last 12 months ending the latest full month, against 2024
+section: '01'
+seq: 1
+source:
+  script: April post graphic 1. Unweighted OLS line (95% band) over all industries, as geom_smooth(method='lm').
+params:
+  label_industries:
+  - Employment services
+  - Restaurants and other eating places
+  - Home health care services
+  - Warehousing and storage
+  - Special food services
+  label_text:
+    Restaurants and other eating places: Restaurants
+    Home health care services: Home health care
+    Warehousing and storage: Warehousing
+  label_pos:
+    Home health care services: right
+    Special food services: below
+    Warehousing and storage: above
+  label_pos_narrow:
+    Home health care services: left
+    Warehousing and storage: right
+    Special food services: below

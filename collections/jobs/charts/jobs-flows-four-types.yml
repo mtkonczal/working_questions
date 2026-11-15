@@ -1,0 +1,25 @@
+id: jobs-flows-four-types
+title_neutral: "Gross flows into and out of unemployment, as a share of the labor force"
+topics: [flows, unemployment]
+tier: core
+refresh: every_release
+status: migrated
+method_version: 1
+source: api
+seasonal: SA
+population: "Civilian noninstitutional population, 16 and over (CPS gross flows)"
+units: "percent of current civilian labor force; bars in percentage points"
+series:
+  - {id: LNS17100000, start_year: 2022, label: "Unemployed to employed", family: cps}
+  - {id: LNS17400000, start_year: 2022, label: "Employed to unemployed", family: cps}
+  - {id: LNS17600000, start_year: 2022, label: "Not in LF to unemployed", family: cps}
+  - {id: LNS17900000, start_year: 2022, label: "Unemployed to not in LF", family: cps}
+  - {id: LNS13000000, start_year: 2022, label: "Unemployment level", family: cps}
+  - {id: LNS11000000, start_year: 2022, label: "Civilian labor force level", family: cps}
+calc: flows.R
+legacy:
+  script: 10_flows_4_types.R
+  outputs: [10_flows_unrate.png]
+  note: "Divides by CURRENT labor force (LNS11000000), as legacy. Distinct from origin-stock hazards. Display from 2024-01. UE and UN sign-flipped (outflows). Marginal inflows ignored (disclosed in caption)."
+section: '10'
+seq: 8

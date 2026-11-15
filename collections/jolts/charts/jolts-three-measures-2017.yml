@@ -1,0 +1,24 @@
+id: jolts-three-measures-2017
+title_neutral: 'Hires, quits and job openings rates against their 2017 average'
+topics: [hires, quits, openings]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: three_measures
+seasonal: SA
+units: percent
+population: Total private
+denominator: Employment (hires, quits); employment plus job openings (openings)
+horizon: monthly rate; dashed line is the mean over the baseline window
+series: [JTS100000000000000HIR, JTS100000000000000QUR, JTS100000000000000JOR]
+params:
+  display_start: '2021-01-01'
+  baseline_start: '2017-01-01'
+  baseline_end: '2017-12-01'
+  baseline_label: '2017 avg'
+  baseline_legend: '2017'
+
+source:
+  script: 01_monthly_analysis.R:51-59 -> graphics/three_measures_2017.png. Interpretive title 'Compared With 2017, Job Openings Are Higher but Hires and Quits Are Lower' replaced by a neutral title.
+section: '01'
+seq: 3

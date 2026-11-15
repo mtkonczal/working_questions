@@ -1,0 +1,48 @@
+# Immigration and jobs collection. It builds frozen charts for question pages (it is not a briefing release: no rollover, no edition).
+# Source posts: blogs_2026_04_noncitizens_by_industry and blogs_2026_05_tracking_noncitizen_jobs. Choices that change what the charts mean
+# are listed in DECISIONS.md; change none of them without flagging it.
+release: immigration
+timezone: America/New_York
+
+ces:
+  # CES flat files through tidyusmacro::getBLSFiles("ces", <email>); the email comes from BLS_CONTACT_EMAIL (environment or ~/.Renviron), never from this file.
+  seasonal: S                 # seasonally adjusted series only
+  start_year: 2000
+  # data_type_code -> name (BLS ce.datatype). Employment is data type 01, all employees, thousands.
+  data_types: {employment: "01", hours_all: "02", ahe_all: "03", hours_nonsup: "07", ahe_nonsup: "08"}
+  aggregates: {total_nonfarm: "00000000", total_private: "05000000"}     # CES industry codes, data type 01
+shares:
+  file: support/acs_noncitizen_shares_2024.csv
+  sha256: b13245ddcc0261553a97a6059076737fd901541e185fc4d9512748598c47175d
+rules:
+  min_industries_full_month: 240      # the newest month with at least this many of the 249 industries reporting is the "latest full month" (both posts)
+  min_industries_nonsup_wages: 150    # production and nonsupervisory wages and hours are capped at the newest month with at least this many industries (April post)
+  min_industries_all_wages: 190       # all-employee wages (April post)
+  quintile_probs: [0.2, 0.4, 0.6, 0.8]   # unweighted across the 249 industries, quantile type 7, ties go to the lower quintile (<=)
+# Rolling windows (decided by the user on 2026-11-11: switch the page's charts from the April post's fixed periods to windows that move with the latest full month L).
+# L is the newest month with at least rules.min_industries_full_month industries reporting. 2024 stays the fixed pre-enforcement baseline.
+windows:
+  baseline_year: 2024         # fixed comparison year for the slowdown scatter
+  year_pair: [2024, 2025]     # the two calendar-year bars of imm-growth-by-quintile
+  recent_months: 12           # slowdown scatter: the N months ending L, against the baseline year
+  growth_months: 6            # imm-growth-by-quintile third bar: the N months ending L
+  series_start_year: 2023     # first year of the quintile time-series charts
+markers:
+  enforcement_start: "2025-01-01"   # dashed vertical line on the time-series charts (an event, not a window)
+periods:   # the May post's fixed periods: still used by the May-post charts (rebound, quintile periods, government and private, sectors) and by the parity tests
+  p1: {start: "2024-12-01", end: "2025-09-01", label: "Dec 2024-Sep 2025"}   # May post
+  p2: {start: "2025-10-01", label: "Oct 2025-"}
+display:
+  palette: {navy: "#2c3254", green: "#70ad8f", coral: "#ff8361", blue: "#2D779C", gold: "#ebc382"}
+  quintile_colors: ["#2166AC", "#67A9CF", "#BF812D", "#EF8A62", "#B2182B"]
+  byline: "Mike Konczal"
+library:
+  title: All immigration and jobs graphics
+  dateline_label: Immigration and jobs
+  sections: {'01': Slowdown, '02': Quintiles, '03': Sectors, '04': Wages}
+editor:
+  library_title: All immigration and jobs graphics
+  allow_rehearsal_preview: false
+  data_source: "BLS CES and Census ACS"
+  # The CES data run to the latest full month; the ACS shares are the 2024 1-year file and never move with it. The label says both.
+  header_source: "BLS CES through {period}; Census ACS 2024 shares"

@@ -1,6 +1,6 @@
 ---
 name: chart-text
-description: Write or revise the title, subtitle, and caption of any Working Questions chart (CPI, jobs, BEA, any new collection). Use whenever creating or editing a chart definition, a chart builder in cpi/R/charts.R or jobs/, or a briefing story that carries chart text.
+description: Write or revise the title, subtitle, and caption of any Working Questions chart (CPI, jobs, BEA, any new collection). Use whenever creating or editing a chart definition, a chart builder in collections/cpi/R/charts.R or jobs/, or a briefing story that carries chart text.
 ---
 
 # Chart text standard
@@ -21,7 +21,7 @@ Each chart carries three pieces of text. Each has one job. Nothing repeats what 
 - Pattern: `<Source>, <adjustment>. <caveat, only if it changes how to read the chart>. <Byline>.`
 - Default: `BLS, CPI-U, seasonally adjusted. Missing values interpolated. Mike Konczal.`
 - The byline is always in the caption.
-- Caveats allowed: interpolation, a missing month inside the plotted range. Weight and basket-definition detail does not go in the caption. It lives in the review and `cpi/INVENTORY.md`.
+- Caveats allowed: interpolation, a missing month inside the plotted range. Weight and basket-definition detail does not go in the caption. It lives in the review and `collections/cpi/INVENTORY.md`.
 - Never: what the bars or lines are (the legend says), formulas, file paths, "Author's calculations".
 
 ## Length
@@ -34,4 +34,4 @@ Each chart carries three pieces of text. Each has one job. Nothing repeats what 
 3. Read it on the rendered page, not only in the spec.
 
 ## Enforcement
-`check_chart_text()` in `cpi/R/checks.R` fails a build on: a subtitle or caption over 120 characters, a subtitle with a month, year, or data value, or a caption without the byline. Port it to a new collection when one is added.
+`check_chart_text()` in `collections/cpi/R/checks.R` fails a build on: a subtitle or caption over 120 characters, a subtitle with a month, year, or data value, or a caption without the byline. Port it to a new collection when one is added.

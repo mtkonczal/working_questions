@@ -1,0 +1,24 @@
+id: pce-real-spending
+title_neutral: 'Real consumer spending against its earlier trend'
+topics: [spending]
+tier: core
+refresh: every_release
+status: migrated
+calc: real_spending
+seasonal: SA, annual rate
+units: "billions of chained dollars (base year read from the data: the year real PCE equals nominal PCE)"
+basket: Total real PCE (DPCERX, Table 2.8.6 line 1)
+denominator: n/a (level)
+horizon: level, monthly; log-linear trend fitted December 2021 to December 2024 inclusive
+weight_column: none
+params:
+  series: total
+  basket_label: Real personal consumption expenditures
+  display_start: '2023-06-01'
+  vline: '2025-01-01'
+source:
+  script: 2_pce_spending.R:7-44
+  outputs: [graphics/pce_overall_spending.png]
+  note: "Interpretive title 'Consumers Are Spending Less Money in 2026' replaced by a neutral title. Same numbers as the source (millions / 1000); the unit is labelled billions, which is what they are (the source's 'Trillions' was a labelling error)."
+section: '03'
+seq: 8

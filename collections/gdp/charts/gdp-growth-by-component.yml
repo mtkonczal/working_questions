@@ -1,0 +1,20 @@
+id: gdp-growth-by-component
+title_neutral: 'Real GDP components: growth over four quarters'
+topics: [growth, components]
+tier: reserve
+refresh: every_release
+status: held
+hold_reason: "Four of the ten bars carry the wrong label in the source (02_contribute_rgdp.R:80-104): lines 17 and 18 are exports of goods and exports of services, line 19 is imports of goods and services and line 22 is total government, but the source calls them Imports, Total Government, Federal and State & Local. The label map is not fixed here; awaits Mike's decision (INVENTORY.md question 1). The value axis also clips three bars."
+calc: null
+seasonal: SA
+units: percent, change over four quarters (not annualized)
+basket: Table 1.1.3 lines 2, 3, 6, 7, 8, 16, 17, 18, 19, 22
+denominator: the same quarter one year earlier
+horizon: 4 quarters
+params: {}
+source:
+  script: 02_contribute_rgdp.R:75-190
+  outputs: [graphics/g2_annualized_growth.png]
+  note: "The calculation (quantity index over the index four quarters earlier, minus one) is correct; only the labels are wrong. The source's title says annualized; the figure is not."
+section: '03'
+seq: 5
