@@ -32,3 +32,15 @@ Native select popups are intentionally platform-owned, matching the existing Lab
 ## Verification
 
 `check.py` exercises six desktop and mobile layouts, all major controls, threshold validation, tail/weight invariance of statistics, unavailable coverage, comparison removal/restoration, native-select keyboard selection, and actual PNG download. Screenshots and generated HTML live in ignored `tmp/inflation-mockups/`.
+
+## Chart Desk typography follow-up
+
+The user selected Chart Desk's structure and Signal's oversized typography, while retaining the site's fonts. Open `tmp/inflation-mockups/hybrids.html` for three further studies; the original six remain in `index.html`.
+
+- Bodoni headline: oversized left-aligned Bodoni title, Caslon introduction underneath.
+- Split headline: two-line Bodoni title with Caslon introduction beside it on desktop.
+- Jost headline: oversized centered Jost title, Bodoni chart and section headings.
+
+All share Chart Desk's blue palette, white chart surface, navy controls, and larger Jost result numerals. `body.desk-hybrid` owns the common structure; named selectors own typography and introduction layout. The selected visual base is recorded here without changing the production page. No empirical behavior changed.
+
+Validate these variants with `python3 docs/mockups/inflation-distribution/check.py --hybrids`.

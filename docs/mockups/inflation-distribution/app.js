@@ -1,5 +1,10 @@
 const $ = id => document.getElementById(id);
-const designs = [
+const hybridStudy = location.pathname.endsWith('hybrids.html');
+const designs = hybridStudy ? [
+ ['desk-bodoni','Bodoni headline','Chart Desk + Signal · Oversized Bodoni headline, Caslon introduction, Jost controls'],
+ ['desk-split','Split headline','Chart Desk + Signal · A two-line Bodoni title balanced by the introduction'],
+ ['desk-jost','Jost headline','Chart Desk + Signal · Oversized Jost title with Bodoni chart and section headings']
+] : [
  ['paper','Blue paper','Site family · A white chart sheet, familiar Bodoni typography, open controls'],
  ['desk','Chart desk','Site family · A wide chart with a navy control strip for repeated exploration'],
  ['reading','Reading room','Site family · A centered introduction and a quieter, narrower reading layout'],
@@ -10,7 +15,7 @@ const designs = [
 let state={form:'density',mode:'spend',threshold:3,side:'above'}, current, comparison, exportLines=[];
 const pct=x=>(100*x).toFixed(1)+'%';
 const monthLabel=m=>new Date(m+'-01T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
-function setDesign(name){const d=designs.find(d=>d[0]===name)||designs[0];document.body.dataset.design=d[0];$('direction').textContent=d[2];document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===d[0]));history.replaceState(null,'','#'+d[0]);draw();}
+function setDesign(name){const d=designs.find(d=>d[0]===name)||designs[0];document.body.dataset.design=d[0];document.body.classList.toggle('desk-hybrid',hybridStudy);$('direction').textContent=d[2];document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===d[0]));history.replaceState(null,'','#'+d[0]);draw();}
 for(const [id,name] of designs){const b=document.createElement('button');b.textContent=name;b.dataset.theme=id;b.onclick=()=>setDesign(id);$('designs').append(b);}
 function populate(){const m=DATA.measures[$('measure').value], old=$('month').value, cmp=$('comparison').value; const months=m.months.filter((v,i)=>i>=12).slice().reverse();$('month').replaceChildren(...months.map(v=>new Option(monthLabel(v),v)));$('comparison').replaceChildren(new Option('No comparison',''),...months.map(v=>new Option(monthLabel(v),v)));if(months.includes(old))$('month').value=old;else $('month').value=months.find(v=>InflationMath.sliceStats(m,m.months.indexOf(v),+$('window').value).available)||months[0];if(months.includes(cmp))$('comparison').value=cmp;}
 function year(){const [y,m]=$('month').value.split('-'),v=(+y-1)+'-'+m; if([...$('comparison').options].some(o=>o.value===v)){$('comparison').value=v;draw();}else $('status').textContent='No comparison month exists one year earlier.';}

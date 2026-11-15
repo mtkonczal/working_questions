@@ -15,3 +15,5 @@ html = html.replace('/* MATH */', math).replace('/* DATA */', 'const DATA='+ (RO
 html = html.replace('/* APP */', (HERE/'app.js').read_text()).replace('/* D3 */',(ROOT/'public/site/vendor/d3-7.9.0.min.js').read_text())
 (OUT/'index.html').write_text(html)
 print(OUT/'index.html')
+
+(OUT/'hybrids.html').write_text(html.replace('Six design studies', 'Chart Desk typography studies').replace('Design studies</span>', 'Chart Desk studies</span>'))

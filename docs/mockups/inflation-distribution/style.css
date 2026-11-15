@@ -8,3 +8,34 @@ body[data-design=gallery]{--bg:#e7efea;--surface:#fff;--ink:#173b2d;--muted:#476
 @media(max-width:760px){main{padding:20px!important}.study{padding:12px 16px;gap:10px}.study #designs{gap:0}.study button{padding:7px 9px}header{margin-bottom:24px}header span{display:none}.intro{display:block!important;text-align:left!important;margin-bottom:22px!important}.intro h1{font-size:40px!important;margin-bottom:12px}.intro p{font-size:17px!important}.figure{padding:18px 14px!important}.figure-head{display:block}.figure-head h2{font-size:25px!important}.figure-head button{margin:12px 0}#legend{gap:15px;flex-wrap:wrap;font-size:14px}.plot{min-height:220px}.primary-controls{grid-template-columns:1fr 1fr;gap:15px}.secondary-controls{gap:18px}.secondary-controls>label{width:100%}#year{margin-left:0}.analysis{grid-template-columns:1fr!important;gap:24px}.analysis h2{font-size:25px}.threshold-controls{flex-wrap:wrap}.numbers{gap:26px}.number strong{font-size:40px!important}.workbench{padding:20px 0!important}body[data-design=desk] .workbench,body[data-design=signal] .workbench{padding:20px 14px!important}body[data-design=plum] .analysis{padding:20px}.figure-head p{font-size:15px}#caption{font-size:13px}#unavailable{padding:30px 5px;font-size:18px}}
 @media(forced-colors:active){:root{scrollbar-color:auto}button[aria-pressed=true]{outline:2px solid Highlight}.swatch{border-color:CanvasText}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Chart Desk follow-ups: shared structure and palette, three type hierarchies. */
+body.desk-hybrid main{max-width:1400px}
+body.desk-hybrid .figure{padding:22px 28px 15px}
+body.desk-hybrid .workbench{background:var(--ink);color:var(--surface);padding:22px 28px}
+body.desk-hybrid .workbench select,body.desk-hybrid .workbench button{color:var(--ink)}
+body.desk-hybrid .workbench button[aria-pressed=true]{background:var(--tint)}
+body.desk-hybrid .workbench button:hover{background:var(--tint)}
+body.desk-hybrid .workbench :focus-visible{outline-color:var(--surface)}
+body.desk-hybrid .help{color:var(--surface)}
+body.desk-hybrid .analysis{grid-template-columns:1.8fr 1fr}
+body.desk-hybrid .intro p{font-family:'Libre Caslon Text',Georgia,serif;font-size:18px;line-height:1.6}
+body.desk-hybrid .figure-head h2{font-size:31px}
+body.desk-hybrid .number strong{font-size:56px;line-height:1.1}
+body[data-design=desk-bodoni] .intro{display:block;margin-bottom:30px}
+body[data-design=desk-bodoni] .intro h1{font-size:clamp(60px,6.3vw,88px);line-height:1.08;margin-bottom:13px}
+body[data-design=desk-bodoni] .intro p{max-width:920px}
+body[data-design=desk-split] .intro{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:90px;margin-top:8px;margin-bottom:30px}
+body[data-design=desk-split] .intro h1{font-size:clamp(66px,6.6vw,92px);line-height:1.02;max-width:570px;text-wrap:balance}
+body[data-design=desk-split] .intro p{max-width:440px;font-size:21px}
+body[data-design=desk-jost] .intro{display:block;text-align:center;margin:16px auto 28px}
+body[data-design=desk-jost] .intro h1{font-family:var(--body);font-size:clamp(60px,6vw,84px);font-weight:600;line-height:1.1;margin-bottom:15px}
+body[data-design=desk-jost] .intro p{max-width:820px;margin:auto;font-size:18px}
+@media(max-width:760px){
+ body.desk-hybrid .workbench{padding:20px 14px!important}
+ body.desk-hybrid .intro h1{font-size:48px!important;line-height:1.08}
+ body.desk-hybrid .intro p{font-size:17px!important}
+ body[data-design=desk-split] .intro h1{max-width:290px;font-size:54px!important}
+ body[data-design=desk-jost] .intro h1{font-size:45px!important}
+ body.desk-hybrid .number strong{font-size:46px!important}
+}

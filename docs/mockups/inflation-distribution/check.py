@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[3]
 OUT=ROOT/'tmp/inflation-mockups'
@@ -7,8 +8,9 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':1440,'height':1300},device_scale_factor=1)
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto((OUT/'index.html').as_uri());page.wait_for_selector('#chart path');page.evaluate('document.fonts.ready')
- for theme in ['paper','desk','reading','signal','plum','gallery']:
+ hybrids='--hybrids' in sys.argv
+ page.goto((OUT/('hybrids.html' if hybrids else 'index.html')).as_uri());page.wait_for_selector('#chart path');page.evaluate('document.fonts.ready')
+ for theme in (['desk-bodoni','desk-split','desk-jost'] if hybrids else ['paper','desk','reading','signal','plum','gallery']):
   page.locator('[data-theme='+theme+']').click();page.wait_for_timeout(250);page.screenshot(path=str(OUT/(theme+'.png')),full_page=True)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(250);page.screenshot(path=str(OUT/(theme+'-mobile.png')),full_page=True)
@@ -29,5 +31,5 @@ with sync_playwright() as p:
  with page.expect_download() as download:page.click('#download')
  download.value.save_as(OUT/'download-check.png')
  assert not errors,errors
- print('PASS: six desktop and six mobile layouts; controls; crop/weight invariance; threshold validation; unavailable data; keyboard select; PNG download; no page errors')
+ print('PASS: all selected desktop and mobile layouts; controls; crop/weight invariance; threshold validation; unavailable data; keyboard select; PNG download; no page errors')
  b.close()
