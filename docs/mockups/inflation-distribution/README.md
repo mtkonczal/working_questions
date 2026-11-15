@@ -44,3 +44,7 @@ The user selected Chart Desk's structure and Signal's oversized typography, whil
 All share Chart Desk's blue palette, white chart surface, navy controls, and larger Jost result numerals. `body.desk-hybrid` owns the common structure; named selectors own typography and introduction layout. The selected visual base is recorded here without changing the production page. No empirical behavior changed.
 
 Validate these variants with `python3 docs/mockups/inflation-distribution/check.py --hybrids`.
+
+## Standard typography selection
+
+`selected.html` retains Chart Desk with the existing Lab's Bodoni Moda 700 title at up to 2.6rem, Jost chart/section headings and controls. Common ligatures are disabled within this preview: the bundled Bodoni font substitutes `f` + `l` with a joined `fl` glyph, which the user disliked at the exploratory sizes. The original studies remain available. Verify with `check.py --selected`.

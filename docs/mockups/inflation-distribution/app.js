@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
-const hybridStudy = location.pathname.endsWith('hybrids.html');
-const designs = hybridStudy ? [
+const selectedStudy = location.pathname.endsWith('selected.html');
+const hybridStudy = selectedStudy || location.pathname.endsWith('hybrids.html');
+const designs = selectedStudy ? [['desk-standard','Chart Desk','Selected direction · Standard site typography, with connected letterforms disabled']] : hybridStudy ? [
  ['desk-bodoni','Bodoni headline','Chart Desk + Signal · Oversized Bodoni headline, Caslon introduction, Jost controls'],
  ['desk-split','Split headline','Chart Desk + Signal · A two-line Bodoni title balanced by the introduction'],
  ['desk-jost','Jost headline','Chart Desk + Signal · Oversized Jost title with Bodoni chart and section headings']

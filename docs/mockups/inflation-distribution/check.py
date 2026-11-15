@@ -8,9 +8,10 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':1440,'height':1300},device_scale_factor=1)
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
+ selected='--selected' in sys.argv
  hybrids='--hybrids' in sys.argv
- page.goto((OUT/('hybrids.html' if hybrids else 'index.html')).as_uri());page.wait_for_selector('#chart path');page.evaluate('document.fonts.ready')
- for theme in (['desk-bodoni','desk-split','desk-jost'] if hybrids else ['paper','desk','reading','signal','plum','gallery']):
+ page.goto((OUT/('selected.html' if selected else 'hybrids.html' if hybrids else 'index.html')).as_uri());page.wait_for_selector('#chart path');page.evaluate('document.fonts.ready')
+ for theme in (['desk-standard'] if selected else ['desk-bodoni','desk-split','desk-jost'] if hybrids else ['paper','desk','reading','signal','plum','gallery']):
   page.locator('[data-theme='+theme+']').click();page.wait_for_timeout(250);page.screenshot(path=str(OUT/(theme+'.png')),full_page=True)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(250);page.screenshot(path=str(OUT/(theme+'-mobile.png')),full_page=True)
