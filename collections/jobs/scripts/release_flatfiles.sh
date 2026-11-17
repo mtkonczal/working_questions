@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Jobs day PASS 2 (slow): everything that needs the CES flat files rather than the BLS API. The download alone can take 5 to 10 minutes.
+# Run it after pass 1 (collections/jobs/scripts/release.sh), which is fast and builds the briefing charts. START IT MANUALLY.
+#
+# Usage (from anywhere):
+#   collections/jobs/scripts/release_flatfiles.sh <reference-month YYYY-MM>
+# Example:
+#   collections/jobs/scripts/release_flatfiles.sh 2026-10
+#
+# It needs pass 1 to have finished for the same reference month: each step is checked against that jobs run, so a question page can never
+# show a different payroll vintage than the jobs briefing. It does not need the briefing text, so it can run while you write.
+# Steps are independent: one failing does not stop the next. Never overwrites anything: every step creates a new immutable run/build.
+# To add a flat-file step, add one `flat_step` line in the STEPS section below. The step's command receives JOBS_RUN in its environment.
+
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"; cd "$ROOT"
+REF="${1:-}"
+if [[ ! "$REF" =~ ^[0-9]{4}-[0-9]{2}$ ]]; then echo "usage: collections/jobs/scripts/release_flatfiles.sh <reference-month YYYY-MM>"; exit 2; fi
+if [[ -z "${BLS_CONTACT_EMAIL:-}" ]] && ! grep -qs "^BLS_CONTACT_EMAIL" "$HOME/.Renviron"; then echo "BLS_CONTACT_EMAIL is not set (environment or ~/.Renviron). Stopping."; exit 2; fi
+
+# Pass 1 must have produced a complete jobs run for this reference month.
+JL=collections/jobs/work/latest.txt
+if [[ ! -f "$JL" ]] || ! grep -qx "reference_month=$REF" "$JL"; then
+  echo "STOP: pass 1 has not run for $REF (collections/jobs/work/latest.txt says: $(sed -n 's/^reference_month=//p' "$JL" 2>/dev/null || echo nothing)). Run collections/jobs/scripts/release.sh $REF first."; exit 2; fi
+JOBS_RUN=$(sed -n 's/^run=//p' "$JL"); JOBS_STATUS=$(sed -n 's/^status=//p' "$JL")
+if [[ -n "$JOBS_STATUS" && "$JOBS_STATUS" != *complete* ]]; then
+  echo "STOP: the pass 1 jobs run $JOBS_RUN is '$JOBS_STATUS', not complete (BLS may still be posting). Re-run pass 1, then this."; exit 2; fi
+
+mkdir -p collections/jobs/work/release_logs; LOG="collections/jobs/work/release_logs/flatfiles_${REF}_$(date -u +%Y%m%dT%H%M%SZ).log"
+t0=$(date +%s); FAILED=()
+echo "Pass 2 for $REF against jobs run $JOBS_RUN" | tee -a "$LOG"
+flat_step() {   # flat_step "<name>" <command...>
+  local name="$1"; shift; local s0=$(date +%s)
+  printf '\n== %s ==\n' "$name" | tee -a "$LOG"
+  JOBS_RUN="$JOBS_RUN" NO_NOTIFY=1 "$@" 2>&1 | tee -a "$LOG"; local rc=${PIPESTATUS[0]}
+  echo "== $name: $(( $(date +%s) - s0 ))s (exit $rc)" | tee -a "$LOG"
+  [[ $rc -ne 0 ]] && FAILED+=("$name (exit $rc)")
+  return 0
+}
+
+# ---- STEPS (each needs the CES flat files) ----
+# Immigration and jobs question: flat-file pull, payroll cross-check against the jobs run (exit 3 = mismatch, nothing built), build.
+flat_step "Immigration collection" collections/immigration/scripts/release.sh "$REF"
+# Add further flat-file steps here.
+# -----------------------------------------------
+
+echo | tee -a "$LOG"
+if [[ ${#FAILED[@]} -gt 0 ]]; then
+  echo "PASS 2 FINISHED WITH FAILURES in $(( $(date +%s) - t0 ))s:" | tee -a "$LOG"; printf '  %s\n' "${FAILED[@]}" | tee -a "$LOG"
+  echo "Pages that depend on a failed step keep their previous data. Log: $LOG"
+else echo "PASS 2 DONE in $(( $(date +%s) - t0 ))s. Log: $LOG" | tee -a "$LOG"; fi
+(python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing
+[[ ${#FAILED[@]} -eq 0 ]]

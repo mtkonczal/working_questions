@@ -40,7 +40,8 @@ Run everything from the repository root. Refresh needs the network and credentia
 the editor work offline from saved runs. Start each release by hand; nothing is scheduled.
 
     BLS_CONTACT_EMAIL=<address> collections/cpi/scripts/release.sh 2026-10        # CPI: refresh, build, rollover, preview
-    collections/jobs/scripts/release.sh 2026-10 2026-11-06                         # jobs: needs BLS_KEY; reference month, release date
+    collections/jobs/scripts/release.sh 2026-10 2026-11-06                         # jobs pass 1 (fast, BLS API): needs BLS_KEY; reference month, release date
+    collections/jobs/scripts/release_flatfiles.sh 2026-10                          # jobs pass 2 (slow, CES flat files: immigration): needs BLS_CONTACT_EMAIL; run after pass 1
     collections/pce/scripts/release.sh 2026-09                                     # PCE: no credentials (public BEA flat files)
     collections/jolts/scripts/release.sh 2026-09                                   # JOLTS: needs BLS_KEY
     collections/gdp/scripts/release.sh 2026-09 advance                             # GDP is quarterly: 2026-09 = 2026 Q3; estimate required

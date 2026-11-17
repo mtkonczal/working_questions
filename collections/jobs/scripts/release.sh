@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Release-day convenience wrapper: runs refresh -> revisions scrape -> build -> preview in order,
+# Release-day PASS 1 (fast, BLS API only): runs refresh -> revisions scrape -> build -> preview in order,
+# then stops. PASS 2 (slow, CES flat files: the immigration collection and later ones) is collections/jobs/scripts/release_flatfiles.sh.
 # passes the run IDs between steps, times each step, and writes a log. It adds no logic of its own;
 # each step is the same R script documented in collections/jobs/README.md and can still be run separately.
 #
@@ -52,11 +53,18 @@ if [[ "${STATUS:-}" == *complete* ]]; then
   python3 -m editor pointer --build "$BUILD" 2>&1 | tee -a "$LOG" | sed 's/^/   /' | tail -2
 else echo "   NOTE: run status is '${STATUS:-unknown}', so collections/jobs/work/released.json was NOT updated (editor keeps the last complete release)." | tee -a "$LOG"; fi
 
-printf 'run=%s\nrevisions_run=%s\nbuild=%s\nedition=%s\nreference_month=%s\nlog=%s\n' "$RUN" "${REV:-none}" "$BUILD" "${EDITION:-none}" "$REF" "$LOG" > collections/jobs/work/latest.txt
+printf 'run=%s\nrevisions_run=%s\nbuild=%s\nedition=%s\nreference_month=%s\nlog=%s\nstatus=%s\n' "$RUN" "${REV:-none}" "$BUILD" "${EDITION:-none}" "$REF" "$LOG" "${STATUS:-unknown}" > collections/jobs/work/latest.txt
 echo; echo "DONE in $(( $(date +%s) - t0 ))s. Built: $(echo "$OUT3" | grep -c ': built'), pending/held: $(echo "$OUT3" | grep -cE ': (PENDING|HELD)')."
 echo "Change report: collections/jobs/work/builds/$BUILD/report.md"
 echo "Chartbook:     $ROOT/jobs/work/preview/library.html   (set NO_OPEN=1 to skip auto-open)"
 echo "IDs saved to:  collections/jobs/work/latest.txt   Log: $LOG"
 [[ -z "${NO_OPEN:-}" ]] && command -v open >/dev/null && open "$ROOT/jobs/work/preview/library.html"
-(cd "$(dirname "$0")/../../.." && python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing
+
+# PASS 1 ENDS HERE. This script only does the fast work (BLS API, seconds). The slow work that needs the CES flat files (a 5 to 10 minute download)
+# is pass 2, a separate command, so the briefing charts are never held up by it. Between the two sits the intermediate step: today that is writing
+# the briefing in the editor by hand; later it may be an automated script. Pass 2 does not depend on it, so pass 2 can run in a second terminal meanwhile.
+echo; echo "PASS 1 DONE (API data and charts). Next:" | tee -a "$LOG"
+echo "  Intermediate step (by hand for now): python3 -m editor --open jobs" | tee -a "$LOG"
+echo "  Pass 2 (flat files, slow; safe to start now in another terminal): collections/jobs/scripts/release_flatfiles.sh $REF" | tee -a "$LOG"
+(python3 -m editor questions notify) 2>/dev/null || true  # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing
 exit 0

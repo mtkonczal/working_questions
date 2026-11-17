@@ -6,12 +6,20 @@ The pinned Python environment for the revisions scrape lives in `collections/job
 one that existed before the November 2026 move into `collections/` does not work. Recreate it before the next `refresh_revisions.R`:
 `python3 -m venv collections/jobs/python/.venv && collections/jobs/python/.venv/bin/pip install -r collections/jobs/python/requirements.txt`.
 
-## Release day (one command)
+## Release day (two passes)
 
 ```sh
 # From the working_questions folder. Reference month = the DATA month; release date = BLS publication day.
-collections/jobs/scripts/release.sh 2026-10 2026-11-06
+collections/jobs/scripts/release.sh 2026-10 2026-11-06     # pass 1: BLS API, fast. Builds the briefing charts, then stops.
+collections/jobs/scripts/release_flatfiles.sh 2026-10      # pass 2: CES flat files, slow (5 to 10 minutes). Immigration collection today.
 ```
+
+Pass 1 never waits on the flat files. Between the passes sits the intermediate step: for now, writing the briefing in the editor by hand
+(`python3 -m editor --open jobs`); it may later be an automated script. Pass 2 needs pass 1's run but not the briefing text, so it can run in a
+second terminal while you write. Pass 2 refuses to start unless pass 1 finished with a complete run for the same month, checks each step's payrolls
+against that run, and keeps going if one step fails. New flat-file work is one `flat_step` line in `scripts/release_flatfiles.sh`.
+
+Pass 1 in detail:
 
 It runs fetch, revisions scrape, build and preview in order, times each step, saves the IDs to
 `collections/jobs/work/latest.txt`, writes a log under `collections/jobs/work/release_logs/`, and opens the full local chartbook at `collections/jobs/work/preview/library.html`. It prints a short
