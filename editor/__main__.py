@@ -40,7 +40,7 @@ def main(argv=None) -> int:
     q = sub.add_parser("questions").add_subparsers(dest="qcmd", required=True)
     q.add_parser("list")
     p = q.add_parser("add"); p.add_argument("slug"); p.add_argument("--title", required=True); p.add_argument("--summary"); p.add_argument("--first-published", help="YYYY-MM-DD (default: today, New York)")
-    p = q.add_parser("current"); p.add_argument("slug"); p.add_argument("--position", type=int); p.add_argument("--allow-more", action="store_true", help="allow more than five current questions")
+    p = q.add_parser("current"); p.add_argument("slug"); p.add_argument("--position", type=int); p.add_argument("--allow-more", action="store_true", help="no longer needed: the homepage holds any number of questions")
     p = q.add_parser("archive"); p.add_argument("slug")
     p = q.add_parser("refresh", help="update a question's graphics to the newest validated builds; the text is carried forward unchanged")
     p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")

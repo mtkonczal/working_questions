@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("current", "archived", "draft")
-MAX_CURRENT = 5
 HEADER = ("# Question registry. Edit with `python3 -m editor questions ...` (it also regenerates public/questions/index.json and the archive).\n"
           "# status: current (shown on the homepage, ordered by `order`), archived (archive page only), draft (no page yet).\n")
 
@@ -82,13 +81,12 @@ def add(slug: str, title: str, first_published: str, summary: str | None = None,
 
 
 def set_current(slug: str, position: int | None = None, allow_more: bool = False, content_root: Path | None = None) -> list:
-    """Make `slug` a current question at `position` (1-based; default last). Refuses to leave more than MAX_CURRENT unless allow_more."""
+    """Make `slug` a current question at `position` (1-based; default last). The homepage holds any number of current questions.
+    `allow_more` is accepted and ignored: it was the override for the old five-question cap (removed 2026-11-16)."""
     entries = load(content_root)
     e = next((x for x in entries if x["slug"] == slug), None)
     if e is None: raise QuestionsError(f"unknown question {slug!r}; registered: {', '.join(x['slug'] for x in entries) or 'none'}")
     others = [x for x in current(entries) if x is not e]
-    if len(others) + 1 > MAX_CURRENT and not allow_more:
-        raise QuestionsError(f"{len(others)} questions are already current; the homepage is meant to hold {MAX_CURRENT}. Archive one first or pass --allow-more.")
     if position is not None and position < 1: raise QuestionsError("--position starts at 1")
     at = len(others) if position is None else min(position - 1, len(others))
     e["status"] = "current"

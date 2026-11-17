@@ -39,11 +39,10 @@ class RegistryTests(unittest.TestCase):
             questions.add(slug, f"Question {slug}?", "2026-11-01", content_root=self.content)
     def tearDown(self): self.t.cleanup()
 
-    def test_current_orders_and_caps_at_five(self):
+    def test_current_orders_with_no_cap(self):
         for s in "abcde": questions.set_current(s, content_root=self.content)
         self.assertEqual([e["slug"] for e in questions.current(questions.load(self.content))], list("abcde"))
-        with self.assertRaises(questions.QuestionsError): questions.set_current("f", content_root=self.content)
-        questions.set_current("f", position=1, allow_more=True, content_root=self.content)
+        questions.set_current("f", position=1, content_root=self.content)                          # a sixth needs no override: the homepage has no cap
         cur = questions.current(questions.load(self.content))
         self.assertEqual([e["slug"] for e in cur], list("fabcde")); self.assertEqual([e["order"] for e in cur], [1, 2, 3, 4, 5, 6])
 
@@ -150,7 +149,7 @@ class HomepageGuardTests(unittest.TestCase):
         """The homepage list comes from questions.yml once it has a current question, and public/index.html bakes the same list as the fallback (file://, fetch failure)."""
         baked = questions.baked_titles(REAL / "public")
         entries = questions.load()
-        self.assertEqual(len(baked), 5, "public/index.html should print the five homepage questions")
+        self.assertTrue(baked, "public/index.html should print the homepage questions")
         self.assertEqual(questions.homepage_warnings(entries, REAL / "public"), [])
         self.assertEqual([e["title"] for e in questions.current(entries)], baked, "current questions and the baked list: same questions, same order")
         self.assertEqual(questions.current(entries)[0]["slug"], "immigration-jobs")
