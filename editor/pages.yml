@@ -8,6 +8,9 @@ collections:
   gdp: {}
   eci: {}
   cex: {}
+  inflation: {}
+  rates: {}
+  wageprices: {}
   immigration: {}                 # frozen builds for question pages only (no briefing page, no release route)
 pages:
   - id: jobs
@@ -65,3 +68,21 @@ pages:
     route: questions/doordash
     story: content/questions/doordash/story.md
     collections: [cex]
+  - id: interest-rates
+    title: What is going on with interest rates?
+    kind: question
+    route: questions/interest-rates
+    story: content/questions/interest-rates/story.md
+    collections: [rates]
+  - id: inflation-control
+    title: Is inflation too high?
+    kind: question
+    route: questions/inflation-control
+    story: content/questions/inflation-control/story.md
+    collections: [inflation, cpi, pce]
+  - id: wage-price-timing
+    title: Are wages leading or lagging prices?
+    kind: question
+    route: questions/wage-price-timing
+    story: content/questions/wage-price-timing/story.md
+    collections: [wageprices]

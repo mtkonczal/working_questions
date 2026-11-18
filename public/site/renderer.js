@@ -802,8 +802,207 @@
     return { redraw: function () {}, destroy: function () {} };
   }
 
+  function renderWagePriceTiming(container, spec) {
+    const rows = spec.data, lags = d3.range(-8, 9);
+    const controls = el("div", {class: "chart-controls"});
+    function selector(label, options) {
+      const input = el("select", {"aria-label": label});
+      for (const [value, name] of options) input.add(new Option(name, value));
+      controls.append(el("label", {text: label + " "}, [input]));
+      return input;
+    }
+    const measure = selector("Price measure", Object.entries(spec.measures));
+    measure.value = "DPCERG";
+    const quarters = rows.map((row, i) => [i, row.quarter]);
+    const start = selector("From", quarters), end = selector("Through", quarters);
+    end.selectedIndex = rows.length - 1;
+    const ranges = [["Full history", 0, rows.length-1],
+      ["Through 2019", 0, rows.findIndex(r => r.quarter === "2019 Q4")],
+      ["Since 2021 Q1", rows.findIndex(r => r.quarter === "2021 Q1"), rows.length-1]];
+    const presets = el("div", {class:"chart-controls"});
+    const buttons = ranges.map(([label, first, last]) => {
+      const b = el("button", {type:"button", text:label});
+      b.onclick = () => { start.selectedIndex=first; end.selectedIndex=last; draw(); };
+      presets.append(b);
+      return b;
+    });
+    const figure = el("div", {class:"chart-figure"});
+    figure.style.position="relative";
+    const note = el("p", {class:"cap"});
+    const tip = el("span", {role:"tooltip"});
+    tip.style.cssText="position:absolute;pointer-events:none;background:#182e36;color:white;padding:5px 9px;font:14px sans-serif;z-index:2";
+    const png = el("button", {type:"button", class:"dl", text:"Download PNG"});
+    const selected = {...spec, csv:"lag_quarters", series:[]};
+    addDownloads(presets, png, selected);
+    container.replaceChildren(controls, presets, figure, note);
+    let svg;
+    function draw() {
+      const first=start.selectedIndex, last=end.selectedIndex, n=last-first+1;
+      const w=figure.clientWidth || 800, height=486;
+      const x=d3.scaleBand().domain(lags).range([40,w-12]).padding(.25);
+      const y=d3.scaleLinear().domain([-1,1]).range([416,16]);
+      svg=d3.create("svg").attr("width",w).attr("height",height).attr("viewBox",[0,0,w,height])
+        .attr("font-family",FONT).attr("font-size",13).attr("aria-label",spec.title).node();
+      const plot=d3.select(svg);
+      function text(xPos,yPos,label,anchor) {
+        plot.append("text").attr("x",xPos).attr("y",yPos).attr("text-anchor",anchor).attr("fill",NAVY).text(label);
+      }
+      for(const tick of y.ticks(10)){
+        plot.append("line").attr("x1",40).attr("x2",w-12).attr("y1",y(tick)).attr("y2",y(tick))
+          .attr("stroke",tick===0?"#42585e":"#d7dfe0").attr("stroke-width",tick===0?2:1);
+        text(34,y(tick)+4,tick.toFixed(1),"end");
+      }
+      const output=[];
+      for(const lag of lags){
+        const center=x(lag)+x.bandwidth()/2;
+        if(lag%2===0) text(center,440,lag>0?"+"+lag:lag,"middle");
+        const pairs=[];
+        for(let i=Math.max(first,first-lag);i<=Math.min(last,last-lag);i++)
+          pairs.push([rows[i].wage,rows[i+lag][measure.value]]);
+        const wageMean=d3.mean(pairs,p=>p[0]), priceMean=d3.mean(pairs,p=>p[1]);
+        const covariance=d3.sum(pairs,p=>(p[0]-wageMean)*(p[1]-priceMean));
+        const denominator=Math.sqrt(d3.sum(pairs,p=>(p[0]-wageMean)**2)*d3.sum(pairs,p=>(p[1]-priceMean)**2));
+        const r=denominator>0?covariance/denominator:null;
+        output.push({price_measure:measure.selectedOptions[0].text,from:rows[first].quarter,through:rows[last].quarter,
+          lag_quarters:lag,pairs:pairs.length,correlation:r});
+        if(r===null) continue;
+        const timing=lag===0?"Same quarter":(lag<0?"Prices":"Wages")+" lead by "+Math.abs(lag)+(Math.abs(lag)===1?" quarter":" quarters");
+        const label=timing+" · r = "+r.toFixed(2)+" · "+pairs.length+" pairs";
+        function show(){
+          tip.textContent=label;tip.hidden=false;
+          tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,center-tip.offsetWidth/2))+"px";
+          tip.style.top=Math.max(0,Math.min(y(0),y(r))-tip.offsetHeight-4)+"px";
+        }
+        plot.append("rect").attr("x",x(lag)).attr("width",x.bandwidth()).attr("y",Math.min(y(0),y(r)))
+          .attr("height",Math.max(1,Math.abs(y(0)-y(r)))).attr("fill","#126555")
+          .attr("tabindex",0).attr("aria-label",label).on("pointerenter focus click",show)
+          .on("pointerleave blur",()=>tip.hidden=true).on("keydown",e=>{if(e.key==="Escape") tip.hidden=true;});
+      }
+      text(40,469,"← Prices lead","start");text(w-12,469,"Wages lead →","end");
+      figure.replaceChildren(svg,tip);tip.hidden=true;
+      buttons.forEach((b,i)=>{const active=first===ranges[i][1]&&last===ranges[i][2];
+        b.classList.toggle("on",active);b.setAttribute("aria-pressed",active);});
+      note.textContent=n+" quarters selected. Each eight-quarter comparison uses "+Math.max(0,n-8)+" pairs.";
+      selected.subtitle=spec.subtitle+" "+measure.selectedOptions[0].text+", "+rows[first].quarter+" to "+rows[last].quarter+".";
+      selected.caption=note.textContent+" "+spec.caption;
+      selected.csv=d3.csvFormat(output);
+    }
+    start.onchange=()=>{if(start.selectedIndex>end.selectedIndex) end.selectedIndex=start.selectedIndex;draw();};
+    end.onchange=()=>{if(end.selectedIndex<start.selectedIndex) start.selectedIndex=end.selectedIndex;draw();};
+    measure.onchange=draw;
+    choosePngTitle(png,selected,exportSpec=>toPng(exportSpec,svg,spec.id+".png",container));
+    return responsiveChart(draw);
+  }
+
+  function renderYieldCurve(container, spec) {
+    const rows = spec.data;
+    const bar = el("div", {class: "chart-controls"});
+    function select(label, values) {
+      const input = el("select", {"aria-label": label});
+      values.forEach(value => input.add(new Option(value, value)));
+      bar.append(el("label", {text: label + " "}, [input]));
+      input.addEventListener("change", draw);
+      return input;
+    }
+    const dates = rows.map(row => row.date);
+    const from = select("From", dates), to = select("To", dates);
+    to.selectedIndex = dates.length - 1;
+    const cutoff = Date.parse(to.value) - 30 * 86400000;
+    from.selectedIndex = Math.max(0, dates.findLastIndex(date => Date.parse(date) <= cutoff));
+    const mode = select("Measure", [spec.level_label || "Yield (%)", "Change (bp)"]);
+    const png = el("button", {type: "button", class: "dl", text: "Download PNG"});
+    const selected = Object.assign({}, spec);
+    addDownloads(bar, png, selected);
+    const figure = el("div", {class: "chart-figure", role: "img"});
+    const legend = el("div", {class: "chart-legend"});
+    container.replaceChildren(bar, legend, figure);
+    let svg;
+    function draw() {
+      const a = rows[from.selectedIndex], b = rows[to.selectedIndex];
+      const values = spec.maturities.map(({key, label}) => ({
+        label, from: a[key], to: b[key], change: Math.round(100 * (b[key] - a[key]))
+      }));
+      const change = mode.selectedIndex === 1;
+      selected.series = change ? [{label: from.value + " to " + to.value, color: NAVY}] :
+        [{label: from.value, color: "#A54848"}, {label: to.value, color: NAVY}];
+      selected.subtitle = mode.value + " · " + from.value + " to " + to.value;
+      selected.csv = d3.csvFormat(values.map(row => ({
+        [spec.axis_key || "maturity"]: row.label, from_date: from.value, [spec.axis_key ? "from_rate_pct" : "from_yield_pct"]: row.from,
+        to_date: to.value, [spec.axis_key ? "to_rate_pct" : "to_yield_pct"]: row.to, change_bp: row.change
+      })));
+      legend.replaceChildren(...selected.series.map(series => {
+        const swatch = el("i");
+        swatch.style.background = series.color;
+        return el("span", {}, [swatch, document.createTextNode(series.label)]);
+      }));
+      const marks = change ? [Plot.barY(values, {x:"label", y:"change", fill:NAVY, inset:4}),
+        Plot.ruleY([0])] : ["from","to"].flatMap((key, i) => [
+          Plot.lineY(values, {x:"label", y:key, stroke:selected.series[i].color}),
+          Plot.dot(values, {x:"label", y:key, fill:selected.series[i].color, r:3})
+        ]);
+      marks.push(Plot.tip(values, Plot.pointerX({x:"label", y:change ? "change" : "to",
+        title:d => d.label + ": " + d.from + "% to " + d.to + "% (" + d.change + " bp)"})));
+      svg = Plot.plot({width:figure.clientWidth || 800, height:300,
+        x:{type:"band", domain:values.map(row => row.label), label:null},
+        y:{grid:true, label:null, tickFormat:v => change ? v + " bp" : v + "%"},
+        style:{background:"transparent", fontFamily:FONT, color:NAVY}, marks});
+      figure.setAttribute("aria-label", spec.title + ", " + selected.subtitle);
+      figure.replaceChildren(svg);
+    }
+    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container));
+    return responsiveChart(draw);
+  }
+
+  function renderTaylorRule(container, spec) {
+    function selector(label, choices) {
+      return el("select", {"aria-label": label}, choices.map(function (choice) {
+        return el("option", {value: choice[0], text: choice[1]});
+      }));
+    }
+    var rule = selector("Policy rule", [["1","Taylor (1993)"],["2","Balanced approach"]]);
+    var measure = selector("Inflation measure", [["core_pce","Core PCE"],["headline_pce","Headline PCE"],
+      ["core_cpi","Core CPI"],["headline_cpi","Headline CPI"]]);
+    var summary = el("p", {"aria-live":"polite"});
+    var chart = el("div", {});
+    container.replaceChildren(el("div", {class:"chart-controls"}, [rule, measure]), summary, chart);
+    var handle;
+    function update() {
+      if (handle) handle.destroy();
+      var data = spec.data.map(function (row) {
+        var pi = row[measure.value];
+        var implied = Math.max(0.125, 0.5 + pi + 0.5 * (pi - 2) + Number(rule.value) * row.gap);
+        return {date:row.date, implied:implied, actual:row.actual, difference:implied-row.actual};
+      });
+      var last = data[data.length-1], quarter = 1 + Math.floor((Number(last.date.slice(5,7))-1)/3);
+      summary.textContent = last.date.slice(0,4) + " Q" + quarter + " · Rule " + last.implied.toFixed(2) +
+        "% · Actual " + last.actual.toFixed(2) + "% · Gap " + d3.format("+.2f")(last.difference) + " pp";
+      var label = rule.selectedOptions[0].text + ", " + measure.selectedOptions[0].text;
+      handle = renderChart(chart, Object.assign({}, spec, {type:"line", data:data, csv:d3.csvFormat(data),
+        subtitle:label + ". Quarterly rates, percent.", y:{decimals:2,suffix:"%"},
+        series:[{key:"implied",label:label,color:"#205871"},{key:"actual",label:"Effective funds rate",color:"#aa4938"}]}));
+    }
+    rule.onchange = measure.onchange = update;
+    update();
+    return {redraw:function () {handle.redraw();}, destroy:function () {handle.destroy();}};
+  }
+
+  function renderSourceFigure(container, spec) {
+    var url = "data:image/png;base64," + spec.image;
+    var png = el("a", {href:url, download:spec.id+".png", text:"Download PNG"});
+    var bar = el("div", {class:"chart-controls"});
+    addDownloads(bar, png, spec);
+    var img = el("img", {src:url, alt:spec.title + ". " + spec.subtitle});
+    img.style.width = "100%";
+    container.replaceChildren(bar, img);
+    return {redraw:function () {}, destroy:function () {}};
+  }
+
   function renderChart(container, spec, options) {
     options = options || {};
+    if (spec.type === "taylor_rule") return renderTaylorRule(container, spec);
+    if (spec.type === "source_figure") return renderSourceFigure(container, spec);
+    if (spec.type === "wage_price_timing") return renderWagePriceTiming(container, spec);
+    if (spec.type === "yield_curve") return renderYieldCurve(container, spec);
     if (spec.type === "category_bar") return renderCategoryBars(container, spec);
     if (spec.type === "month_lines") return renderMonthLines(container, spec);   // [G3 additive]
     if (spec.type === "scatter") return renderScatter(container, spec);

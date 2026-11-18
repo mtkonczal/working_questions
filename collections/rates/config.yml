@@ -1,0 +1,3 @@
+editor:
+  data_source: Federal Reserve Board and Freddie Mac via FRED
+  header_source: Treasury and mortgage rates through {period}

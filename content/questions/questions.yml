@@ -33,3 +33,15 @@ questions:
   status: current
   order: 6
   summary: Food spending before the pandemic and in 2025, by age and income quintile.
+- slug: interest-rates
+  title: What is going on with interest rates?
+  first_published: '2026-11-18'
+  status: current
+  order: 7
+  summary: Compare Treasury curves, real yields, inflation compensation and mortgage spreads.
+- slug: wage-price-timing
+  title: Are wages leading or lagging prices?
+  first_published: '2026-11-18'
+  status: current
+  order: 8
+  summary: Compare quarterly wage growth and inflation at leads and lags of up to two years.

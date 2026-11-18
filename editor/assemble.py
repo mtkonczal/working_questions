@@ -66,6 +66,18 @@ def _md() -> MarkdownIt:
     # Supported subset: paragraphs, headings, emphasis, links, lists, blockquotes, code. Raw HTML off; images off.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": False})
     md.disable("image")
+    standard_fence = md.renderer.rules["fence"]
+
+    def render_fence(tokens, index, options, env):
+        token = tokens[index]
+        if token.info.startswith("theory "):
+            title = html.escape(token.info[7:].strip())
+            return (f'<details class="theory" style="border-block:1px solid #b8c5cc;padding:.55em 0">'
+                    f'<summary style="cursor:pointer"><strong>{title}</strong></summary>'
+                    f'{md.render(token.content)}</details>\n')
+        return standard_fence(tokens, index, options, env)
+
+    md.renderer.rules["fence"] = render_fence
     return md
 
 

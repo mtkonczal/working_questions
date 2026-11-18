@@ -1,0 +1,3 @@
+editor:
+  data_source: Bureau of Labor Statistics and Bureau of Economic Analysis
+  header_source: Quarterly wage and price data through {period}
