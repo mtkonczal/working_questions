@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{description}}"><title>{{title}}</title><link rel="stylesheet" href="{{assets}}/theme.css"><link rel="stylesheet" href="piece.css">
+<body>
+<main id="ls-app">
+<header><a class="brand" href="../../index.html">Working Questions</a><a href="../index.html">Data Visualization Lab</a></header>
+<section class="card" aria-labelledby="title">
+  <div class="top">
+    <div><h1 id="title">Make your own labor share</h1><p class="result" id="result" aria-live="polite"></p></div>
+    <div class="guide"><div class="face" id="face"></div><button type="button" class="walk" id="walk">Have Mr. Capital Share walk you through all of it</button></div>
+  </div>
+  <div id="chart" class="chart"></div>
+  <p class="key"><span class="k-you">Your measure</span><span class="k-band">Range of all <span id="count"></span> measures</span><span class="k-note">Numbers in the menus: how much each option would change the decline, in points.</span></p>
+  <div class="choices" id="choices"></div>
+  <div class="foot">
+    <button type="button" id="reset">Reset to Karabarbounis’s measure</button>
+    <details><summary>How this is measured</summary>
+      <p>Labor share is compensation of employees divided by income. Corporate profits, rent, interest, business transfers and the surplus of government enterprises are capital income. Proprietors’ income and taxes on production are split according to your choices; corporate measures use corporate value added. Defaults follow Karabarbounis (2024), Journal of Economic Perspectives. The change is the last year minus the start year, in percentage points.</p>
+      <p>Paying the self-employed an employee wage uses Census and BLS household survey counts of the self-employed, which begin in 1948, because BEA has discontinued its tables of self-employed persons. Net of depreciation combined with expensing software and R&amp;D is not available: it needs depreciation on intellectual property alone, which the published accounts do not carry.</p>
+      <p id="vintage"></p></details>
+  </div>
+</section>
+<footer>Working Questions, Mike Konczal</footer>
+<dialog id="tour" class="tour" aria-label="Mr. Capital Share walks you through the choices"><div class="tcard"><form method="dialog"><button class="tx" aria-label="Close the walkthrough">×</button></form><div class="tface" id="tour-face"></div><div class="tbody" id="tour-body" aria-live="polite"></div></div></dialog>
+<script type="application/json" id="components-data"><!--lab-data:components.json--></script><script type="application/json" id="metadata-data"><!--lab-data:metadata.json--></script>
+</main><script src="piece.js"></script></body></html>

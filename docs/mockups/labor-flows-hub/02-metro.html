@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labor flows metro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#E8ECEF; --map:#FFFFFF; --ink:#1B232B; --sub:#46525E; --line:#D3DAE0;
+  --eu:#D7263D; --un:#1B6CA8; --en:#2A8C55;
+  --board:#1F2A36; --amber:#FFC845; --boardtext:#E8ECEF; --boardrule:#34424F;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 15px/1.45 'Overpass',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:var(--ink);text-underline-offset:3px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* Station signage band */
+.sign{background:var(--ink);color:#fff;padding:14px 28px 13px;display:flex;align-items:baseline;justify-content:space-between;gap:8px 32px;flex-wrap:wrap}
+.sign h1{font:800 25px/1.15 'Overpass',sans-serif}
+.sign p{font-size:14px;color:var(--boardtext)}
+.sign .vintage{font-size:13px}
+.sign code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+
+/* Headline figures */
+.heads{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 22px;padding:16px 28px 4px}
+.heads div{min-width:0}
+.heads dt{font-size:13px;font-weight:600;color:var(--sub)}
+.heads dd{font:800 29px/1.1 'Overpass',sans-serif;margin-top:2px}
+.heads dd small{display:block;font:400 13px/1.35 'Overpass',sans-serif;color:var(--sub);margin-top:3px}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,580px);gap:22px;padding:14px 28px 40px;align-items:start}
+.mapwrap{background:var(--map);padding:12px 16px 14px;position:sticky;top:12px}
+#map{display:block;width:100%;height:auto;overflow:visible}
+#map text{font-family:'Overpass',sans-serif}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;font-size:13.5px;line-height:1.4;margin-top:6px}
+.legend svg{display:block}
+.legend p{color:var(--ink)}
+.legend .gap{grid-column:1/-1;color:var(--sub)}
+
+/* Map interaction */
+.station,.route{cursor:pointer;outline:none}
+.station .halo,.route .halo{opacity:0;transition:opacity .15s}
+.station:hover .halo,.route:hover .halo{opacity:.35}
+.station:focus-visible .halo,.route:focus-visible .halo{opacity:1}
+.route .tracks,.station .disc,.route .rlabel{transition:opacity .25s}
+.dim .tracks,.dim .rlabel{opacity:.16}
+.station.dim{opacity:.4}
+.sel-ring{opacity:0;transition:opacity .2s}
+.station.sel .sel-ring{opacity:1}
+
+/* Panel */
+.panel{min-width:0}
+.panel>*{animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ptop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:2px 0 12px}
+.ptop h2{font:800 22px/1.2 'Overpass',sans-serif}
+.close{border:2px solid var(--ink);background:var(--map);color:var(--ink);padding:5px 12px 3px;border-radius:2px;font-weight:700;font-size:14px;white-space:nowrap}
+.close:hover{background:var(--ink);color:#fff}
+
+/* Service summary */
+.summary li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.summary li:first-child{border-top:0}
+.summary .mk{margin-top:3px}
+.summary h3{font:700 15px/1.35 'Overpass',sans-serif}
+.summary p{font-size:14.5px;line-height:1.45}
+.summary a{font-weight:700}
+.summary .notice h3{color:var(--ink)}
+
+/* Departure board */
+.board{background:var(--board);color:var(--boardtext);padding:16px 18px 14px;border-radius:2px}
+.board header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.board .bt{font:800 22px/1.2 'Overpass',sans-serif;color:#fff}
+.board .bstock{font:700 15px/1.3 'Overpass',sans-serif}
+.board .bstock b{color:var(--amber);font-size:22px;font-weight:800}
+.board table{width:100%;border-collapse:collapse;margin-top:10px}
+.board caption{text-align:left;font:700 14px/1.3 'Overpass',sans-serif;color:#fff;padding:8px 0 4px}
+.board th{font:600 12.5px/1.3 'Overpass',sans-serif;color:var(--boardtext);text-align:right;padding:4px 0 5px 10px;border-bottom:1px solid var(--boardrule)}
+.board th:first-child{text-align:left;padding-left:0}
+.board td{padding:7px 0 6px 10px;border-bottom:1px solid var(--boardrule);text-align:right;font-size:15px}
+.board td:first-child{text-align:left;padding-left:0}
+.board td.v{color:var(--amber);font-weight:700;font-size:17px}
+.board tr.stay td{color:var(--boardtext)}
+.board tr.stay td.v{color:var(--amber);font-weight:600;font-size:15px}
+.board .bar{display:inline-block;width:6px;height:16px;margin-right:9px;vertical-align:-3px}
+.board .foot{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--boardtext)}
+.board .foot b{color:var(--amber);font-weight:700}
+.board .two th[scope=row]{text-align:left;padding-left:0;font-size:13px;font-weight:600;border-bottom:1px solid var(--boardrule)}
+.board .two thead th{font:700 14px/1.25 'Overpass',sans-serif;color:#fff;text-align:right;vertical-align:bottom}
+.board .two td{width:33%}
+.board .two td.plain{font-size:13px;line-height:1.35;color:var(--boardtext);vertical-align:top}
+.board .two td small{display:block;font-size:12px;color:var(--boardtext);font-weight:400}
+
+/* Context below the board */
+.ctx{background:var(--map);padding:16px 18px 18px;margin-top:14px}
+.ctx.first{margin-top:0}
+.ctx h3{font:800 17px/1.3 'Overpass',sans-serif;margin:0 0 4px}
+.ctx h3 + p,.ctx .sub{font-size:13.5px;color:var(--sub);margin:0 0 8px}
+.ctx section + section{margin-top:22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px 18px;margin:4px 0 6px}
+.figs dt{font-size:13px;font-weight:600;color:var(--sub)}
+.figs dd{font:800 22px/1.15 'Overpass',sans-serif}
+.figs dd small{display:block;font:400 12.5px/1.35 'Overpass',sans-serif;color:var(--sub);margin-top:2px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-family:'Overpass',sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#map .rlabel text,#map .station text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12.5px;font-weight:600;color:var(--sub);text-align:right;padding:4px 0 4px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+table.t th:first-child,table.t td:first-child{text-align:left;padding-left:0}
+table.t td{text-align:right;padding:5px 0 4px 8px;border-bottom:1px solid var(--line)}
+table.t tr.grp td{font-weight:700;padding-top:10px;border-bottom:0}
+.note{font-size:12.5px;color:var(--sub);margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:1180px){
+  .heads{grid-template-columns:repeat(3,minmax(0,1fr))}
+  main{grid-template-columns:minmax(0,1fr) minmax(0,480px)}
+}
+@media (max-width:900px){
+  .sign{padding:12px 16px}
+  .sign h1{font-size:21px}
+  .heads{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px 0;gap:12px 16px}
+  .heads dd{font-size:24px}
+  main{grid-template-columns:minmax(0,1fr);padding:12px 16px 32px;gap:14px}
+  .mapwrap{position:static;padding:8px 8px 12px}
+  .legend{font-size:13px}
+  .board{padding:14px 12px 12px}
+  .board td.v{font-size:15px}
+  .ctx{padding:14px 12px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="sign">
+  <div>
+    <h1 id="title">Labor market flows</h1>
+    <p id="subtitle"></p>
+  </div>
+  <p class="vintage" id="vintage"></p>
+</header>
+<dl class="heads" id="heads" aria-label="Headline figures"></dl>
+<main>
+  <section class="mapwrap" aria-label="Flow map">
+    <svg id="map" role="group" aria-label="Transit map of labor market flows. Stations are the three labor market states; routes carry the people who moved between them in the month."></svg>
+    <div class="legend" id="legend"></div>
+  </section>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+
+<script src="../../../public/site/vendor/d3-7.9.0.min.js"></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+(function(){
+"use strict";
+const S = Hub.snapshot(), F = Hub.fmt, D = Hub.data, L = Hub.latest, M = Hub.months, H = S.headline;
+const COL = {EU:'#D7263D', UN:'#1B6CA8', EN:'#2A8C55'};
+const ROUTE = {EU:'EU',UE:'EU',UN:'UN',NU:'UN',EN:'EN',NE:'EN'};
+const NAME = {E:'Employed', U:'Unemployed', N:'Not in labor force'};
+const LOWER = {E:'employed', U:'unemployed', N:'not in the labor force'};
+const MONTH = S.monthLabel, PREV = Hub.monthLabel(M[L-1]);
+const mon = (m) => Hub.monthLabel(m, true);
+const INK = '#1B232B', SUB = '#46525E', GRID = '#E2E7EB';
+
+// ---------- formatting (all inputs come from Hub) ----------
+const fix = (x, d) => { const r = +(+x).toFixed(d); return Object.is(r, -0) ? 0 : r; };
+const sgn = (x, d = 0) => { const r = fix(x, d); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}); };
+const pp = (x, d = 1) => fix(x, d) === 0 ? (0).toFixed(d) + ' pp' : sgn(x, d) + ' pp';
+const kk = (x) => F.k(Math.round(x));
+const sk = (x) => sgn(x, 0) + 'k';
+const dec = (f) => f.rate2019 < 0.1 ? 2 : 1;
+const rt = (x, d) => x == null ? 'n/a' : (100 * x).toFixed(d) + '%';
+const relDate = new Date(S.release + 'T12:00:00').toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+const fetched = new Date(Hub.meta.fetched_at);
+const fetchedTxt = fetched.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}) + ', ' +
+  fetched.toISOString().slice(11, 16) + ' UTC';
+// Year-earlier base from Hub.yearBase: falls back to an earlier month (Sep 2025) when October 2025 was not surveyed; callers label it.
+function yearAgo(arr){ const b = Hub.yearBase(arr, L); return {v: b.v, when: b.from ? mon(b.from) : 'n/a', exact: b.exact}; }
+const yrGap = (ya) => ya.exact ? '' : ' (no October 2025 survey)';
+const gapFlows = Hub.gaps.flows, gapStocks = Hub.gaps.stocks;
+const GAPNOTE = 'No October 2025 household survey: stocks are missing for ' + gapStocks.map(m => mon(m)).join(', ') +
+  ' and flows for ' + gapFlows.map(m => mon(m)).join(' and ') + ' (a flow needs two consecutive months). Gaps are left blank, never filled in.';
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- header ----------
+document.getElementById('subtitle').textContent = MONTH + ' Employment Situation, released ' + relDate + '. Household survey flows and stocks, seasonally adjusted.';
+document.getElementById('vintage').innerHTML = 'Data vintage <code>' + esc(Hub.meta.run_id) + '</code>, fetched ' + fetchedTxt + '. Rebuilt from each release.';
+document.getElementById('title').textContent = 'Labor market flows, ' + MONTH;
+
+const R = H.revisions;
+const heads = [
+  ['Payrolls, ' + mon(S.month), sk(H.payrollsChg), 'Change in nonfarm jobs, SA'],
+  ['3-month average', sk(H.payrolls3), 'Jobs a month, ' + mon(M[L-2]) + '–' + mon(S.month)],
+  ['Revisions, prior two months', sk(R.net), mon(R.prior2.month) + ' ' + sk(R.prior2.rev) + ', ' + mon(R.prior.month) + ' ' + sk(R.prior.rev)],
+  ['Unemployment rate', H.ur.toFixed(1) + '%', H.urUnrounded.toFixed(2) + '% unrounded, ' + pp(H.urChg) + ' on month'],
+  ['Prime-age employment rate', H.primeEpop.toFixed(1) + '%', 'Ages 25–54, ' + pp(H.primeEpopChg) + ' on month'],
+  ['Average hourly earnings', sgn(H.aheYoY, 1) + '%', 'Nominal, 12 months; ' + sgn(H.ahe3moAnn, 1) + '% 3-month annualized'],
+];
+document.getElementById('heads').innerHTML = heads.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('');
+
+// ---------- map geometry ----------
+const svg = d3.select('#map');
+const BASE = {E:[205, 330], U:[445, 90], N:[685, 330]};
+// Phones: a tighter triangle with a straight E–N route so name plates fit under the discs.
+const BASE_M = {E:[110, 300], U:[300, 110], N:[490, 300]};
+let mobileMap = false;
+const ROUTES = {
+  EU: {a:'E', b:'U', pts: () => [P.E, P.U]},
+  UN: {a:'U', b:'N', pts: () => [P.U, P.N]},
+  EN: {a:'E', b:'N', pts: () => mobileMap ? [P.E, P.N] : [P.E, [P.E[0] + 112*s, P.E[1] + 112*s], [P.N[0] - 112*s, P.N[1] + 112*s], P.N]},
+};
+let P = {}, s = 1, RAD = {};
+
+function offsetPolyline(pts, d){
+  // Offset to the right of travel direction by d, with mitred corners (45° and 90° bends only).
+  const n = [];
+  for (let i = 0; i < pts.length - 1; i++){
+    const dx = pts[i+1][0] - pts[i][0], dy = pts[i+1][1] - pts[i][1], l = Math.hypot(dx, dy);
+    n.push([-dy / l, dx / l]);
+  }
+  return pts.map((p, i) => {
+    if (i === 0) return [p[0] + n[0][0]*d, p[1] + n[0][1]*d];
+    if (i === pts.length - 1) return [p[0] + n[i-1][0]*d, p[1] + n[i-1][1]*d];
+    const a = n[i-1], b = n[i], m = [a[0] + b[0], a[1] + b[1]], ml = Math.hypot(m[0], m[1]);
+    const cos = (a[0]*m[0] + a[1]*m[1]) / ml;
+    return [p[0] + m[0]/ml * d / cos, p[1] + m[1]/ml * d / cos];
+  });
+}
+function along(pts){
+  const seg = []; let tot = 0;
+  for (let i = 0; i < pts.length - 1; i++){ const l = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]); seg.push(l); tot += l; }
+  return {tot, at(t){ let i = 0; while (i < seg.length - 1 && t > seg[i]) { t -= seg[i]; i++; }
+    const f = Math.min(1, t / seg[i]), a = pts[i], b = pts[i+1];
+    return {x: a[0] + (b[0]-a[0])*f, y: a[1] + (b[1]-a[1])*f, ang: Math.atan2(b[1]-a[1], b[0]-a[0])}; }};
+}
+const lineGen = d3.line().curve(d3.curveLinear);
+
+function drawMap(){
+  const host = document.querySelector('.mapwrap');
+  const W = Math.max(300, host.clientWidth - (innerWidth <= 900 ? 16 : 32));
+  const mobile = mobileMap = W < 560;
+  const baseW = mobile ? 600 : 860, B = mobile ? BASE_M : BASE;
+  s = Math.min(1.12, W / baseW);
+  const VW = baseW * s, VH = (mobile ? 400 * s + 124 : 520 * s);
+  P = {}; for (const k in B) P[k] = [B[k][0] * s, B[k][1] * s + (mobile ? 56 : 0)];
+  // Station area ∝ stock: radius ∝ sqrt(stock).
+  const rk = 7.0 * s;
+  for (const k of 'EUN') RAD[k] = rk * Math.sqrt(S.nodes[k].stock / 1000);
+  // Track width ∝ people moving per month (uniform factor for all six flows).
+  const wk = 3.4 * Math.max(s, 0.62) / 1000;
+  const fs = mobile ? 12 : 13;
+  svg.attr('viewBox', `0 0 ${VW} ${VH}`).attr('width', VW).attr('height', VH);
+  svg.selectAll('*').remove();
+  const defs = svg.append('defs');
+
+  const gRoutes = svg.append('g');
+  for (const e of ['EN', 'EU', 'UN']){
+    const R0 = ROUTES[e], E = S.edges[e], pts = R0.pts();
+    const fwd = E.fwdStats, back = E.backStats, wf = fwd.level * wk, wb = back.level * wk, gap = 2.5;
+    const g = gRoutes.append('g').attr('class', 'route').attr('data-hub-target', 'edge-' + e)
+      .attr('tabindex', 0).attr('role', 'button').attr('data-edge', e)
+      .attr('aria-label', `${E.label} route: ${fwd.label.toLowerCase()} ${F.people(fwd.level)}, ${back.label.toLowerCase()} ${F.people(back.level)} in ${MONTH}. Open route details.`);
+    g.append('path').attr('class', 'halo').attr('d', lineGen(pts)).attr('fill', 'none').attr('stroke', INK)
+      .attr('stroke-width', wf + wb + gap + 10).attr('stroke-linejoin', 'round');
+    g.append('path').attr('d', lineGen(pts)).attr('fill', 'none').attr('stroke', 'transparent').attr('stroke-width', Math.max(34, wf + wb + 22)).attr('pointer-events', 'stroke');
+    const tracks = g.append('g').attr('class', 'tracks');
+    // Traffic keeps right: the a→b track sits on the right of travel from a to b.
+    const fwdPts = offsetPolyline(pts, wf/2 + gap/2);
+    const backRev = pts.slice().reverse();
+    const backPts = offsetPolyline(backRev, wb/2 + gap/2);
+    tracks.append('path').attr('d', lineGen(pts)).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', wf + wb + gap + 3).attr('stroke-linejoin', 'round');
+    tracks.append('path').attr('d', lineGen(fwdPts)).attr('fill', 'none').attr('stroke', COL[e]).attr('stroke-width', wf).attr('stroke-linejoin', 'round');
+    tracks.append('path').attr('d', lineGen(backPts)).attr('fill', 'none').attr('stroke', COL[e]).attr('stroke-width', wb).attr('stroke-linejoin', 'round');
+    // Direction chevrons painted on each track
+    for (const [tp, w, A, B] of [[fwdPts, wf, R0.a, R0.b], [backPts, wb, R0.b, R0.a]]){
+      const al = along(tp), start = RAD[A] + 14, end = al.tot - RAD[B] - 14, step = mobile ? 30 : 38;
+      const c = Math.max(2.2, Math.min(w * 0.36, 5));
+      for (let t = start + step/2; t < end; t += step){
+        const p = al.at(t);
+        tracks.append('path').attr('d', `M${-c},${-c*1.15}L${c*0.6},0L${-c},${c*1.15}`)
+          .attr('transform', `translate(${p.x},${p.y}) rotate(${p.ang * 180 / Math.PI})`)
+          .attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', Math.max(1.3, c * 0.42)).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+      }
+    }
+    // Direction labels, set along the longest straight segment, each beside its own track
+    let si = 0, best = 0; for (let i = 0; i < pts.length - 1; i++){ const l = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]); if (l > best){ best = l; si = i; } }
+    const a = pts[si], b = pts[si+1];
+    // Midpoint between the two station edges for straight routes, segment midpoint for dog-legs
+    let mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    if (pts.length === 2){
+      const L0 = Math.hypot(b[0]-a[0], b[1]-a[1]), ux = (b[0]-a[0])/L0, uy = (b[1]-a[1])/L0;
+      const t0 = RAD[R0.a], t1 = L0 - RAD[R0.b], frac = mobile ? (R0.a === 'U' ? 0.6 : 0.4) : 0.5, tm = t0 + (t1 - t0) * frac;
+      mx = a[0] + ux * tm; my = a[1] + uy * tm;
+    }
+    let ang = Math.atan2(b[1]-a[1], b[0]-a[0]) * 180 / Math.PI;
+    const nx = -(b[1]-a[1]) / best, ny = (b[0]-a[0]) / best; // right normal for a→b travel
+    const up = (ang > 90 || ang < -90); if (up) ang += 180;
+    const lab = g.append('g').attr('class', 'rlabel').attr('font-size', fs).attr('fill', INK);
+    const sides = [[fwd, +1, wf + gap/2], [back, -1, wb + gap/2]];
+    for (const [f, side, w] of sides){
+      const off = w + 9 + fs * 0.35;
+      const x = mx + nx * side * off, y = my + ny * side * off;
+      // Text sits outside the track pair; baseline shifts so glyphs never touch the stroke.
+      const below = (ny * side > 0) || (Math.abs(ny) < 0.01 && nx * side > 0);
+      const t = lab.append('text').attr('text-anchor', 'middle')
+        .attr('transform', `translate(${x},${y}) rotate(${ang})`).attr('dy', below ? '0.8em' : '-0.1em');
+      t.append('tspan').attr('font-weight', 800).text(f.from + '→' + f.to + ' ');
+      t.append('tspan').attr('font-weight', 400).text(F.people(f.level) + (mobile ? '' : ' ' + rt(f.rate, dec(f))));
+    }
+  }
+
+  // Stations
+  const gSt = svg.append('g');
+  for (const k of 'EUN'){
+    const n = S.nodes[k], [x, y] = P[k], r = RAD[k];
+    const ringW = Math.max(4, 7 * s);
+    const g = gSt.append('g').attr('class', 'station').attr('data-hub-target', 'node-' + k).attr('data-node', k)
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', `${n.label}: ${F.people(n.stock)} people in ${MONTH}, ${sk(n.chg1)} on the month. Open station details.`);
+    g.append('circle').attr('class', 'halo').attr('cx', x).attr('cy', y).attr('r', r + ringW + 7).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 3);
+    g.append('circle').attr('class', 'sel-ring').attr('cx', x).attr('cy', y).attr('r', r + ringW/2 + 4).attr('fill', 'none').attr('stroke', '#FFC845').attr('stroke-width', 6);
+    g.append('circle').attr('class', 'disc').attr('cx', x).attr('cy', y).attr('r', r).attr('fill', '#fff').attr('stroke', INK).attr('stroke-width', ringW);
+    if (r > 24) g.append('text').attr('x', x).attr('y', y).attr('dy', '0.36em').attr('text-anchor', 'middle')
+      .attr('font-size', Math.round(r * 0.62)).attr('font-weight', 800).attr('fill', INK).text(k);
+    // Station name plate: E and N below their discs, U above.
+    // Name plates sit clear of the tracks: U above its disc, E below-left, N below-right.
+    const above = k === 'U';
+    const ly = above ? y - r - ringW - 12 - (fs + 4) * 2 : y + r + ringW + fs + 10;
+    const lx = mobile ? (k === 'E' ? x - r : k === 'N' ? x + r : x) : (k === 'E' ? x + r * 0.35 : k === 'N' ? x - r * 0.35 : x);
+    const anchor = mobile ? (k === 'E' ? 'start' : k === 'N' ? 'end' : 'middle') : (k === 'E' ? 'end' : k === 'N' ? 'start' : 'middle');
+    const t = g.append('text').attr('x', lx).attr('y', ly).attr('text-anchor', anchor).attr('fill', INK);
+    t.append('tspan').attr('x', lx).attr('font-size', fs + (mobile ? 3 : 5)).attr('font-weight', 800).text(n.label === 'Not in the labor force' ? 'Not in labor force' : n.label);
+    t.append('tspan').attr('x', lx).attr('dy', fs + 5).attr('font-size', fs + 1).attr('font-weight', 700).text(F.people(n.stock) + ' people');
+    t.append('tspan').attr('x', lx).attr('dy', fs + 4).attr('font-size', fs).attr('font-weight', 400).attr('fill', SUB).text(sk(n.chg1) + (mobile ? ' on month' : ' from ' + mon(M[L-1])));
+    // One solid hit area covering disc and name plate, so the whole station is clickable.
+    const bb = g.node().getBBox();
+    g.insert('rect', ':first-child').attr('x', bb.x).attr('y', bb.y).attr('width', bb.width).attr('height', bb.height).attr('fill', 'transparent');
+  }
+
+  svg.selectAll('[data-hub-target]').on('click', function(){
+    const t = this.getAttribute('data-hub-target').split('-');
+    setState(t[0] === 'node' ? 'node' : 'edge', t[1]);
+    // On phones the board sits below the map: bring it into view after a tap.
+    if (innerWidth <= 900) setTimeout(() => panel.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}), 30);
+  }).on('keydown', function(ev){
+    if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); this.dispatchEvent(new MouseEvent('click', {bubbles:true})); }
+  });
+  applySel();
+  drawLegend(wk);
+}
+
+function drawLegend(wk){
+  const sample = (lvl) => lvl * wk;
+  const sw = (w) => `<svg width="64" height="${Math.ceil(w) + 4}" aria-hidden="true"><line x1="2" x2="62" y1="${(w + 4)/2}" y2="${(w + 4)/2}" stroke="${INK}" stroke-width="${w}"/></svg>`;
+  const ring = `<svg width="64" height="30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="44" cy="15" r="5" fill="#fff" stroke="${INK}" stroke-width="3"/></svg>`;
+  const routes = ['EU','UN','EN'].map(e => `<span style="white-space:nowrap"><svg width="22" height="10" aria-hidden="true" style="display:inline;vertical-align:0"><rect width="22" height="10" fill="${COL[e]}"/></svg> ${e[0]}–${e[1]}</span>`).join('&ensp;');
+  document.getElementById('legend').innerHTML =
+    `${ring}<p>Station area is proportional to the number of people in that state (thousands, SA).</p>` +
+    `<span>${sw(sample(1000))}${sw(sample(5000))}</span><p>Track width is proportional to people moving in the month: thin bar 1 million, thick bar 5 million. One track per direction; traffic keeps right; chevrons point the way. Labels give people${mobileMap ? '' : ' and the transition rate (share of the origin group last month)'}.</p>` +
+    `<p class="gap">Routes ${routes}. E employed, U unemployed, N not in the labor force. ${GAPNOTE}</p>`;
+}
+
+// ---------- charts ----------
+const parse = (m) => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1);
+function gapBand(g, x, months, y0, y1, label){
+  const a = x(parse(months[0])), b = x(parse(months[months.length - 1]));
+  const half = (x(parse('2020-02')) - x(parse('2020-01'))) / 2;
+  g.append('rect').attr('x', a - half).attr('width', b - a + 2*half).attr('y', y0).attr('height', y1 - y0).attr('fill', 'url(#hatch)');
+  if (label) g.append('text').attr('x', a - half - 3).attr('y', y0 + 9).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', SUB).text(label);
+}
+function ensureHatch(svgSel){
+  const p = svgSel.append('defs').append('pattern').attr('id', 'hatch').attr('width', 5).attr('height', 5).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
+  p.append('rect').attr('width', 5).attr('height', 5).attr('fill', '#fff');
+  p.append('line').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 5).attr('stroke', '#9AA5AF').attr('stroke-width', 1.6);
+}
+let clipId = 0;
+function lineChart(host, cfg){
+  host.innerHTML = '';
+  const W = Math.max(270, host.clientWidth), Ht = cfg.h || 180;
+  const m = {t: 14, r: cfg.r ?? 62, b: 22, l: cfg.l ?? 40};
+  const sv = d3.select(host).append('svg').attr('width', W).attr('height', Ht).attr('viewBox', `0 0 ${W} ${Ht}`)
+    .attr('role', 'img').attr('aria-label', cfg.aria || '');
+  ensureHatch(sv);
+  const all = cfg.series.flatMap(s => s.data);
+  const x = d3.scaleTime().domain(d3.extent(all, d => d.date)).range([m.l, W - m.r]);
+  const ok = (d) => d.v != null && !(cfg.clip2020 && d.m >= '2020-03' && d.m <= '2020-09');
+  const vals = all.filter(ok).map(d => d.v).concat((cfg.refs || []).map(r => r.v));
+  let [lo, hi] = d3.extent(vals); const pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.05 || 1;
+  const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice(4).range([Ht - m.b, m.t]);
+  const g = sv.append('g').attr('font-size', 11.5).attr('fill', SUB);
+  y.ticks(4).forEach(t => {
+    g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', GRID);
+    g.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').text(cfg.yFmt ? cfg.yFmt(t) : t);
+  });
+  const years = x.ticks(d3.timeYear.every(W < 420 ? 2 : 1));
+  years.forEach(t => g.append('text').attr('x', x(t)).attr('y', Ht - 6).attr('text-anchor', 'middle').text(W < 420 ? "'" + String(t.getFullYear()).slice(2) : t.getFullYear()));
+  if (cfg.gap) gapBand(g, x, cfg.gap, m.t, Ht - m.b, cfg.gapLabel && W >= 420 ? 'no survey' : null);
+  const id = 'c' + (++clipId);
+  sv.append('clipPath').attr('id', id).append('rect').attr('x', m.l).attr('y', m.t - 2).attr('width', W - m.l - m.r + 4).attr('height', Ht - m.t - m.b + 4);
+  (cfg.refs || []).forEach(r => {
+    g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.v)).attr('y2', y(r.v)).attr('stroke', r.color || INK).attr('stroke-dasharray', '4 3').attr('stroke-width', 1.2);
+    g.append('text').attr('x', m.l + 4).attr('y', y(r.v) - 4).attr('fill', INK).attr('font-size', 11.5).text(r.label);
+  });
+  const lg = d3.line().defined(d => d.v != null).x(d => x(d.date)).y(d => y(d.v));
+  const ends = [];
+  cfg.series.forEach(sr => {
+    sv.append('path').attr('clip-path', `url(#${id})`).attr('d', lg(sr.data)).attr('fill', 'none').attr('stroke', sr.color).attr('stroke-width', sr.w || 2).attr('stroke-linejoin', 'round');
+    const last = sr.data[sr.data.length - 1];
+    if (last && last.v != null){
+      sv.append('circle').attr('cx', x(last.date)).attr('cy', y(last.v)).attr('r', 3.2).attr('fill', sr.color);
+      ends.push({y: y(last.v), text: (sr.label ? sr.label + ' ' : '') + (cfg.endFmt || cfg.yFmt || String)(last.v), color: sr.color});
+    }
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < 14) ends[i].y = ends[i-1].y + 14;
+  ends.forEach(e => sv.append('text').attr('x', W - m.r + 7).attr('y', e.y).attr('dy', '0.32em').attr('font-size', 12.5).attr('font-weight', 700).attr('fill', INK).text(e.text));
+  if (cfg.clip2020){
+    const [d0, d1] = y.domain();
+    const off = all.filter(d => d.v != null && (d.v > d1 || d.v < d0));
+    if (off.length){
+      const ext = d3.max(off, d => Math.abs(d.v - (d0 + d1) / 2)) ;
+      const pk = off.find(d => Math.abs(d.v - (d0 + d1) / 2) === ext);
+      g.append('text').attr('x', x(pk.date) + 6).attr('y', pk.v > d1 ? m.t + 10 : Ht - m.b - 4).attr('fill', INK).attr('font-size', 11)
+        .text(`${mon(pk.m)} ${(cfg.endFmt || cfg.yFmt)(pk.v)}, off scale`);
+    }
+  }
+  return {x, y};
+}
+
+function payrollChart(host){
+  host.innerHTML = '';
+  const data = H.payrollsChgSeries('2024-01');
+  const W = Math.max(270, host.clientWidth), Ht = 190, m = {t: 18, r: 8, b: 22, l: 40};
+  const sv = d3.select(host).append('svg').attr('width', W).attr('height', Ht).attr('role', 'img')
+    .attr('aria-label', 'Monthly change in nonfarm payrolls since January 2024, thousands');
+  const x = d3.scaleBand().domain(data.map(d => d.m)).range([m.l, W - m.r]).padding(0.22);
+  const ext = d3.extent(data, d => d.v).concat([0]);
+  const y = d3.scaleLinear().domain(d3.extent(ext)).nice(4).range([Ht - m.b, m.t]);
+  const g = sv.append('g').attr('font-size', 11.5).attr('fill', SUB);
+  y.ticks(4).forEach(t => {
+    g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', t === 0 ? INK : GRID);
+    g.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').text(t);
+  });
+  data.forEach(d => { if (d.m.endsWith('-01')) g.append('text').attr('x', x(d.m) + x.bandwidth()/2).attr('y', Ht - 6).attr('text-anchor', 'middle').text(d.m.slice(0, 4)); });
+  const prior = {[R.prior.month]: R.prior, [R.prior2.month]: R.prior2};
+  data.forEach(d => {
+    if (d.v == null) return;
+    const last3 = d.m >= M[L-2];
+    sv.append('rect').attr('x', x(d.m)).attr('width', x.bandwidth()).attr('y', y(Math.max(0, d.v))).attr('height', Math.abs(y(d.v) - y(0)))
+      .attr('fill', last3 ? INK : '#8D99A5');
+    const p = prior[d.m];
+    if (p && p.rev != null){
+      const was = d.v - p.rev;
+      sv.append('line').attr('x1', x(d.m) - 2).attr('x2', x(d.m) + x.bandwidth() + 2).attr('y1', y(was)).attr('y2', y(was)).attr('stroke', COL.EU).attr('stroke-width', 2.5);
+    }
+    if (last3) sv.append('text').attr('x', x(d.m) + x.bandwidth()/2).attr('y', y(Math.max(0, d.v)) - 4).attr('text-anchor', 'middle').attr('font-size', 11.5).attr('font-weight', 700).attr('fill', INK).text(sgn(d.v));
+  });
+}
+
+// ---------- panel content ----------
+const panel = document.getElementById('panel');
+function closeBtn(){ return `<button class="close" type="button" data-close>Close <span aria-hidden="true">(Esc)</span></button>`; }
+
+function overview(){
+  const E = S.edges;
+  const line = (e) => {
+    const x = E[e], f = x.fwdStats, b = x.backStats, net = x.net;
+    const toward = net < 0 ? NAME[x.a] : NAME[x.b];
+    return `${F.people(b.level)} moved ${b.from}→${b.to} (${b.plain.toLowerCase()}) and ${F.people(f.level)} moved ${f.from}→${f.to} (${f.plain.toLowerCase()}). Net ${kk(Math.abs(net))} toward ${toward.toLowerCase()}; three-month average net ${kk(Math.abs(x.net3))} toward ${(x.net3 < 0 ? NAME[x.a] : NAME[x.b]).toLowerCase()}.`;
+  };
+  const bar = (e) => `<svg class="mk" width="26" height="12" aria-hidden="true"><rect width="26" height="12" fill="${COL[e]}"/></svg>`;
+  const ring = `<svg class="mk" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#fff" stroke="${INK}" stroke-width="3.5"/></svg>`;
+  const notice = `<svg class="mk" width="22" height="16" aria-hidden="true"><rect x="0" y="5" width="8" height="6" fill="${INK}"/><rect x="14" y="5" width="8" height="6" fill="${INK}"/></svg>`;
+  const ur = S.nodes.U;
+  const items = [
+    [ring, 'Payrolls', `Nonfarm payrolls changed by ${sk(H.payrollsChg)} in ${MONTH} (establishment survey, SA). Three-month average ${sk(H.payrolls3)} a month; twelve-month average ${sk(H.payrolls12)}.`],
+    [ring, 'Revisions', `${Hub.monthLabel(R.prior2.month)} revised ${sk(R.prior2.rev)} to ${sk(R.prior2.now)}; ${Hub.monthLabel(R.prior.month)} revised ${sk(R.prior.rev)} to ${sk(R.prior.now)}. Combined ${sk(R.net)}.`],
+    [ring, 'Unemployment', `Rate ${H.ur.toFixed(1)}% (${H.urUnrounded.toFixed(2)}% unrounded), ${pp(H.urChg)} from ${PREV}. ${F.people(ur.stock)} unemployed, ${sk(ur.chg1)} on the month. Sahm-style indicator ${pp(S.sahm, 2)}.`],
+    [ring, 'Employment rates', `Prime-age (25–54) employment-population ratio ${H.primeEpop.toFixed(1)}%, ${pp(H.primeEpopChg)} on the month. All ages ${H.epop.toFixed(1)}%; participation ${H.lfpr.toFixed(1)}%.`],
+    [ring, 'Wages', `Average hourly earnings (nominal, private) ${sgn(H.aheYoY, 1)}% over twelve months, ${sgn(H.ahe3moAnn, 1)}% annualized over three months, ${sgn(H.aheMoM, 1)}% on the month.`],
+    [bar('EU'), '<a href="#edge=EU">E–U route</a>', line('EU')],
+    [bar('UN'), '<a href="#edge=UN">U–N route</a>', line('UN')],
+    [bar('EN'), '<a href="#edge=EN">E–N route</a>', line('EN')],
+    [notice, 'Planned gap, October–November 2025', GAPNOTE],
+  ];
+  panel.innerHTML = `<div><div class="ptop"><h2>Service summary for ${MONTH}</h2></div>
+    <ul class="summary">${items.map(([mk, h, p], i) => `<li class="${i === items.length - 1 ? 'notice' : ''}">${mk}<div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ul>
+    <p class="note" style="margin-top:10px">Select a station for its departures and arrivals, or a route for both directions and their history.</p></div>`;
+}
+
+function nodeBoard(k){
+  const n = S.nodes[k];
+  const ya = yearAgo(D.series[k]);
+  const outRows = n.outflows.map(f => `<tr><td><span class="bar" style="background:${COL[ROUTE[f.key]]}"></span>${NAME[f.to]}</td><td class="v">${kk(f.level)}</td><td class="v">${rt(f.rate, dec(f))}</td><td>${rt(f.rate2019, dec(f))}</td></tr>`).join('');
+  const inRows = n.inflows.map(f => `<tr><td><span class="bar" style="background:${COL[ROUTE[f.key]]}"></span>${NAME[f.from]}</td><td class="v">${kk(f.level)}</td><td class="v">${rt(f.rate, dec(f))}</td><td>${rt(f.rate2019, dec(f))}</td></tr>`).join('');
+  const stay = D.series[k + k][L];
+  return `<section class="board" aria-label="Departure board for ${n.label}">
+    <header><span class="bt">${n.label}</span><span class="bstock"><b>${F.people(n.stock)}</b> people in ${MONTH}</span></header>
+    <div class="foot" style="margin-top:0">${sk(n.chg1)} from ${PREV}. ${ya.exact ? '12-month change' : 'No October 2025 survey; since ' + ya.when} <b>${sk(n.stock - ya.v)}</b>.</div>
+    <table><caption>Departures: where people ${LOWER[k]} in ${PREV} were in ${mon(S.month)}</caption>
+      <thead><tr><th>To</th><th>People</th><th>Rate</th><th>2019 rate</th></tr></thead>
+      <tbody>${outRows}<tr class="stay"><td>Stayed ${LOWER[k]}</td><td class="v">${kk(stay)}</td><td class="v">${rt(n.stayRate, 1)}</td><td>${rt(n.stayRate2019, 1)}</td></tr></tbody></table>
+    <table><caption>Arrivals: who joined in ${mon(S.month)}</caption>
+      <thead><tr><th>From</th><th>People</th><th>Rate</th><th>2019 rate</th></tr></thead>
+      <tbody>${inRows}</tbody></table>
+    <div class="foot">Arrivals ${kk(n.inSum)} minus departures ${kk(n.outSum)}: net flow <b>${sk(n.netFlow)}</b>. Stock change not explained by matched flows (population controls, sample rotation): <b>${sk(n.margin)}</b>. Rate is the share of the origin group in the prior month that made the move. Thousands of people, SA.</div>
+  </section>`;
+}
+
+function figs(list){ return `<dl class="figs">${list.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}${c ? `<small>${c}</small>` : ''}</dd></div>`).join('')}</dl>`; }
+
+function nodeContext(k){
+  const n = S.nodes[k];
+  let html = `<section><h3>${n.label}, people since 2019</h3><p>Thousands, SA. Dashed line: 2019 average (${F.people(n.stock2019)}).</p><div class="chart" id="c-stock"></div></section>`;
+  if (k === 'E'){
+    const pe = yearAgo(D.series.PRIME_EPOP);
+    html += `<section><h3>Payrolls</h3><p>Monthly change, thousands of jobs, SA. Red ticks: the earlier estimates for ${mon(R.prior2.month)} and ${mon(R.prior.month)}.</p>
+      <div class="chart" id="c-pay"></div>
+      ${figs([
+        ['First print, ' + mon(S.month), sk(R.firstPrint), '3-month average ' + sk(H.payrolls3)],
+        [mon(R.prior.month) + ' revision', sk(R.prior.rev), 'now ' + sk(R.prior.now)],
+        [mon(R.prior2.month) + ' revision', sk(R.prior2.rev), 'now ' + sk(R.prior2.now)],
+      ])}</section>
+      <section><h3>Employment rates and wages</h3>${figs([
+        ['Prime-age employment rate', H.primeEpop.toFixed(1) + '%', pp(H.primeEpopChg) + ' on month; ' + pe.when + ' ' + pe.v.toFixed(1) + '%'],
+        ['Employment-population ratio', H.epop.toFixed(1) + '%', 'All ages 16+, from stocks'],
+        ['Avg hourly earnings, nominal', sgn(H.aheYoY, 1) + '%', '12-month; 3-month annualized ' + sgn(H.ahe3moAnn, 1) + '%'],
+        ['Diffusion index', H.diffusion.toFixed(1), 'Private industries, 1-month span; 50 = as many adding as cutting'],
+      ])}<div class="chart" id="c-epop"></div></section>
+      <section><h3>Selected industries</h3><p>Payroll employment, thousands, SA.</p>
+      <table class="t"><thead><tr><th>Industry</th><th>Jobs</th><th>1-month</th><th>3-month avg</th><th>12-month</th></tr></thead><tbody>
+      ${S.industries.map(r => `<tr><td>${r.label}</td><td>${kk(r.level)}</td><td>${sgn(r.chg1, 1)}</td><td>${sgn(r.chg3, 1)}</td><td>${sgn(r.chg12, 0)}</td></tr>`).join('')}
+      </tbody></table></section>`;
+  }
+  if (k === 'U'){
+    const rs = yearAgo(D.series.R_TEMP);
+    html += `<section><h3>Unemployment rate</h3><p>Percent, SA, unrounded (unemployed ÷ labor force from stocks). Published rate ${H.ur.toFixed(1)}%.</p>
+      ${figs([
+        ['Unemployment rate', H.urUnrounded.toFixed(2) + '%', 'Published ' + H.ur.toFixed(1) + '%, ' + pp(H.urChg) + ' on month'],
+        ['Sahm-style indicator', pp(S.sahm, 2), '3-month average rate minus its low over the prior 12 months'],
+        ['Median duration', H.durMedian.toFixed(1) + ' wk', 'Mean ' + H.durMean.toFixed(1) + ' weeks'],
+      ])}<div class="chart" id="c-ur"></div></section>
+      <section><h3>Why people are unemployed</h3><p>Thousands, SA. Change since ${rs.when}${yrGap(rs)}.</p>
+      <table class="t"><thead><tr><th>Reason</th><th>People</th><th>Share</th><th>Since ${rs.when}</th></tr></thead><tbody>
+      ${H.reasons.map(r => { const a = yearAgo(D.series[r.key]); return `<tr><td>${r.label}</td><td>${kk(r.level)}</td><td>${(100*r.share).toFixed(1)}%</td><td>${sk(r.level - a.v)}</td></tr>`; }).join('')}
+      </tbody></table></section>
+      <section><h3>Unemployment rate by group</h3><p>Percent, SA. Change in percentage points since ${rs.when}.</p>
+      <table class="t"><thead><tr><th>Group</th><th>${mon(S.month)}</th><th>Since ${rs.when}</th></tr></thead><tbody>
+      ${groupRows()}</tbody></table></section>`;
+  }
+  if (k === 'N'){
+    const NE = S.edges.EN.backStats, NU = S.edges.UN.backStats, EN = S.edges.EN.fwdStats, UN = S.edges.UN.fwdStats;
+    html += `<section><h3>Participation</h3>${figs([
+        ['Labor force participation', H.lfpr.toFixed(1) + '%', 'All ages 16+, from stocks'],
+        ['Prime-age participation', H.primeLfpr.toFixed(1) + '%', 'Ages 25–54, published'],
+      ])}<div class="chart" id="c-lfpr"></div></section>
+      <section><h3>Exit routes from outside the labor force</h3><p>Monthly transition rate, % of last month's not-in-labor-force population. Dashed: 2019 averages.</p>
+      ${figs([
+        ['Straight into a job (N→E)', F.people(NE.level), rt(NE.rate, 2) + ' rate; 2019 ' + rt(NE.rate2019, 2)],
+        ['Into a job search (N→U)', F.people(NU.level), rt(NU.rate, 2) + ' rate; 2019 ' + rt(NU.rate2019, 2)],
+      ])}<div class="chart" id="c-nexit"></div></section>
+      <section><h3>Entry routes</h3>${figs([
+        ['Left a job (E→N)', F.people(EN.level), rt(EN.rate, 2) + ' of employed; 2019 ' + rt(EN.rate2019, 2)],
+        ['Stopped looking (U→N)', F.people(UN.level), rt(UN.rate, 1) + ' of unemployed; 2019 ' + rt(UN.rate2019, 1)],
+      ])}</section>`;
+  }
+  return `<div class="ctx">${html}<p class="note">${GAPNOTE}</p></div>`;
+}
+function groupRows(){
+  let out = '', last = '';
+  for (const g of S.groups){
+    if (g.group !== last){ out += `<tr class="grp"><td colspan="3">${g.group}</td></tr>`; last = g.group; }
+    const a = yearAgo(g.rate);
+    out += `<tr><td>${g.label}</td><td>${g.latest.toFixed(1)}%</td><td>${pp(g.latest - a.v)}</td></tr>`;
+  }
+  return out;
+}
+function drawNodeCharts(k){
+  const n = S.nodes[k];
+  lineChart(document.getElementById('c-stock'), {series: [{data: n.stockSeries('2019-01'), color: INK, w: 2.2}], refs: [{v: n.stock2019, label: '2019 average'}],
+    yFmt: (v) => (v / 1000).toFixed(k === 'U' ? 0 : 0) + 'm', endFmt: (v) => F.people(v), gap: gapStocks, gapLabel: true, h: 170, aria: n.label + ' since 2019, thousands'});
+  if (k === 'E'){
+    payrollChart(document.getElementById('c-pay'));
+    lineChart(document.getElementById('c-epop'), {series: [{data: Hub.ts(D.series.PRIME_EPOP, '2019-01'), color: INK, label: 'Prime-age'}],
+      refs: [{v: Hub.yearMean(D.series.PRIME_EPOP, 2019), label: '2019 average'}], yFmt: (v) => v.toFixed(0) + '%', endFmt: (v) => v.toFixed(1) + '%', gap: gapStocks, h: 160, r: 110, aria: 'Prime-age employment-population ratio since 2019'});
+  }
+  if (k === 'U'){
+    const ur = D.series.U.map((u, i) => u == null || D.series.E[i] == null ? null : 100 * u / (u + D.series.E[i]));
+    lineChart(document.getElementById('c-ur'), {series: [{data: Hub.ts(ur, '2019-01'), color: INK}], refs: [{v: Hub.yearMean(ur, 2019), label: '2019 average'}],
+      yFmt: (v) => v.toFixed(0) + '%', endFmt: (v) => v.toFixed(2) + '%', gap: gapStocks, gapLabel: true, h: 170, aria: 'Unemployment rate since 2019'});
+  }
+  if (k === 'N'){
+    lineChart(document.getElementById('c-lfpr'), {series: [{data: Hub.ts(D.series.PRIME_LFPR, '2019-01'), color: INK, label: 'Prime-age'}],
+      refs: [{v: Hub.yearMean(D.series.PRIME_LFPR, 2019), label: '2019 average'}], yFmt: (v) => v.toFixed(0) + '%', endFmt: (v) => v.toFixed(1) + '%', gap: gapStocks, h: 160, r: 110, aria: 'Prime-age participation since 2019'});
+    const NE = S.edges.EN.backStats, NU = S.edges.UN.backStats;
+    lineChart(document.getElementById('c-nexit'), {series: [{data: NE.rateSeries('2019-01'), color: COL.EN, label: 'N→E'}, {data: NU.rateSeries('2019-01'), color: COL.UN, label: 'N→U'}],
+      refs: [{v: NE.rate2019, label: '', color: COL.EN}, {v: NU.rate2019, label: '', color: COL.UN}], clip2020: true,
+      yFmt: (v) => (100 * v).toFixed(0) + '%', endFmt: (v) => (100 * v).toFixed(2) + '%', gap: gapFlows, gapLabel: true, h: 180, r: 92, aria: 'Exit rates from not in labor force since 2019'});
+  }
+}
+
+function edgeBoard(e){
+  const x = S.edges[e], f = x.fwdStats, b = x.backStats;
+  const yf = yearAgo(D.hazard[f.key]), yb = yearAgo(D.hazard[b.key]);
+  const row = (h, a, c, cls = 'v') => `<tr><th scope="row">${h}</th><td class="${cls}">${a}</td><td class="${cls}">${c}</td></tr>`;
+  const toward = (v) => (v < 0 ? NAME[x.a] : NAME[x.b]).toLowerCase();
+  return `<div class="ctx first"><section><h3>Line diagram since 2019</h3>
+  <p>Each direction's monthly transition rate runs left to right along the ${x.a}–${x.b} route. Dashed: 2019 average. Year marks sit on the track.</p>
+  <div class="chart" id="c-line"></div></section></div>
+  <section class="board" style="margin-top:14px" aria-label="Route board for ${x.label}">
+    <header><span class="bt"><span class="bar" style="background:${COL[e]};height:20px;width:8px"></span>${NAME[x.a]} ↔ ${NAME[x.b]}</span><span class="bstock">${MONTH}</span></header>
+    <table class="two"><thead><tr><th scope="col"><span class="sr">Measure</span></th><th scope="col">${NAME[f.from]} → ${NAME[f.to]}</th><th scope="col">${NAME[b.from]} → ${NAME[b.to]}</th></tr></thead><tbody>
+    ${row('What it means', f.plain, b.plain, 'plain')}
+    ${row('People, ' + mon(S.month), kk(f.level), kk(b.level))}
+    ${row('3-month average', kk(f.level3), kk(b.level3))}
+    ${row('Transition rate', rt(f.rate, dec(f)), rt(b.rate, dec(b)))}
+    ${row('2019 average rate', rt(f.rate2019, dec(f)), rt(b.rate2019, dec(b)), '')}
+    ${row('A year earlier', `${rt(yf.v, dec(f))}<small>${yf.when}${yf.exact ? '' : '; no Oct 2025 data'}</small>`, `${rt(yb.v, dec(b))}<small>${yb.when}${yb.exact ? '' : '; no Oct 2025 data'}</small>`, '')}
+    ${row('Contribution to change in unemployment rate', pp(f.contrib, 2), pp(b.contrib, 2))}
+    </tbody></table>
+    <div class="foot">Net flow <b>${kk(Math.abs(x.net))}</b> toward ${toward(x.net)} (3-month average ${kk(Math.abs(x.net3))} toward ${toward(x.net3)}; 2019 average ${kk(Math.abs(x.net2019))} toward ${toward(x.net2019)}). Together the two directions contributed <b>${pp(x.contribNet, 2)}</b> to the month's ${pp(H.urChg)} change in the unemployment rate. Rate: share of the origin group last month. Thousands of people, SA.</div>
+  </section>
+  <p class="note">${GAPNOTE}</p>`;
+}
+
+function lineDiagram(host, e){
+  host.innerHTML = '';
+  const x0 = S.edges[e], col = COL[e];
+  const W = Math.max(280, host.clientWidth), narrow = W < 420;
+  const stripH = narrow ? 120 : 140, trackH = 52, Ht = stripH * 2 + trackH + 6;
+  const m = {l: 40, r: narrow ? 60 : 74};
+  const sv = d3.select(host).append('svg').attr('width', W).attr('height', Ht).attr('role', 'img')
+    .attr('aria-label', `Transition rates for both directions on the ${x0.label} route since January 2019`);
+  ensureHatch(sv);
+  const A = x0.fwdStats.rateSeries('2019-01'), B = x0.backStats.rateSeries('2019-01');
+  const x = d3.scaleTime().domain(d3.extent(A, d => d.date)).range([m.l, W - m.r]);
+  const half = (x(parse('2020-02')) - x(parse('2020-01'))) / 2;
+  const ty = stripH + trackH / 2;
+
+  const strip = (data, f, top) => {
+    const d = dec(f), fmtv = (v) => (100 * v).toFixed(d) + '%';
+    const vals = data.filter(p => p.v != null && !(p.m >= '2020-03' && p.m <= '2020-09')).map(p => p.v).concat([f.rate2019]);
+    let [lo, hi] = d3.extent(vals); const pad = (hi - lo) * 0.12;
+    const y = d3.scaleLinear().domain([lo - pad, hi + pad]).range([top + stripH - 10, top + 24]);
+    const id = 'ld' + (++clipId);
+    sv.append('clipPath').attr('id', id).append('rect').attr('x', m.l).attr('y', top + 20).attr('width', W - m.l - m.r).attr('height', stripH - 26);
+    const g = sv.append('g');
+    y.ticks(3).forEach(t => { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', GRID);
+      g.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', SUB).text((100 * t).toFixed(d < 2 ? 0 : 1) + '%'); });
+    g.append('text').attr('x', 0).attr('y', top + 12).attr('font-size', 13).attr('font-weight', 800).attr('fill', INK).text(`${f.from}→${f.to}: ${f.plain}`.slice(0, narrow ? 40 : 90) + (narrow && (f.from + f.to + f.plain).length > 34 ? '…' : ''));
+    g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(f.rate2019)).attr('y2', y(f.rate2019)).attr('stroke', INK).attr('stroke-dasharray', '4 3');
+
+    gapBand(g, x, gapFlows, top + 20, top + stripH - 6, null);
+    const lg = d3.line().defined(p => p.v != null).x(p => x(p.date)).y(p => y(p.v));
+    g.append('path').attr('clip-path', `url(#${id})`).attr('d', lg(data)).attr('fill', 'none').attr('stroke', col).attr('stroke-width', 3).attr('stroke-linejoin', 'round');
+    const last = data[data.length - 1];
+    g.append('circle').attr('cx', x(last.date)).attr('cy', y(last.v)).attr('r', 5).attr('fill', '#fff').attr('stroke', INK).attr('stroke-width', 2.5);
+    let ly = y(last.v); const y19 = y(f.rate2019); if (Math.abs(ly - y19) < 14) ly = y19 + (ly < y19 ? -14 : 14);
+    const l19 = Math.abs(ly - y19) < 14 ? y19 + (ly < y19 ? 7 : -7) : y19;
+    g.append('text').attr('x', W - m.r + 6).attr('y', l19).attr('dy', '0.32em').attr('font-size', 11.5).attr('fill', SUB).text('2019 ' + fmtv(f.rate2019));
+    g.append('text').attr('x', W - m.r + 6).attr('y', ly).attr('dy', '0.32em').attr('font-size', 13.5).attr('font-weight', 800).attr('fill', INK).text(fmtv(last.v));
+    const [d0, d1] = y.domain();
+    const off = data.filter(p => p.v != null && (p.v > d1 || p.v < d0));
+    if (off.length){
+      const pk = off.reduce((a, b) => Math.abs(b.v - f.rate2019) > Math.abs(a.v - f.rate2019) ? b : a);
+      const atTop = pk.v > d1;
+      g.append('path').attr('d', atTop ? 'M-4,4L0,-2L4,4' : 'M-4,-4L0,2L4,-4').attr('transform', `translate(${x(pk.date)},${atTop ? top + 26 : top + stripH - 12})`).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 1.8);
+      g.append('text').attr('x', x(pk.date) + 8).attr('y', atTop ? top + 30 : top + stripH - 10).attr('font-size', 11.5).attr('fill', INK).text(`${mon(pk.m)} ${fmtv(pk.v)}, off scale`);
+    }
+  };
+  strip(A, x0.fwdStats, 0);
+  strip(B, x0.backStats, stripH + trackH);
+
+  // The track: route-colored, broken where the survey is missing, with year "stations".
+  const tg = sv.append('g');
+  const ga = x(parse(gapFlows[0])) - half, gb = x(parse(gapFlows[gapFlows.length - 1])) + half;
+  tg.append('line').attr('x1', m.l).attr('x2', ga - 3).attr('y1', ty).attr('y2', ty).attr('stroke', col).attr('stroke-width', 9);
+  tg.append('line').attr('x1', gb + 3).attr('x2', W - m.r).attr('y1', ty).attr('y2', ty).attr('stroke', col).attr('stroke-width', 9);
+  tg.append('line').attr('x1', ga - 3).attr('x2', ga - 3).attr('y1', ty - 8).attr('y2', ty + 8).attr('stroke', INK).attr('stroke-width', 3);
+  tg.append('line').attr('x1', gb + 3).attr('x2', gb + 3).attr('y1', ty - 8).attr('y2', ty + 8).attr('stroke', INK).attr('stroke-width', 3);
+  tg.append('text').attr('x', (ga + gb) / 2).attr('y', ty - 11).attr('text-anchor', 'middle').attr('font-size', 11.5).attr('font-weight', 700).attr('fill', INK).text('no data');
+  const years = d3.timeYear.range(parse('2019-01'), parse(S.month));
+  years.forEach(t => {
+    const cx = x(t);
+    tg.append('circle').attr('cx', cx).attr('cy', ty).attr('r', 5).attr('fill', '#fff').attr('stroke', INK).attr('stroke-width', 2.5);
+    if (!narrow || t.getFullYear() % 2 === 1) tg.append('text').attr('x', cx).attr('y', ty + 21).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 700).attr('fill', INK).text(t.getFullYear());
+  });
+  const end = x(parse(S.month));
+  tg.append('circle').attr('cx', end).attr('cy', ty).attr('r', 8).attr('fill', '#fff').attr('stroke', INK).attr('stroke-width', 4);
+  tg.append('text').attr('x', end + 13).attr('y', ty + 4).attr('font-size', 12).attr('font-weight', 800).attr('fill', INK).text(mon(S.month));
+}
+
+// ---------- state ----------
+let cur = null;
+function parseHash(){
+  const m = location.hash.match(/^#(node|edge)=(E|U|N|EU|UN|EN)$/);
+  if (!m) return null;
+  if (m[1] === 'node' && m[2].length !== 1) return null;
+  if (m[1] === 'edge' && m[2].length !== 2) return null;
+  return {type: m[1], key: m[2]};
+}
+function setState(type, key){
+  const h = type ? `#${type}=${key}` : '';
+  if (location.hash === h || (!h && !location.hash)) return render();
+  if (h) location.hash = h; else history.pushState(null, '', location.pathname + location.search), render();
+}
+function applySel(){
+  const sel = cur;
+  svg.selectAll('.route').classed('dim', function(){
+    if (!sel) return false;
+    const e = this.getAttribute('data-edge');
+    return sel.type === 'edge' ? e !== sel.key : !e.includes(sel.key);
+  });
+  svg.selectAll('.station').classed('dim', function(){
+    if (!sel || sel.type !== 'edge') return false;
+    return !sel.key.includes(this.getAttribute('data-node'));
+  }).classed('sel', function(){ return !!sel && sel.type === 'node' && this.getAttribute('data-node') === sel.key; })
+    .attr('aria-pressed', function(){ return !!sel && sel.type === 'node' && this.getAttribute('data-node') === sel.key ? 'true' : 'false'; });
+}
+function render(){
+  cur = parseHash();
+  applySel();
+  if (!cur){ overview(); return; }
+  if (cur.type === 'node'){
+    const n = S.nodes[cur.key];
+    panel.innerHTML = `<div><div class="ptop"><h2>${n.label} station</h2>${closeBtn()}</div>${nodeBoard(cur.key)}${nodeContext(cur.key)}</div>`;
+    drawNodeCharts(cur.key);
+  } else {
+    const x = S.edges[cur.key];
+    panel.innerHTML = `<div><div class="ptop"><h2>${x.a}–${x.b} route</h2>${closeBtn()}</div>${edgeBoard(cur.key)}</div>`;
+    lineDiagram(document.getElementById('c-line'), cur.key);
+  }
+  panel.querySelector('[data-close]').addEventListener('click', () => setState(null));
+}
+addEventListener('hashchange', render);
+addEventListener('popstate', render);
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && parseHash()) setState(null); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawMap(); render(); }, 150); });
+
+drawMap();
+render();
+if (document.fonts) document.fonts.ready.then(() => { drawMap(); render(); });
+})();
+</script>
+</body>
+</html>

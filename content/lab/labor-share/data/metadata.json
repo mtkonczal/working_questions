@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "run_id": "run-20261118T140534Z-3db1",
+  "retrieved_utc": "2026-11-18T14:05:34Z",
+  "bea_last_year": 2025,
+  "units": {
+    "bea": "billions of current dollars",
+    "cps": "thousands of persons, annual average, not seasonally adjusted",
+    "bls_index": "index, 2017 = 100"
+  },
+  "sources": {
+    "gdp": {
+      "agency": "BEA",
+      "code": "A191RC",
+      "table_line": "T10105:1",
+      "label": "Gross domestic product"
+    },
+    "gdi": {
+      "agency": "BEA",
+      "code": "A261RC",
+      "table_line": "T11000:1",
+      "label": "Gross domestic income"
+    },
+    "comp": {
+      "agency": "BEA",
+      "code": "A4002C",
+      "table_line": "T11000:2",
+      "label": "Compensation of employees, paid"
+    },
+    "tax": {
+      "agency": "BEA",
+      "code": "W056RC",
+      "table_line": "T11000:7",
+      "label": "Taxes on production and imports"
+    },
+    "sub": {
+      "agency": "BEA",
+      "code": "A107RC",
+      "table_line": "T11000:8",
+      "label": "Government"
+    },
+    "prop": {
+      "agency": "BEA",
+      "code": "A041RC",
+      "table_line": "T11000:13",
+      "label": "Proprietors' income with inventory valuation and capital consumption adjustments"
+    },
+    "cfc": {
+      "agency": "BEA",
+      "code": "A262RC",
+      "table_line": "T11000:21",
+      "label": "Consumption of fixed capital"
+    },
+    "h_gva": {
+      "agency": "BEA",
+      "code": "A2009C",
+      "table_line": "T70405:7",
+      "label": "Gross housing value added"
+    },
+    "h_cfc": {
+      "agency": "BEA",
+      "code": "A1028C",
+      "table_line": "T70405:12",
+      "label": "Less: Consumption of fixed capital"
+    },
+    "h_comp": {
+      "agency": "BEA",
+      "code": "B1033C",
+      "table_line": "T70405:14",
+      "label": "Compensation of employees"
+    },
+    "h_tax": {
+      "agency": "BEA",
+      "code": "B1031C",
+      "table_line": "T70405:15",
+      "label": "Taxes on production and imports"
+    },
+    "h_sub": {
+      "agency": "BEA",
+      "code": "W154RC",
+      "table_line": "T70405:16",
+      "label": "Less: Subsidies"
+    },
+    "h_prop": {
+      "agency": "BEA",
+      "code": "B1034C",
+      "table_line": "T70405:20",
+      "label": "Proprietors' income with inventory valuation and capital consumption adjustments"
+    },
+    "g_gva": {
+      "agency": "BEA",
+      "code": "A765RC",
+      "table_line": "T10305:8",
+      "label": "General government"
+    },
+    "g_comp": {
+      "agency": "BEA",
+      "code": "A194RC",
+      "table_line": "T11300:56",
+      "label": "Compensation of general government employees"
+    },
+    "c_gva": {
+      "agency": "BEA",
+      "code": "A451RC",
+      "table_line": "T11400:1",
+      "label": "Gross value added of corporate business"
+    },
+    "c_cfc": {
+      "agency": "BEA",
+      "code": "A438RC",
+      "table_line": "T11400:2",
+      "label": "Consumption of fixed capital"
+    },
+    "c_comp": {
+      "agency": "BEA",
+      "code": "A442RC",
+      "table_line": "T11400:4",
+      "label": "Compensation of employees"
+    },
+    "c_tax": {
+      "agency": "BEA",
+      "code": "W321RC",
+      "table_line": "T11400:7",
+      "label": "Taxes on production and imports less subsidies"
+    },
+    "nfc_gva": {
+      "agency": "BEA",
+      "code": "A455RC",
+      "table_line": "T11400:17",
+      "label": "Gross value added of nonfinancial corporate business"
+    },
+    "nfc_cfc": {
+      "agency": "BEA",
+      "code": "B456RC",
+      "table_line": "T11400:18",
+      "label": "Nonfinancial"
+    },
+    "nfc_comp": {
+      "agency": "BEA",
+      "code": "A460RC",
+      "table_line": "T11400:20",
+      "label": "Compensation of employees"
+    },
+    "nfc_tax": {
+      "agency": "BEA",
+      "code": "W325RC",
+      "table_line": "T11400:23",
+      "label": "Taxes on production and imports less subsidies"
+    },
+    "ipp_priv": {
+      "agency": "BEA",
+      "code": "Y001RC",
+      "table_line": "T10105:12",
+      "label": "Intellectual property products"
+    },
+    "se_nonag": {
+      "agency": "BLS",
+      "code": "LNU02032192",
+      "label": "(Unadj) Employment Level - Nonagriculture, Self-employed Workers, Unincorporated"
+    },
+    "se_ag": {
+      "agency": "BLS",
+      "code": "LNU02032185",
+      "label": "(Unadj) Employment Level - Agriculture and Related Industries, Self-employed Workers, Unincorporated"
+    },
+    "ws_nonag": {
+      "agency": "BLS",
+      "code": "LNU02032187",
+      "label": "(Unadj) Employment Level - Nonagriculture, Wage and Salary Workers"
+    },
+    "ws_ag": {
+      "agency": "BLS",
+      "code": "LNU02032184",
+      "label": "(Unadj) Employment Level - Agriculture and Related Industries, Wage and Salary Workers"
+    },
+    "ws_gov": {
+      "agency": "BLS",
+      "code": "LNU02032188",
+      "label": "(Unadj) Employment Level - Nonagriculture, Government Wage and Salary Workers"
+    },
+    "bls_nfb": {
+      "agency": "BLS",
+      "code": "PRS85006173",
+      "label": "Labor share for the Nonfarm business sector, Index (2017=100)"
+    },
+    "bls_bus": {
+      "agency": "BLS",
+      "code": "PRS84006173",
+      "label": "Labor share for the Business sector, Index (2017=100)"
+    },
+    "bls_nfc": {
+      "agency": "BLS",
+      "code": "PRS88003173",
+      "label": "Labor share for the Nonfinancial corporate sector, Index (2017=100)"
+    }
+  },
+  "karabarbounis_check": [
+    {
+      "measure": "Total: same share",
+      "raw_1929": -1,
+      "raw_1946": -9.1,
+      "dec_1996": -1.8,
+      "ours_1929": -1.5,
+      "ours_1946": -9.6,
+      "ours_dec": -1.9
+    },
+    {
+      "measure": "Excluding housing",
+      "raw_1929": -1.8,
+      "raw_1946": -7.2,
+      "dec_1996": -2,
+      "ours_1929": -2.3,
+      "ours_1946": -7.6,
+      "ours_dec": -2.1
+    },
+    {
+      "measure": "Excluding government",
+      "raw_1929": -1.2,
+      "raw_1946": -14.6,
+      "dec_1996": -2,
+      "ours_1929": -2.2,
+      "ours_1946": -11.9,
+      "ours_dec": -2.1
+    },
+    {
+      "measure": "Corporate",
+      "raw_1929": -5.1,
+      "raw_1946": -11.9,
+      "dec_1996": -3.3,
+      "ours_1929": -6,
+      "ours_1946": -12.6,
+      "ours_dec": -3.5
+    }
+  ]
+}

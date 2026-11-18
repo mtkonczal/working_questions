@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bureau Control Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tour.css">
+<style>
+/* Economics Bureau palette (economics-bureau/DESIGN.md): navy ink, white, amber selection, light blue paper; Georgia for the name.
+   The gothic tab label echoes the Bureau reference's tab captions. */
+:root{--ink:#153e5c;--navy:#12365a;--paper:#eef4fa;--amber:#e7aa28;--rule:#c3d3e3;--muted:#3f586b;
+  --body:'Jost',Arial,sans-serif;--name:Georgia,'Times New Roman',serif;--got:'League Gothic','Arial Narrow',sans-serif;
+  --t-ink:#153e5c;--t-amber:#e7aa28;--t-paper:#fff;--t-font:'Jost',Arial,sans-serif;--t-display:Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:22px 20px 28px}
+.brand{display:grid;grid-template-columns:1fr 92px;align-items:end;gap:8px}
+.brand h1{font:700 30px/1.05 var(--name);margin:0}
+.brand svg{width:92px;height:auto;display:block;background:#fff;border-radius:50% 50% 4px 4px}
+.walk{display:block;width:100%;margin:18px 0 20px;padding:11px 12px;background:var(--amber);color:var(--navy);border:0;border-radius:3px;font:600 15.5px/1.25 var(--body);cursor:pointer;text-align:left}
+.walk:hover{background:#f0bd4e}
+.row{padding:10px 0;border-top:1px solid rgb(255 255 255 / 22%)}
+.row label{display:block;font:500 14px var(--body);margin-bottom:5px}
+select{width:100%;font:500 15px var(--body);padding:7px 8px;border-radius:3px;border:2px solid #fff;background:#fff;color:var(--navy)}
+select:disabled{opacity:.5}
+details{margin-top:6px;font-size:13.5px;line-height:1.45}
+summary{cursor:pointer;color:#dbe7f2;width:max-content}
+details p{margin:6px 0 0;color:#eef4fa}
+details b{color:var(--amber);font-weight:600}
+.na{font-size:13px;color:#b9cadb;margin:4px 0 0}
+main{padding:22px clamp(16px,3vw,40px) 40px;min-width:0}
+.tab{display:inline-block;background:#fff;border:2px solid var(--ink);border-bottom:0;padding:6px 14px 2px;font:26px/1 var(--got);text-transform:uppercase;box-shadow:inset 0 -4px 0 var(--amber)}
+.sheet{background:#fff;border:2px solid var(--ink);padding:18px 18px 8px}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline}
+.big{font:700 48px/1 var(--name);font-variant-numeric:tabular-nums}
+.chg{font:600 20px var(--body)}
+.sub{color:var(--muted);font-size:14px;margin:6px 0 4px}
+#chart svg{display:block;width:100%;height:auto}
+.g{stroke:var(--rule);stroke-width:1}.axis{stroke:var(--ink);stroke-width:2}
+.t{fill:var(--muted);font:12.5px var(--body);font-variant-numeric:tabular-nums}
+.band{fill:#dfeaf4}
+.you{fill:none;stroke:var(--ink);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round}
+.ref{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:7 6}
+.dot{fill:var(--amber);stroke:var(--ink);stroke-width:2.5}.dl{fill:var(--ink);font:700 15px var(--body)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--muted);margin:4px 0 6px}
+.key span::before{content:'';display:inline-block;width:24px;vertical-align:middle;margin-right:7px;border-top:3.5px solid var(--ink)}
+.key .r::before{border-top:2px dashed var(--ink)}.key .b::before{border-top:10px solid #dfeaf4}
+.foot{font-size:12.5px;color:var(--muted);margin-top:14px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{order:2}main{order:1}.big{font-size:40px}}
+</style></head><body>
+<div class="app">
+  <aside>
+    <div class="brand"><h1>Labor Share Bureau</h1><div id="face"></div></div>
+    <button class="walk" id="walk">Have Mr. Capital Share walk you through all of it</button>
+    <div id="rows"></div>
+  </aside>
+  <main>
+    <div class="tab">Labor’s share of income</div>
+    <div class="sheet">
+      <div class="head" aria-live="polite"><span class="big" id="big"></span><span class="chg" id="chg"></span></div>
+      <p class="sub" id="sub"></p>
+      <div id="chart"></div>
+      <div class="key"><span>Your measure</span><span class="r">Karabarbounis’s preferred measure</span><span class="b" id="kb"></span></div>
+    </div>
+    <p class="foot" id="foot"></p>
+  </main>
+</div>
+<script src="data.js"></script>
+<script src="../../../content/lab/labor-share/piece.js"></script>
+<script src="core.js"></script>
+<script src="args.js"></script>
+<script src="capital.js"></script>
+<script src="tour.js"></script>
+<script>
+const M = LSM, LS = M.LS;
+let S = M.readHash();
+const IDS = ['scope', 'props', 'taxes', 'housing', 'govt', 'dep', 'ipp', 'income', 'from'];
+const open = new Set();
+const eff = d => d === null ? 'not available' : Math.abs(d) < 0.05 ? 'no change' : `${M.pts(d)} pts ${d < 0 ? 'steeper' : 'flatter'}`;
+const opts = id => id === 'from' ? M.STARTS.map(y => ({ v: y, label: String(y) })) : LS.CHOICES.find(c => c.id === id).options;
+function render() {
+  const r = M.result(S.choices, S.from), k = M.result(LS.DEFAULTS, S.from);
+  document.getElementById('rows').innerHTML = IDS.map(id => {
+    const on = M.isActive(S.choices, id), cur = id === 'from' ? S.from : S.choices[id], e = on ? M.effects(S, id) : {}, a = LS_ARGS[id][cur];
+    return `<div class="row"><label for="s-${id}">${LS_SHORT[id]}</label>
+      <select id="s-${id}" data-id="${id}" ${on ? '' : 'disabled'}>` + opts(id).map(o => `<option value="${o.v}" ${String(o.v) === String(cur) ? 'selected' : ''} ${e[o.v] === null ? 'disabled' : ''}>${o.label}${on && String(o.v) !== String(cur) ? ` (${eff(e[o.v])})` : ''}</option>`).join('') + `</select>
+      ${on ? `<details data-id="${id}" ${open.has(id) ? 'open' : ''}><summary>Why or why not?</summary><p><b>For:</b> ${a.pro}</p><p><b>Against:</b> ${a.con}</p></details>`
+           : '<p class="na">Applies to the whole economy only.</p>'}</div>`;
+  }).join('');
+  document.getElementById('big').textContent = M.pct(r.end);
+  document.getElementById('chg').textContent = `of income to labor in ${M.LAST}, ${r.pp < 0 ? 'down' : 'up'} ${M.pts(r.pp)} points since ${r.y0}`;
+  document.getElementById('sub').textContent = `From ${M.pct(r.start)} in ${r.y0}. Karabarbounis’s preferred measure over the same years: ${M.signed(k.pp)} points.`;
+  document.getElementById('kb').textContent = `Range of all ${M.ALL.length} measures`;
+  document.getElementById('chart').innerHTML = M.chart({ w: 820, h: 400, from: S.from, m: { r: 64 }, band: true,
+    lines: [{ vals: k.vals, cls: 'ref' }, { vals: r.vals, cls: 'you' }],
+    dots: [{ y: M.LAST, v: r.end, cls: 'dot', r: 6, text: M.pct(r.end), dx: 10, dy: 5 }], label: `Labor share ${r.y0} to ${M.LAST}` });
+  M.writeHash(S);
+}
+function set(id, v) { if (id === 'from') S.from = +v; else { const n = { ...S.choices, [id]: v }; if (LS.blocked(M.norm(n))) return; S.choices = n; } render(); }
+document.getElementById('rows').addEventListener('change', e => { const s = e.target.closest('select'); if (s) { set(s.dataset.id, s.value); document.getElementById('s-' + s.dataset.id).focus(); } });
+document.getElementById('rows').addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS') d.open ? open.add(d.dataset.id) : open.delete(d.dataset.id); }, true);
+document.getElementById('walk').addEventListener('click', () => LSTour.open({ get: () => S, set, theme: { ink: '#153e5c', amber: '#e7aa28' }, onClose: () => document.getElementById('walk').focus() }));
+document.getElementById('face').innerHTML = capitalSVG('present');
+document.getElementById('foot').textContent = M.vintage();
+render();
+</script>
+<script src="nav.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+# One Data Visualization Lab piece. Edit by hand; publish with:  python3 -m editor lab publish labor-share
+# Data: Rscript content/lab/labor-share/scripts/refresh.R, then build.R --run-id RUN (README.md).
+title: Make your own labor share
+description: Workers’ share of national income, measured nine contested ways. Choose each one and see how far it falls.
+status: draft            # set to published when approved; lab publish refuses a draft
+versions: single
+data:
+  mode: static
+  files:
+    - components.json
+    - metadata.json

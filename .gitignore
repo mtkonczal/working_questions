@@ -40,3 +40,6 @@ editor/node_modules/
 /collections/*/work/latest.txt
 /collections/*/work/released.json
 /collections/*/scratch/
+
+# Labor share Lab piece: saved input vintages (raw BEA/BLS bytes); back up with the code, not in git
+/content/lab/labor-share/runs/

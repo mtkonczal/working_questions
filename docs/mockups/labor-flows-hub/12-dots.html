@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labor flows in people</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #F1F4F2;
+  --ink: #1F2D3D;
+  --dot: #3A5A78;
+  --E: #2B7A4B;
+  --U: #C8553D;
+  --N: #7A5BA6;
+  --white: #FFFFFF;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 400 15px/1.45 "Albert Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow-x: hidden; }
+button { font: inherit; color: inherit; }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+header.top { padding: 22px 32px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
+h1 { margin: 0; font: 700 30px/1.1 "Albert Sans", sans-serif; }
+.sub { margin: 0; font-size: 15px; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 0 36px; padding: 6px 32px 32px; }
+.stage { position: relative; min-width: 0; }
+.stage canvas, .stage svg { position: absolute; left: 0; top: 0; }
+#lanes { z-index: 0; } #cv { z-index: 1; pointer-events: none; } #over { z-index: 2; overflow: visible; }
+.caption { font-size: 14px; max-width: 72ch; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 8px 0 6px; align-items: center; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.replay { background: var(--white); border: 1.5px solid var(--ink); border-radius: 4px; padding: 6px 16px; font-weight: 600; cursor: pointer; }
+.replay:hover { background: var(--ink); color: var(--white); }
+
+/* SVG overlay */
+.lane { fill: none; stroke-width: 1.6; }
+.lane-arrow { stroke: none; }
+.nlab { fill: var(--ink); font: 700 17px "Albert Sans", sans-serif; }
+.nsub { fill: var(--ink); font: 400 14px "Albert Sans", sans-serif; }
+.llab { fill: var(--ink); font: 700 16px "Albert Sans", sans-serif; }
+.lsub { fill: var(--ink); font: 400 13px "Albert Sans", sans-serif; }
+.halo { paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round; }
+.hit { fill: transparent; pointer-events: all; }
+.hit-lane { fill: none; stroke: transparent; stroke-width: 30; pointer-events: stroke; }
+[data-hub-target] { cursor: pointer; outline: none; }
+[data-hub-target] .ring { fill: none; stroke: none; }
+[data-hub-target]:hover .ring { stroke: var(--ink); stroke-width: 1.2; }
+[data-hub-target]:focus-visible .ring { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
+[data-hub-target].sel .ring { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; }
+.dimmed { opacity: .3; }
+
+/* Panel */
+.panel { min-width: 0; }
+.panel h2 { font: 700 22px/1.2 "Albert Sans", sans-serif; margin: 0; }
+.panel h3 { font: 700 16px/1.3 "Albert Sans", sans-serif; margin: 22px 0 6px; }
+.phead { display: flex; gap: 14px; align-items: flex-start; }
+.phead p { margin: 4px 0 0; font-size: 14px; }
+.close { margin-left: auto; flex: none; background: var(--white); border: 1.5px solid var(--ink); border-radius: 4px; padding: 6px 16px; font-weight: 600; cursor: pointer; }
+.close:hover { background: var(--ink); color: var(--white); }
+.lede { font-size: 16px; line-height: 1.5; margin: 12px 0 0; max-width: 60ch; }
+.lede b { font-weight: 700; }
+.hl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-top: 12px; }
+.hl .k { display: block; font-size: 14px; }
+.hl .v { display: block; font: 700 28px/1.1 "Albert Sans", sans-serif; margin-top: 2px; }
+.hl .s { display: block; font-size: 13.5px; margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: right; font-weight: 700; padding: 5px 0 5px 10px; vertical-align: bottom; border-bottom: 1.5px solid var(--ink); }
+td { text-align: right; padding: 5px 0 5px 10px; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+td:not(:first-child) { white-space: nowrap; }
+tr.click { cursor: pointer; }
+tr.click:hover td:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.note { font-size: 13.5px; margin: 8px 0 0; max-width: 64ch; }
+.vint { font-size: 13.5px; margin: 16px 0 0; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart .ax text { fill: var(--ink); font: 400 12.5px "Albert Sans", sans-serif; }
+.chart .ax path, .chart .ax line { stroke: var(--ink); }
+.chart .grid line { stroke: #D9E0DB; }
+.chart .ln { fill: none; stroke: var(--dot); stroke-width: 2; }
+.chart .ref { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.chart .ref-t, .chart .end-t, .chart .gap-t { fill: var(--ink); font: 500 12.5px "Albert Sans", sans-serif; paint-order: stroke; stroke: var(--page); stroke-width: 4px; }
+.chart .end-t { font-weight: 700; }
+.chart .gap { fill: #E1E7E3; }
+.chart .ttl { fill: var(--ink); font: 700 13.5px "Albert Sans", sans-serif; }
+.chart .bar { fill: var(--dot); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+
+@media (max-width: 1180px) { main { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  header.top { padding: 16px 16px 0; }
+  h1 { font-size: 23px; }
+  main { padding: 4px 16px 28px; }
+  .nlab { font-size: 15px; } .nsub, .lsub { font-size: 13px; } .llab { font-size: 14px; }
+  .hl .v { font-size: 24px; }
+  .two { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+</header>
+<main>
+  <section class="stage-wrap" aria-label="Dots diagram">
+    <div class="stage" id="stage">
+      <svg id="lanes" aria-hidden="true"></svg>
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <svg id="over" role="group" aria-label="Labor force states and flows; one dot is 100,000 people"></svg>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="caption" id="caption"></p>
+  </section>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+
+<script src="../../../public/site/vendor/d3-7.9.0.min.js"></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+(function () {
+  const S = Hub.snapshot(), Hd = S.headline, F = Hub.fmt, L = Hub.latest, D = Hub.data, M = Hub.months;
+  const NODE = S.nodes, EDGE = S.edges;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fin = (x) => x != null && isFinite(x);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const COLOR = { E: "#2B7A4B", U: "#C8553D", N: "#7A5BA6" }, BASE = "#3A5A78";
+  const FLOWS = ["EU", "UE", "UN", "NU", "EN", "NE"];
+  const FS = Object.fromEntries(FLOWS.map((k) => [k, Hub.flowStats(k)]));
+
+  // ---------- Dot counts: one dot = 100,000 people. Hub units are thousands, so divide by 100 and round. ----------
+  const PER_DOT = 100;
+  const nDots = Object.fromEntries(["E", "U", "N"].map((k) => [k, Math.round(NODE[k].stock / PER_DOT)]));
+  const fDots = Object.fromEntries(FLOWS.map((k) => [k, Math.round(FS[k].level / PER_DOT)]));
+  const sepDots = Object.fromEntries(["E", "U", "N"].map((k) => [k, Math.round((NODE[k].stock - NODE[k].chg1) / PER_DOT)]));
+
+  // ---------- Text ----------
+  const pct = (x, d = 1) => (fin(x) ? x.toFixed(d) + "%" : "n/a");
+  const ppf = (x, d = 1) => (fin(x) ? F.pp(Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x, d) : "n/a");
+  const nf = new Intl.NumberFormat("en-US");
+  const releaseLong = new Date(S.release + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const fetched = new Date(Hub.meta.fetched_at);
+  const fetchedTxt = fetched.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) + ", " + fetched.toISOString().slice(11, 16) + " UTC";
+  const GAPNOTE = "No October 2025 household survey: stocks are missing for October 2025 and flows for October and November 2025. Charts leave that stretch blank; nothing is interpolated.";
+  const prev12 = M[L - 12], prev13 = M[L - 13];
+  const ORIGIN_OF = { E: "of the employed", U: "of the unemployed", N: "of those not in the labor force" };
+  const short = (f) => f.plain.replace(/ \(.*\)/, "");
+  // Year-ago fallbacks from core.js: {chg, from, exact} / {v, from, exact}. October 2025 was not surveyed, so "from" is usually September 2025.
+  const yrTxt = (o, f) => (o && o.chg != null ? f(o.chg) : "n/a");
+  const yrFrom = (o) => (o && o.from ? Hub.monthLabel(o.from, true) : "n/a");
+  const rateYr = (x) => (x.rate12ago != null ? F.rate(x.rate12ago, 2) : x.rateYrBase && x.rateYrBase.v != null ? `${F.rate(x.rateYrBase.v, 2)} (${Hub.monthLabel(x.rateYrBase.from, true)})` : "n/a");
+
+  $("#h1").textContent = `${S.monthLabel}, one dot per 100,000 people`;
+  $("#sub").textContent = `Employment Situation released ${releaseLong}. Seasonally adjusted.`;
+  $("#legend").innerHTML = `<span><i style="background:${BASE}"></i>Same state as last month</span>
+    <span><i style="background:${COLOR.E}"></i>Moved into employment</span><span><i style="background:${COLOR.U}"></i>Into unemployment</span><span><i style="background:${COLOR.N}"></i>Out of the labor force</span>
+    <button class="replay" type="button" id="replay">Replay the month</button>`;
+  $("#caption").textContent = `Each circle holds ${S.monthLabel}'s stock, rounded to the nearest 100,000: ${nf.format(nDots.E)} dots employed, ${nf.format(nDots.U)} unemployed, ${nf.format(nDots.N)} not in the labor force. ` +
+    `The colored dots are the month's gross flows, also rounded (E→U ${fDots.EU}, U→E ${fDots.UE}, U→N ${fDots.UN}, N→U ${fDots.NU}, E→N ${fDots.EN}, N→E ${fDots.NE}); they travel along the connection they used and take the color of where they went. ` +
+    `Because stocks and flows round separately, and matched flows miss some movement, the dots do not balance exactly.`;
+
+  // ---------- Geometry ----------
+  const GOLD = Math.PI * (3 - Math.sqrt(5));
+  let G = null;
+  function rng(seed) { return function () { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function layout() {
+    const stage = $("#stage"), W = Math.max(320, stage.clientWidth), compact = W < 640;
+    const H = compact ? Math.round(W * 1.12) : Math.round(Math.min(700, Math.max(560, W * 0.8)));
+    stage.style.height = H + "px";
+    const RE = compact ? W * 0.22 : Math.min(172, W * 0.19);
+    const c = RE / Math.sqrt(nDots.E);                     // phyllotaxis spacing: same density in every circle, so area ∝ dots
+    const R = { E: RE, U: c * Math.sqrt(nDots.U), N: c * Math.sqrt(nDots.N) };
+    const pos = compact ? { U: [W * 0.5, H * 0.13], E: [W * 0.25, H * 0.62], N: [W * 0.77, H * 0.62] }
+                        : { U: [W * 0.5, H * 0.17], E: [W * 0.22, H * 0.62], N: [W * 0.79, H * 0.62] };
+    const dotR = Math.max(0.9, c * 0.62);
+    // Slots
+    const slots = {};
+    for (const k of ["E", "U", "N"]) {
+      slots[k] = [];
+      for (let i = 0; i < nDots[k]; i++) { const r = c * Math.sqrt(i + 0.5), a = i * GOLD; slots[k].push({ x: pos[k][0] + r * Math.cos(a), y: pos[k][1] + r * Math.sin(a), flow: null }); }
+    }
+    // Lanes: each connection has two curved lanes, bowed to opposite sides.
+    const lanes = {};
+    for (const ek of ["EU", "UN", "EN"]) {
+      const E = EDGE[ek], A = pos[E.a], B = pos[E.b];
+      const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy), n = [-dy / len, dx / len];
+      for (const [fk, s] of [[E.fwd, 1], [E.back, -1]]) {
+        const from = FS[fk].from, to = FS[fk].to;
+        const bow = len * (compact ? 0.13 : 0.15) * s;
+        const C = [(A[0] + B[0]) / 2 + n[0] * bow, (A[1] + B[1]) / 2 + n[1] * bow];
+        const P = pos[from], Q = pos[to];
+        const ua = [C[0] - P[0], C[1] - P[1]], la = Math.hypot(...ua), ub = [C[0] - Q[0], C[1] - Q[1]], lb = Math.hypot(...ub);
+        const start = [P[0] + ua[0] / la * (R[from] + 8), P[1] + ua[1] / la * (R[from] + 8)];
+        const end = [Q[0] + ub[0] / lb * (R[to] + 8), Q[1] + ub[1] / lb * (R[to] + 8)];
+        lanes[fk] = { from, to, ek, C, start, end };
+      }
+    }
+    // Arrival slots: each flow's dots land in the free slots of the destination nearest to where its lane arrives.
+    const order = FLOWS.slice().sort((a, b) => fDots[b] - fDots[a]);
+    for (const fk of order) {
+      const { to, end } = lanes[fk];
+      const free = slots[to].filter((s) => !s.flow).map((s) => ({ s, d: (s.x - end[0]) ** 2 + (s.y - end[1]) ** 2 })).sort((a, b) => a.d - b.d);
+      free.slice(0, fDots[fk]).forEach(({ s }) => (s.flow = fk));
+    }
+    // Travelers, seeded so every load is identical.
+    const rand = rng(20261106);
+    const travelers = [];
+    for (const fk of FLOWS) {
+      const ln = lanes[fk], tgt = slots[ln.to].filter((s) => s.flow === fk), src = pos[ln.from];
+      tgt.forEach((slot, j) => {
+        const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * (compact ? 6 : 10);
+        // start just inside the origin's rim, near where the lane leaves
+        const sx = ln.start[0] + (src[0] - ln.start[0]) * 0.06 + Math.cos(a) * rr, sy = ln.start[1] + (src[1] - ln.start[1]) * 0.06 + Math.sin(a) * rr;
+        travelers.push({ fk, slot, sx, sy, delay: (j / Math.max(1, tgt.length)) * 1700 + rand() * 260, dur: 1150 + rand() * 350 });
+      });
+    }
+    G = { W, H, compact, c, R, pos, dotR, slots, lanes, travelers };
+  }
+
+  // ---------- Drawing ----------
+  const cv = $("#cv"), ctx = cv.getContext("2d");
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; };
+  const tx = (parent, x, y, s, cls, anchor = "start") => { const t = el("text", { x, y, class: cls + " halo", "text-anchor": anchor }, parent); t.textContent = s; return t; };
+  const qpath = (l) => `M${l.start[0]},${l.start[1]} Q${l.C[0]},${l.C[1]} ${l.end[0]},${l.end[1]}`;
+  const qpt = (l, t) => { const a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; return [a * l.start[0] + b * l.C[0] + c * l.end[0], a * l.start[1] + b * l.C[1] + c * l.end[1]]; };
+
+  function drawSVG() {
+    const { W, H, pos, R, lanes, compact } = G;
+    const ls = $("#lanes"), ov = $("#over");
+    for (const s of [ls, ov]) { s.setAttribute("width", W); s.setAttribute("height", H); s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.innerHTML = ""; }
+    const defs = el("defs", {}, ls);
+    for (const k of ["E", "U", "N"]) { const m = el("marker", { id: "ar" + k, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: "auto", markerUnits: "userSpaceOnUse" }, defs); el("path", { d: "M0,0 L10,5 L0,10 z", fill: COLOR[k] }, m); }
+    for (const fk of FLOWS) el("path", { d: qpath(lanes[fk]), class: "lane", stroke: COLOR[lanes[fk].to], "marker-end": `url(#ar${lanes[fk].to})`, "data-flow": fk }, ls);
+
+    // Hit targets and labels (above the canvas)
+    for (const ek of ["EU", "UN", "EN"]) {
+      const E = EDGE[ek];
+      const g = el("g", { "data-hub-target": "edge-" + ek, tabindex: 0, role: "button", "aria-label": `${E.label}: ${fDots[E.fwd]} dots ${short(FS[E.fwd]).toLowerCase()}, ${fDots[E.back]} dots ${short(FS[E.back]).toLowerCase()}. Replay this pair.` }, ov);
+      for (const fk of [E.fwd, E.back]) el("path", { d: qpath(lanes[fk]), class: "hit-lane" }, g);
+      // The lens between the two lanes is clickable too.
+      const lf = lanes[E.fwd], lb = lanes[E.back];
+      el("path", { class: "hit", d: `M${lf.start[0]},${lf.start[1]} Q${lf.C[0]},${lf.C[1]} ${lf.end[0]},${lf.end[1]} L${lb.start[0]},${lb.start[1]} Q${lb.C[0]},${lb.C[1]} ${lb.end[0]},${lb.end[1]} Z` }, g);
+      const A = pos[E.a], B = pos[E.b], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      el("ellipse", { class: "ring", cx: mx, cy: my, rx: len / 2 - Math.min(R[E.a], R[E.b]) * 0.4 - 10, ry: len * 0.12 + 18, transform: `rotate(${Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI} ${mx} ${my})` }, g);
+      // Lane labels at each lane's midpoint, pushed away from the connection's center line
+      let prev = null;
+      for (const fk of [E.back, E.fwd]) {
+        // Inner lanes of the two slanted connections take labels nearer their big circle so they don't meet in the middle.
+        const tl = (fk === "EU" || fk === "UN") ? 0.4 : 0.5;
+        const l = lanes[fk], p = qpt(l, tl), v = [p[0] - mx, p[1] - my], vl = Math.hypot(...v) || 1;
+        const off = compact ? 14 : 20, q = [p[0] + v[0] / vl * off, p[1] + v[1] / vl * off];
+        const anchor = Math.abs(v[0] / vl) < 0.35 ? "middle" : v[0] < 0 ? "end" : "start";
+        let yOff = v[1] / vl > 0.5 ? 12 : v[1] / vl < -0.5 ? -14 : 4, ax = anchor;
+        // On narrow screens the middle of the triangle is too small: stack the inner lane's label under its partner's, outside.
+        if (compact && prev && (fk === "EU" || fk === "UN")) { q[0] = prev.x; q[1] = prev.y + 19; yOff = 0; ax = prev.anchor; }
+        prev = { x: q[0], y: q[1] + yOff, anchor };
+        const lg = el("g", { class: "lab", "data-flow": fk }, g);
+        tx(lg, q[0], q[1] + yOff, `${FS[fk].from}→${FS[fk].to} ${fDots[fk]}`, "llab", ax);
+        if (!compact) tx(lg, q[0], q[1] + yOff + 17, F.people(FS[fk].level), "lsub", anchor);
+      }
+    }
+    for (const nk of ["E", "U", "N"]) {
+      const N = NODE[nk], [cx, cy] = pos[nk], r = R[nk];
+      const g = el("g", { "data-hub-target": "node-" + nk, tabindex: 0, role: "button", "aria-label": `${N.label}: ${F.people(N.stock)}, ${nf.format(nDots[nk])} dots. Highlight arrivals and departures.` }, ov);
+      el("circle", { cx, cy, r: Math.max(r, 24) + 4, class: "hit" }, g);
+      el("circle", { cx, cy, r: Math.max(r, 24) + 7, class: "ring" }, g);
+      const above = nk === "U";
+      const ly = above ? cy - r - (compact ? 30 : 38) : cy + r + (compact ? 24 : 30);
+      const name = compact && nk === "N" ? "Not in labor force" : N.label;
+      if (above) {
+        tx(g, cx + r + (compact ? 12 : 18), cy - 4, name, "nlab", "start");
+        tx(g, cx + r + (compact ? 12 : 18), cy + (compact ? 13 : 15), `${F.people(N.stock)}, ${nf.format(nDots[nk])} dots`, "nsub", "start");
+      } else {
+        tx(g, cx, ly, name, "nlab", "middle");
+        tx(g, cx, ly + (compact ? 17 : 19), `${F.people(N.stock)}, ${nf.format(nDots[nk])} dots`, "nsub", "middle");
+      }
+    }
+  }
+
+  // Animation state
+  let anim = { playing: null, t0: 0, raf: 0, done: true };
+  function related(fk) {
+    if (!state) return true;
+    if (state.t === "node") return fk.includes(state.k);
+    return EDGE[state.k].fwd === fk || EDGE[state.k].back === fk;
+  }
+  function frame(now) {
+    const { W, H, slots, travelers, dotR } = G;
+    const dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const playing = anim.playing, el_ = now - anim.t0;
+    const landed = (tr) => !playing || !playing.has(tr.fk) || el_ >= tr.delay + tr.dur;
+    const landedSlot = new Set(travelers.filter(landed).map((t) => t.slot));
+    const TAU = Math.PI * 2;
+    // Stock dots
+    for (const k of ["E", "U", "N"]) {
+      for (const s of slots[k]) {
+        let col = BASE, alpha = 1;
+        if (s.flow) {
+          if (!landedSlot.has(s)) continue;          // arrival still on its way
+          col = related(s.flow) ? COLOR[FS[s.flow].to] : BASE;
+          if (state && !related(s.flow)) alpha = 0.22;
+        } else if (state) alpha = 0.22;
+        ctx.globalAlpha = alpha; ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(s.x, s.y, dotR, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // Travelers
+    if (playing) {
+      let active = false;
+      for (const tr of travelers) {
+        if (!playing.has(tr.fk)) continue;
+        const p = (el_ - tr.delay) / tr.dur;
+        if (p >= 1) continue;
+        active = true;
+        if (p < 0) continue;
+        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const l = G.lanes[tr.fk];
+        const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e;
+        const x = a * tr.sx + b * l.C[0] + c * tr.slot.x, y = a * tr.sy + b * l.C[1] + c * tr.slot.y;
+        ctx.fillStyle = COLOR[FS[tr.fk].to];
+        ctx.beginPath(); ctx.arc(x, y, dotR * 1.35, 0, TAU); ctx.fill();
+      }
+      if (!active) { anim.playing = null; anim.done = true; }
+    }
+    if (anim.playing) anim.raf = requestAnimationFrame(frame);
+  }
+  function play(set) {
+    cancelAnimationFrame(anim.raf);
+    if (reduce) { anim.playing = null; frame(performance.now()); return; }   // reduced motion: dots jump straight to where they went
+    anim.playing = new Set(set); anim.t0 = performance.now() + 250; anim.done = false;
+    anim.raf = requestAnimationFrame(frame);
+  }
+  function redraw() { if (!anim.playing) frame(performance.now()); }
+
+  // ---------- State ----------
+  let state = null;
+  function parse() {
+    const h = location.hash.replace(/^#/, "");
+    let m = h.match(/^node=([EUN])$/); if (m) return { t: "node", k: m[1] };
+    m = h.match(/^edge=(EU|UN|EN)$/); if (m) return { t: "edge", k: m[1] };
+    return null;
+  }
+  const go = (t, k) => { if (location.hash === "#" + t + "=" + k) apply(); else location.hash = t + "=" + k; };
+  function clear() { if (location.hash) history.pushState(null, "", location.pathname + location.search); apply(); }
+  function applySel() {
+    const ov = $("#over"), ls = $("#lanes");
+    ov.querySelectorAll("[data-hub-target]").forEach((n) => n.classList.toggle("sel", !!state && n.dataset.hubTarget === state.t + "-" + state.k));
+    ov.querySelectorAll(".lab[data-flow]").forEach((n) => n.classList.toggle("dimmed", !related(n.dataset.flow)));
+    ls.querySelectorAll("[data-flow]").forEach((n) => n.classList.toggle("dimmed", !related(n.dataset.flow)));
+  }
+  function apply(initial) {
+    state = parse();
+    applySel(); renderPanel();
+    if (!state) play(FLOWS);
+    else if (state.t === "node") play(FLOWS.filter((k) => k.includes(state.k)));
+    else play([EDGE[state.k].fwd, EDGE[state.k].back]);
+    redraw();
+    if (state && innerWidth < 1180 && !initial) { const y = $("#panel").getBoundingClientRect().top + scrollY - 8; window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); }
+    if (state && innerWidth < 1180 && initial) { const y = $("#panel").getBoundingClientRect().top + scrollY - 8; window.scrollTo(0, y); }
+  }
+
+  // ---------- Panel ----------
+  const phead = (title, sub) => `<div class="phead"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><button class="close" type="button" aria-label="Close (Escape)">Close</button></div>`;
+  function renderPanel() {
+    const p = $("#panel");
+    p.innerHTML = !state ? overviewHTML() : state.t === "node" ? nodeHTML(state.k) : edgeHTML(state.k);
+    const c = p.querySelector(".close"); if (c) c.addEventListener("click", clear);
+    p.querySelectorAll("[data-chart]").forEach((h) => CHARTS[h.dataset.chart] && CHARTS[h.dataset.chart](h));
+    p.querySelectorAll("tr[data-go]").forEach((tr) => {
+      const [t, k] = tr.dataset.go.split("=");
+      tr.addEventListener("click", () => go(t, k));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(t, k); } });
+    });
+  }
+  const hl = (k, v, s) => `<div><span class="k">${k}</span><span class="v">${v}</span>${s ? `<span class="s">${s}</span>` : ""}</div>`;
+  const edgeOf = { EU: "EU", UE: "EU", UN: "UN", NU: "UN", EN: "EN", NE: "EN" };
+  function overviewHTML() {
+    const rev = Hd.revisions;
+    const moved = FLOWS.reduce((a, k) => a + FS[k].level, 0);
+    return `<h2>The month in people</h2>
+      <p class="lede">About <b>${F.people(moved)}</b> people changed labor force state between September and October, ${nf.format(FLOWS.reduce((a, k) => a + fDots[k], 0))} dots on the diagram. The unemployed pool held ${F.people(NODE.U.stock)}; ${F.people(NODE.U.inSum)} entered it and ${F.people(NODE.U.outSum)} left.</p>
+      <div class="hl">
+        ${hl("Payroll change, first print", F.signedK(Hd.payrollsChg), `3-month average ${F.signedK(Hd.payrolls3)}`)}
+        ${hl("Revisions, prior two months", F.signedK(rev.net), `${Hub.monthLabel(rev.prior2.month, true)} ${F.signedK(rev.prior2.rev)}, ${Hub.monthLabel(rev.prior.month, true)} ${F.signedK(rev.prior.rev)}`)}
+        ${hl("Unemployment rate", pct(Hd.ur), `${ppf(Hd.urChg)} on the month; unrounded ${pct(Hd.urUnrounded, 2)}`)}
+        ${hl("Prime-age employment rate", pct(Hd.primeEpop), `${ppf(Hd.primeEpopChg)} on the month`)}
+        ${hl("Hourly earnings, nominal", pct(Hd.aheYoY), `12-month; ${pct(Hd.ahe3moAnn)} 3-month annualized`)}
+        ${hl("Participation rate", pct(Hd.lfpr), `employment rate ${pct(Hd.epop)}`)}
+      </div>
+      <h3>Flows this month</h3>
+      <table><thead><tr><th>Flow</th><th>Dots</th><th>People</th><th>Rate</th><th>2019 rate</th></tr></thead><tbody>
+        ${FLOWS.map((k) => `<tr class="click" tabindex="0" role="button" data-go="edge=${edgeOf[k]}"><td><span class="sw" style="background:${COLOR[FS[k].to]}"></span>${FS[k].from}→${FS[k].to} ${esc(short(FS[k]).toLowerCase())}</td><td>${fDots[k]}</td><td>${F.k(FS[k].level)}</td><td>${F.rate(FS[k].rate, 2)}</td><td>${F.rate(FS[k].rate2019, 2)}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="note">People are thousands, seasonally adjusted. Rate is the flow divided by the origin stock in ${Hub.monthLabel(M[L - 1])}. Select a circle or connection to replay just those dots. ${esc(GAPNOTE)}</p>
+      <p class="vint">Data vintage ${esc(Hub.meta.run_id)}, fetched ${esc(fetchedTxt)}. The diagram is rebuilt from each release's saved run.</p>`;
+  }
+
+  function flowTable(N, k) {
+    const row = (f, dir) => `<tr class="click" tabindex="0" role="button" data-go="edge=${edgeOf[f.key]}"><td><span class="sw" style="background:${COLOR[f.to]}"></span>${dir} ${esc((dir === "From" ? Hub.NODES[f.from] : Hub.NODES[f.to]).short.toLowerCase())}<br><span style="font-size:13px">${esc(short(f))}</span></td><td>${fDots[f.key]}</td><td>${F.k(f.level)}</td><td>${F.rate(f.rate, 2)}</td><td>${F.rate(f.rate2019, 2)}</td></tr>`;
+    return `<table><thead><tr><th>Route</th><th>Dots</th><th>People</th><th>Rate</th><th>2019 rate</th></tr></thead><tbody>
+      ${N.inflows.map((f) => row(f, "From")).join("")}${N.outflows.map((f) => row(f, "To")).join("")}</tbody></table>`;
+  }
+  function nodeHTML(k) {
+    const N = NODE[k], s = D.series[k], c12 = N.chg12, yr = N.chgYr;
+    const inD = N.inflows.reduce((a, f) => a + fDots[f.key], 0), outD = N.outflows.reduce((a, f) => a + fDots[f.key], 0);
+    let h = phead(N.label, `${S.monthLabel}. Thousands of people, seasonally adjusted.`);
+    h += `<p class="lede">${inD} dots arrived (${F.people(N.inSum)} people) and ${outD} left (${F.people(N.outSum)}). The arrivals are colored inside the circle; the leavers are colored where they landed. Net matched flow ${F.signedK(N.netFlow)}, plus a margin of ${F.signedK(N.margin)} the flows do not explain (population controls, rotation, attrition), gives the stock change of ${F.signedK(N.chg1)}.</p>
+      <div class="hl">
+        ${hl("Stock", F.people(N.stock), `${nf.format(nDots[k])} dots; ${nf.format(sepDots[k])} in ${Hub.monthLabel(M[L - 1], true)}`)}
+        ${hl("1-month change", F.signedK(N.chg1), `12-month: ${c12 == null ? "n/a, no " + Hub.monthLabel(prev12, true) + " survey" : F.signedK(c12)}; since ${yrFrom(yr)} ${yrTxt(yr, F.signedK)}`)}
+      </div>
+      <h3>Arrivals and departures</h3>${flowTable(N, k)}
+      <p class="note">Rate is the flow divided by the origin stock in ${Hub.monthLabel(M[L - 1])}. Share who stayed ${N.label.toLowerCase()}: ${F.rate(N.stayRate)} (2019 ${F.rate(N.stayRate2019)}).</p>
+      <div class="chart" data-chart="stock-${k}" style="margin-top:16px"></div>`;
+    h += k === "E" ? ctxE() : k === "U" ? ctxU() : ctxN();
+    return h;
+  }
+  function ctxE() {
+    const rev = Hd.revisions;
+    return `<h3>Payrolls, establishment survey</h3>
+      <div class="hl">
+        ${hl("Payroll change, first print", F.signedK(Hd.payrollsChg), `3-month avg ${F.signedK(Hd.payrolls3)}; 12-month avg ${F.signedK(Hd.payrolls12)}`)}
+        ${hl("Revisions, prior two months", F.signedK(rev.net), `${Hub.monthLabel(rev.prior2.month, true)} ${F.signedK(rev.prior2.rev)} to ${F.signedK(rev.prior2.now)}; ${Hub.monthLabel(rev.prior.month, true)} ${F.signedK(rev.prior.rev)} to ${F.signedK(rev.prior.now)}`)}
+      </div>
+      <div class="chart" data-chart="payrolls" style="margin-top:12px"></div>
+      <div class="hl">
+        ${hl("Prime-age employment rate", pct(Hd.primeEpop), `${ppf(Hd.primeEpopChg)} on the month; ages 25–54`)}
+        ${hl("Employment rate, 16+", pct(Hd.epop), "from CPS stocks")}
+        ${hl("Hourly earnings, nominal", pct(Hd.aheYoY), `12-month; ${pct(Hd.ahe3moAnn)} 3-month annualized`)}
+        ${hl("Diffusion index", Hd.diffusion.toFixed(1), "private industries, 1-month span; 50 means as many adding as cutting")}
+      </div>
+      <h3>Industries, payroll change in thousands</h3>
+      <table><thead><tr><th>Industry</th><th>1 month</th><th>3-mo avg</th><th>12 months</th></tr></thead><tbody>
+        ${S.industries.map((x) => `<tr><td>${esc(x.label)}</td><td>${F.signedK(x.chg1)}</td><td>${F.signedK(x.chg3)}</td><td>${F.signedK(x.chg12)}</td></tr>`).join("")}
+      </tbody></table>`;
+  }
+  function ctxU() {
+    return `<h3>Unemployment</h3>
+      <div class="hl">
+        ${hl("Unemployment rate", pct(Hd.ur), `unrounded ${pct(Hd.urUnrounded, 2)}; ${ppf(Hd.urChg)} on the month`)}
+        ${hl("Sahm-style indicator", ppf(S.sahm, 2), "3-month average less its low over the prior 12 months")}
+        ${hl("Median weeks unemployed", Hd.durMedian.toFixed(1), `mean ${Hd.durMean.toFixed(1)} weeks`)}
+      </div>
+      <h3>Reasons for unemployment</h3>
+      <table><thead><tr><th>Reason</th><th>Dots</th><th>People</th><th>Share</th></tr></thead><tbody>
+        ${Hd.reasons.map((r) => `<tr><td>${esc(r.label)}</td><td>${Math.round(r.level / PER_DOT)}</td><td>${F.k(r.level)}</td><td>${F.rate(r.share)}</td></tr>`).join("")}
+      </tbody></table>
+      <h3>Unemployment rate by group</h3>
+      <table><thead><tr><th>Group</th><th>Rate</th><th>12-mo change</th><th>Since ${yrFrom((S.groups.find((g) => g.chgYr && g.chgYr.from) || {}).chgYr)}</th></tr></thead><tbody>
+        ${S.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${pct(g.latest)}</td><td>${g.chg12 == null ? "n/a" : ppf(g.chg12)}</td><td>${yrTxt(g.chgYr, ppf)}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="note">The 12-month change needs ${Hub.monthLabel(prev12)}, which was not surveyed; the change since the nearest surveyed month stands beside it.</p>`;
+  }
+  function ctxN() {
+    const NN = NODE.N, by = (k) => [...NN.inflows, ...NN.outflows].find((f) => f.key === k);
+    const rt = (f, t) => `<tr><td><span class="sw" style="background:${COLOR[f.to]}"></span>${t}<br><span style="font-size:13px">${esc(short(f))}</span></td><td>${fDots[f.key]}</td><td>${F.k(f.level)}</td><td>${F.rate(f.rate, 2)}</td><td>${F.rate(f.rate2019, 2)}</td></tr>`;
+    return `<h3>Participation</h3>
+      <div class="hl">
+        ${hl("Participation rate, 16+", pct(Hd.lfpr), "from CPS stocks")}
+        ${hl("Prime-age participation", pct(Hd.primeLfpr), "ages 25–54")}
+      </div>
+      <h3>Ways out and in</h3>
+      <table><thead><tr><th>Route</th><th>Dots</th><th>People</th><th>Rate</th><th>2019</th></tr></thead><tbody>
+        ${rt(by("NE"), "Exit to a job directly")}${rt(by("NU"), "Exit to search")}${rt(by("EN"), "Entry from a job")}${rt(by("UN"), "Entry from search")}
+      </tbody></table>
+      <div class="chart" data-chart="primeLfpr" style="margin-top:16px"></div>`;
+  }
+  function edgeHTML(k) {
+    const E = EDGE[k], f = E.fwdStats, b = E.backStats;
+    const r = (lab, a, bb) => `<tr><td>${lab}</td><td>${a}</td><td>${bb}</td></tr>`;
+    return phead(E.label, `${S.monthLabel}. Both directions, seasonally adjusted.`) +
+      `<p class="lede"><span class="sw" style="background:${COLOR[f.to]}"></span><b>${fDots[f.key]} dots</b> went ${f.from}→${f.to}: ${esc(short(f).toLowerCase())}. <span class="sw" style="background:${COLOR[b.to]}"></span><b>${fDots[b.key]} dots</b> went ${b.from}→${b.to}: ${esc(short(b).toLowerCase())}. Net ${F.signedK(E.net)} ${f.from} to ${f.to}.</p>
+      <table style="margin-top:12px"><thead><tr><th></th><th>${f.from}→${f.to}</th><th>${b.from}→${b.to}</th></tr></thead><tbody>
+        ${r("Dots", fDots[f.key], fDots[b.key])}
+        ${r("People this month", F.k(f.level), F.k(b.level))}
+        ${r("3-month average", F.k(f.level3), F.k(b.level3))}
+        ${r("Transition rate", F.rate(f.rate, 2), F.rate(b.rate, 2))}
+        ${r("2019 average rate", F.rate(f.rate2019, 2), F.rate(b.rate2019, 2))}
+        ${r("Rate a year ago", rateYr(f), rateYr(b))}
+        ${r("Contribution to Δ unemployment rate", F.pp(f.contrib, 2), F.pp(b.contrib, 2))}
+      </tbody></table>
+      <p class="note">Net flow ${F.signedK(E.net)} this month, ${F.signedK(E.net3)} 3-month average, ${F.signedK(E.net2019)} 2019 average. Together the pair contributed ${F.pp(E.contribNet, 2)} to the month's ${ppf(Hd.urChg)} change in the unemployment rate. ${Hub.monthLabel(prev12)} is inside the flows gap, so the year-ago rate uses the nearest earlier month with flows, shown in parentheses.</p>
+      <h3>Transition rates since 2019</h3>
+      <div class="two"><div class="chart" data-chart="rate-${f.key}"></div><div class="chart" data-chart="rate-${b.key}"></div></div>
+      <p class="note">Dashed line marks the 2019 average. ${esc(GAPNOTE)}</p>`;
+  }
+
+  // ---------- Charts ----------
+  function lineChart(host, data, { fmt, endFmt, ref, refLabel = "2019 avg", title, h = 180, color } = {}) {
+    const W = Math.max(250, host.clientWidth), m = { t: title ? 28 : 10, r: 56, b: 24, l: 44 };
+    const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${h}`).attr("height", h);
+    if (title) svg.append("text").attr("class", "ttl").attr("x", 0).attr("y", 14).text(title);
+    const vals = data.map((d) => d.v).filter(fin).concat(fin(ref) ? [ref] : []);
+    const x = d3.scaleTime().domain(d3.extent(data, (d) => d.date)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(d3.extent(vals)).nice(4).range([h - m.b, m.t]);
+    // gap band: months with no data after the series starts
+    const first = data.findIndex((d) => fin(d.v));
+    for (let i = first + 1; i < data.length; i++) if (!fin(data[i].v)) {
+      let j = i; while (j + 1 < data.length && !fin(data[j + 1].v)) j++;
+      const x0 = x(data[i - 1].date), x1 = x(data[Math.min(j + 1, data.length - 1)].date);
+      svg.append("rect").attr("class", "gap").attr("x", x0).attr("width", x1 - x0).attr("y", m.t).attr("height", h - m.b - m.t);
+      svg.append("text").attr("class", "gap-t").attr("x", x0 - 4).attr("y", m.t + 11).attr("text-anchor", "end").text("no survey");
+      i = j;
+    }
+    svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
+    const ax = svg.append("g").attr("class", "ax");
+    ax.append("g").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickSizeOuter(0).tickFormat(d3.timeFormat("%Y")));
+    ax.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat(fmt)).call((g) => g.select(".domain").remove());
+    if (fin(ref)) {
+      svg.append("line").attr("class", "ref").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(ref)).attr("y2", y(ref));
+      svg.append("text").attr("class", "ref-t").attr("x", m.l + 4).attr("y", y(ref) - 5).text(refLabel);
+    }
+    svg.append("path").datum(data).attr("class", "ln").style("stroke", color || null).attr("d", d3.line().defined((d) => fin(d.v)).x((d) => x(d.date)).y((d) => y(d.v)));
+    const last = data[data.length - 1];
+    if (fin(last.v)) {
+      svg.append("circle").attr("cx", x(last.date)).attr("cy", y(last.v)).attr("r", 3.5).attr("fill", color || BASE);
+      svg.append("text").attr("class", "end-t").attr("x", x(last.date) + 6).attr("y", y(last.v) + 4).text((endFmt || fmt)(last.v));
+    }
+  }
+  const mFmt = (v) => (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "m";
+  const CHARTS = {
+    payrolls: (h) => {
+      const data = Hd.payrollsChgSeries("2024-01").filter((d) => d.v != null), W = Math.max(250, h.clientWidth), H = 170, m = { t: 26, r: 50, b: 24, l: 44 };
+      const svg = d3.select(h).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("height", H);
+      svg.append("text").attr("class", "ttl").attr("x", 0).attr("y", 14).text("Monthly payroll change since January 2024, thousands");
+      const x = d3.scaleBand().domain(data.map((d) => d.m)).range([m.l, W - m.r]).padding(0.2);
+      const y = d3.scaleLinear().domain(d3.extent(data.map((d) => d.v).concat([0]))).nice(4).range([H - m.b, m.t]);
+      svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
+      svg.append("g").attr("class", "ax").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat((v) => F.signedK(v))).call((g) => g.select(".domain").remove());
+      svg.selectAll("rect.bar").data(data).join("rect").attr("class", "bar").attr("x", (d) => x(d.m)).attr("width", x.bandwidth()).attr("y", (d) => Math.min(y(0), y(d.v))).attr("height", (d) => Math.abs(y(d.v) - y(0)));
+      svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#1F2D3D");
+      svg.append("g").attr("class", "ax").selectAll("text").data(data.filter((d) => d.m.endsWith("-01"))).join("text").attr("x", (d) => x(d.m)).attr("y", H - 6).text((d) => d.m.slice(0, 4));
+      const last = data[data.length - 1];
+      svg.append("text").attr("class", "end-t").attr("x", x(last.m) + x.bandwidth() + 4).attr("y", y(last.v) + 4).text(F.signedK(last.v));
+    },
+    primeLfpr: (h) => lineChart(h, Hub.ts(D.series.PRIME_LFPR, "2019-01"), { title: "Prime-age participation rate since 2019", fmt: (v) => v.toFixed(0) + "%", endFmt: (v) => v.toFixed(1) + "%", ref: Hub.yearMean(D.series.PRIME_LFPR, 2019) }),
+  };
+  for (const k of ["E", "U", "N"]) CHARTS["stock-" + k] = (h) => lineChart(h, NODE[k].stockSeries("2019-01"), { title: `${NODE[k].label} since 2019, people`, fmt: mFmt, endFmt: F.people, ref: NODE[k].stock2019 });
+  for (const k of FLOWS) CHARTS["rate-" + k] = (h) => { const f = FS[k]; lineChart(h, f.rateSeries("2019-01"), { title: `${f.from}→${f.to}, ${short(f).toLowerCase()}`, fmt: (v) => (100 * v).toFixed(f.rate2019 < 0.1 ? 1 : 0) + "%", endFmt: (v) => F.rate(v, 2), ref: f.rate2019, color: COLOR[f.to], h: 190 }); };
+
+  // ---------- Wiring ----------
+  const ov = $("#over");
+  ov.addEventListener("click", (e) => { const t = e.target.closest("[data-hub-target]"); if (t) { const [a, k] = t.dataset.hubTarget.split("-"); go(a, k); } });
+  ov.addEventListener("keydown", (e) => { const t = e.target.closest("[data-hub-target]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state) clear(); });
+  window.addEventListener("hashchange", () => apply(false));
+  window.addEventListener("popstate", () => apply(false));
+  $("#replay").addEventListener("click", () => { if (!state) play(FLOWS); else if (state.t === "node") play(FLOWS.filter((k) => k.includes(state.k))); else play([EDGE[state.k].fwd, EDGE[state.k].back]); });
+  let lastW = innerWidth, rt;
+  window.addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { layout(); drawSVG(); applySel(); renderPanel(); redraw(); }, 150); });
+  layout(); drawSVG();
+  apply(true);
+  if (document.fonts) document.fonts.ready.then(() => { drawSVG(); applySel(); });
+})();
+</script>
+</body>
+</html>

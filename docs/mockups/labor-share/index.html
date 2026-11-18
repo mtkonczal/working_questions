@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labor Share Studies</title>
+<style>
+body{margin:0;background:#ececec;color:#000;font:16px/1.5 Arial,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:28px;margin:0}
+main>p{max-width:75ch}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:36px 30px;margin-top:28px}
+.shot{display:block;aspect-ratio:1360/900;overflow:hidden;background:#fff;outline:1px solid #000}
+.shot iframe{width:1360px;height:900px;border:0;transform:scale(var(--k,.38));transform-origin:0 0;pointer-events:none}
+h2{font-size:19px;margin:10px 0 2px}
+li p{margin:0}
+</style></head><body>
+<main>
+<h1>Make your own labor share: seven design studies</h1>
+<p>Review-only mockups for a Data Visualization Lab piece. Studies 5 to 7 are the newer, tighter direction: dropdown menus, the case for and against each choice, a mid-century Economics Bureau look, and a button that has Mr. Capital Share walk you through everything. Use the bar at the top, or the left and right arrow keys, to step through them. Every number comes from the Lab piece’s built data and the engine in its piece.js.</p>
+<ul id="g"></ul>
+</main>
+<script>
+const M = [
+  ['05-bureau', 'Bureau Control Panel', 'Dropdowns in a navy Bureau sidebar; each menu shows how much every option moves the decline, and a “Why or why not?” toggle opens the case for and against.'],
+  ['06-pie', 'Who Gets the Pie', 'Mid-century civic poster: two pies, start year and today, then dropdowns with one case-for-and-against panel that follows the menu you touch.'],
+  ['07-card', 'One Card', 'The tightest: one card, one chart, nine menus, each with its one-line case for and against printed underneath.'],
+  ['01-switchboard', 'Switchboard', 'Click boxes, site style. Each option says how much it would steepen or flatten the decline. Presets for Karabarbounis, the BLS approach and the flattest possible answer.'],
+  ['02-plate', 'The Plate', 'Click boxes, Tomorrow Without Fear style, laid out like the book’s page 64 chart: pictogram panels, gothic arrow caption.'],
+  ['03-interview', 'Mr. Surplus Asks', 'Guided, Tomorrow Without Fear style. A top-hatted capitalist asks nine questions and recommends whichever answer shrinks the decline. The verdict restarts the clock in 1980.'],
+  ['04-forking-paths', 'Forking Paths', 'Every measure drawn at once with yours highlighted, and a dot strip ranking your answer.']
+];
+document.getElementById('g').innerHTML = M.map(([f, n, d], i) => `<li><a class="shot" href="${f}.html" aria-label="Open ${n}"><iframe src="${f}.html" title="${n} preview" tabindex="-1" loading="lazy"></iframe></a><h2><a href="${f}.html">${n}</a></h2><p>${d}</p></li>`).join('');
+const fit = () => document.querySelectorAll('.shot').forEach(e => e.style.setProperty('--k', e.clientWidth / 1360)); fit(); addEventListener('resize', fit);
+</script>
+<script src="nav.js"></script>
+</body></html>
