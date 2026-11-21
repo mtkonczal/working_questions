@@ -20,7 +20,10 @@
 
   <div class="columns upper">
     <section class="tool-box questions" aria-labelledby="t-questions">
-      <h2 id="t-questions">Current questions</h2>
+      <div class="question-head">
+        <h2 id="t-questions">Current questions</h2>
+        <button id="browse" type="button" aria-haspopup="dialog" aria-controls="archive" hidden><i aria-hidden="true"></i>Search for more</button>
+      </div>
       <ul class="question-list">
         <li><a href="questions/immigration-jobs/index.html">Are industries with the most non-citizen workers driving the job slowdown and rebound?</a></li>
         <li>How is the labor market doing?</li>
@@ -98,46 +101,21 @@
 
       <section class="tool-box lab" aria-labelledby="t-lab">
         <h2 id="t-lab">Data Visualization Lab</h2>
-        <svg id="lab-circuit" class="circulation" viewBox="0 0 320 190" role="img" aria-labelledby="circuit-title circuit-desc">
-          <title id="circuit-title">The circular flow of spending and income</title>
-          <desc id="circuit-desc">In this two-sector model, households spend money with producers, and producers pay income to households.</desc>
-          <defs>
-            <marker id="circuit-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M0 0L8 4L0 8Z"/>
-            </marker>
-            <path id="circuit-route" d="M52 78C92 20 228 20 268 78Q280 95 268 112C228 170 92 170 52 112Q40 95 52 78Z"/>
-            <mask id="circuit-lanes">
-              <rect width="320" height="190" fill="white"/>
-              <rect y="81" width="320" height="28" fill="black"/>
-            </mask>
-          </defs>
-          <g class="circuit-arcs" marker-end="url(#circuit-arrow)">
-            <path d="M52 78C92 20 228 20 268 78"/>
-            <path d="M268 112C228 170 92 170 52 112"/>
-          </g>
-          <g class="circuit-runners" mask="url(#circuit-lanes)">
-            <path d="M-6 -5L5 0L-6 5Z">
-              <animateMotion dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#circuit-route"/></animateMotion>
-            </path>
-            <path d="M-6 -5L5 0L-6 5Z">
-              <animateMotion begin="-3s" dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#circuit-route"/></animateMotion>
-            </path>
-          </g>
-          <g text-anchor="middle">
-            <text x="160" y="23">Spending</text>
-            <text x="160" y="181">Income</text>
-            <text class="sector" x="52" y="101">Households</text>
-            <text class="sector" x="268" y="101">Producers</text>
-          </g>
-        </svg>
-        <p class="lede">GDP and GDI measure domestic production through spending and income.</p>
+        <a class="lab-feature" href="lab/index.html" aria-label="Browse the Data Visualization Lab">
+          <img id="labor-preview" src="lab/labor-market/thumb.png" data-animated-src="site/labor-flows-preview.svg" width="1110" height="610" alt="Three tanks connected by flows between employment, unemployment, and being outside the labor force.">
+        </a>
         <div class="lab-footer">
-          <a class="lab-link" href="lab/index.html">Open the lab</a>
-          <button id="circuit-toggle" aria-controls="lab-circuit" type="button" hidden>Pause animation</button>
+          <a class="lab-link" href="lab/index.html">See all visualizations</a>
+          <button id="labor-motion" aria-controls="labor-preview" type="button" hidden>Pause motion</button>
         </div>
       </section>
   </div>
 </main>
+<dialog id="archive" aria-labelledby="archive-title">
+<header class="archive-head"><div class="archive-title"><h2 id="archive-title">Question index</h2><button id="dismiss" aria-label="Close question index">×</button></div>
+<div class="search-field"><i aria-hidden="true"></i><input id="query" type="text" aria-label="Search questions" placeholder="Search questions" autocomplete="off"><button id="clear" hidden aria-label="Clear search">×</button></div></header>
+<p id="archive-fallback" hidden>Showing current questions. <a href="questions/index.html">Browse the full index</a></p>
+<p id="count" role="status"></p><div class="results" tabindex="0" aria-label="Search results"><ul id="matches"></ul><p id="empty" hidden>Try a broader term, such as “prices” or “jobs”.</p></div></dialog>
 <script src="calendar/assets/calendar.js"></script>
 <script src="site/calendar-date.js"></script>
 <script src="site/home.js"></script>

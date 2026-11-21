@@ -1,0 +1,78 @@
+*{box-sizing:border-box}body{--paper:#faf9f4;--ink:#212d3b;--a:#295b87;--b:#9f4f30;--wash:#e6ecf0;--second:#f1e3d9;margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 var(--body)}header{padding:10px clamp(16px,4vw,72px);background:#203349;color:white;display:flex;align-items:center;gap:32px}header>span{font-weight:600;white-space:nowrap}nav{display:flex;gap:4px;flex-wrap:wrap}button,a{cursor:pointer}button{color:inherit;font:inherit;background:none;border:0}nav a{color:white;text-decoration:none;padding:6px 10px}nav a[aria-current=page]{background:white;color:#203349}nav a:hover,button:hover{text-decoration:underline}main{max-width:1510px;margin:auto;padding:26px clamp(16px,4vw,72px)}.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.mast span,.meta,footer{color:var(--ink);font-size:14px}h1{font:500 clamp(32px,4vw,60px)/1.12 var(--display);margin:6px 0 22px}#scene{min-width:0}#drawing{display:block;width:100%;height:auto}#drawing text{fill:var(--ink);font:17px var(--body)}#drawing .name{font:500 46px var(--display)}#drawing .amt{font:500 19px var(--body)}#drawing .branch{font:500 16px var(--body)}#drawing [role=button]{cursor:pointer;outline:none}#drawing [role=button]:focus-visible> .target{stroke:var(--ink);stroke-width:4}#drawing [role=button]:hover text{text-decoration:underline}#crumb{display:flex;align-items:center;min-height:38px;gap:8px;flex-wrap:wrap}#crumb button,#touch button{text-decoration:underline;text-underline-offset:3px;color:var(--a)}#touch{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;min-height:34px}#touch small{align-self:center}#charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:24px;margin-top:20px}.chart{min-width:0;text-align:left;padding:0;align-self:start}.chart svg{display:block;width:100%;height:90px;overflow:visible}.chart h2{margin:0;font:500 20px/1.25 var(--prose)}.chart strong{font:500 27px var(--body)}.axis{display:flex;justify-content:space-between;font-size:13px}.chart:disabled{cursor:default;text-decoration:none}footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--wash)}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media(max-width:760px){header{display:block}nav{margin-top:7px}main{padding-top:16px}.mast{align-items:start}.mast span{white-space:nowrap}#drawing{min-height:210px}#charts{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}#touch{justify-content:flex-start}#touch button{padding:8px}.chart h2{font-size:17px}}
+
+.range{display:block;font-size:13px}.zoomed .hub{transform-box:fill-box;transform-origin:center;animation:focus-account .26s ease-out}@keyframes focus-account{from{transform:scale(.85)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.zoomed .hub{animation:none}}
+
+#drawing .stream-label{font:500 16px var(--body);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+.current{fill:none;stroke:white;stroke-width:1.5;stroke-dasharray:5 24;pointer-events:none;animation:inward 2.8s linear infinite}
+.current.subtract{animation-direction:reverse;stroke-dasharray:3 26}
+@keyframes inward{to{stroke-dashoffset:-29}}
+.stream:hover .target,.stream:focus-visible .target{filter:brightness(1.12)}
+@media(prefers-reduced-motion:reduce){.current{animation:none}}
+
+body{--paper:#fbf6ee;--a:#93452d;--b:#245c64;--wash:#edb9a2;--second:#9bc9c6}
+.stream-lip{filter:brightness(.68)}
+#drawing .loop-caption{font:500 20px var(--body)}
+.loop-current{stroke-linecap:round;stroke-dasharray:8 34;animation:loop-travel 4s linear infinite}
+@keyframes loop-travel{to{stroke-dashoffset:-42}}
+body .current{animation-duration:3.6s}
+body.motion-paused :is(.current,.loop-current){animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){body:not(.motion-paused) .current{animation:inward 3.6s linear infinite}body:not(.motion-paused) .subtract{animation-direction:reverse}}
+
+body .stream-end{filter:brightness(.54)}
+body .stream{filter:saturate(.60);opacity:.64;transition:filter .2s,opacity .2s}
+body #drawing:has(:is(.stream,.hub):is(:hover,:focus-visible)) .stream{filter:none;opacity:1}
+@media(hover:none){body #drawing.zoomed .stream{filter:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){body .stream{transition:none}}
+
+#drawing .river-label,#drawing .river-total{font:500 16px var(--body);paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+#drawing .river-total{font-size:20px}
+.river-side{filter:brightness(.64)}
+@media(max-width:760px){#river-views{margin-left:0}}
+
+#scene{max-width:1000px;margin-inline:auto}
+#charts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:22px}
+#charts .card-slot{flex:1 1 210px;max-width:360px}
+.card-slot{position:relative;min-width:0;perspective:900px}
+.card-slot .chart{display:block;width:100%;padding:14px;background:#fffdf9;text-decoration:none;font-variant-numeric:tabular-nums;backface-visibility:hidden}
+.card-slot .chart:hover h2{text-decoration:underline}
+.card-slot .card-measure{display:block;font-size:14px;margin:4px 0}
+.card-slot strong{display:block}
+.card-slot svg{display:block;width:100%;height:auto;margin-top:8px}
+.card-slot .tick{fill:var(--ink);font:13px var(--body)}
+.card-slot .outgoing{position:absolute;inset:0 0 auto;z-index:1;pointer-events:none}
+@media(max-width:550px){
+ #charts .card-slot{max-width:none;flex-basis:100%}
+}
+
+/* Mirrored income paths run from right to left, including deductions. */
+#drawing.income-detail .reach .current.subtract{animation-direction:normal}
+
+#charts:empty{display:none}
+.insight .period,.card-source,.chart-note{font:13px/1.4 var(--body);margin:5px 0;color:#47555b}
+.insight .observations{margin:12px 0}
+.observation{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px;margin:7px 0;font-size:14px;line-height:1.25}
+.observation b{font-weight:600;white-space:nowrap}
+.observations.short .observation:nth-child(n+6){display:none}
+.bar-track{position:relative;grid-column:1/-1;height:4px;background:#eae6de}
+.bar-track.signed:before{content:"";position:absolute;left:50%;height:8px;top:-2px;border-left:1px solid #787e78}
+.bar-track i{display:block;position:absolute;height:4px;background:var(--b)}
+.bar-track .negative{background:var(--a)}
+.legend:before{content:"";display:inline-block;width:12px;border-top:3px solid var(--key);margin-right:5px;vertical-align:middle}
+.insight button{color:var(--b);text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:6px 6px 6px 0}
+.card-slot .insight:hover h2{text-decoration:none}
+.card-source{display:block;font-size:12px}
+@media(min-width:1050px){
+ #layout.expanded{display:grid;grid-template-columns:minmax(205px,1fr) minmax(0,2.85fr) minmax(205px,1fr);gap:14px;align-items:start}
+ .expanded #scene{grid-column:2;grid-row:1 / span 2;align-self:center;width:100%}
+ .expanded #charts{display:contents}
+ .expanded #charts .card-slot{width:100%;max-width:none}
+ .expanded .card-slot:nth-child(odd){grid-column:1}
+ .expanded .card-slot:nth-child(even){grid-column:3}
+ .expanded .card-slot:nth-child(-n+2){grid-row:1}
+ .expanded .card-slot:nth-child(n+3){grid-row:2}
+}
+.history-controls [aria-pressed=true]{font-weight:bold;color:var(--ink);text-decoration:none}
+
+.profit-details summary{cursor:pointer;color:var(--b);font-size:14px}
+.card-slot .profit-details .chart{padding:14px 0 0}

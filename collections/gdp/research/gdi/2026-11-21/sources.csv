@@ -1,0 +1,4 @@
+file,bytes,downloaded_utc,sha256,url,tidyusmacro
+nipadataQ.txt,35561160,2026-11-21T14:46:06Z,b473d0288f845e3636bc9851e0758aaa84e884623c7008fbfcf6f8b4ddaed092,https://apps.bea.gov/national/Release/TXT/nipadataQ.txt,0.3.0
+SeriesRegister.txt,968442,2026-11-21T14:46:05Z,f2426f6b219fb06c731ff298e66bb53fab5f60c6e0f637b24c92263150d82259,https://apps.bea.gov/national/Release/TXT/SeriesRegister.txt,0.3.0
+TablesRegister.txt,30329,2026-11-21T14:46:06Z,b157006a64691e479f8dc37a9268c2bdcc8ce19db44df14354a0e9ebe38b2c8f,https://apps.bea.gov/national/Release/TXT/TablesRegister.txt,0.3.0

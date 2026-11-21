@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="../../public/">
+<title>Working Questions</title>
+<link rel="stylesheet" href="site/theme.css">
+<link rel="stylesheet" href="site/home.css">
+<link rel="stylesheet" href="../mockups/question-search/preview.css">
+</head>
+<body>
+<main id="main" class="home">
+  <header class="intro">
+    <img class="intro-art" src="site/wide-collaboration.png" width="280" height="190" alt="A man and woman working together over a desk, with a large bar and line chart behind them">
+    <div>
+      <h1>Working Questions</h1>
+      <p>Mike Konczal’s current economic investigations.</p>
+    </div>
+  </header>
+
+  <div class="columns upper">
+    <section class="tool-box questions" aria-labelledby="t-questions">
+      <div class="question-head"><h2 id="t-questions">Current questions</h2><button id="browse" aria-haspopup="dialog"><i aria-hidden="true"></i>Search for more</button></div>
+      <ul class="question-list">
+        <li><a href="questions/immigration-jobs/index.html">Are industries with the most non-citizen workers driving the job slowdown and rebound?</a></li>
+        <li>How is the labor market doing?</li>
+        <li>Can we see the effects of AI?</li>
+        <li>Are we losing control of inflation?</li>
+        <li>Why is everyone discontented about the economy and affordability?</li>
+        <li><a href="questions/doordash/index.html">Are young people spending all their money on DoorDash?</a></li>
+        <li><a href="questions/interest-rates/index.html">What is going on with interest rates?</a></li>
+        <li><a href="questions/wage-price-timing/index.html">Are wages leading or lagging prices?</a></li>
+      </ul>
+    </section>
+
+    <section class="tool-box monthly" aria-labelledby="t-monthly">
+        <h2 id="t-monthly">Monthly data</h2>
+        <p class="lede">Inside the economic releases</p>
+        <ul class="releases">
+          <li class="live">
+            <a href="releases/jobs/index.html">Employment Situation</a>
+            <span class="status">October 2026</span>
+          </li>
+          <li class="live">
+            <a href="releases/cpi/index.html">Consumer Price Index</a>
+            <span class="status">September 2026</span>
+          </li>
+          <li class="live">
+            <a href="releases/jolts/index.html">JOLTS</a>
+            <span class="status">September 2026</span>
+          </li>
+          <li class="live">
+            <a href="releases/pce/index.html">Personal Income &amp; Outlays</a>
+            <span class="status">September 2026</span>
+          </li>
+          <li class="live">
+            <a href="releases/gdp/index.html">Gross Domestic Product</a>
+            <span class="status">2026 Q3</span>
+          </li>
+          <li class="live">
+            <a href="releases/eci/index.html">Employment Cost Index</a>
+            <span class="status">2026 Q3</span>
+          </li>
+        </ul>
+      </section>
+  </div>
+
+  <div class="columns lower">
+      <section class="tool-box calendar" aria-labelledby="t-calendar">
+        <h2 id="t-calendar">Calendar</h2>
+        <div id="cal-view">
+          <div class="mini-nav">
+            <button type="button" id="mini-prev" aria-label="Previous month">Previous</button>
+            <button type="button" id="mini-next" aria-label="Next month">Next</button>
+          </div>
+          <div class="calendar-sheet">
+          <h3 id="mini-label" aria-live="polite"></h3>
+          <table class="mini" id="mini" aria-label="Days with BLS and BEA releases">
+            <thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          </div>
+          <p class="agenda-note" id="home-agenda-note" role="status">Blue dates have releases covered here. Underlined dates have other BLS or BEA releases. Today is outlined in gold. Select a release date for details.</p>
+        </div>
+        <div id="list-view" hidden>
+          <ul class="agenda" id="home-agenda"></ul>
+        </div>
+        <div class="mini-pop" id="mini-pop" role="tooltip" hidden></div>
+        <div class="cal-foot">
+          <div class="view-toggle" role="group" aria-label="Calendar view">
+            <button type="button" id="view-cal" aria-pressed="true">Calendar</button>
+            <button type="button" id="view-list" aria-pressed="false">List</button>
+          </div>
+          <a href="calendar/index.html">Go to full calendar</a>
+        </div>
+      </section>
+
+      <section class="tool-box lab" aria-labelledby="t-lab">
+        <h2 id="t-lab">Data Visualization Lab</h2>
+        <svg id="lab-circuit" class="circulation" viewBox="0 0 320 190" role="img" aria-labelledby="circuit-title circuit-desc">
+          <title id="circuit-title">The circular flow of spending and income</title>
+          <desc id="circuit-desc">In this two-sector model, households spend money with producers, and producers pay income to households.</desc>
+          <defs>
+            <marker id="circuit-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M0 0L8 4L0 8Z"/>
+            </marker>
+            <path id="circuit-route" d="M52 78C92 20 228 20 268 78Q280 95 268 112C228 170 92 170 52 112Q40 95 52 78Z"/>
+            <mask id="circuit-lanes">
+              <rect width="320" height="190" fill="white"/>
+              <rect y="81" width="320" height="28" fill="black"/>
+            </mask>
+          </defs>
+          <g class="circuit-arcs" marker-end="url(#circuit-arrow)">
+            <path d="M52 78C92 20 228 20 268 78"/>
+            <path d="M268 112C228 170 92 170 52 112"/>
+          </g>
+          <g class="circuit-runners" mask="url(#circuit-lanes)">
+            <path d="M-6 -5L5 0L-6 5Z">
+              <animateMotion dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#circuit-route"/></animateMotion>
+            </path>
+            <path d="M-6 -5L5 0L-6 5Z">
+              <animateMotion begin="-3s" dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#circuit-route"/></animateMotion>
+            </path>
+          </g>
+          <g text-anchor="middle">
+            <text x="160" y="23">Spending</text>
+            <text x="160" y="181">Income</text>
+            <text class="sector" x="52" y="101">Households</text>
+            <text class="sector" x="268" y="101">Producers</text>
+          </g>
+        </svg>
+        <p class="lede">GDP and GDI measure domestic production through spending and income.</p>
+        <div class="lab-footer">
+          <a class="lab-link" href="lab/index.html">Open the lab</a>
+          <button id="circuit-toggle" aria-controls="lab-circuit" type="button" hidden>Pause animation</button>
+        </div>
+      </section>
+  </div>
+</main>
+<script src="calendar/assets/calendar.js"></script>
+<script src="site/calendar-date.js"></script>
+<script src="site/home.js"></script>
+<dialog id="archive" aria-labelledby="archive-title">
+<header class="archive-head"><div class="archive-title"><h2 id="archive-title">Question index</h2><button id="dismiss" aria-label="Close question index">×</button></div>
+<div class="search-field"><i aria-hidden="true"></i><input id="query" type="text" aria-label="Search questions" placeholder="Search questions" autocomplete="off"><button id="clear" hidden aria-label="Clear search">×</button></div></header>
+<p id="count" role="status"></p><div class="results" tabindex="0" aria-label="Search results"><ul id="matches"></ul><p id="empty" hidden>Try a broader term, such as “prices” or “jobs”.</p></div></dialog>
+<script type="application/json" id="catalog">[{"title": "Are wages leading or lagging prices?", "slug": "wage-price-timing", "date": "2026-11-18", "summary": "Compare quarterly wage growth and inflation at leads and lags of up to two years."}, {"title": "What is going on with interest rates?", "slug": "interest-rates", "date": "2026-11-18", "summary": "Compare Treasury curves, real yields, inflation compensation and mortgage spreads."}, {"title": "Are young people spending all their money on DoorDash?", "slug": "doordash", "date": "2026-11-14", "summary": "Food spending before the pandemic and in 2025, by age and income quintile."}, {"title": "Are industries with the most non-citizen workers driving the job slowdown and rebound?", "slug": "immigration-jobs", "date": "2026-11-11", "summary": ""}, {"title": "How is the labor market doing?", "slug": "labor-market", "date": null, "summary": ""}, {"title": "Can we see the effects of AI?", "slug": "ai-effects", "date": null, "summary": ""}, {"title": "Are we losing control of inflation?", "slug": "inflation-control", "date": null, "summary": ""}, {"title": "Why is everyone discontented about the economy and affordability?", "slug": "affordability", "date": null, "summary": ""}]</script>
+<script src="../mockups/question-search/preview.js"></script></body>
+</html>

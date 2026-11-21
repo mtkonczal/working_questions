@@ -200,3 +200,39 @@ def write_index(public_root: Path, content_root: Path | None = None, titles: dic
     _atomic(qdir / "index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
     _atomic(qdir / "index.html", archive_html(index))
     return index
+
+
+def select_homepage(entries, selected, public_root, content_root=None):
+    """Apply the picker selection and refresh both the fetched and offline homepages."""
+    by_slug = {e["slug"]: e for e in entries}
+    if (not isinstance(selected, list) or any(not isinstance(s, str) or s not in by_slug for s in selected)
+            or len(set(selected)) != len(selected)):
+        raise QuestionsError("Choose each registered question at most once.")
+    homepage = public_root / "index.html"
+    source = homepage.read_text()
+    items = []
+    for slug in selected:
+        title = html.escape(by_slug[slug]["title"])
+        if snapshots_of(slug, public_root):
+            title = f'<a href="questions/{slug}/index.html">{title}</a>'
+        items.append(f"        <li>{title}</li>")
+    replacement = '<ul class="question-list">\n' + "\n".join(items) + '\n      </ul>'
+    updated, count = re.subn(r'<ul class="question-list">.*?</ul>', lambda _: replacement, source, flags=re.S)
+    if count != 1:
+        raise QuestionsError("Could not locate the homepage question list.")
+    for entry in entries:
+        if entry["slug"] in selected:
+            entry.update(status="current", order=selected.index(entry["slug"]) + 1)
+        elif entry["status"] == "current":
+            entry.update(status="archived", order=None)
+    # Write the registry last so the same request can be retried after a failed output write.
+    index = build_index(public_root, content_root)
+    for q in index["questions"]:
+        if q["slug"] in by_slug:
+            q.update(by_slug[q["slug"]])
+    index["current"] = selected
+    _atomic(public_root / "questions/index.html", archive_html(index))
+    _atomic(public_root / "questions/index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    _atomic(homepage, updated)
+    save(entries, content_root)
+    return entries

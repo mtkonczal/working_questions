@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} | Data Visualization Lab</title>
+<link rel="stylesheet" href="{{assets}}/theme.css">
+<link rel="stylesheet" href="piece.css"></head><body>
+<header class="lab-nav"><a href="../index.html">Data Visualization Lab</a><h1>{{title}}</h1></header>
+<main class="wall">
+
+  <section class="stage" id="stage" aria-label="Isometric plant of labor market stocks and flows">
+    <div class="camera" id="camera">
+      <svg id="scene" role="group" aria-label="Three tanks hold the employed, unemployed and people not in the labor force; pipes between them carry the month's flows."></svg>
+    </div>
+    <div class="stage-tools"><strong id="selection" aria-live="polite"></strong><button id="motion" type="button">Pause flow</button><button type="button" popovertarget="release-details">Release details</button></div>
+  </section>
+  <section class="tile" style="--slot:t0" data-slot="0"><div class="inner"></div></section>
+  <section class="tile" style="--slot:t1" data-slot="1"><div class="inner"></div></section>
+  <section class="tile" style="--slot:t2" data-slot="2"><div class="inner"></div></section>
+  <section class="tile" style="--slot:t3" data-slot="3"><div class="inner"></div></section>
+  <section class="tile" style="--slot:t4" data-slot="4"><div class="inner"></div></section>
+  <section class="tile" style="--slot:t5" data-slot="5"><div class="inner"></div></section>
+  <section class="tile" style="--slot:t6" data-slot="6"><div class="inner"></div></section>
+  <section class="tile" style="--slot:t7" data-slot="7"><div class="inner"></div></section>
+</main>
+  <section id="release-details" class="side" popover aria-labelledby="title">
+    <header>
+      <h1 id="title">Labor flows</h1>
+      <p class="rel" id="rel"></p>
+    </header>
+    <dl class="heads" id="heads" aria-label="Headline figures"></dl>
+    <div class="key" id="key-desk"></div>
+  </section>
+<p class="foot" id="foot"></p>
+<script src="{{vendor}}/d3-7.9.0.min.js"></script>
+<script type="application/json" id="flows-data"><!--lab-data:flows.json--></script>
+<script type="application/json" id="industry-data"><!--lab-data:industries.json--></script>
+<script src="piece.js"></script>
+</body></html>

@@ -50,15 +50,18 @@ EDITION=$(echo "$OUT4" | grep -oE '/[^ ]+/jobs/work/editions/[^ ]+\.yml' | head 
 
 # Validated release pointer for the editor: written only for a complete, non-rehearsal run whose build manifest and hashes verify.
 if [[ "${STATUS:-}" == *complete* ]]; then
-  python3 -m editor pointer --build "$BUILD" 2>&1 | tee -a "$LOG" | sed 's/^/   /' | tail -2
+  python3 -m editor pointer --build "$BUILD" 2>&1 | tee -a "$LOG" | sed 's/^/   /' | tail -2 || {
+    echo "STOP: could not register build $BUILD with the editor. See $LOG" | tee -a "$LOG"
+    exit 1
+  }
 else echo "   NOTE: run status is '${STATUS:-unknown}', so collections/jobs/work/released.json was NOT updated (editor keeps the last complete release)." | tee -a "$LOG"; fi
 
 printf 'run=%s\nrevisions_run=%s\nbuild=%s\nedition=%s\nreference_month=%s\nlog=%s\nstatus=%s\n' "$RUN" "${REV:-none}" "$BUILD" "${EDITION:-none}" "$REF" "$LOG" "${STATUS:-unknown}" > collections/jobs/work/latest.txt
 echo; echo "DONE in $(( $(date +%s) - t0 ))s. Built: $(echo "$OUT3" | grep -c ': built'), pending/held: $(echo "$OUT3" | grep -cE ': (PENDING|HELD)')."
 echo "Change report: collections/jobs/work/builds/$BUILD/report.md"
-echo "Chartbook:     $ROOT/jobs/work/preview/library.html   (set NO_OPEN=1 to skip auto-open)"
+echo "Chartbook:     $ROOT/collections/jobs/work/preview/library.html   (set NO_OPEN=1 to skip auto-open)"
 echo "IDs saved to:  collections/jobs/work/latest.txt   Log: $LOG"
-[[ -z "${NO_OPEN:-}" ]] && command -v open >/dev/null && open "$ROOT/jobs/work/preview/library.html"
+[[ -z "${NO_OPEN:-}" ]] && command -v open >/dev/null && open "$ROOT/collections/jobs/work/preview/library.html"
 
 # PASS 1 ENDS HERE. This script only does the fast work (BLS API, seconds). The slow work that needs the CES flat files (a 5 to 10 minute download)
 # is pass 2, a separate command, so the briefing charts are never held up by it. Between the two sits the intermediate step: today that is writing

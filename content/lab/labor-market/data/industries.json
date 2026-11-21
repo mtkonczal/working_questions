@@ -1,0 +1,204 @@
+{
+  "month": "2026-10",
+  "retrieved": "2026-11-21 14:43:11 UTC",
+  "rows": [
+    {
+      "id": "CES0000000001",
+      "industry": "Total nonfarm",
+      "code": "00",
+      "level": 159293,
+      "change": 165,
+      "avg3": 137,
+      "change12": 885,
+      "share": 100,
+      "wage": null
+    },
+    {
+      "id": "CES0500000001",
+      "industry": "Total private",
+      "code": "05",
+      "level": 135961,
+      "change": 159,
+      "avg3": 126.33333333,
+      "change12": 943,
+      "share": 85.35277759,
+      "wage": 3.12075984
+    },
+    {
+      "id": "CES0600000001",
+      "industry": "Goods-producing",
+      "code": "06",
+      "level": 21653,
+      "change": 15,
+      "avg3": 27.33333333,
+      "change12": 201,
+      "share": 13.59318991,
+      "wage": 4.22535211
+    },
+    {
+      "id": "CES1000000001",
+      "industry": "Mining and logging",
+      "code": "10",
+      "level": 605,
+      "change": -1,
+      "avg3": -0.33333333,
+      "change12": -1,
+      "share": 0.37980326,
+      "wage": 4.20767717
+    },
+    {
+      "id": "CES2000000001",
+      "industry": "Construction",
+      "code": "20",
+      "level": 8367,
+      "change": -3,
+      "avg3": 10,
+      "change12": 124,
+      "share": 5.25258486,
+      "wage": 4.70852018
+    },
+    {
+      "id": "CES3000000001",
+      "industry": "Manufacturing",
+      "code": "30",
+      "level": 12681,
+      "change": 19,
+      "avg3": 17.66666667,
+      "change12": 78,
+      "share": 7.96080179,
+      "wage": 3.81934764
+    },
+    {
+      "id": "CES0800000001",
+      "industry": "Private service-providing",
+      "code": "08",
+      "level": 114308,
+      "change": 144,
+      "avg3": 99,
+      "change12": 742,
+      "share": 71.75958768,
+      "wage": 2.83533261
+    },
+    {
+      "id": "CES4000000001",
+      "industry": "Trade, transportation, and utilities",
+      "code": "40",
+      "level": 28818,
+      "change": 22,
+      "avg3": 22.33333333,
+      "change12": 104,
+      "share": 18.09119045,
+      "wage": 2.81060364
+    },
+    {
+      "id": "CES5000000001",
+      "industry": "Information",
+      "code": "50",
+      "level": 2734,
+      "change": -1,
+      "avg3": -11,
+      "change12": -119,
+      "share": 1.71633405,
+      "wage": 4.56166698
+    },
+    {
+      "id": "CES5500000001",
+      "industry": "Financial activities",
+      "code": "55",
+      "level": 9085,
+      "change": 7,
+      "avg3": -4.33333333,
+      "change12": -99,
+      "share": 5.70332657,
+      "wage": 3.23785803
+    },
+    {
+      "id": "CES6000000001",
+      "industry": "Professional and business services",
+      "code": "60",
+      "level": 22604,
+      "change": 70,
+      "avg3": 36,
+      "change12": 269,
+      "share": 14.19020296,
+      "wage": 3.00668151
+    },
+    {
+      "id": "CES6500000001",
+      "industry": "Private education and health services",
+      "code": "65",
+      "level": 28058,
+      "change": 53,
+      "avg3": 37,
+      "change12": 525,
+      "share": 17.61408223,
+      "wage": 2.00278164
+    },
+    {
+      "id": "CES7000000001",
+      "industry": "Leisure and hospitality",
+      "code": "70",
+      "level": 16964,
+      "change": -13,
+      "avg3": 14,
+      "change12": 16,
+      "share": 10.64955773,
+      "wage": 3.86788353
+    },
+    {
+      "id": "CES8000000001",
+      "industry": "Other services",
+      "code": "80",
+      "level": 6045,
+      "change": 6,
+      "avg3": 5,
+      "change12": 46,
+      "share": 3.79489369,
+      "wage": 2.86824022
+    },
+    {
+      "id": "CES9000000001",
+      "industry": "Government",
+      "code": "90",
+      "level": 23332,
+      "change": 6,
+      "avg3": 10.66666667,
+      "change12": -58,
+      "share": 14.64722241,
+      "wage": null
+    },
+    {
+      "id": "CES9091000001",
+      "industry": "Federal",
+      "code": "90",
+      "level": 2677,
+      "change": -1,
+      "avg3": -3,
+      "change12": -71,
+      "share": 1.68055093,
+      "wage": null
+    },
+    {
+      "id": "CES9092000001",
+      "industry": "State government",
+      "code": "90",
+      "level": 5479,
+      "change": 8,
+      "avg3": -1,
+      "change12": -14,
+      "share": 3.43957362,
+      "wage": null
+    },
+    {
+      "id": "CES9093000001",
+      "industry": "Local government",
+      "code": "90",
+      "level": 15176,
+      "change": -1,
+      "avg3": 14.66666667,
+      "change12": 27,
+      "share": 9.52709786,
+      "wage": null
+    }
+  ]
+}

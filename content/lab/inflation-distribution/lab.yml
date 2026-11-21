@@ -2,6 +2,7 @@ title: Inflation across price categories
 description: How many items, and how much of household spending, rose by more than a chosen rate, in CPI and PCE.
 status: published
 versions: single
+thumbnail: thumb.png
 data:
   mode: static
   files:

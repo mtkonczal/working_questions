@@ -1,0 +1,10 @@
+title: The labor market
+description: Follow workers between employment, unemployment, and the sidelines. Select a group or a flow to explore the jobs report.
+status: published
+versions: single
+thumbnail: thumb.png
+data:
+  mode: static
+  files:
+    - flows.json
+    - industries.json

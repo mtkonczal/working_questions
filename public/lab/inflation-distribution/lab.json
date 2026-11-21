@@ -5,7 +5,7 @@
   "date": "2026-11-15",
   "published_at": "2026-11-15T12:23:54-05:00",
   "data_mode": "static",
-  "thumbnail": null,
+  "thumbnail": "thumb.png",
   "assets": "10f1467b1f",
   "data": {
     "distribution.json": "2d72ae8f591bd10539279fb2d7ce6859ce6d818b6c3ae4ab8dc0b62f87fc9d60",

@@ -55,3 +55,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 #published-link{display:inline-block;margin-left:8px;text-decoration:underline}
 #published-link[hidden]{display:none}
 #publish-confirm-details{white-space:pre-line}
+
+.pages{max-width:68rem;margin:2rem auto}
+#directory:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4rem}
+.pages h2{margin:0 0 1rem;font:600 1.5rem var(--display)}
+.pages ul{list-style:none;padding:0}
+.pages li{margin:0 0 1rem}
+.pages small{display:block;color:var(--muted)}
+.page-nav{display:flex;gap:1.5rem}
+.page-nav [aria-current]{font-weight:700}
+#choices{border:0;padding:0;margin:1rem 0 1.5rem}
+#choices label{display:flex;gap:.6rem;align-items:baseline;padding:.35rem 0}
+@media(max-width:640px){#directory:not([hidden]){grid-template-columns:1fr;gap:1.5rem}.ed-title{flex-wrap:wrap}}

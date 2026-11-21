@@ -1,5 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Working Questions editor</title><link rel="stylesheet" href="/static/reader/theme.css"><link rel="stylesheet" href="/static/editor/editor.css"></head>
-<body><header class="ed-head"><div class="ed-title"><h1>Working Questions editor</h1></div></header>
-<main class="pages"><p>Registered pages. Pick one to edit its story.</p><ul id="pages"></ul></main>
-<script>fetch("/api/pages").then(r=>r.json()).then(ps=>{const u=document.getElementById("pages");ps.forEach(p=>{const li=document.createElement("li"),a=document.createElement("a");a.href="/p/"+p.id;a.textContent=p.title;const s=document.createElement("span");s.textContent=" /"+p.route+"/";li.append(a,s);u.append(li)})})</script></body></html>
+<body><header class="ed-head"><div class="ed-title"><h1>Working Questions editor</h1></div>
+<nav class="page-nav" aria-label="Editor"><a href="#pages">Pages</a><a href="#homepage">Homepage questions</a></nav></header>
+<main class="pages">
+<div id="directory"><section><h2>Data releases</h2><ul id="releases"></ul></section>
+<section><h2>Questions</h2><ul id="questions"></ul></section></div>
+<section id="homepage" hidden><h2>Homepage questions</h2><p>Choose the questions to show on the homepage.</p>
+<form novalidate><fieldset id="choices" aria-label="Questions"></fieldset><div class="ed-actions"><button type="submit" disabled>Save selection</button><a href="/index.html" target="_blank" rel="noopener">View homepage</a></div></form></section>
+<p id="feedback" role="status"></p></main>
+<script src="/calendar/assets/calendar.js"></script><script src="/static/editor/pages.js"></script></body></html>

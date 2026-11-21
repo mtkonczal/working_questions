@@ -1,0 +1,10 @@
+title: GDP and GDI
+description: Trace spending and income through the national accounts, from household consumption to the assets behind business investment.
+status: published
+versions: single
+thumbnail: thumb.png
+data:
+  mode: static
+  files:
+    - accounts.json
+    - cards.json

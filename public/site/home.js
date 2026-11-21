@@ -98,9 +98,76 @@
 // A question with a published snapshot links to questions/<slug>/index.html (the redirect to its newest snapshot); one without stays plain text.
 // The questions baked into index.html stay as the fallback (file:// open, missing file, fetch failure, or an empty registry).
 (function () {
-  var list = document.querySelector('.question-list'); if (!list || !window.fetch) return;
+  var list = document.querySelector('.question-list'); if (!list) return;
+  function enableArchive() {
+    const dialog = document.querySelector('#archive');
+    const fallback = document.querySelector('#archive-fallback');
+    if (!dialog?.showModal || !fallback) return;
+    let catalog = Array.from(list.children, item => ({
+      title: item.textContent.trim(), href: item.querySelector('a')?.getAttribute('href')
+    }));
+    const query = document.querySelector('#query');
+    const browse = document.querySelector('#browse');
+    const clear = document.querySelector('#clear');
+    const results = document.querySelector('.results');
+    const dateFormat = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+    function render() {
+      const words = query.value.toLowerCase().trim().split(/\s+/);
+      const matches = catalog.filter(q => words.every(word => [q.title,q.slug,q.summary].join(' ').toLowerCase().includes(word)));
+      document.querySelector('#count').textContent = matches.length ? matches.length + (matches.length === 1 ? ' question' : ' questions') : 'No matching questions';
+      const list = document.querySelector('#matches');
+      list.replaceChildren();
+      for (const q of matches) {
+        const item = document.createElement('li');
+        const row = document.createElement(q.href ? 'a' : 'div');
+        row.className = 'result';
+        if (q.href) row.href = q.href;
+        const title = document.createElement('strong');
+        title.textContent = q.title;
+        const meta = document.createElement('small');
+        meta.textContent = q.date ? dateFormat.format(new Date(q.date)) : (q.href ? 'Published briefing' : 'No published briefing');
+        row.append(title,meta);
+        item.append(row);
+        list.append(item);
+      }
+      clear.hidden = !query.value;
+      document.querySelector('#empty').hidden = matches.length > 0;
+      results.scrollTop = 0;
+    }
+    function openArchive() {
+      query.value = '';
+      render();
+      dialog.showModal();
+      query.focus();
+    }
+    browse.onclick = openArchive;
+    query.oninput = event => { if (!event.isComposing) render(); };
+    query.oncompositionend = render;
+    clear.onclick = () => { query.value = ''; render(); query.focus(); };
+    document.querySelector('#dismiss').onclick = () => dialog.close();
+    dialog.addEventListener('click', event => {
+      const rect = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+    });
+    browse.hidden = false;
+    document.querySelector('.past-questions').hidden = true;
+    fallback.hidden = false;
+    return function updateArchive(questions) {
+      catalog = questions.slice().sort((a, b) =>
+        (b.latest || '').localeCompare(a.latest || '') ||
+        (b.last_published_at || '').localeCompare(a.last_published_at || '')
+      ).map(q => ({ ...q, date: q.latest, href: q.latest && /^[a-z0-9-]+$/.test(q.slug)
+        ? 'questions/' + q.slug + '/index.html' : null }));
+      fallback.hidden = true;
+      if (dialog.open) render();
+    };
+  }
+  const updateArchive = enableArchive();
+  if (!window.fetch) return;
   fetch('questions/index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
-    if (!idx || !Array.isArray(idx.questions) || !Array.isArray(idx.current) || !idx.current.length) return;
+    if (!idx || !Array.isArray(idx.questions)) return;
+    if (updateArchive && idx.questions.length) updateArchive(idx.questions);
+    if (!Array.isArray(idx.current) || !idx.current.length) return;
     var by = {}; idx.questions.forEach(function (q) { by[q.slug] = q; });
     var items = idx.current.map(function (slug) { return by[slug]; }).filter(Boolean).map(function (q) {
       var li = document.createElement('li');
@@ -132,26 +199,19 @@
   }).catch(function () {});
 })();
 
-// Keep the labels stationary while the two arrowheads circulate on a shared path.
+// The SVG preview shares the published wall's tank geometry and flow directions.
 (function () {
-  var svg = document.getElementById('lab-circuit'), toggle = document.getElementById('circuit-toggle');
-  if (!svg || !toggle || typeof svg.pauseAnimations !== 'function') return;
-  var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function setPlaying(playing) {
-    if (playing) {
-      svg.setAttribute('data-motion', '');
-      svg.unpauseAnimations();
-    } else {
-      svg.pauseAnimations();
-    }
-    toggle.textContent = playing ? 'Pause animation' : 'Play animation';
+  const image = document.getElementById('labor-preview');
+  const toggle = document.getElementById('labor-motion');
+  if (!image || !toggle) return;
+  const source = image.getAttribute('src');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  function setMotion(playing) {
+    image.src = playing ? image.dataset.animatedSrc : source;
+    toggle.textContent = playing ? 'Pause motion' : 'Play motion';
   }
-  function applyPreference() {
-    if (preference.matches) svg.removeAttribute('data-motion');
-    setPlaying(!preference.matches);
-  }
-  applyPreference();
+  setMotion(!preference.matches);
   toggle.hidden = false;
-  toggle.addEventListener('click', function () { setPlaying(svg.animationsPaused()); });
-  preference.addEventListener('change', applyPreference);
+  toggle.onclick = () => setMotion(image.getAttribute('src') !== image.dataset.animatedSrc);
+  preference.addEventListener('change', () => setMotion(!preference.matches));
 })();

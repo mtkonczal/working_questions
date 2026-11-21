@@ -1,0 +1,322 @@
+TableId,TableTitle,registered,with_quarterly_series,through_latest
+GFSFed,Federal GFS Table,71,71,61
+GFSGov,Government GFS Table,84,84,74
+GFSStLcl,State and Local GFS Table,64,64,55
+HzRfMortInt,"Mortgage Interest Paid, Owner- and Tenant-Occupied Residential Housing",2,2,2
+OECD10205,Gross Domestic Product From the Expenditure Side,33,30,30
+OECD10206,Real Gross Domestic Product From the Expenditure Side,33,30,30
+RfFwpLvl,FWPI-1. Fixed-Weighted Price Indexes,4,4,3
+RfFwpPct,FWPI-2. Percent Change From Preceding Period for Selected Fixed-Weighted Price Index Series,4,4,3
+RfGvDBImpute,Government Defined Benefit Pension Plan Imputations,4,4,4
+RfHhInstComp,Households and institutions compensation,3,3,3
+RfTaxAct,Net effects of Changes in the Tax Treatment of Depreciation on Selected Measures of Corporate Profits,44,44,14
+T10101,Table 1.1.1. Percent Change From Preceding Period in Real Gross Domestic Product,25,25,25
+T10102,Table 1.1.2. Contributions to Percent Change in Real Gross Domestic Product,26,26,26
+T10103,"Table 1.1.3. Real Gross Domestic Product, Quantity Indexes",24,24,24
+T10104,Table 1.1.4. Price Indexes for Gross Domestic Product,24,24,24
+T10105,Table 1.1.5. Gross Domestic Product,26,26,26
+T10106,"Table 1.1.6. Real Gross Domestic Product, Chained Dollars",27,27,27
+T10107,Table 1.1.7. Percent Change From Preceding Period in Prices for Gross Domestic Product,27,27,25
+T10108,Table 1.1.8. Contributions to Percent Change in the Gross Domestic Product Price Index,26,26,26
+T10109,Table 1.1.9. Implicit Price Deflators for Gross Domestic Product,25,25,24
+T10110,Table 1.1.10. Percentage Shares of Gross Domestic Product,26,26,26
+T10111,Table 1.1.11. Real Gross Domestic Product: Percent Change From Quarter One Year Ago,40,40,37
+T10201,Table 1.2.1. Percent Change From Preceding Period in Real Gross Domestic Product by Major Type of Product,18,18,18
+T10202,Table 1.2.2. Contributions to Percent Change in Real Gross Domestic Product by Major Type of Product,20,20,20
+T10203,"Table 1.2.3. Real Gross Domestic Product by Major Type of Product, Quantity Indexes",17,17,17
+T10204,Table 1.2.4. Price Indexes for Gross Domestic Product by Major Type of Product,17,17,17
+T10205,Table 1.2.5. Gross Domestic Product by Major Type of Product,20,20,20
+T10206,"Table 1.2.6. Real Gross Domestic Product by Major Type of Product, Chained Dollars",22,22,22
+T10301,Table 1.3.1. Percent Change From Preceding Period in Real Gross Value Added by Sector,11,11,11
+T10303,"Table 1.3.3. Real Gross Value Added by Sector, Quantity Indexes",11,11,11
+T10304,Table 1.3.4. Price Indexes for Gross Value Added by Sector,11,11,11
+T10305,Table 1.3.5. Gross Value Added by Sector,11,11,11
+T10306,"Table 1.3.6. Real Gross Value Added by Sector, Chained Dollars",12,12,12
+T10401,"Table 1.4.1. Percent Change From Preceding Period in Real Gross Domestic Product, Real Gross Domestic Purchases, and Real Final Sales to Domestic Purchasers",10,10,10
+T10403,"Table 1.4.3. Real Gross Domestic Product, Real Gross Domestic Purchases, and Real Final Sales to Domestic Purchasers, Quantity Indexes",7,7,7
+T10404,"Table 1.4.4. Price Indexes for Gross Domestic Product, Gross Domestic Purchases, and Final Sales to Domestic Purchasers",8,8,8
+T10405,"Table 1.4.5. Relation of Gross Domestic Product, Gross Domestic Purchases, and Final Sales to Domestic Purchasers",8,8,8
+T10406,"Table 1.4.6. Relation of Real Gross Domestic Product, Real Gross Domestic Purchases, and Real Final Sales to Domestic Purchasers, Chained Dollars",8,8,8
+T10501,"Table 1.5.1. Percent Change From Preceding Period in Real Gross Domestic Product, Expanded Detail",58,58,58
+T10502,"Table 1.5.2. Contributions to Percent Change in Real Gross Domestic Product, Expanded Detail",62,62,62
+T10503,"Table 1.5.3. Real Gross Domestic Product, Expanded Detail, Quantity Indexes",58,58,58
+T10504,"Table 1.5.4. Price Indexes for Gross Domestic Product, Expanded Detail",58,58,58
+T10505,"Table 1.5.5. Gross Domestic Product, Expanded Detail",62,62,62
+T10506,"Table 1.5.6. Real Gross Domestic Product, Expanded Detail, Chained Dollars",63,63,63
+T10604,Table 1.6.4. Price Indexes for Gross Domestic Purchases,63,63,63
+T10607,Table 1.6.7. Percent Change From Preceding Period in Prices for Gross Domestic Purchases,64,64,64
+T10608,Table 1.6.8. Contributions to Percent Change in the Gross Domestic Purchases Price Index,58,58,58
+T10701,"Table 1.7.1. Percent Change From Preceding Period in Real Gross Domestic Product, Real Gross National Product, and Real Net National Product",19,19,8
+T10703,"Table 1.7.3. Real Gross Domestic Product, Real Gross National Product, and Real Net National Product, Quantity Indexes",12,12,8
+T10704,"Table 1.7.4. Price Indexes for Gross Domestic Product, Gross National Product, and Net National Product",12,12,8
+T10705,"Table 1.7.5. Relation of Gross Domestic Product, Gross National Product, Net National Product, National Income, and Personal Income",34,34,20
+T10706,"Table 1.7.6. Relation of Real Gross Domestic Product, Real Gross National Product, and Real Net National Product, Chained Dollars",16,16,8
+T10803,"Table 1.8.3. Command-Basis Real Gross Domestic Product and Gross National Product, Quantity Indexes",18,18,11
+T10806,"Table 1.8.6. Command-Basis Real Gross Domestic Product and Gross National Product, Chained Dollars",18,18,13
+T10903,"Table 1.9.3. Real Net Value Added by Sector, Quantity Indexes",10,4,4
+T10904,Table 1.9.4. Price Indexes for Net Value Added by Sector,10,4,4
+T10905,Table 1.9.5. Net Value Added by Sector,10,4,4
+T10906,"Table 1.9.6. Real Net Value Added by Sector, Chained Dollars",11,4,4
+T11000,Table 1.10. Gross Domestic Income by Type of Income,24,24,12
+T11100,Table 1.11. Percentage Shares of Gross Domestic Income,23,0,0
+T11200,Table 1.12. National Income by Type of Income,49,49,34
+T11300,"Table 1.13. National Income by Sector, Legal Form of Organization, and Type of Income",81,25,17
+T11400,Table 1.14. Gross Value Added of Domestic Corporate Business in Current Dollars and Gross Value Added of Nonfinancial Domestic Corporate Business in Current and Chained Dollars,43,43,15
+T11500,"Table 1.15. Price, Costs, and Profit Per Unit of Real Gross Value Added of Nonfinancial Domestic Corporate Business",9,9,0
+T11600,Table 1.16. Sources and Uses of Private Enterprise Income,24,17,7
+T11701,"Table 1.17.1. Percent Change From Preceding Period in Real Gross Domestic Product, Real Gross Domestic Income, and Other Major NIPA Aggregates",16,16,8
+T11705,"Table 1.17.5. Gross Domestic Product, Gross Domestic Income, and Other Major NIPA Aggregates",13,13,6
+T11706,"Table 1.17.6. Real Gross Domestic Product, Real Gross Domestic Income, and Other Major NIPA Aggregates, Chained Dollars",16,16,8
+T20100,Table 2.1. Personal Income and Its Disposition,43,43,43
+T20200B,Table 2.2B. Wages and Salaries by Industry,8,8,8
+T20301,Table 2.3.1. Percent Change From Preceding Period in Real Personal Consumption Expenditures by Major Type of Product,31,31,31
+T20302,Table 2.3.2. Contributions to Percent Change in Real Personal Consumption Expenditures by Major Type of Product,31,31,31
+T20303,"Table 2.3.3. Real Personal Consumption Expenditures by Major Type of Product, Quantity Indexes",31,31,31
+T20304,Table 2.3.4. Price Indexes for Personal Consumption Expenditures by Major Type of Product,31,31,31
+T20305,Table 2.3.5. Personal Consumption Expenditures by Major Type of Product,31,31,31
+T20306,"Table 2.3.6. Real Personal Consumption Expenditures by Major Type of Product, Chained Dollars",32,32,32
+T20307,Table 2.3.7. Percent Change From Preceding Period in Prices for Personal Consumption Expenditures by Major Type of Product,31,31,31
+T20308,Table 2.3.8. Contributions to Percent Change in Prices for Personal Consumption Expenditures by Major Type of Product,31,31,31
+T20311,Table 2.3.11. Real Personal Consumption Expenditures by Major Type of Product: Percent Change from Quarter One Year Ago,42,42,42
+T20401,Table 2.4.1. Percent Change From Preceding Period in Real Personal Consumption Expenditures by Type of Product,111,111,111
+T20402,Table 2.4.2. Contributions to Percent Change in Real Personal Consumption Expenditures by Type of Product,113,113,113
+T20403,"Table 2.4.3. Real Personal Consumption Expenditures by Type of Product, Quantity Indexes",111,111,111
+T20404,Table 2.4.4. Price Indexes for Personal Consumption Expenditures by Type of Product,111,111,111
+T20405,Table 2.4.5. Personal Consumption Expenditures by Type of Product,113,113,113
+T20406,"Table 2.4.6. Real Personal Consumption Expenditures by Type of Product, Chained Dollars",114,114,114
+T20407,Table 2.4.7. Percent Change From Preceding Period in Prices for Personal Consumption Expenditures by Type of Product,111,111,111
+T20408,Table 2.4.8. Contributions to Percent Change in Prices for Personal Consumption Expenditures by Type of Product,113,113,113
+T20503,"Table 2.5.3. Real Personal Consumption Expenditures by Function, Quantity Indexes",132,99,99
+T20504,Table 2.5.4. Price Indexes for Personal Consumption Expenditures by Function,132,109,109
+T20505,Table 2.5.5. Personal Consumption Expenditures by Function,134,111,111
+T20506,"Table 2.5.6. Real Personal Consumption Expenditures by Function, Chained Dollars",135,111,111
+T20600,"Table 2.6. Personal Income and Its Disposition, Monthly",43,40,40
+T20700B,"Table 2.7B. Wages and Salaries by Industry, Monthly",8,8,8
+T20801,"Table 2.8.1. Percent Change From Preceding Period in Real Personal Consumption Expenditures by Major Type of Product, Monthly",31,0,0
+T20802,"Table 2.8.2. Contributions to Percent Change in Real Personal Consumption Expenditures by Major Type of Product, Monthly",31,30,30
+T20803,"Table 2.8.3. Real Personal Consumption Expenditures by Major Type of Product, Monthly, Quantity Indexes",31,31,31
+T20804,"Table 2.8.4. Price Indexes for Personal Consumption Expenditures by Major Type of Product, Monthly",31,31,31
+T20805,"Table 2.8.5. Personal Consumption Expenditures by Major Type of Product, Monthly",31,31,31
+T20806,"Table 2.8.6. Real Personal Consumption Expenditures by Major Type of Product, Monthly, Chained Dollars",31,31,31
+T20807,"Table 2.8.7. Percent Change From Preceding Period in Prices for Personal Consumption Expenditures by Major Type of Product, Monthly",31,0,0
+T20808,"Table 2.8.8. Contributions to Percent Change in Prices for Personal Consumption Expenditures by Major Type of Product, Monthly",31,30,30
+T20811,Table 2.8.11. Real Personal Consumption Expenditures by Major Type of Product: Percent Change from Month One Year Ago,42,42,42
+T21000,Table 2.10. Distributions of Personal and Disposable Income for Households,20,0,0
+T30100,Table 3.1. Government Current Receipts and Expenditures,43,43,33
+T30200,Table 3.2. Federal Government Current Receipts and Expenditures,49,49,39
+T30300,Table 3.3. State and Local Government Current Receipts and Expenditures,44,44,34
+T30400,Table 3.4. Personal Current Tax Receipts,12,11,11
+T30500,Table 3.5. Taxes on Production and Imports,43,40,39
+T30600,Table 3.6. Contributions for Government Social Insurance,32,28,28
+T30700,Table 3.7. Government Current Transfer Receipts,17,17,17
+T30800,Table 3.8. Current Surplus of Government Enterprises,15,7,7
+T30901,Table 3.9.1. Percent Change From Preceding Period in Real Government Consumption Expenditures and Gross Investment,40,40,40
+T30902,Table 3.9.2. Contributions to Percent Change in Real Government Consumption Expenditures and Gross Investment,40,40,40
+T30903,"Table 3.9.3. Real Government Consumption Expenditures and Gross Investment, Quantity Indexes",40,40,40
+T30904,Table 3.9.4. Price Indexes for Government Consumption Expenditures and Gross Investment,40,40,40
+T30905,Table 3.9.5. Government Consumption Expenditures and Gross Investment,40,40,40
+T30906,"Table 3.9.6. Real Government Consumption Expenditures and Gross Investment, Chained Dollars",41,41,41
+T31001,Table 3.10.1. Percent Change From Preceding Period in Real Government Consumption Expenditures and General Government Gross Output,58,58,58
+T31003,"Table 3.10.3. Real Government Consumption Expenditures and General Government Gross Output, Quantity Indexes",58,58,58
+T31004,Table 3.10.4. Price Indexes for Government Consumption Expenditures and General Government Gross Output,58,58,58
+T31005,Table 3.10.5. Government Consumption Expenditures and General Government Gross Output,60,60,60
+T31006,"Table 3.10.6. Real Government Consumption Expenditures and General Government Gross Output, Chained Dollars",61,61,61
+T31101,Table 3.11.1. Percent Change From Preceding Period in Real National Defense Consumption Expenditures and Gross Investment by Type,40,40,40
+T31102,Table 3.11.2. Contributions to Percent Change in National Defense Consumption Expenditures and Gross Investment by Type,40,40,40
+T31103,"Table 3.11.3. Real National Defense Consumption Expenditures and Gross Investment by Type, Quantity Indexes",40,40,40
+T31104,Table 3.11.4. Price Indexes for National Defense Consumption Expenditures and Gross Investment by Type,40,40,40
+T31105,Table 3.11.5. National Defense Consumption Expenditures and Gross Investment by Type,40,40,40
+T31106,"Table 3.11.6. Real National Defense Consumption Expenditures and Gross Investment by Type, Chained Dollars",41,41,41
+T31200,Table 3.12. Government Social Benefits,43,42,42
+T31300,Table 3.13. Subsidies,8,8,8
+T31501,Table 3.15.1. Percent Change From Preceding Period in Real Government Consumption Expenditures and Gross Investment by Function,42,5,5
+T31502,Table 3.15.2. Contributions to Percent Change in Real Government Consumption Expenditures and Gross Investment by Function,42,5,5
+T31503,"Table 3.15.3. Real Government Consumption Expenditures and Gross Investment by Function, Quantity Indexes",42,5,5
+T31504,Table 3.15.4. Price Indexes for Government Consumption Expenditures and Gross Investment by Function,42,5,5
+T31505,Table 3.15.5. Government Consumption Expenditures and Gross Investment by Function,117,5,5
+T31506,"Table 3.15.6. Real Government Consumption Expenditures and Gross Investment by Function, Chained Dollars",43,5,5
+T31600,Table 3.16. Government Current Expenditures by Function,114,3,3
+T31700,Table 3.17. Selected Government Current and Capital Expenditures by Function,159,41,41
+T31800A,"Table 3.18A. Relation of Federal Government Current Receipts and Expenditures in the National Income and Product Accounts to the Consolidated Cash Statement, Fiscal Years and Quarters",51,51,0
+T31800B,"Table 3.18B. Relation of Federal Government Current Receipts and Expenditures in the National Income and Product Accounts to the Budget, Fiscal Years and Quarters",54,54,0
+T31900,"Table 3.19. Relation of State and Local Government Current Receipts and Expenditures in the National Income and Product Accounts to Census Bureau 'Government Finances' Data, Fiscal Years",54,0,0
+T32000,Table 3.20. State Government Current Receipts and Expenditures,46,1,1
+T32100,Table 3.21. Local Government Current Receipts and Expenditures,42,0,0
+T40100,Table 4.1. Foreign Transactions in the National Income and Product Accounts,36,36,18
+T40201,Table 4.2.1. Percent Change From Preceding Period in Real Exports and in Real Imports of Goods and Services by Type of Product,55,55,55
+T40202,Table 4.2.2. Contributions to Percent Change in Real Exports and Real Imports of Goods and Services by Type of Product,48,48,48
+T40203A,"Table 4.2.3A. Real Exports and Imports of Goods and Services by Type of Product, Quantity Indexes",55,55,55
+T40203B,"Table 4.2.3B. Real Exports and Imports of Goods and Services by Type of Product, Quantity Indexes",191,191,161
+T40204A,Table 4.2.4A. Price Indexes for Exports and Imports of Goods and Services by Type of Product,55,55,55
+T40204B,Table 4.2.4B. Price Indexes for Exports and Imports of Goods and Services by Type of Product,191,191,161
+T40205A,Table 4.2.5A. Exports and Imports of Goods and Services by Type of Product,55,55,55
+T40205B,Table 4.2.5B. Exports and Imports of Goods and Services by Type of Product,191,191,161
+T40206B,"Table 4.2.6B. Real Exports and Imports of Goods and Services by Type of Product, Chained Dollars",193,193,163
+T4030A,Table 4.3A. Relation of Foreign Transactions in the National Income and Product Accounts to the Corresponding Items in the International Transactions Accounts,39,22,1
+T4030B,Table 4.3B. Relation of Foreign Transactions in the National Income and Product Accounts to the Corresponding Items in the International Transactions Accounts,59,59,7
+T4030C,Table 4.3C. Relation of Foreign Transactions in the National Income and Product Accounts to the Corresponding Items in the International Transactions Accounts,56,56,7
+T50100,Table 5.1. Saving and Investment by Sector,64,64,35
+T50203,"Table 5.2.3. Real Gross and Net Domestic Investment by Major Type, Quantity Indexes",43,43,43
+T50205,Table 5.2.5. Gross and Net Domestic Investment by Major Type,56,56,56
+T50206,"Table 5.2.6. Real Gross and Net Domestic Investment by Major Type, Chained dollars",56,56,56
+T50301,Table 5.3.1. Percent Change From Preceding Period in Real Private Fixed Investment by Type,31,31,31
+T50302,Table 5.3.2. Contributions to Percent Change in Real Private Fixed Investment by Type,31,31,31
+T50303,"Table 5.3.3. Real Private Fixed Investment by Type, Quantity Indexes",31,31,31
+T50304,Table 5.3.4. Price Indexes for Private Fixed Investment by Type,31,31,31
+T50305,Table 5.3.5. Private Fixed Investment by Type,31,31,31
+T50306,"Table 5.3.6. Real Private Fixed Investment by Type, Chained Dollars",32,32,32
+T50401,Table 5.4.1. Percent Change From Preceding Period in Real Private Fixed Investment in Structures by Type,49,15,15
+T50402,Table 5.4.2. Contributions to Percent Change in Real Private Fixed Investment in Structures by Type,51,1,1
+T50403,"Table 5.4.3. Real Private Fixed Investment in Structures by Type, Quantity Indexes",49,15,15
+T50404,Table 5.4.4. Price Indexes for Private Fixed Investment in Structures by Type,49,49,49
+T50405,Table 5.4.5. Private Fixed Investment in Structures by Type,51,51,51
+T50406,"Table 5.4.6. Real Private Fixed Investment in Structures by Type, Chained Dollars",52,52,52
+T50501,Table 5.5.1. Percent Change From Preceding Period in Real Private Fixed Investment in Equipment by Type,34,7,6
+T50502,Table 5.5.2. Contributions to Percent Change in Real Private Fixed Investment in Equipment by Type,34,0,0
+T50503,"Table 5.5.3. Real Private Fixed Investment in Equipment by Type, Quantity Indexes",34,7,6
+T50504,Table 5.5.4. Price Indexes for Private Fixed Investment in Equipment by Type,34,34,34
+T50505,Table 5.5.5. Private Fixed Investment in Equipment by Type,41,35,35
+T50506,"Table 5.5.6. Real Private Fixed Investment in Equipment by Type, Chained Dollars",35,34,34
+T50601,Table 5.6.1. Percent Change From Preceding Period in Real Private Fixed Investment in Intellectual Property Products by Type,31,4,4
+T50602,Table 5.6.2. Contributions to Percent Change in Private Fixed Investment in Intellectual Property Products by Type,31,1,1
+T50603,"Table 5.6.3. Real Private Fixed Investment in Intellectual Property Products by Type, Quantity Indexes",31,4,4
+T50604,Table 5.6.4. Price Indexes for Private Fixed Investment in Intellectual Property Products by Type,31,4,4
+T50605,Table 5.6.5. Private Fixed Investment in Intellectual Property Products by Type,31,4,4
+T50606,"Table 5.6.6. Real Private Fixed Investment in Intellectual Property Products by Type, Chained Dollars",32,4,4
+T50705A,Table 5.7.5A. Change in Private Inventories by Industry,25,25,5
+T50705B,Table 5.7.5B. Change in Private Inventories by Industry,26,26,26
+T50706A,"Table 5.7.6A. Change in Real Private Inventories by Industry, Chained Dollars",24,24,3
+T50706B,"Table 5.7.6B. Change in Real Private Inventories by Industry, Chained Dollars",25,25,25
+T50805A,Table 5.8.5A. Private Inventories and Domestic Final Sales of Business by Industry,30,30,8
+T50805B,Table 5.8.5B. Private Inventories and Domestic Final Sales by Industry,29,29,29
+T50806A,"Table 5.8.6A. Real Private Inventories and Real Domestic Final Sales of Business by Industry, Chained Dollars",31,31,8
+T50806B,"Table 5.8.6B. Real Private Inventories and Real Domestic Final Sales by Industry, Chained Dollars",30,30,30
+T50809A,Table 5.8.9A. Implicit Price Deflators for Private Inventories by Industry,25,25,3
+T50809B,Table 5.8.9B. Implicit Price Deflators for Private Inventories by Industry,24,24,24
+T50903,"Table 5.9.3. Real Gross Government Fixed Investment by Type, Quantity Indexes",73,32,32
+T50904,Table 5.9.4. Price Indexes for Gross Government Fixed Investment by Type,73,32,32
+T50905,Table 5.9.5. Gross Government Fixed Investment by Type,75,32,32
+T50906,"Table 5.9.6. Real Gross Government Fixed Investment by Type, Chained Dollars",76,32,32
+T51000,Table 5.10. Changes in Net Stock of Produced Assets (Fixed Assets and Inventories),75,25,25
+T51100,"Table 5.11. Capital Transfers Paid and Received, by Sector and by Type",61,61,59
+T60100D,Table 6.1D. National Income Without Capital Consumption Adjustment by Industry,21,21,0
+T60200D,Table 6.2D. Compensation of Employees by Industry,99,6,4
+T60300D,Table 6.3D. Wages and Salaries by Industry,99,6,4
+T60400D,Table 6.4D. Full-Time and Part-Time Employees by Industry,97,0,0
+T60500D,Table 6.5D. Full-Time Equivalent Employees by Industry,97,0,0
+T60600D,Table 6.6D. Wages and Salaries Per Full-Time Equivalent Employee by Industry,96,0,0
+T61000D,Table 6.10D. Employer Contributions for Government Social Insurance by Industry,20,1,1
+T61100D,Table 6.11D. Employer Contributions for Employee Pension and Insurance Funds by Industry and by Type,44,3,3
+T61200D,Table 6.12D. Nonfarm Proprietors' Income by Industry,28,1,1
+T61300D,Table 6.13D. Noncorporate Capital Consumption Allowances by Industry,27,0,0
+T61400D,Table 6.14D. Inventory Valuation Adjustment to Nonfarm Incomes by Legal Form of Organization and by Industry,22,2,1
+T61500D,Table 6.15D. Net Interest by Industry,26,2,0
+T61600D,Table 6.16D. Corporate Profits by Industry,33,33,0
+T61700D,Table 6.17D. Corporate Profits Before Tax by Industry,83,2,0
+T61800D,Table 6.18D. Taxes on Corporate Income by Industry,80,1,0
+T61900D,Table 6.19D. Corporate Profits After Tax by Industry,83,1,0
+T62000D,Table 6.20D. Net Corporate Dividend Payments by Industry,83,3,1
+T62100D,Table 6.21D. Undistributed Corporate Profits by Industry,83,3,0
+T62200D,Table 6.22D. Corporate Capital Consumption Allowances by Industry,79,0,0
+T70100,Table 7.1. Selected Per Capita Product and Income Series in Current and Chained Dollars,18,18,16
+T70201A,Table 7.2.1A. Percent Change From Preceding Period in Real Auto Output,13,13,10
+T70201B,Table 7.2.1B. Percent Change From Preceding Period in Real Motor Vehicle Output,33,33,33
+T70203A,"Table 7.2.3A. Real Auto Output, Quantity Indexes",13,13,10
+T70203B,"Table 7.2.3B. Real Motor Vehicle Output, Quantity Indexes",33,33,33
+T70204A,Table 7.2.4A. Price Indexes for Auto Output,13,13,11
+T70204B,Table 7.2.4B. Price Indexes for Motor Vehicle Output,33,33,33
+T70205A,Table 7.2.5A. Auto Output,17,17,14
+T70205B,Table 7.2.5B. Motor Vehicle Output,45,45,45
+T70206B,"Table 7.2.6B. Real Motor Vehicle Output, Chained Dollars",46,46,46
+T70303,"Table 7.3.3. Real Farm Sector Output, Real Gross Value Added, and Real Net Value Added, Quantity Indexes",13,1,1
+T70304,"Table 7.3.4. Price Indexes for Farm Sector Output, Gross Value Added, and Net Value Added",13,1,1
+T70305,"Table 7.3.5. Farm Sector Output, Gross Value Added, and Net Value Added",29,3,3
+T70306,"Table 7.3.6. Real Farm Sector Output, Real Gross Value Added, and Real Net Value Added, Chained Dollars",18,2,2
+T70403,"Table 7.4.3. Real Housing Sector Output, Real Gross Value Added, and Real Net Value Added, Quantity Indexes",13,4,4
+T70404,"Table 7.4.4. Price Indexes for Housing Sector Output, Gross Value Added, and Net Value Added",13,4,4
+T70405,"Table 7.4.5. Housing Sector Output, Gross Value Added, and Net Value Added",23,4,4
+T70406,"Table 7.4.6. Real Housing Sector Output, Real Gross Value Added, and Real Net Value Added, Chained Dollars",13,4,4
+T70500,Table 7.5. Consumption of Fixed Capital by Legal Form of Organization and Type of Income,28,24,24
+T70600,Table 7.6. Capital Consumption Adjustment by Legal Form of Organization and Type of Adjustment,25,3,3
+T70700,Table 7.7. Business Current Transfer Payments by Type,17,5,5
+T70800,Table 7.8. Supplements to Wages and Salaries by Type,30,14,14
+T70900,Table 7.9. Rental Income of Persons by Legal Form of Organization and by Type of Income,14,1,1
+T71000,Table 7.10. Dividends Paid and Received by Sector,21,7,4
+T71100,Table 7.11. Interest Paid and Received by Sector and Legal Form of Organization,109,5,4
+T71300,Table 7.13. Relation of Consumption of Fixed Capital in the National Income and Product Accounts to Depreciation and Amortization as Published by the Internal Revenue Service,25,3,3
+T71400,Table 7.14. Relation of Nonfarm Proprietors' Income in the National Income and Product Accounts to Corresponding Measures as Published by the Internal Revenue Service,11,1,1
+T71500,Table 7.15. Relation of Net Farm Income in the National Income and Product Accounts to Net Farm Income as Published by the U.S. Department of Agriculture,14,1,1
+T71600,"Table 7.16. Relation of Corporate Profits, Taxes, and Dividends in the National Income and Product Accounts to Corresponding Measures as Published by the Internal Revenue Service",39,4,1
+T71700,Table 7.17. Relation of Monetary Interest Paid and Received in the National Income and Product Accounts to Corresponding Measures as Published by the Internal Revenue Service,25,0,0
+T71800,Table 7.18. Relation of Wages and Salaries in the National Income and Product Accounts to Wages and Salaries as Published by the Bureau of Labor Statistics,7,1,1
+T72000,Table 7.20. Transactions of Defined Benefit and Defined Contribution Pension Plans,34,0,0
+T72100,Table 7.21. Transactions of Defined Benefit Pension Plans,37,0,0
+T72200,Table 7.22. Transactions of Private Defined Benefit Pension Plans,37,0,0
+T72300,Table 7.23. Transactions of Federal Government Defined Benefit Pension Plans,44,2,2
+T72400,Table 7.24. Transactions of State and Local Government Defined Benefit Pension Plans,36,2,2
+T72500,Table 7.25. Transactions of Defined Contribution Pension Plans,31,0,0
+T80103,"Table 8.1.3. Real Gross Domestic Product, Quantity Indexes, Not Seasonally Adjusted",24,24,24
+T80104,"Table 8.1.4. Price Indexes for Gross Domestic Product, Not Seasonally Adjusted",24,24,24
+T80105,"Table 8.1.5. Gross Domestic Product, Not Seasonally Adjusted",26,26,26
+T80106,"Table 8.1.6. Real Gross Domestic Product, Chained Dollars, Not Seasonally Adjusted",27,27,27
+T80111,"Table 8.1.11. Real Gross Domestic Product: Percent Change From Quarter One Year Ago, Not Seasonally Adjusted",24,24,24
+T80300,"Table 8.3. Federal Government Current Receipts and Expenditures, Not Seasonally Adjusted",26,26,20
+T80400,"Table 8.4. State and Local Government Current Receipts and Expenditures, Not Seasonally Adjusted",25,25,19
+U001A,"Table 1AU. Real Manufacturing and Trade Inventories, Seasonally Adjusted, End of Period [Chained 1996 dollars, 1967-96, SIC]",64,64,0
+U001A2,"Table 1AU2. Real Manufacturing and Trade Inventories, Seasonally Adjusted, End of Period [Chained 2017 dollars, 1967-96, SIC]",64,64,0
+U001B,"Table 1BU. Real Manufacturing and Trade Inventories, Seasonally Adjusted, End of Period [Chained 2017 dollars, 1997 forward, NAICS]",60,60,10
+U001BC,"Table 1BUC. Current Dollar Manufacturing and Trade Inventories, Seasonally Adjusted, End of Period [1997 forward, NAICS]",60,60,10
+U002AU,"Table 2AU. Real Manufacturing and Trade Sales, Seasonally Adjusted at Monthly Rate [Chained 1996 dollars, 1967-96, SIC]",64,64,0
+U002AUI,"Table 2AUI. Implicit Price Deflators for Manufacturing and Trade Sales [Index base 1996, 1967-96, SIC]",64,64,0
+U002BU,"Table 2BU. Real Manufacturing and Trade Sales, Seasonally Adjusted at Monthly Rate [Chained 2017 dollars, 1997 forward, NAICS]",60,60,0
+U002BUI,"Table 2BUI. Implicit Price Deflators for Manufacturing and Trade Sales [Index base 2017, 1997 forward, NAICS]",60,60,0
+U003AU,"Table 3AU. Real Inventory-Sales Ratios for Manufacturing and Trade, Seasonally Adjusted [Based on chained 1996 dollars, 1967-96, SIC]",64,64,0
+U003BU,"Table 3BU. Real Inventory-Sales Ratios for Manufacturing and Trade, Seasonally Adjusted [Based on chained 2017 dollars, 1997 forward, NAICS]",60,60,0
+U20304,Table 2.3.4U. Price Indexes for Personal Consumption Expenditures by Major Type of Product and by Major Function,45,45,45
+U20305,Table 2.3.5U. Personal Consumption Expenditures by Major Type of Product and by Major Function,46,46,46
+U20306,Table 2.3.6U. Real Personal Consumption Expenditures by Major Type of Product and by Major Function,46,46,46
+U20403,"Table 2.4.3U. Real Personal Consumption Expenditures by Type of Product, Quantity Indexes",400,400,398
+U20404,Table 2.4.4U. Price Indexes for Personal Consumption Expenditures by Type of Product,400,400,398
+U20405,Table 2.4.5U. Personal Consumption Expenditures by Type of Product,402,402,400
+U20406,"Table 2.4.6U. Real Personal Consumption Expenditures by Type of Product, Chained Dollars",400,400,400
+U30400,Table 3.4U. Personal Current Tax Receipts,12,11,11
+U30500,Table 3.5U. Taxes on Production and Imports,43,40,39
+U30600,Table 3.6U. Contributions for Government Social Insurance,32,28,28
+U30700,Table 3.7U. Government Current Transfer Receipts,17,17,17
+U30800,Table 3.8U. Current Surplus of Government Enterprises,15,7,7
+U31200,Table 3.12U. Government Social Benefits,43,42,42
+U31300,Table 3.13U. Subsidies,8,8,8
+U32400,Table 3.24U. Federal Grants-in-Aid to State and Local Governments,24,24,24
+U32500,Table 3.25U. Compensation of General Government Employees,23,3,3
+U4030B,Table 4.3BU. Relation of Foreign Transactions in the National Income and Product Accounts to the Corresponding Items in the International Transactions Accounts,59,59,7
+U50203,"Table 5.2.3U. Real Gross and Net Domestic Investment by Major Type, Quantity Indexes",43,43,43
+U50205,Table 5.2.5U. Gross and Net Domestic Investment by Major Type,56,56,56
+U50206,"Table 5.2.6U. Real Gross and Net Domestic Investment by Major Type, Chained Dollars",56,56,56
+U50404,Table 5.4.4U. Price Indexes for Private Fixed Investment in Structures by Type,49,49,49
+U50405,Table 5.4.5U. Private Fixed Investment in Structures by Type,51,51,51
+U50406,"Table 5.4.6U. Private Fixed Investment in Structures by Type, Chained dollars",52,52,52
+U50504,Table 5.5.4U. Price Indexes for Private Fixed Investment in Equipment  by Type,46,46,46
+U50505,Table 5.5.5U. Private Fixed Investment in Equipment  by Type,46,46,46
+U50506,"Table 5.5.6U. Private Fixed Investment in Equipment  by Type, Chained dollars",46,46,46
+U50705AM1,Table 5.7.5AM1. Change in Private Inventories by Industry,21,20,1
+U50705AM2,Table 5.7.5AM2. Change in Book Value by Industry,21,19,1
+U50705AM3,Table 5.7.5AM3. Inventory Valuation Adjustment by Industry,21,19,1
+U50705AU1,Table 5.7.5AU1. Change in Private Inventories by Industry,77,77,1
+U50705AU2,Table 5.7.5AU2. Change in Book Value by Industry,77,77,1
+U50705AU3,Table 5.7.5AU3. Inventory Valuation Adjustment by Industry,77,77,1
+U50705BM1,Table 5.7.5BM1. Change in Private Inventories by Industry,20,20,20
+U50705BM2,Table 5.7.5BM2. Change in Book Value by Industry,20,19,19
+U50705BM3,Table 5.7.5BM3. Inventory Valuation Adjustment by Industry,20,19,19
+U50705BU1,Table 5.7.5BU1. Change in Private Inventories by Industry,77,77,77
+U50705BU2,Table 5.7.5BU2. Change in Book Value by Industry,77,77,77
+U50705BU3,Table 5.7.5BU3. Inventory Valuation Adjustment by Industry,77,77,77
+U50706AM,Table 5.7.6AM. Change in Real Private Inventories by Industry,21,20,1
+U50706AU,Table 5.7.6AU. Change in Real Private Inventories by Industry,77,77,1
+U50706BM,Table 5.7.6BM. Change in Real Private Inventories by Industry,20,20,20
+U50706BU,Table 5.7.6BU. Change in Real Private Inventories by Industry,77,77,77
+U51100,"Table 5.11U. Capital Transfers Paid and Received, by Sector and by Type",61,61,59
+U70204,Table 7.2.4U. Price Indexes for Motor Vehicle Output,61,61,61
+U70205,Table 7.2.5U. Motor Vehicle Output,77,77,77
+U70205S,"Table 7.2.5S. Auto and Truck Unit Sales, Production, Inventories, Expenditures, and Price",44,0,0
+U70206,"Table 7.2.6U. Real Motor Vehicle Output, Chained Dollars",77,77,77
+U90100,Table 9.1U. Reconciliation of Percent Change in the CPI with Percent Change in the PCE Price Index,39,39,39

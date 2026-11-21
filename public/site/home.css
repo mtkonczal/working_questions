@@ -30,7 +30,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 /* Current questions: open on the page background; each question lifts and takes the accent color on hover */
 .questions{padding-top:12px}
 .question-list{display:grid;gap:34px;margin-top:26px}
-.question-list li{font:400 25px/1.45 var(--prose);transform-origin:left center;transition:transform .2s ease,color .2s ease}
+.question-list li{font:400 21px/1.45 var(--prose);transform-origin:left center;transition:transform .2s ease,color .2s ease}
 .question-list li:hover{transform:scale(1.045);color:var(--accent)}
 .question-list a{color:inherit;text-decoration:none}
 .past-questions{margin-top:30px;font:500 15px/1.4 var(--body)}
@@ -89,14 +89,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 
 /* Data Visualization Lab */
 .lab{display:flex;flex-direction:column;align-items:flex-start}
-.circulation{display:block;width:100%;max-width:420px;height:auto;margin:18px 0 6px}
-.circulation .circuit-arcs{fill:none;stroke:var(--accent);stroke-width:2.5}
-.circulation marker path,.circuit-runners{fill:var(--accent)}
-.circuit-runners{visibility:hidden}
-.circulation[data-motion] .circuit-runners{visibility:visible}
-.circulation[data-motion] .circuit-arcs{marker-end:none}
-.circulation text{fill:var(--muted);font:15px var(--body)}
-.circulation .sector{fill:var(--ink);font:600 17px var(--body)}
+.lab-feature{display:block;width:100%;font:400 23px/1.35 var(--prose)}
+.lab-feature img{display:block;width:100%;height:auto;max-height:280px;object-fit:contain;margin:18px 0 10px}
 .lab .lede{max-width:420px}
 .lab-footer{width:100%;max-width:420px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lab-link{color:var(--ink);font:500 15px/1.4 var(--body);text-decoration:underline;text-underline-offset:3px}
@@ -117,7 +111,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .intro h1{font-size:35px}
   .intro p{margin-top:10px;font-size:13px;line-height:1.5}
   .columns{display:block}
-  .question-list li{font-size:21px}
+  .question-list li{font-size:18px}
   .monthly{margin:28px -22px 0;border-left:0;border-right:0}
   .lower{margin-top:34px}
   .calendar{width:100%;padding-right:14px}
@@ -147,6 +141,37 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .calendar-sheet{box-shadow:none}
   .mini .covered-day{outline:2px solid Highlight;outline-offset:-3px}
   .mini .current-day{outline:4px double Highlight;outline-offset:-5px}
-  .circulation .circuit-arcs{stroke:CanvasText}
-  .circulation text,.circulation marker path{fill:CanvasText}
 }
+
+/* Homepage question index */
+.question-head button,#archive button{font:inherit;color:inherit;background:transparent;border:0;min-height:40px;padding:4px 12px}
+.question-head,.archive-title,.search-field{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.question-head button[hidden]{display:none}
+.question-head{flex-wrap:wrap}
+.question-head button{display:inline-flex;align-items:center;gap:9px;padding-inline:4px;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.question-head button:hover,#archive button:hover{background:var(--tint)}
+.question-head i,.search-field i{display:inline-block;position:relative;width:15px;height:15px;border:2px solid currentColor;border-radius:50%;flex:none;margin-right:3px}
+.question-head i:after,.search-field i:after{content:"";position:absolute;width:8px;height:2px;background:currentColor;transform:rotate(45deg);bottom:-3px;right:-6px}
+body:has(#archive[open]){overflow:hidden}
+#archive{border:0;color:var(--ink);background:var(--surface);padding:0;width:min(765px,calc(100% - 64px));max-width:100vw;height:94dvh;max-height:94dvh;box-shadow:0 12px 55px color-mix(in srgb,var(--ink) 22%,transparent)}
+#archive[open]{display:flex;flex-direction:column;animation:arrive .2s ease-out}
+#archive::backdrop{background:color-mix(in srgb,var(--ink) 34%,transparent)}
+.archive-head{padding:24px 32px 20px;background:var(--bg)}
+.archive-title h2{font:500 36px/1.2 var(--display)}
+.archive-title button,.search-field button{font:26px/1 var(--body);width:44px}
+.search-field{margin-top:18px;background:var(--surface);border:1px solid var(--accent);padding:0 8px 0 16px;justify-content:flex-start}
+.search-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.search-field input{background:transparent;min-width:0;width:100%;height:48px;color:var(--ink);font:18px var(--body);border:0;outline:none}
+#archive-fallback{padding:12px 32px 0}
+#count{padding:15px 32px 6px;color:var(--muted)}
+.results{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-height:0;padding:0 22px 20px;flex:1}
+.results:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.result{display:block;padding:13px 10px;color:var(--ink);text-decoration:none}
+a.result:hover,a.result:focus-visible{background:var(--bg)}
+.result strong{display:block;font:400 21px/1.4 var(--prose)}
+a.result strong:after{content:" ↗";font:16px var(--body);color:var(--accent)}
+.result small,.result span{display:block;color:var(--muted);font:15px/1.4 var(--body);margin-top:4px}
+#empty{padding:12px 10px}
+@keyframes arrive{from{transform:translate(var(--dx,0),var(--dy,-12px));opacity:.5}}
+@media(max-width:580px){.archive-head{padding:20px}#count{padding-left:20px}.results{padding-inline:10px}.result strong{font-size:19px}.question-head{gap:2px 12px}.question-head h2{font-size:27px}}
+@media(prefers-reduced-motion:reduce){#archive[open]{animation:none}}

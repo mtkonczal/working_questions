@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import assemble, editions, registry, service, thumbs as thumbs_mod
+from . import assemble, editions, questions, registry, service, thumbs as thumbs_mod
 from .adapters.base import BuildError
 from .story import parse
 
@@ -295,6 +295,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._file(ROOT / "public" / p[1:])
             # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
             # the shared asset directory and the vendor libraries.
+            if p in {"/lab/index.html", "/site/lab.css", "/site/labor-flows-preview.svg"} or re.fullmatch(
+                    r"/lab/[a-z0-9-]+/(?:\d{4}-\d{2}-\d{2}/)?(?:index\.html|piece\.css|piece\.js|thumb\.png)", p):
+                return self._file(PUBLIC / p[1:])
+            if p in {"/questions/index.json", "/questions/index.html", "/site/questions.css", "/site/questions.js"} or re.fullmatch(
+                    r"/questions/[a-z0-9-]+/(?:\d{4}-\d{2}-\d{2}/)?index\.html", p):
+                return self._file(PUBLIC / p[1:])
             if p == "/releases/index.json":
                 return self._file(PUBLIC / "releases/index.json")
             m = re.fullmatch(r"/releases/([a-z0-9][a-z0-9-]*)/(\d{4}-\d{2}/)?(index\.html|library\.html|status\.json)?", p)
@@ -311,10 +317,12 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
             if p.startswith("/static/editor/"):
                 n = p.rsplit("/", 1)[1]
-                return self._file(WEB / n) if n in ("app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
+                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
                 n = p[len("/static/reader/"):]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
+            if p == "/api/homepage-questions":
+                return self._send(200, questions.load())
             if p == "/api/pages":
                 return self._send(200, [{"id": x.id, "title": x.title, "route": x.route, "kind": x.kind} for x in self.st.pages.values()])
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)/png-titles", p)
@@ -347,6 +355,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         if not self._guard(True): return
+        if urlparse(self.path).path == "/api/homepage-questions":
+            try:
+                data = self._json()
+                with self.st.lock:
+                    entries = questions.load()
+                    if entries != data["previous"]:
+                        return self._send(409, {"error": "The question registry changed. Reload to review the latest selection."})
+                    entries = questions.select_homepage(entries, data["selected"], PUBLIC)
+                return self._send(200, entries)
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
         m = re.fullmatch(r"/api/page/([a-z0-9-]+)/png-titles/([A-Za-z0-9][A-Za-z0-9_.-]*)", urlparse(self.path).path)
         if m:
             page = self._page(m.group(1))
@@ -474,7 +493,7 @@ def _running():
         info = json.loads((WORK / "server.json").read_text())
         os.kill(info["pid"], 0)
         import urllib.request
-        urllib.request.urlopen(f"http://127.0.0.1:{info['port']}/api/pages", timeout=1)
+        urllib.request.urlopen(f"http://127.0.0.1:{info['port']}/api/homepage-questions", timeout=1)
         return info["port"]
     except Exception:
         return None
@@ -483,12 +502,12 @@ def _running():
 def serve(port: int = 8767, open_page: str | None = None, open_browser: bool = False):
     if open_browser and (live := _running()):
         import webbrowser
-        url = f"http://127.0.0.1:{live}/" + (f"p/{open_page}" if open_page else "")
+        url = f"http://127.0.0.1:{live}/" + (f"p/{open_page}" if open_page else "#latest")
         print(f"Editor already running: {url}"); webbrowser.open(url); return
     actual = free_port(port)
     srv = ThreadingHTTPServer(("127.0.0.1", actual), Handler)
     srv.state = State(actual)
-    url = f"http://127.0.0.1:{actual}/" + (f"p/{open_page}" if open_page else "")
+    url = f"http://127.0.0.1:{actual}/" + (f"p/{open_page}" if open_page else "#latest")
     print(f"Working Questions editor: {url}" + ("" if actual == port else f"  (port {port} was busy)"), flush=True)
     WORK.mkdir(exist_ok=True); (WORK / "server.json").write_text(json.dumps({"pid": os.getpid(), "port": actual}))
     if open_browser:

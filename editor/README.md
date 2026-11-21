@@ -12,7 +12,7 @@ The browser bundle `editor/web/app.js` is committed. Rebuild it only if `editor/
 
 ## Run (from the repository root)
 
-    python3 -m editor --open          # page list in your browser (reuses a running editor); no --open just prints the URL
+    python3 -m editor --open          # latest scheduled release in your browser (reuses a running editor); no --open just prints the URL
     python3 -m editor --open jobs     # opens the Jobs page directly; the port is 8767, next free port if busy
     python3 -m editor --open cpi      # the CPI briefing (see collections/cpi/README.md for the release runbook)
     python3 -m editor preview --page jobs [--out DIR]   # static preview without the browser editor
@@ -53,7 +53,7 @@ Malformed directives stay in the text and are reported.
   the redirect `public/releases/<slug>/index.html` (meta refresh plus a plain link to the newest month) and `public/releases/index.json` (title, latest month, last published time and months, newest
   first), which the homepage and calendar read. Republishing a month overwrites that month only; a new month never touches an older one.
   A release with two or more published months gets an **Edition** dropdown at the right of the site header on its published edition and library pages (newest first, "(latest)" on the newest, own month selected; hidden with one month; never in drafts). The page bakes the months known when it was rendered and `public/site/editions.js` refreshes the list from `releases/index.json` on load, so older editions, which are never rewritten by a new publish, still offer newer months; if the fetch fails (file://) the baked list stays. There are no footer edition links.
-- **`rebuild-site`** re-renders every frozen edition into `public/` using `content/releases/` for story, headlines and chart data (hashes verified), plus the current working tree for the chart YAMLs (`seq`, `section`, titles, jobs caption credit fields), `config.yml` library labels, `collections/jobs/R/hooks.R` and `public/site/`, so later edits to those change older editions on rebuild. Published times come from `edition.json`, never the clock, so a rebuild is reproducible. Itd times come from
+- **`rebuild-site`** re-renders every frozen edition into `public/` using `content/releases/` for story, headlines and chart data (hashes verified), plus the current working tree for the chart YAMLs (`seq`, `section`, titles, jobs caption credit fields), `config.yml` library labels, `collections/jobs/R/hooks.R` and `public/site/`, so later edits to those change older editions on rebuild. Published times come from `edition.json`, never the clock, so rebuilding the same inputs preserves the publication time. The command also
   rewrites the indexes, and deletes `public/assets/<hash>/` folders no page
   references. Only this command prunes assets. Preview the site with `python3 -m http.server --directory public`.
 

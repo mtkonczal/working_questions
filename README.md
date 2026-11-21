@@ -7,10 +7,12 @@ static page with a permanent URL, and frozen in the repository so the site can b
 
 - A **collection** produces frozen charts. `refresh` (the only step that uses the network) saves a vintage under `data/runs/`; `build`
   (offline) writes `work/builds/<build-id>/{manifest.json, SHA256SUMS, charts/<id>/{spec.json, data.csv, metadata.json}}`.
-  Collections today: `cpi`, `jobs`, `pce`, `jolts`, `gdp` and `eci`.
+  Recurring release collections: `cpi`, `jobs`, `pce`, `jolts`, `gdp` and `eci`.
 - A **page** is a `story.md` that places charts with `{{chart <collection>/<chart-id>}}`.
 - An **edition** is one published month of a release page. It is frozen under `content/releases/<collection>/<YYYY-MM>/` and has a permanent URL,
   `releases/<collection>/<YYYY-MM>/`.
+
+Questions use dated snapshots and can draw on multiple collections. Five additional collections supply question graphics: immigration, CEX, rates, inflation and wageprices. The registry in `content/questions/questions.yml` controls homepage placement. Lab interactives live in `content/lab/` and have their own build and publication steps. See the [release workflow review](review%20comments%20and%20suggestions.md) for the update paths and outstanding gaps.
 
 ## Layout
 
@@ -85,6 +87,7 @@ page references. A rebuild is not fully self-contained: it also reads the curren
     Rscript collections/jolts/tests/run_tests.R
     Rscript collections/gdp/tests/run_tests.R
     Rscript collections/eci/tests/run_tests.R
+    Rscript collections/immigration/tests/run_tests.R
     Rscript calendar/tests/run_tests.R
 
 ## Changing the look of the whole site

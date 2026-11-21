@@ -228,14 +228,13 @@ def picker_html(pieces: list) -> str:
         href = f'{esc(p["slug"])}/index.html'
         where = esc(p["slug"]) if p.get("layout") == "single" else f'{esc(p["slug"])}/{esc(p["date"])}'      # a single-version piece has no date folder
         thumb = (f'<img src="{where}/{esc(p["thumbnail"])}" alt="" width="320" height="200" loading="lazy">' if p.get("thumbnail")
-                 else '<span class="no-thumb" aria-hidden="true"></span>')
+                 else "")
         cards.append(f'<li class="piece-card"><a href="{href}">{thumb}<span class="piece-title">{esc(p["title"])}</span></a>'
                      f'<p>{esc(p["description"])}</p><p class="meta">Published {esc(p["date"])}</p></li>')
     body = f'<ul class="piece-list">{"".join(cards)}</ul>' if cards else "<p>No pieces published yet.</p>"
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>Data Visualization Lab</title><link rel="stylesheet" href="../site/theme.css"><link rel="stylesheet" href="../site/lab.css"></head>\n'
             '<body><main class="wrap lab-index"><p class="back"><a href="../index.html">Working Questions</a></p><h1>Data Visualization Lab</h1>'
-            '<p class="lede">Interactive pieces: things to press, toggle and explore. Each one is its own page.</p>'
             f'{body}</main></body></html>\n')
 
 

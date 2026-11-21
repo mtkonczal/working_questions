@@ -3,7 +3,7 @@
   preview --page jobs [--out DIR]   static preview of the saved story into DIR (default .editor-work/preview/<page>)
   seed --page jobs                  one-time story seed from the curated edition (never overwrites)
   rollover --page cpi               new reference month: archive the story, keep section order and chart IDs, blank the prose; same month: no change
-  [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the page list
+  [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the latest release
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
   questions list|add|current|archive   the question registry (content/questions/questions.yml); each change regenerates public/questions/index.json and the archive
   lab publish <slug>|list           Data Visualization Lab: publish content/lab/<slug>/ as public/lab/<slug>/<today>/ (or, with versions: single in lab.yml, straight to public/lab/<slug>/) and refresh the picker
