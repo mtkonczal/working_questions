@@ -169,3 +169,60 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
   .matrix-controls button { font-size:12px }
   .matrix button { padding-block:5px }
 }
+
+#history-dialog button, #history-png button { background:transparent; color:var(--ink); border:0; padding:5px 3px; text-decoration:underline; text-underline-offset:3px }
+.tile.inspectable { cursor:pointer }
+.history-open { appearance:none; margin-top:8px; width:100%; border:0; padding:0; background:transparent; color:inherit; text-align:left }
+@media (hover:hover) {
+  .tile.inspectable:hover { background:#f6f8fc }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .tile.inspectable { transition:background-color 140ms ease }
+}
+.history-tip { position:absolute; top:0; pointer-events:none; color:white; background:var(--ink); padding:3px 7px; font-size:13px }
+#history-dialog, #history-png { width:min(780px,95vw); max-height:92dvh; border:1px solid var(--rule); padding:clamp(14px,3vw,30px); color:var(--ink); font:inherit }
+#history-dialog[open] { position:fixed; inset:0; margin:auto }
+#history-dialog::backdrop, #history-png::backdrop { background:rgb(26 31 54 / .45) }
+.history-tools, #history-dialog footer, #history-dialog form, #history-png form { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.history-tools, #history-dialog footer { justify-content:space-between }
+#history-dialog footer button + button { margin-left:10px }
+#history-dialog h2 { margin:0; font-size:clamp(21px,3vw,30px) }
+.history-headline { font-size:36px }
+.history-unit, .history-month, .history-source {color:var(--sub)}
+.history-large { height:clamp(168px,32vh,300px); margin:16px 0 }
+#history-dialog label, #history-png label { display:grid; font-size:13px }
+#history-dialog input, #history-png input { font:inherit; font-size:16px; padding:4px; color:var(--ink); border:1px solid var(--sub); background:white }
+#history-dialog footer { margin-top:14px; border-top:1px solid var(--rule); padding-top:8px; font-size:13px }
+.history-error:not(:empty) { margin-top:6px }
+.history-export { position:fixed; left:-10000px; top:0; width:852px; height:385px }
+#history-png { width:min(480px,95vw) }
+#history-png label { width:100% }
+
+.chart-title-open { background:none; border:0; padding:0; font:inherit; color:inherit; text-align:left }
+#history-dialog form[hidden], #history-dialog label[hidden] { display:none }
+#history-dialog .snapshot-large:has(table), #history-dialog .snapshot-large.flow { height:auto; min-height:0; overflow-x:auto }
+.history-tip { max-width:100%; text-align:left }
+
+#history-dialog .period-trigger { margin-top:6px; padding:4px 0; color:var(--accent); font-weight:500 }
+.period-trigger::after { content:"⌄"; display:inline-block; margin-left:6px }
+#chart-period { position:fixed; inset:auto; margin:0; width:min(320px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto; padding:14px; border:1px solid var(--sub); color:var(--ink); background:white; box-shadow:0 5px 16px #1a1f3620 }
+.period-endpoints, .period-presets, .period-actions, .period-year { display:flex; align-items:center; gap:10px }
+#chart-period .period-endpoints button { flex:1; text-align:left; padding:5px 2px; font-size:12px; color:var(--sub); text-decoration:none; border-bottom:2px solid var(--rule) }
+#chart-period .period-endpoints [aria-pressed="true"] { border-color:var(--accent); color:var(--accent) }
+.period-endpoints strong {display:block; font-size:17px}
+.period-year { justify-content:space-between; margin:8px 0 }
+#chart-period .period-year button { width:38px;font-size:22px;text-decoration:none }
+.period-year select { font:inherit; font-weight:600; color:inherit; background:white; border:none }
+.period-months { display:grid; grid-template-columns:repeat(4,1fr); gap:2px }
+#chart-period .period-months button { text-decoration:none; padding:10px 0 }
+#chart-period button:disabled { color:#737988; cursor:default }
+#chart-period .period-months .in-range { background:var(--page) }
+#chart-period .period-months .range-edge { background:var(--accent); color:white }
+#chart-period .period-months button:hover:enabled { text-decoration:underline }
+.period-presets { margin-top:10px;font-size:13px }
+.period-presets[hidden] { display:none }
+.period-actions { justify-content:flex-end; margin-top:12px }
+#chart-period [name=apply] { background:var(--ink); color:white; padding:6px 12px; text-decoration:none }
+
+.paired-history { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto 1fr; grid-auto-flow:column; gap:2px 14px }
+.paired-plot { position:relative; min-height:0 }

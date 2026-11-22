@@ -1,0 +1,3 @@
+release: ipums
+editor:
+  data_source: IPUMS
