@@ -1,0 +1,23 @@
+id: ipums-unemployment-duration
+title_neutral: Long-term unemployment by nativity
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- flows
+section: flows
+seq: 50
+source: duration
+calc: columns
+units: percent
+subtitle: Prime-age unemployed workers out of work at least 27 weeks (%).
+caption: Current Population Survey via IPUMS. Latest year through August. Mike Konczal.
+params:
+  date: yr
+  end_month: 8
+  scale: 100
+  group: grp
+  measure: share_27plus
+  labels:
+    Native: Native-born
+    Foreign-born: Foreign-born

@@ -1,0 +1,22 @@
+id: ipums-job-finding-by-nativity
+title_neutral: Job-finding rates by nativity
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- flows
+section: flows
+seq: 51
+source: flows
+calc: columns
+units: percent
+subtitle: Unemployed prime-age workers employed the following month (%).
+caption: Current Population Survey via IPUMS. Consecutive-month links only. Mike Konczal.
+params:
+  date: date
+  scale: 100
+  group: grp
+  measure: UE
+  labels:
+    Native prime-age: Native-born
+    Foreign-born prime-age: Foreign-born

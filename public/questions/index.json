@@ -3,46 +3,54 @@
     {
       "slug": "labor-market",
       "title": "How is the labor market doing?",
-      "first_published": "2026-11-11",
+      "first_published": "2026-11-22",
       "status": "current",
       "order": 2,
-      "summary": null,
-      "latest": null,
-      "last_published_at": null,
-      "snapshots": []
+      "summary": "Hiring, unemployment spells, industry growth, and what paychecks buy.",
+      "latest": "2026-11-22",
+      "last_published_at": "2026-11-23T01:59:00Z",
+      "snapshots": [
+        "2026-11-22"
+      ]
     },
     {
       "slug": "ai-effects",
       "title": "Can we see the effects of AI?",
-      "first_published": "2026-11-11",
+      "first_published": "2026-11-22",
       "status": "current",
       "order": 3,
-      "summary": null,
-      "latest": null,
-      "last_published_at": null,
-      "snapshots": []
+      "summary": "Young graduates’ employment, the college advantage, and remote work.",
+      "latest": "2026-11-22",
+      "last_published_at": "2026-11-23T01:59:01Z",
+      "snapshots": [
+        "2026-11-22"
+      ]
     },
     {
       "slug": "inflation-control",
       "title": "Are we losing control of inflation?",
-      "first_published": "2026-11-11",
+      "first_published": "2026-11-22",
       "status": "current",
       "order": 4,
-      "summary": null,
-      "latest": null,
-      "last_published_at": null,
-      "snapshots": []
+      "summary": "Price breadth, wage pressure, bond markets, and an interactive Taylor rule.",
+      "latest": "2026-11-22",
+      "last_published_at": "2026-11-23T01:59:03Z",
+      "snapshots": [
+        "2026-11-22"
+      ]
     },
     {
       "slug": "affordability",
       "title": "Why is everyone discontented about the economy and affordability?",
-      "first_published": "2026-11-11",
+      "first_published": "2026-11-22",
       "status": "current",
       "order": 5,
-      "summary": null,
-      "latest": null,
-      "last_published_at": null,
-      "snapshots": []
+      "summary": "Consumer sentiment by party and age, the shift to web interviews, and the bills households face.",
+      "latest": "2026-11-22",
+      "last_published_at": "2026-11-23T01:59:04Z",
+      "snapshots": [
+        "2026-11-22"
+      ]
     },
     {
       "slug": "immigration-jobs",
@@ -50,10 +58,11 @@
       "first_published": "2026-11-11",
       "status": "current",
       "order": 1,
-      "summary": "Proposed wording, pending the user.",
-      "latest": "2026-11-11",
-      "last_published_at": "2026-11-12T03:37:15Z",
+      "summary": "Industry payrolls, construction employment by birthplace, wages, and hours.",
+      "latest": "2026-11-22",
+      "last_published_at": "2026-11-23T01:59:01Z",
       "snapshots": [
+        "2026-11-22",
         "2026-11-11"
       ]
     },

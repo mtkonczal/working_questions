@@ -176,6 +176,8 @@ def archive_html(index: dict) -> str:
     rows = sorted(index["questions"], key=lambda q: (q["last_published_at"] or q["first_published"], q["slug"]), reverse=True)    # newest first
     items = []
     for q in rows:
+        if q["status"] == "draft" and not q["latest"]:
+            continue
         title = f'<a href="{esc(q["slug"])}/index.html">{esc(q["title"])}</a>' if q["latest"] else esc(q["title"])
         tag = {"current": "Current", "archived": "Archived", "draft": "Draft"}[q["status"]] + ("" if q["latest"] else " &middot; no page yet")
         dates = f'First published {esc(_fmt(q["first_published"]))} &middot; Last updated {esc(_fmt(q["latest"]))}' if q["latest"] else f'Registered {esc(_fmt(q["first_published"]))}'

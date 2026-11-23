@@ -1,0 +1,14 @@
+id: ipums-young-college-age-gap
+title_neutral: Young college unemployment relative to its historical relationship
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- youth
+section: youth
+seq: 14
+source: age_residuals
+calc: residual
+units: percentage points
+subtitle: Unemployment minus the benchmark prediction (percentage points).
+caption: Current Population Survey via IPUMS. Trailing 12-month rates. Mike Konczal.

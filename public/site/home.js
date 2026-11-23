@@ -153,7 +153,7 @@
     document.querySelector('.past-questions').hidden = true;
     fallback.hidden = false;
     return function updateArchive(questions) {
-      catalog = questions.slice().sort((a, b) =>
+      catalog = questions.filter(q => q.latest || q.status !== "draft").sort((a, b) =>
         (b.latest || '').localeCompare(a.latest || '') ||
         (b.last_published_at || '').localeCompare(a.last_published_at || '')
       ).map(q => ({ ...q, date: q.latest, href: q.latest && /^[a-z0-9-]+$/.test(q.slug)

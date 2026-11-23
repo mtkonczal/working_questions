@@ -1,0 +1,20 @@
+id: ipums-occupation-industry-switching
+title_neutral: Occupation and industry switching
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- work
+section: work
+seq: 71
+source: switching
+calc: columns
+units: percent
+subtitle: Workers changing occupation or industry since the prior month (%).
+caption: Current Population Survey via IPUMS. Adjusted for coding noise. Mike Konczal.
+params:
+  date: date
+  scale: 100
+  labels:
+    occ_adj: Major occupation
+    ind_adj: Industry sector

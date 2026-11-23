@@ -1,0 +1,20 @@
+id: ipums-linked-wage-growth
+title_neutral: Same-worker wage growth by starting pay
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- wages
+section: wages
+seq: 42
+source: wage_linked
+calc: columns
+units: log points
+subtitle: Median 12-month change in log hourly pay, six-month average (log points).
+caption: Current Population Survey via IPUMS, linked outgoing rotation groups. Mike Konczal.
+params:
+  date: date
+  scale: 100
+  labels:
+    ma6_all: All linked workers
+    ma6_q1: Bottom starting-wage quartile

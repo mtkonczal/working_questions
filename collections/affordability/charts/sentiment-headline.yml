@@ -1,0 +1,7 @@
+id: sentiment-headline
+title_neutral: How are consumers feeling about the economy?
+topics: [affordability]
+tier: core
+status: migrated
+section: "01"
+seq: 1

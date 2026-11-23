@@ -1,0 +1,14 @@
+id: ipums-employment-rates-by-age
+title_neutral: Employment rates by age
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- age
+section: age
+seq: 32
+source: age_employment
+calc: age_employment
+units: percent
+subtitle: Employment-to-population ratio within each age group (%).
+caption: Current Population Survey via IPUMS, not seasonally adjusted. October 2025 is missing. Mike Konczal.

@@ -1,0 +1,14 @@
+id: ipums-young-workers-by-industry
+title_neutral: Young workers in selected industries
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- age
+section: age
+seq: 33
+source: age_profiles
+calc: industry
+units: percent
+subtitle: Workers ages 22–27 as a share of industry employment (%).
+caption: Current Population Survey via IPUMS, pooled January–September. Mike Konczal.

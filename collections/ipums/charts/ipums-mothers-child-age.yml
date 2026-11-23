@@ -1,0 +1,21 @@
+id: ipums-mothers-child-age
+title_neutral: Mothers’ labor-force participation by age of youngest child
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- parents
+section: parents
+seq: 22
+source: mothers
+calc: mothers
+units: percent
+subtitle: Labor-force participation rate (%).
+caption: Current Population Survey via IPUMS, not seasonally adjusted. October 2025 is missing. Mike Konczal.
+params:
+  measure: participation
+  ages: 25-54
+  groups:
+  - Under 3
+  - Under 5
+  - Under 6

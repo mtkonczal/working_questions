@@ -1,0 +1,14 @@
+id: ipums-native-mothers-employment
+title_neutral: Employment of native-born women with young children
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- parents
+section: parents
+seq: 23
+source: mothers_native
+calc: native_mothers
+units: percent
+subtitle: Employment-to-population ratio (%), trailing 12-month pool.
+caption: Current Population Survey via IPUMS. October 2025 is missing from pooled windows. Mike Konczal.

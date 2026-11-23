@@ -1,0 +1,20 @@
+id: ipums-mothers-employment
+title_neutral: Employment of women with young children
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- parents
+section: parents
+seq: 21
+source: mothers
+calc: mothers
+units: percent
+subtitle: Employment-to-population ratio (%).
+caption: Current Population Survey via IPUMS, not seasonally adjusted. October 2025 is missing. Mike Konczal.
+params:
+  measure: epop
+  ages: 25-54
+  groups:
+  - Under 6
+  - No resident minor children

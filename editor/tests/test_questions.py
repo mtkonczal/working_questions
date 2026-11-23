@@ -56,11 +56,11 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaises(questions.QuestionsError): questions.set_current("nope", content_root=self.content)
         with self.assertRaises(questions.QuestionsError): questions.add("a", "Again?", "2026-11-02", content_root=self.content)
 
-    def test_archive_page_lists_all_questions_with_a_filter_and_unpublished_are_not_links(self):
+    def test_archive_omits_unpublished_drafts_and_keeps_current_placeholders(self):
         questions.set_current("a", content_root=self.content)
         public = self.root / "public"; questions.write_index(public, self.content)
         h = (public / "questions/index.html").read_text()
-        self.assertEqual(h.count('class="q"'), 7); self.assertIn('id="find"', h); self.assertNotIn("<a href=\"a/index.html\"", h)   # no snapshot yet: plain text
+        self.assertEqual(h.count('class="q"'), 1); self.assertIn('id="find"', h); self.assertNotIn("<a href=\"a/index.html\"", h)   # no snapshot yet: plain text
         idx = json.loads((public / "questions/index.json").read_text()); self.assertEqual(idx["current"], ["a"])
 
 

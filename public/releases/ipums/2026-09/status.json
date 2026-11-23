@@ -1,0 +1,16 @@
+{
+  "page": "ipums",
+  "collection": "ipums",
+  "state": "published",
+  "reference_month": "2026-09",
+  "first_published_at": "2026-11-23T01:41:43Z",
+  "published_at": "2026-11-23T01:49:51Z",
+  "run_id": "run-20261123T013938Z-ae5f",
+  "build_id": "build-20261123T014930Z-c0e6",
+  "edition_id": null,
+  "story_revision": "2f9ccc3ec12aa0b4",
+  "assets": "25dc7387c5",
+  "content_hash": "0ef6199b24807c1482b982dcae3dc3144108bc815c493b45f01e6486d97037e1",
+  "built_at": "2026-11-23T01:49:31Z",
+  "retrieved_at": null
+}

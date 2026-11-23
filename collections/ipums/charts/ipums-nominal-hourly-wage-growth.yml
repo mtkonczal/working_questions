@@ -1,0 +1,16 @@
+id: ipums-nominal-hourly-wage-growth
+title_neutral: Nominal hourly wage growth across the distribution
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- wages
+section: wages
+seq: 41
+source: wage_nominal
+calc: wages
+units: percent
+subtitle: Year-over-year percent change in hourly wage cutoffs, trailing six-month pools.
+caption: Current Population Survey via IPUMS, not seasonally adjusted. October 2025 is missing. Mike Konczal.
+params:
+  window: 6

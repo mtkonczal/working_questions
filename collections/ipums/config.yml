@@ -1,3 +1,15 @@
 release: ipums
+timezone: America/New_York
+library:
+  title: All IPUMS graphics
+  dateline_label: Pilot reference month
+  sections:
+    youth: Young workers
+    parents: Parents and participation
+    age: Workforce by age
+    wages: Pay and wage growth
+    flows: Job finding and unemployment
+    nativity: Nativity and industry
+    work: Telework and switching
 editor:
-  data_source: IPUMS
+  data_source: Current Population Survey via IPUMS

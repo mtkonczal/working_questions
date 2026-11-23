@@ -7,6 +7,10 @@
 - **BLS Public Data API v2**, annual averages: CPS class-of-worker counts (LNU02032192, LNU02032185, LNU02032187, LNU02032184, LNU02032188;
   thousands, not seasonally adjusted, 1948 on) and the official labor share indexes (PRS85006173 nonfarm business, PRS84006173 business,
   PRS88003173 nonfinancial corporate; 2017 = 100).
+- **BLS Major Sector Productivity and Costs workbook**, November 5, 2026 release. The benchmark uses the published
+  `Nonfarm business sector / All workers / Labor share / Percentage` row of the [official workbook](https://www.bls.gov/web/prod2/labor-productivity-major-sectors.xlsx).
+  The Quarterly tab supplies 1947 Q1–2026 Q3, and the Annual tab supplies 1947–2025. Both are percentages of nonfarm business output.
+  The importer records the workbook’s SHA-256 in `bls-share.json`.
 
 ## The labor share and its choices
 

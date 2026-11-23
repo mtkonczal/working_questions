@@ -1,15 +1,23 @@
-# Make your own labor share (Lab piece, draft)
+# Make your own labor share (Lab piece)
 
-A Data Visualization Lab piece that lets a reader build their own measure of labor's share of income from the national accounts, one
-measurement choice at a time: nine dropdowns, each with its case for and against, and a "Mr. Capital Share" walkthrough. The layout is
-the approved "One Card" study (study 7 in `docs/mockups/labor-share/`). `lab.yml` says `status: draft`, so `lab publish` refuses it
-until that is set to `published`.
+A Data Visualization Lab piece that lets readers build a measure of labor's share of income from the national accounts. The page pairs
+the Switchboard’s click-to-select options with One Card’s case for and against each selected option.
+The chart opens in 1980 with the selected measure and scales to the displayed data. Readers can inspect annual values, enter start and
+end years, or select “For all time.” “Make your own” opens the measurement choices. “Show all measures” adds the other series and a
+histogram of endpoint changes across combinations with at least two observations in the selected window. The histogram marks the
+current and previous results for the same window. Measures that pay self-employed workers an employee wage first have data in 1948.
+
+The Series menu offers the BLS quarterly nonfarm business share and an annual comparison with the custom measure.
+The histogram in the annual comparison marks the BLS change when both selected years are available. Its bars count custom combinations.
+To update the BLS benchmark, download the [official BLS workbook](https://www.bls.gov/web/prod2/labor-productivity-major-sectors.xlsx)
+and run `Rscript content/lab/labor-share/scripts/import_bls_share.R <workbook.xlsx>`. The build reads the published percentage levels from
+the Quarterly and Annual tabs.
 
 Preview without touching public/:
 
-    editor/.venv/bin/python content/lab/labor-share/scripts/preview.py   # then open /tmp/lab-preview/public/lab/labor-share/index.html
+    editor/.venv/bin/python content/lab/labor-share/scripts/preview.py   # then open tmp/lab-preview/public/lab/labor-share/index.html
 
-Publish (after approval; set status: published first):
+Publish or republish the Lab piece:
 
     python3 -m editor lab publish labor-share
 
@@ -34,7 +42,7 @@ hashes, checks accounting identities, compares four measures with Karabarbounis'
 | `R/snapshot.R` | Download (network) and parse (offline) |
 | `R/measures.R` | Reference formulas for all 296 allowed choice combinations |
 | `R/checks.R` | Identity checks and the Karabarbounis comparison, including one documented known gap |
-| `piece.js` | Part 1: the same formulas for the browser (tested against R). Part 2: the page, arguments, Mr. Capital Share, walkthrough |
+| `piece.js` | Part 1: the same formulas for the browser (tested against R). Part 2: the page, comparison charts, and arguments |
 | `index.html`, `piece.css`, `lab.yml` | The Lab page shell, styles (site theme tokens) and Lab config |
 | `data/components.json` | All inputs by year, 1929 to the last BEA year |
 | `data/PROVENANCE.md` | Choices, formulas, departures from Karabarbounis (published with the piece) |

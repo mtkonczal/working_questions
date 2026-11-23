@@ -8,7 +8,7 @@ Source (edited by hand):  content/lab/<slug>/
 Published (versions: dated, the default):
                     public/lab/<slug>/<YYYY-MM-DD>/   (frozen; a second publish on the same day replaces that day's folder)
                     public/lab/<slug>/index.html      redirect to the newest version
-                    public/lab/index.html             the picker: every published piece, newest first
+                    public/lab/index.html             the picker: every published piece, in editorial order
 Published (versions: single, opt-in in lab.yml; a piece with exactly one current version):
                     public/lab/<slug>/index.html      the page itself, with piece.js, piece.css, data/, thumb.png and lab.json beside it. No date folder, no redirect.
                     A publish stages a complete new folder and swaps it in, so a failed publish leaves the previous page intact; it also removes any old dated
@@ -40,6 +40,11 @@ PLACEHOLDER_RE = re.compile(r"<!--lab-data:([A-Za-z0-9_.-]+)-->")
 VENDOR_PATH = "../../../site/vendor"            # from public/lab/<slug>/<date>/
 VENDOR_PATH_SINGLE = "../../site/vendor"        # from public/lab/<slug>/
 LAYOUTS = ("dated", "single")
+
+# Mike chooses the Lab index order. Change these lists only at his direction.
+# Publishing, updating data, and rebuilding must never change a piece’s placement.
+LAB_INDEX_FIRST = ("labor-market", "gdp-gdi", "inflation-distribution")
+LAB_INDEX_LAST = ("labor-share", "completed-fertility")
 
 
 class LabError(Exception):
@@ -203,7 +208,7 @@ def versions(slug_dir: Path) -> list:
 
 
 def published_pieces(public_root: Path) -> list:
-    """The newest version record of every published piece, newest first (ties by title)."""
+    """Published pieces in Lab order, with the latest version of each piece."""
     out = []
     lab = public_root / "lab"
     for d in sorted(p for p in lab.iterdir() if p.is_dir() and not p.name.startswith(".")) if lab.is_dir() else []:
@@ -212,7 +217,11 @@ def published_pieces(public_root: Path) -> list:
             single = _is_single(d)
             rec = json.loads(((d if single else d / vs[0]) / "lab.json").read_text())
             out.append({**rec, "versions": vs, "layout": "single" if single else "dated"})
-    return sorted(out, key=lambda r: (r["published_at"] or r["date"], r["title"]), reverse=True)
+    by_slug = {piece["slug"]: piece for piece in out}
+    # Unplaced pieces appear alphabetically between the two editorial groups.
+    middle = sorted(by_slug.keys() - set(LAB_INDEX_FIRST) - set(LAB_INDEX_LAST))
+    order = (*LAB_INDEX_FIRST, *middle, *LAB_INDEX_LAST)
+    return [by_slug[slug] for slug in order if slug in by_slug]
 
 
 def _redirect(latest: str) -> str:

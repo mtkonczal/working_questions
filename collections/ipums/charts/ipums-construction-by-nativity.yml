@@ -1,0 +1,21 @@
+id: ipums-construction-by-nativity
+title_neutral: Construction employment by nativity
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- nativity
+section: nativity
+seq: 61
+source: construction
+calc: columns
+units: millions
+subtitle: Employed people (millions).
+caption: Current Population Survey via IPUMS, pooled January–August. Mike Konczal.
+params:
+  date: yr
+  end_month: 8
+  comparison_month: 8
+  labels:
+    D_nat_con_emp_mil: Native-born
+    D_for_con_emp_mil: Foreign-born

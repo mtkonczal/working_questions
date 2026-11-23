@@ -1,15 +1,88 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{description}}"><title>{{title}}</title><link rel="stylesheet" href="{{assets}}/theme.css"><link rel="stylesheet" href="piece.css">
-<body data-design="desk-standard" class="desk-hybrid">
-
+<body class="curves">
+<header><a class="brand" href="../../index.html">Working Questions</a><a href="../../lab/index.html">Data Visualization Lab</a></header>
 <main>
-<header><a class="brand" href="../../index.html">Working Questions</a><a href="../index.html">Data Visualization Lab</a></header>
-<section class="intro"><h1>Where is inflation?</h1><p>See how price changes spread across the basket, and how that distribution changes over time.</p></section>
-<section class="figure" aria-label="Inflation distribution chart"><div class="figure-head"><div><h2>Inflation across price categories</h2><p id="subtitle"></p></div><button id="download">Download PNG</button></div><div id="legend"></div><div class="plot"><svg id="chart" role="img" aria-label="Distribution of item inflation rates"></svg><p id="unavailable" role="status" hidden></p></div><p id="caption"></p></section>
-<section class="workbench" aria-label="Chart controls">
-<div class="primary-controls"><label>Measure<select id="measure"><option>CPI</option><option>PCE</option></select></label><label>Length<select id="window"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option></select></label><label>Ending month<select id="month"></select></label><label>Hide tails, each end<select id="tails"><option value="0">None</option><option value="1">1%</option><option value="2">2%</option><option value="5" selected>5%</option><option value="10">10%</option></select></label></div>
-<div class="secondary-controls"><fieldset><legend>Chart form</legend><div class="segments"><button data-form="density" aria-pressed="true">Density</button><button data-form="histogram" aria-pressed="false">Histogram</button></div></fieldset><fieldset><legend>Weight by</legend><div class="segments"><button data-mode="spend" aria-pressed="true">Basket weight</button><button data-mode="count" aria-pressed="false">Item count</button></div></fieldset><label>Overlay comparison<select id="comparison"><option value="">No comparison</option></select></label><button id="year">Compare one year earlier</button></div>
-<p id="cropnote" class="help"></p>
+<div class="title">
+<h1>How widespread is inflation?</h1></div>
+<div class="dates">
+<label>Measure<select id="measure"><option>CPI</option><option>PCE</option></select></label>
+<label>Window<select id="window"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option></select></label>
+<label>Ending month<select id="month"></select></label>
+<label>Compare with<select id="comparison"><option value="">No comparison</option></select></label>
+<button id="year">Year earlier</button></div>
+<article>
+<section class="chartbox">
+<h2 id="chart-title"></h2>
+<p id="subtitle"></p>
+<div id="legend"></div>
+<div class="plot">
+<div id="chart-tip" role="status" hidden></div><svg tabindex="0" aria-description="Use left and right arrows to inspect values." id="chart" role="img" aria-label="Distribution of item inflation rates"></svg>
+<p id="unavailable" role="status" hidden></p></div>
 </section>
-<section class="analysis"><div class="threshold"><h2>How much crosses the threshold?</h2><div class="threshold-controls"><label>Direction<select id="side"><option value="above">Above</option><option value="below">Below</option></select></label><label>Inflation threshold (%)<input id="threshold" type="number" value="3" step="0.5" aria-describedby="threshold-error"></label><button id="calculate">Calculate shares</button></div><p id="threshold-error" role="alert"></p><div id="results" aria-live="polite"></div></div><aside><h2>About this view</h2><p id="coverage"></p><p id="comparison-note"></p><details><summary>Methods and data vintage</summary><p>Short windows are annualized. CPI uses unadjusted indexes for 12 months and adjusted indexes where available for shorter windows, otherwise unadjusted. PCE uses published BEA indexes.</p><p>Both endpoints and a base-period weight must exist. At least 90% basket coverage is required. Threshold shares use the full eligible sample; basket percentages are normalized over covered weight. Comparisons use each month's eligible basket.</p><p>Tail limits use item-count percentiles, independent of the weighting toggle. Shared axes span both dates' retained ranges. Density estimation uses all eligible observations and the existing bandwidth rule; curves may use different bandwidths. Histogram bins are 1 percentage point wide.</p><p id="vintage"></p></details></aside></section>
-<footer>Working Questions · Mike Konczal</footer><p id="status" role="status" aria-live="polite"></p>
-<script type="application/json" id="distribution-data"><!--lab-data:distribution.json--></script><script type="application/json" id="metadata-data"><!--lab-data:metadata.json--></script></main><script src="{{vendor}}/d3-7.9.0.min.js"></script><script src="piece.js"></script></body></html>
+<section class="readout">
+<h2 id="result-title"></h2>
+<div id="results" aria-live="polite"></div>
+<div class="threshold-controls">
+<label>Direction<select id="side"><option value="above">Above</option><option value="below">Below</option></select></label>
+<label>Cutoff (%)<input id="threshold" type="number" value="3" step="0.5" aria-describedby="threshold-error"></label>
+<button id="calculate">Apply</button></div>
+<p id="threshold-error" role="alert"></p>
+</section>
+
+</article>
+<div class="utilities">
+<details open><summary>Chart settings</summary>
+<div class="settings">
+<fieldset><legend>Chart form</legend>
+<div class="segments">
+<button data-form="density" aria-pressed="true">Density</button>
+<button data-form="histogram" aria-pressed="false">Histogram</button></div></fieldset>
+<fieldset><legend>Weight by</legend>
+<div class="segments">
+<button data-mode="spend" aria-pressed="true">Basket weight</button>
+<button data-mode="count" aria-pressed="false">Item count</button></div></fieldset>
+<fieldset class="tail-control"><legend>Hide tails at each end</legend>
+<div class="tail-options">
+<label><span class="sr-only">Custom percentage at each end</span><input id="tails" type="number" min="0" step="any" value="3" aria-describedby="tail-error"> %</label>
+<div class="presets" aria-label="Tail presets">
+<button type="button" data-tail="0" aria-pressed="false">0%</button>
+<button type="button" data-tail="1" aria-pressed="false">1%</button>
+<button type="button" data-tail="2" aria-pressed="false">2%</button>
+<button type="button" data-tail="3" aria-pressed="true">3%</button>
+<button type="button" data-tail="5" aria-pressed="false">5%</button>
+<button type="button" data-tail="10" aria-pressed="false">10%</button></div></div>
+<p id="tail-error" role="status"></p></fieldset>
+</div></details>
+<details><summary>Methods and data vintage</summary>
+<p id="coverage"></p>
+<p id="comparison-note"></p>
+<p id="cropnote"></p><p>Short windows are annualized. CPI uses unadjusted indexes for 12 months and adjusted indexes where available for shorter windows, otherwise unadjusted. PCE uses published BEA indexes.</p><p>Both endpoints and a base-period weight must exist. At least 90% basket coverage is required. Threshold shares use the full eligible sample; basket percentages are normalized over covered weight. Comparisons use each month's eligible basket.</p><p>Tail limits use item-count percentiles, independent of the weighting toggle. Shared axes span both dates' retained ranges. Density estimation uses all eligible observations and the existing bandwidth rule; curves may use different bandwidths. Histogram bins are 1 percentage point wide.</p>
+<p id="vintage"></p></details>
+<button id="download">Download PNG</button></div>
+<p id="caption"></p>
+<p id="status" role="status"></p>
+<section class="history-section" aria-labelledby="history-section-title">
+<h2 id="history-section-title">Inflation Breadth Over Time</h2>
+<div class="chartbox history">
+<h3 id="history-title">Share of categories over time</h3>
+<p>Each category counts equally. The 1-, 3-, and 6-month rates are annualized. Gaps mark months with less than 90% basket coverage.</p>
+<div class="threshold-controls">
+<label>Direction<select id="history-side"><option value="above">Above</option><option value="below">Below</option></select></label>
+<label>Cutoff (%)<input id="history-threshold" type="number" value="3" step="0.5" aria-describedby="history-threshold-error"></label>
+<button id="history-calculate">Apply</button></div>
+<p id="history-threshold-error" role="alert"></p>
+<div class="history-options">
+<fieldset><legend>Inflation windows</legend><div id="history-windows"></div></fieldset>
+<label>Time range<select id="history-range"><option value="0">Full history</option><option value="120">Past 10 years</option><option value="60">Past 5 years</option><option value="24">Past 2 years</option></select></label>
+<button id="history-download">Download history PNG</button></div>
+<p id="history-period"></p>
+<div><svg id="history-chart" tabindex="0" role="img" aria-labelledby="history-title" aria-description="Use left and right arrows to inspect a month."></svg></div>
+<div class="history-values" aria-live="polite"><strong id="history-date"></strong><span><i class="sample-1"></i>1 month <b id="share-1"></b></span><span><i class="sample-3"></i>3 months <b id="share-3"></b></span><span><i class="sample-6"></i>6 months <b id="share-6"></b></span><span><i class="sample-12"></i>12 months <b id="share-12"></b></span></div>
+<p id="history-status" role="status"></p>
+</div>
+</section>
+<script type="application/json" id="distribution-data"><!--lab-data:distribution.json--></script>
+<script type="application/json" id="metadata-data"><!--lab-data:metadata.json--></script>
+</main>
+<script src="{{vendor}}/d3-7.9.0.min.js"></script>
+<script src="piece.js"></script></body></html>

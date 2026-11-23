@@ -1,0 +1,17 @@
+id: ipums-employment-rate-age-profile
+title_neutral: Employment rates across ages
+status: migrated
+refresh: on-demand
+tier: core
+topics: [age]
+section: age
+seq: 29
+source: age_employment
+calc: age_profile
+units: percent
+subtitle: Employed share of the population in three-year bands centered on each age (%).
+caption: CPS via IPUMS, pooled annual rates. Mike Konczal.
+params:
+  comparison_year: 2019
+  center_ages: [17, 78]
+  missing_months: ["2025-10-01"]

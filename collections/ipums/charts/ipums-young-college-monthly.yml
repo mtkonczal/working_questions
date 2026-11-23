@@ -1,0 +1,18 @@
+id: ipums-young-college-monthly
+title_neutral: Monthly unemployment among young college graduates
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- youth
+section: youth
+seq: 11
+source: graduates
+calc: graduate
+units: percent
+subtitle: Monthly unemployment rate (%).
+caption: Current Population Survey via IPUMS, not seasonally adjusted. October 2025 is missing. Mike Konczal.
+params:
+  measure: unemployment
+  samples:
+  - 22-25 BA only, not enrolled

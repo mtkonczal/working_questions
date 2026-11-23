@@ -20,4 +20,4 @@ Tests, from the repository root:
 
 `distribution.checks.R` runs the method checks (weight coverage, weight dating, headline reproduction, PCE gap, trimmed mean against the Dallas Fed series with `--fred`); it takes a few minutes. The browser test needs Python Playwright and Chrome and opens the published page from disk.
 
-The approved Chart Desk layout uses display-only item-percentile tail cropping, 1 percentage point histogram bins, and PNG export with source, coverage and crop disclosure. The mathematical module is unchanged. Item drilldown and the separate threshold history chart are removed. Browser tests exercise the current published page at desktop and phone widths.
+The curves-first layout places date controls above the distribution and threshold shares below it. Chart settings open by default. Tail cropping starts at 3% per end, accepts typed percentages or presets, and affects only the display. Hover, tap, or use the arrow keys on the chart to inspect each date’s density or histogram share. PNG downloads include the figure, threshold table, source, coverage, and crop disclosure.

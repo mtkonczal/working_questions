@@ -1,0 +1,16 @@
+id: ipums-workforce-age-distribution
+title_neutral: Age distribution of the U.S. workforce
+status: migrated
+refresh: on-demand
+tier: core
+topics:
+- age
+section: age
+seq: 30
+source: age_distribution
+calc: age_distribution
+units: percent
+subtitle: Share of employed people (%).
+caption: Current Population Survey via IPUMS, pooled January–September. Mike Konczal.
+params:
+  population: All employed

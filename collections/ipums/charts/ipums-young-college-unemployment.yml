@@ -1,0 +1,19 @@
+id: ipums-young-college-unemployment
+title_neutral: Unemployment among young college graduates
+status: migrated
+refresh: on-demand
+tier: core
+topics:
+- youth
+section: youth
+seq: 10
+source: graduates_matched
+calc: graduate
+units: percent
+subtitle: Pooled unemployment rate (%).
+caption: Current Population Survey via IPUMS, pooled January–September. Mike Konczal.
+params:
+  measure: pooled_unemployment
+  samples:
+  - 22-25 BA only, not enrolled
+  - 22-27 BA+, not enrolled

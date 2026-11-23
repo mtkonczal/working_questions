@@ -1,0 +1,16 @@
+id: ipums-workforce-college-age-distribution
+title_neutral: Age distribution of workers with a college degree
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- age
+section: age
+seq: 31
+source: age_distribution
+calc: age_distribution
+units: percent
+subtitle: Share of employed people with a bachelor’s degree or more (%).
+caption: Current Population Survey via IPUMS, pooled January–September. Mike Konczal.
+params:
+  population: BA+

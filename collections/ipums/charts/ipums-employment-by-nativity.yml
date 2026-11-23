@@ -1,0 +1,22 @@
+id: ipums-employment-by-nativity
+title_neutral: Employment by nativity
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- nativity
+section: nativity
+seq: 60
+source: nativity
+calc: columns
+units: millions
+subtitle: Employed people (millions).
+caption: Current Population Survey via IPUMS, not seasonally adjusted. October 2025 is missing. Mike Konczal.
+params:
+  date:
+  - yr
+  - mo
+  scale: 0.001
+  labels:
+    emp_nat: Native-born
+    emp_for: Foreign-born

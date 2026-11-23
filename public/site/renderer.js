@@ -953,6 +953,109 @@
     return responsiveChart(draw);
   }
 
+  function renderAgeProfile(container, spec) {
+    const profiles = d3.group(spec.data, row => row.year);
+    const years = [...profiles.keys()].sort(d3.descending);
+    const ages = profiles.get(spec.year).map(row => row.age);
+    const periods = new Map((spec.periods || []).map(period => [period.year, period]));
+    const controls = el("div", {class: "chart-controls"});
+    function select(label, values, initial) {
+      const input = el("select", {"aria-label": label});
+      values.forEach(value => input.add(new Option(value, value)));
+      input.value = initial;
+      controls.append(el("label", {text: label + " "}, [input]));
+      return input;
+    }
+    const year = select("Year", years, spec.year);
+    const comparison = select("Compare with", years, spec.compare_year);
+    const startAge = select("Start age", ages, ages[0]);
+    const endAge = select("End age", ages, ages.at(-1));
+    year.addEventListener("change", draw);
+    comparison.addEventListener("change", draw);
+    startAge.addEventListener("change", () => {
+      if (+startAge.value > +endAge.value) endAge.value = startAge.value;
+      draw();
+    });
+    endAge.addEventListener("change", () => {
+      if (+endAge.value < +startAge.value) startAge.value = endAge.value;
+      draw();
+    });
+    const legend = el("div", {class: "chart-legend"});
+    const note = el("p", {class: "cap", role: "status"});
+    const figure = el("div", {class: "chart-figure", role: "img"});
+    const downloads = el("div", {class: "chart-controls"});
+    const png = el("button", {type: "button", class: "dl", text: "Download PNG"});
+    const selected = {...spec, csv: "year,center_age,employment_rate_pct"};
+    addDownloads(downloads, png, selected);
+    container.replaceChildren(controls, legend, figure, note, downloads);
+    let svg;
+
+    function draw() {
+      const primary = Number(year.value), baseline = Number(comparison.value);
+      const first = Number(startAge.value), last = Number(endAge.value);
+      const inRange = row => row.age >= first && row.age <= last;
+      const shown = [
+        {year: primary, color: NAVY},
+        ...(baseline === primary ? [] : [{year: baseline, color: "#a44936", dash: "6 4"}])
+      ];
+      const label = value => periods.get(value)?.label || String(value);
+      const shownPeriods = shown.map(series => periods.get(series.year)).filter(Boolean);
+      const shortPeriods = shownPeriods.filter(period => period.missing_months);
+      const missing = [...new Set(shortPeriods.map(period => period.missing_months))].join(", ");
+      note.textContent = missing ? shortPeriods.map(period => period.label + " uses " + period.months_observed +
+        " observed months").join(". ") + ". Missing from CPS: " + missing + "." : "";
+      note.hidden = !missing;
+      const paired = new Map(profiles.get(baseline).map(row => [row.age, row.rate]));
+      const points = profiles.get(primary).filter(inRange);
+      const width = figure.clientWidth || 720;
+      const marks = shown.map(series => {
+        const rows = profiles.get(series.year).filter(inRange);
+        return first === last ? Plot.dot(rows, {x: "age", y: "rate", fill: series.color, r: 4}) :
+          Plot.lineY(rows, {x: "age", y: "rate", stroke: series.color, strokeDasharray: series.dash, strokeWidth: 2.3});
+      });
+      marks.push(Plot.tip(points, Plot.pointerX({
+        x: "age", y: "rate",
+        title: row => ["Ages " + (row.age - 1) + "–" + (row.age + 1),
+          label(primary) + ": " + row.rate.toFixed(1) + "%",
+          ...(primary === baseline ? [] : [label(baseline) + ": " + paired.get(row.age).toFixed(1) + "%"])
+        ].join("\n")
+      })));
+      svg = Plot.plot({
+        width, height: width < 500 ? 280 : 340, marginLeft: 46, marginBottom: 42,
+        x: {label: "Center age", domain: first === last ? [first - 1, last + 1] : [first, last],
+          ticks: first === last ? [first] : d3.ticks(first, last, width < 500 ? 5 : 8).filter(Number.isInteger),
+          tickFormat: d3.format("d")},
+        y: {label: null, domain: [0, 100], grid: true, ticks: 5, tickFormat: value => value + "%"},
+        style: {background: "transparent", color: NAVY, fontFamily: FONT, fontSize: 13},
+        marks
+      });
+      legend.replaceChildren(...shown.map(series => {
+        const swatch = el("i");
+        swatch.style.borderTop = "2px " + (series.dash ? "dashed " : "solid ") + series.color;
+        swatch.style.height = "0";
+        return el("span", {}, [swatch, document.createTextNode(label(series.year))]);
+      }));
+      selected.series = shown.map(series => ({label: label(series.year), color: series.color}));
+      selected.caption = [spec.caption, note.textContent].filter(Boolean).join(" ");
+      const zoom = first !== ages[0] || last !== ages.at(-1);
+      const rangeLabel = first === last ? "center age " + first : "center ages " + first + "–" + last;
+      const selection = [spec.period, shown.map(series => label(series.year)).join(" and "), zoom ? rangeLabel : ""]
+        .filter(Boolean).join(", ");
+      selected.subtitle = spec.subtitle + " " + selection + ".";
+      selected.csv = d3.csvFormat(shown.flatMap(series => {
+        const period = periods.get(series.year);
+        return profiles.get(series.year).filter(inRange).map(row => ({
+          year: row.year, center_age: row.age, employment_rate_pct: row.rate,
+          period_start: period?.period_start, period_end: period?.period_end, months_observed: period?.months_observed
+        }));
+      }));
+      figure.setAttribute("aria-label", spec.title + ". " + selected.subtitle);
+      figure.replaceChildren(svg);
+    }
+    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container));
+    return responsiveChart(draw);
+  }
+
   function renderTaylorRule(container, spec) {
     function selector(label, choices) {
       return el("select", {"aria-label": label}, choices.map(function (choice) {
@@ -999,10 +1102,29 @@
 
   function renderChart(container, spec, options) {
     options = options || {};
+    if (spec.views) {
+      const selector = el("select", {"aria-label": "Compare sentiment"});
+      for (const view of spec.views) selector.add(new Option(view.label));
+      const chart = el("div", {});
+      container.replaceChildren(el("label", {class: "chart-controls", text: "Compare "}, [selector]), chart);
+      let handle;
+      function update() {
+        if (handle) handle.destroy();
+        const view = spec.views[selector.selectedIndex];
+        const rows = spec.data.map(row => Object.fromEntries(["date", ...view.series.map(s => s.key)]
+          .map(key => [key, row[key]])));
+        handle = renderChart(chart, {...spec, views: undefined, title: spec.title + " · " + view.label,
+          data: rows, csv: d3.csvFormat(rows), series: view.series}, options);
+      }
+      selector.onchange = update;
+      update();
+      return {redraw: () => handle.redraw(), destroy: () => handle.destroy()};
+    }
     if (spec.type === "taylor_rule") return renderTaylorRule(container, spec);
     if (spec.type === "source_figure") return renderSourceFigure(container, spec);
     if (spec.type === "wage_price_timing") return renderWagePriceTiming(container, spec);
     if (spec.type === "yield_curve") return renderYieldCurve(container, spec);
+    if (spec.type === "age_profile") return renderAgeProfile(container, spec);
     if (spec.type === "category_bar") return renderCategoryBars(container, spec);
     if (spec.type === "month_lines") return renderMonthLines(container, spec);   // [G3 additive]
     if (spec.type === "scatter") return renderScatter(container, spec);

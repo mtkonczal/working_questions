@@ -9,6 +9,7 @@ collections:
   eci: {}
   ipums: {}
   cex: {}
+  affordability: {}
   inflation: {}
   rates: {}
   wageprices: {}
@@ -70,7 +71,7 @@ pages:
     kind: question
     route: questions/immigration-jobs   # dated snapshots: /questions/immigration-jobs/<YYYY-MM-DD>/; the bare URL redirects to the newest
     story: content/questions/immigration-jobs/story.md
-    collections: [immigration]
+    collections: [immigration, ipums]
   - id: doordash
     title: Are young people spending all their money on DoorDash?
     kind: question
@@ -84,14 +85,32 @@ pages:
     story: content/questions/interest-rates/story.md
     collections: [rates]
   - id: inflation-control
-    title: Is inflation too high?
+    title: Are we losing control of inflation?
     kind: question
     route: questions/inflation-control
     story: content/questions/inflation-control/story.md
-    collections: [inflation, cpi, pce]
+    collections: [inflation, cpi, pce, rates]
   - id: wage-price-timing
     title: Are wages leading or lagging prices?
     kind: question
     route: questions/wage-price-timing
     story: content/questions/wage-price-timing/story.md
     collections: [wageprices]
+  - id: labor-market
+    title: How is the labor market doing?
+    kind: question
+    route: questions/labor-market
+    story: content/questions/labor-market/story.md
+    collections: [jobs, jolts, eci]
+  - id: ai-effects
+    title: Can we see the effects of AI?
+    kind: question
+    route: questions/ai-effects
+    story: content/questions/ai-effects/story.md
+    collections: [ipums]
+  - id: affordability
+    title: Why is everyone discontented about the economy and affordability?
+    kind: question
+    route: questions/affordability
+    story: content/questions/affordability/story.md
+    collections: [affordability, ipums, rates]

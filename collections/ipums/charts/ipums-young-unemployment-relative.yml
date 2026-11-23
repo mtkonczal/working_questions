@@ -1,0 +1,18 @@
+id: ipums-young-unemployment-relative
+title_neutral: Young workers’ unemployment relative to the overall rate
+status: migrated
+refresh: on-demand
+tier: core
+topics: [youth]
+section: youth
+seq: 9
+source: age_unemployment
+calc: youth_ratio
+units: ratio
+subtitle: Unemployment rate at ages 22–27 divided by the overall rate.
+caption: CPS via IPUMS, trailing 12 observed months. October 2025 is missing. Mike Konczal.
+params:
+  first_year: 1992
+  ages: [22, 27]
+  college_min_code: 111
+  observed_months: 12

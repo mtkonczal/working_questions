@@ -1,0 +1,19 @@
+id: ipums-telework-by-age
+title_neutral: Telework by age in jobs that can be done remotely
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- work
+section: work
+seq: 70
+source: telework
+calc: columns
+units: percent
+subtitle: College-educated workers who teleworked for pay last week (%).
+caption: Current Population Survey via IPUMS, not seasonally adjusted. Mike Konczal.
+params:
+  date: Year
+  labels:
+    Younger (<29): Ages 22–28
+    Experienced (29-64): Ages 29–64

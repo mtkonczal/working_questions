@@ -47,6 +47,17 @@ class LabPublishTests(unittest.TestCase):
         self.assertIn("url=2026-12-01/index.html", (base / "index.html").read_text())
         self.assertEqual(json.loads((base / "2026-12-01" / "lab.json").read_text())["published_at"], "2026-12-01T10:00:00-05:00")
 
+    def test_lab_index_keeps_editorial_order_after_republish(self):
+        content = Path(self.t.name) / "content"
+        expected = ["labor-market", "gdp-gdi", "inflation-distribution", "new-piece", "labor-share", "completed-fertility"]
+        for slug in reversed(expected):
+            make_piece(content, slug)
+            lab.publish(slug, "2026-11-11", "2026-11-11T12:00:00Z", self.pub, content)
+        lab.publish("inflation-distribution", "2026-11-22", "2026-11-22T12:00:00Z", self.pub, content)
+        self.assertEqual([p["slug"] for p in lab.write_index(self.pub)], expected)
+        picker = (self.pub / "lab" / "index.html").read_text()
+        self.assertEqual(re.findall(r'class="piece-card"><a href="([^/]+)/index.html"', picker), expected)
+
     def test_other_data_modes_and_bad_input_are_refused(self):
         with tempfile.TemporaryDirectory() as c:
             content = Path(c); shutil.copytree(SRC, content / "lab" / SLUG)

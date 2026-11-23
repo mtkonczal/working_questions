@@ -1,0 +1,16 @@
+id: ipums-real-hourly-wage-growth
+title_neutral: Real hourly wage growth at the bottom and middle
+status: migrated
+refresh: on-demand
+tier: core
+topics:
+- wages
+section: wages
+seq: 40
+source: wage_real
+calc: wages
+units: percent
+subtitle: Year-over-year percent change in hourly wage cutoffs, trailing six-month pools.
+caption: Current Population Survey via IPUMS and BLS CPI-U, NSA. October 2025 is missing. Mike Konczal.
+params:
+  window: 6

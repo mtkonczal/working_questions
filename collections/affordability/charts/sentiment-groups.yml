@@ -1,0 +1,7 @@
+id: sentiment-groups
+title_neutral: Consumer sentiment by party and age
+topics: [affordability]
+tier: core
+status: migrated
+section: "01"
+seq: 2

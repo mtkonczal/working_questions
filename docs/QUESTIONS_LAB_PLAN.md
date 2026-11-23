@@ -139,7 +139,7 @@ series and bars. Both scatters need the new renderer type (Phase 1).
     lab.yml                      title, one-line description, thumbnail, status, data binding (below)
     index.html, piece.js, piece.css
     data/                        static inputs (static pieces only)
-  public/lab/index.html          the picker: every published piece, newest first, title + thumbnail + one line
+  public/lab/index.html          the picker: title, thumbnail and description for every published piece
   public/lab/<slug>/             the published piece (redirects to newest version if versioned)
   ```
 - **Shared runtime, no build step:** pieces load `site/theme.css` (colors and fonts) and the vendored d3 7.9 and Plot 0.6.16 that

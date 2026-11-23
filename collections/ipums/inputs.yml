@@ -1,0 +1,87 @@
+# Paths are relative to --source-root (normally ~/Documents).
+reference_month: "2026-09"
+expected_core_ends:
+  ipums-young-college-unemployment: "2026-09"
+  ipums-young-unemployment-relative: "2026-09"
+  ipums-mothers-participation: "2026-09"
+  ipums-workforce-age-distribution: "2026-09"
+  ipums-employment-rate-age-profile: "2026-09"
+  ipums-real-hourly-wage-growth: "2026-08"
+inputs:
+  graduates:
+    path: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/output/refresh_2026-10-23/graduates_enrollment_monthly.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/21_september_tables.R
+    vintage: IPUMS CPS 61
+  graduates_matched:
+    path: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/output/refresh_2026-10-23/graduates_enrollment_windows.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/21_september_tables.R
+    vintage: IPUMS CPS 61
+  age_residuals:
+    path: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/output/age_resid_annual_cps_00057.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/03_age_residuals.R
+    vintage: IPUMS CPS 61 under the CPS 57 compatibility filename
+  age_unemployment:
+    path: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/data/age_month_totals_cps_00057.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/20_collapse_refresh.py
+    vintage: IPUMS CPS 61 under the CPS 57 compatibility filename
+  mothers:
+    path: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/output/refresh_2026-10-23/mothers_monthly.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/21_september_tables.R
+    vintage: IPUMS CPS 61
+  mothers_native:
+    path: command_line_AI_projects/ongoing_young_unrate_college/mothers_young_children/output/independent_refresh/native_mothers_rolling.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/mothers_young_children/R/78_independent_mothers_analysis.R
+    vintage: IPUMS CPS 55 plus September-only CPS 62
+  age_distribution:
+    path: command_line_AI_projects/ongoing_young_unrate_college/industry_age_2026_10_25/output/annual_age_distributions.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/industry_age_2026_10_25/05_distributions.R
+    vintage: IPUMS CPS 63
+  age_profiles:
+    path: command_line_AI_projects/ongoing_young_unrate_college/industry_age_2026_10_25/output/annual_age_profiles.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/industry_age_2026_10_25/03_analyze.R
+    vintage: IPUMS CPS 63
+  age_employment:
+    path: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/output/great_recession_2026-10-02/part2/age_educ_month_employment_population.csv
+    script: command_line_AI_projects/ongoing_young_unrate_college/update_2026_09/20_collapse_refresh.py
+    vintage: September refresh of the single-age and education totals
+  wage_real:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/h6_native_real_wage_percentiles_monthly.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/67b_real_wage_percentiles_monthly.R
+    vintage: IPUMS CPS earnings through August 2026 and CPI-U NSA (CUUR0000SA0)
+  wage_nominal:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/h5_native_nominal_wage_percentiles_monthly.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/67_nominal_wage_percentiles_monthly.R
+    vintage: IPUMS CPS earnings through August 2026
+  wage_linked:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/h5_native_linked_wage_growth.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/72_linked_wage_tracker.R
+    vintage: Linked IPUMS CPS earnings through August 2026
+  duration:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/h7_duration.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/06_flows.R
+    vintage: IPUMS CPS 55 through August 2026
+  flows:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/h7_flows_monthly.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/06_flows.R
+    vintage: IPUMS CPS 55 through August 2026
+  prime_sex:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/h3_native_prime_epop_by_sex_monthly.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/63_women_childcare.R
+    vintage: IPUMS CPS 55 through August 2026
+  nativity:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/b2_h15_monthly_levels.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/40_batch2_micro.R
+    vintage: IPUMS CPS 55 through August 2026
+  construction:
+    path: GitHub/blogs_2026_09_deportations_any_native_benefit/output/h9_construction_native_emp_jan_aug.csv
+    script: GitHub/blogs_2026_09_deportations_any_native_benefit/R/68_construction_native_emp.R
+    vintage: IPUMS CPS 55 through August 2026
+  telework:
+    path: command_line_AI_projects/young_college_working_from_home/data/results.rds
+    table: tel_byyear
+    script: command_line_AI_projects/young_college_working_from_home/01_analysis.R
+    vintage: Saved CPS analysis by age in teleworkable occupations
+  switching:
+    path: command_line_AI_projects/AI_occupations_industry/blog/data/monthly_series.csv
+    script: command_line_AI_projects/AI_occupations_industry/blog/5_switching_analysis.R
+    vintage: Saved linked CPS employment transitions

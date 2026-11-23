@@ -1,0 +1,24 @@
+id: ipums-prime-age-employment-by-sex
+title_neutral: Prime-age employment by sex
+status: migrated
+refresh: on-demand
+tier: library
+topics:
+- parents
+section: parents
+seq: 24
+source: prime_sex
+calc: columns
+units: percent
+subtitle: Employment-to-population ratio (%), native-born adults ages 25–54.
+caption: Current Population Survey via IPUMS, not seasonally adjusted. October 2025 is missing. Mike Konczal.
+params:
+  date:
+  - yr
+  - mo
+  group: sex
+  measure: epop
+  scale: 100
+  labels:
+    Women: Women
+    Men: Men
