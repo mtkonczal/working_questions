@@ -10,6 +10,7 @@
 </head>
 <body>
 <main id="main" class="home">
+  <nav class="top-links" aria-label="Site"><a href="about/index.html">About this page</a></nav>
   <header class="intro">
     <img class="intro-art" src="site/wide-collaboration.png" width="280" height="190" alt="A man and woman working together over a desk, with a large bar and line chart behind them">
     <div>
@@ -17,6 +18,13 @@
       <p>Mike Konczal’s current economic investigations.</p>
     </div>
   </header>
+
+  <section class="desk" id="desk" aria-label="Release status" hidden>
+    <dl>
+      <div class="desk-item" id="desk-next" hidden><dt>Next release</dt><dd></dd></div>
+      <div class="desk-item" id="desk-latest" hidden><dt>Latest briefing</dt><dd></dd></div>
+    </dl>
+  </section>
 
   <div class="columns upper">
     <section class="tool-box questions" aria-labelledby="t-questions">
@@ -79,6 +87,7 @@
         <div id="cal-view">
           <div class="mini-nav">
             <button type="button" id="mini-prev" aria-label="Previous month">Previous</button>
+            <button type="button" id="mini-today">Today</button>
             <button type="button" id="mini-next" aria-label="Next month">Next</button>
           </div>
           <div class="calendar-sheet">
@@ -88,7 +97,13 @@
             <tbody></tbody>
           </table>
           </div>
-          <p class="agenda-note" id="home-agenda-note" role="status">Blue dates have releases covered here. Underlined dates have other BLS or BEA releases. Today is outlined in gold. Select a release date for details.</p>
+          <ul class="cal-key" id="cal-key" aria-label="Calendar key">
+            <li id="key-posted"><i class="k k-posted" aria-hidden="true"></i><span>Briefing posted</span></li>
+            <li id="key-pending"><i class="k k-pending" aria-hidden="true"></i>Covered, no briefing yet</li>
+            <li><i class="k k-other" aria-hidden="true"></i>Other BLS or BEA release</li>
+            <li><i class="k k-today" aria-hidden="true"></i>Today</li>
+          </ul>
+          <p class="agenda-note" id="home-agenda-note" role="status" hidden></p>
         </div>
         <div id="list-view" hidden>
           <ul class="agenda" id="home-agenda"></ul>

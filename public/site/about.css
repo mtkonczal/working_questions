@@ -1,0 +1,14 @@
+/* About page. All colors and fonts come from site/theme.css. */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.about{max-width:720px;margin:0 auto;padding:32px 22px 80px}
+.about .back{margin:0}
+.about h1{font:500 clamp(38px,6vw,60px)/1.1 var(--display);margin:36px 0 28px}
+.prose h2{font:500 30px/1.2 var(--display);margin:40px 0 10px}
+.prose p,.prose ul,.prose ol,.prose blockquote{margin:0 0 16px;font:400 18px/1.65 var(--prose)}
+.prose ul,.prose ol{padding-left:22px}
+.prose blockquote{padding-left:16px;border-left:3px solid var(--accent);color:var(--muted)}
+@media(max-width:600px){.prose h2{font-size:26px}.prose p,.prose ul,.prose ol{font-size:17px}}

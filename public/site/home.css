@@ -11,10 +11,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .home{max-width:1320px;margin:0 auto;padding:0 48px 64px}
 
 /* Title and illustration */
-.intro{display:flex;align-items:center;gap:34px;min-height:245px;padding:32px 0 38px}
+.top-links{display:flex;justify-content:flex-end;padding-top:20px;font-size:15px}
+.intro{display:flex;align-items:center;gap:34px;min-height:245px;padding:12px 0 38px}
 .intro-art{width:280px;height:190px;flex-shrink:0;object-fit:contain;mix-blend-mode:multiply}
 .intro h1{font:500 clamp(42px,5.5vw,76px)/1.12 var(--display)}
 .intro p{margin-top:18px;font:400 17px/1.6 var(--prose);color:var(--muted)}
+
+/* Release desk: the next covered release and the newest briefing, ruled like a newspaper dateline.
+   Filled by home.js from the saved calendar and releases/index.json; stays hidden when neither is available. */
+.desk{margin:0 0 44px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+.desk[hidden],.desk-item[hidden]{display:none}
+/* Same tracks as .columns, so the divider meets the Monthly data box and "Latest" aligns with its release names (30px = .monthly padding). */
+.desk dl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);column-gap:64px;margin:0}
+.desk-item{min-width:0;padding:14px 0 15px;font:400 17px/1.5 var(--prose)}
+#desk-latest{grid-column:2;padding-left:30px;border-left:1px solid var(--rule)}
+#desk-next[hidden]+#desk-latest{border-left:0}
+.desk dt{display:inline;margin-right:12px;white-space:nowrap;font:500 14px/1.5 var(--body);color:var(--muted)}
+.desk dd{display:inline;margin:0}
+.desk .desk-when{margin-right:10px;white-space:nowrap;font:600 15px/1.5 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}
+.desk a.desk-when{text-underline-offset:4px}
 
 /* Questions beside Monthly data; the calendar and Lab reuse the same two columns */
 .columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:64px}
@@ -42,13 +57,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .releases .live{flex-direction:column;align-items:flex-start;gap:2px}
 .releases .live a{font:400 18px/1.4 var(--prose)}
 .releases .status{font-size:14px;color:var(--muted)}
+.releases .status .seg{white-space:nowrap}
 
 /* Calendar: a wall-calendar sheet with a stacked-paper edge */
 .calendar{width:100%;padding-right:12px}
 .calendar>h2{margin-bottom:16px}
 .mini-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .mini-nav button,.view-toggle button{font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:5px 14px;min-height:34px}
-.mini-nav button:hover{background:var(--tint)}
+.mini-nav button:hover:not(:disabled){background:var(--tint)}
+.mini-nav button:disabled{color:var(--muted);border-color:var(--rule);background:transparent;cursor:default}
 .calendar-sheet{margin:0 0 22px;background:var(--surface);border:2px solid var(--ink);
   box-shadow:5px 5px 0 var(--surface),5px 5px 0 2px var(--ink),10px 10px 0 var(--surface),10px 10px 0 2px var(--ink)}
 #mini-label{padding:13px 6px;background:var(--ink);color:var(--surface);text-align:center;font:700 34px/1.15 var(--display)}
@@ -63,18 +80,33 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .mini .release-name{display:block;margin-top:4px;font:600 12px/1.2 var(--body);overflow-wrap:anywhere}
 .mini .covered-day{background:var(--ink)}
 .mini .covered-day .d{color:var(--surface)}
+/* Covered, but no briefing for it yet (upcoming, or out and not written up): pale hatch, navy text.
+   A fill rather than an inset frame, so it needs no room inside a 38px phone cell. */
+.mini .pending-day,.cal-key .k.k-pending{background:repeating-linear-gradient(135deg,var(--tint) 0 4px,var(--surface) 4px 8px)}
+.mini .pending-day .d{color:var(--ink)}
 .mini .release-day .day-number{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .mini .current-day{box-shadow:inset 0 0 0 4px var(--gold)}
 .mini a.d:hover{background:var(--tint);color:var(--ink)}
 .mini .covered-day a.d:hover{background:var(--accent);color:var(--surface)}
+.mini .pending-day a.d:hover{background:var(--tint);color:var(--ink)}
 .mini a.d:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
-.agenda-note{margin-top:12px;font-size:13px;color:var(--muted)}
+.agenda-note{margin-top:12px;font-size:14px;color:var(--ink)}
+.agenda-note[hidden],.cal-key[hidden],.cal-key li[hidden]{display:none}
+/* Calendar key: one swatch per cell state, drawn the way the cells are */
+.cal-key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px;font-size:13px;color:var(--muted)}
+.cal-key li{display:flex;align-items:center;gap:7px}
+.cal-key .k{flex:none;width:18px;height:18px;border:1px solid var(--ink);background:var(--surface)}
+.cal-key .k-posted{background:var(--ink)}
+.cal-key .k-other{background:linear-gradient(var(--ink),var(--ink)) 50% 72%/9px 2px no-repeat var(--surface)}
+.cal-key .k-today{box-shadow:inset 0 0 0 3px var(--gold)}
 .cal-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
 .view-toggle{display:flex}
 .view-toggle button{padding:5px 12px}
 .view-toggle button:first-child{border-radius:var(--radius) 0 0 var(--radius)}
 .view-toggle button:last-child{border-radius:0 var(--radius) var(--radius) 0;border-left:0}
 .view-toggle button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+/* Touch screens get full-size targets for the calendar controls; the drawn box stays compact on desktop */
+@media(pointer:coarse){.mini-nav button,.view-toggle button{min-height:44px}}
 #cal-view[hidden],#list-view[hidden]{display:none}
 .agenda{display:grid;gap:12px;margin-top:4px}
 .agenda .when{display:block;font-weight:600;font-size:14px}
@@ -86,6 +118,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .mini-pop strong{display:block;margin-bottom:6px}
 .mini-pop ul{display:grid;gap:6px}
 .mini-pop .t{color:var(--muted)}
+/* Pinned by a tap: holds links, so it takes pointer input */
+.mini-pop.pinned{pointer-events:auto;padding-bottom:6px}
+.mini-pop a.tag{display:inline-block;padding:6px 0;text-underline-offset:3px}
+.mini-pop .more{display:inline-block;margin-top:6px;padding:8px 0;font-weight:500}
 
 /* Data Visualization Lab */
 .lab{display:flex;flex-direction:column;align-items:flex-start}
@@ -103,14 +139,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .intro-art{width:220px;height:160px}
   .intro h1{font-size:56px}
   .columns{gap:36px}
+  /* Narrow tracks cannot hold the label and the unbreakable time on one line, so the label sits above */
+  .desk dt{display:block;margin:0 0 2px}
+  /* The calendar's half column leaves cells about 43px wide here; "JOLTS" at 12px needs 32px */
+  .mini .d{padding:6px 4px}
 }
 @media(max-width:760px){
   .home{padding:0 22px 40px}
-  .intro{gap:16px;min-height:0;padding:24px 0 32px}
+  .top-links{padding-top:16px;font-size:14px}
+  .intro{gap:16px;min-height:0;padding:12px 0 32px}
   .intro-art{width:105px;height:100px}
   .intro h1{font-size:35px}
   .intro p{margin-top:10px;font-size:13px;line-height:1.5}
   .columns{display:block}
+  .desk{margin-bottom:30px}
+  .desk dl{display:block}
+  .desk-item{padding:12px 0;font-size:16px}
+  .desk dt{display:block;margin:0 0 2px}
+  #desk-latest{padding-left:0;border-left:0}
+  #desk-next:not([hidden])+#desk-latest{border-top:1px solid var(--rule)}
   .question-list li{font-size:18px}
   .monthly{margin:28px -22px 0;border-left:0;border-right:0}
   .lower{margin-top:34px}
@@ -127,19 +174,23 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 @media(max-width:400px){
   .intro-art{width:82px;height:85px}
   .intro h1{font-size:30px}
-  /* A 320px screen leaves cells about 38px wide: shrink the day labels so "JOLTS" is not broken. */
+  /* A 320px screen leaves cells about 38px wide. "JOLTS" at 12px is 32px, so trim the side padding rather than the type. */
   .calendar{padding-right:10px}
   .calendar-sheet{box-shadow:5px 5px 0 var(--surface),5px 5px 0 2px var(--ink),10px 10px 0 var(--surface),10px 10px 0 2px var(--ink)}
   #mini-label{font-size:28px}
   .mini th{font-size:14px}
-  .mini .d{padding:6px 3px}
+  .mini .d{padding:6px 2px}
   .mini .day-number{font-size:18px}
-  .mini .release-name{font-size:10.5px}
 }
 @media(forced-colors:active){
   .monthly{border-color:CanvasText}
   .calendar-sheet{box-shadow:none}
   .mini .covered-day{outline:2px solid Highlight;outline-offset:-3px}
+  .mini .pending-day{outline-style:dashed}
+  .cal-key .k-posted{background:Highlight}
+  .cal-key .k.k-pending{border:2px dashed CanvasText}
+  .cal-key .k-other{border-bottom:3px solid CanvasText}
+  .cal-key .k-today{border:3px double Highlight}
   .mini .current-day{outline:4px double Highlight;outline-offset:-5px}
 }
 
