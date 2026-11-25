@@ -298,13 +298,13 @@ class Handler(BaseHTTPRequestHandler):
             if p in {"/lab/index.html", "/site/lab.css", "/site/labor-flows-preview.svg"} or re.fullmatch(
                     r"/lab/[a-z0-9-]+/(?:\d{4}-\d{2}-\d{2}/)?(?:index\.html|piece\.css|piece\.js|thumb\.png)", p):
                 return self._file(PUBLIC / p[1:])
-            if p in {"/questions/index.json", "/questions/index.html", "/site/questions.css", "/site/questions.js"} or re.fullmatch(
+            if p in {"/questions/index.json", "/questions/index.js", "/questions/index.html", "/site/questions.css", "/site/questions.js"} or re.fullmatch(
                     r"/questions/[a-z0-9-]+/(?:\d{4}-\d{2}-\d{2}/)?index\.html", p):
                 return self._file(PUBLIC / p[1:])
-            if p == "/releases/index.json":
-                return self._file(PUBLIC / "releases/index.json")
+            if p in {"/releases/index.json", "/releases/index.js"}:
+                return self._file(PUBLIC / p[1:])
             m = re.fullmatch(r"/releases/([a-z0-9][a-z0-9-]*)/(\d{4}-\d{2}/)?(index\.html|library\.html|status\.json)?", p)
-            if m and ((m.group(2) or "") or (m.group(3) or "index.html") == "index.html"):     # the release folder serves only its redirect
+            if m and ((m.group(2) or "") or (m.group(3) or "index.html") in {"index.html", "library.html"}):     # the release folder serves the latest edition (index, library); status.json only inside a month
                 return self._file(PUBLIC / "releases" / m.group(1) / (m.group(2) or "") / (m.group(3) or "index.html"))
             m = re.fullmatch(r"/assets/([0-9a-f]{10})/((?:fonts/)?[^/]+)", p)
             if m and m.group(2) in READER_ASSETS:
@@ -317,7 +317,7 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
             if p.startswith("/static/editor/"):
                 n = p.rsplit("/", 1)[1]
-                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
+                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js", "answer-box.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
                 n = p[len("/static/reader/"):]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
@@ -330,6 +330,13 @@ class Handler(BaseHTTPRequestHandler):
                 page = self._page(m.group(1))
                 if page: self._send(200, service.read_png_titles(page))
                 return
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/answer", p)
+            if m:
+                page = self._page(m.group(1))
+                if not page: return
+                slug = editions.question_slug(page)
+                cur = next((e for e in questions.load() if e["slug"] == slug), None) if slug else None
+                return self._send(200, {"applies": bool(slug), "registered": cur is not None, "answer": (cur or {}).get("answer") or "", "max": questions.ANSWER_MAX})
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)", p)
             if m: return self._get_page(m.group(1))
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)/latest", p)
@@ -364,6 +371,26 @@ class Handler(BaseHTTPRequestHandler):
                         return self._send(409, {"error": "The question registry changed. Reload to review the latest selection."})
                     entries = questions.select_homepage(entries, data["selected"], PUBLIC)
                 return self._send(200, entries)
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
+        m = re.fullmatch(r"/api/page/([a-z0-9-]+)/answer", urlparse(self.path).path)
+        if m:
+            page = self._page(m.group(1))
+            if not page: return
+            try:
+                slug = editions.question_slug(page)
+                if not slug: return self._send(400, {"error": "Only question pages have a homepage answer."})
+                data = self._json()
+                with self.st.lock:
+                    cur = next((e for e in questions.load() if e["slug"] == slug), None)
+                    if cur is None: return self._send(400, {"error": f"{slug} is not in the question registry (python3 -m editor questions add)."})
+                    if (cur.get("answer") or "") != data.get("previous", ""):
+                        return self._send(409, {"error": "This answer changed elsewhere. Reload to review it.", "answer": cur.get("answer") or ""})
+                    questions.set_answer(slug, data.get("answer", ""))
+                    questions.write_index(PUBLIC, titles={slug: page.title})
+                    questions.sync_homepage(PUBLIC)
+                    saved = next(e for e in questions.load() if e["slug"] == slug).get("answer") or ""
+                return self._send(200, {"answer": saved})
             except Exception as e:
                 return self._send(400, {"error": str(e)})
         m = re.fullmatch(r"/api/page/([a-z0-9-]+)/png-titles/([A-Za-z0-9][A-Za-z0-9_.-]*)", urlparse(self.path).path)

@@ -64,6 +64,30 @@ class RegistryTests(unittest.TestCase):
         idx = json.loads((public / "questions/index.json").read_text()); self.assertEqual(idx["current"], ["a"])
 
 
+class AnswerTests(unittest.TestCase):
+    """The one-sentence homepage answer: stored in the registry, one clean line, never counted as a question title."""
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(); self.root = Path(self.t.name); self.content = self.root / "content"
+        questions.add("a", "Question a?", "2026-11-01", content_root=self.content)
+    def tearDown(self): self.t.cleanup()
+    def test_set_collapses_whitespace_and_blank_clears(self):
+        questions.set_answer("a", "  One   sentence.\n", self.content)
+        self.assertEqual(questions.load(self.content)[0]["answer"], "One sentence.")
+        questions.set_answer("a", "   ", self.content)
+        self.assertIsNone(questions.load(self.content)[0]["answer"])
+    def test_too_long_is_refused_not_cut(self):
+        with self.assertRaises(questions.QuestionsError): questions.set_answer("a", "x" * (questions.ANSWER_MAX + 1), self.content)
+    def test_unknown_slug_is_refused(self):
+        with self.assertRaises(questions.QuestionsError): questions.set_answer("nope", "Hi.", self.content)
+    def test_baked_list_carries_the_answer_and_titles_ignore_it(self):
+        pub = self.root / "public"; pub.mkdir()
+        entries = [{"slug": "a", "title": "Is <b> real?", "answer": "Yes & no."}]
+        pub.joinpath("index.html").write_text("<ul class=\"question-list\">\n" + questions.homepage_items(entries, pub).split("\n", 1)[1])
+        text = pub.joinpath("index.html").read_text()
+        self.assertIn('<p class="ans"><span>Yes &amp; no.</span></p>', text)
+        self.assertEqual(questions.baked_titles(pub), ["Is <b> real?"])
+
+
 class SnapshotTests(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory(); self.tmp = Path(self.t.name)
@@ -92,7 +116,8 @@ class SnapshotTests(unittest.TestCase):
         ed = json.loads((fz / "edition.json").read_text()); self.assertEqual({s["collection"] for s in ed["sources"]}, {"jobs", "jolts"})
         for c in ("jobs", "jolts"): verify_hashes(fz / "build" / c); self.assertTrue(any((fz / "build" / c / "charts").iterdir()))
         self.assertEqual(json.loads((out / "status.json").read_text()), rec)
-        self.assertIn(f"url={day}/index.html", (self.public / "questions/test-q/index.html").read_text())    # bare URL -> newest snapshot
+        root = (self.public / "questions/test-q/index.html").read_text()                                  # bare URL IS the newest snapshot, not a redirect
+        self.assertNotIn("http-equiv", root); self.assertIn(f'data-edition-current="{day}"', root); self.assertIn('data-edition-root="1"', root); self.assertNotIn("../../../", root)
 
     def test_republish_same_day_replaces_that_snapshot_and_keeps_first_time(self):
         a = self.publish(); b = self.publish(STORY + "\nMore.\n", "r2")

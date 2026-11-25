@@ -22,7 +22,7 @@
     "gdp": {
       "title": "GDP Briefing",
       "latest": "2026-09",
-      "last_published_at": "2026-11-11T19:13:34Z",
+      "last_published_at": "2026-11-25T14:05:57Z",
       "months": [
         "2026-09"
       ],
@@ -57,9 +57,10 @@
     },
     "pce": {
       "title": "PCE Briefing",
-      "latest": "2026-09",
-      "last_published_at": "2026-11-11T14:23:48Z",
+      "latest": "2026-10",
+      "last_published_at": "2026-11-25T13:58:47Z",
       "months": [
+        "2026-10",
         "2026-09"
       ],
       "frequency": "monthly"

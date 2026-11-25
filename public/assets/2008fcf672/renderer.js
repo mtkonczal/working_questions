@@ -752,6 +752,19 @@
     if (col.format === "percent1") return fmtValue(v * 100, { decimals: 1, suffix: "%" });
     return fmtValue(v, { decimals: col.decimals == null ? 0 : col.decimals, suffix: col.suffix, signed: col.signed });
   }
+  // Optional look, all additive (the jobs table sets none of these and renders as before):
+  //   spec.banded: true            navy header band, zebra rows.
+  //   row.emphasis: true           bold row with a heavy rule under it (the total).
+  //   spec.heat: {max, columns?, key_label?}  shade each numeric cell: white to the site's navy for 0..max, a flat pale red for negatives. Rows with row.heat === false
+  //                                (the total) and null cells are not shaded. columns (keys) limits it; default every numeric column. key_label captions the color key.
+  var INK = tok("--ink", "#12365a"), RULE = tok("--rule", "#c3d3e3"), BAND = "#eaf1f8", NEG = "#f2c3b4";
+  function heatFor(spec, col, row, v) {
+    var h = spec.heat;
+    if (!h || v == null || isNaN(v) || row.heat === false || (h.columns && h.columns.indexOf(col.key) < 0)) return null;
+    if (v < 0) return { bg: NEG, fg: INK };
+    var t = Math.min(1, v / (h.max || 1));
+    return { bg: "rgb(" + Math.round(255 - 222 * t) + "," + Math.round(255 - 163 * t) + "," + Math.round(255 - 117 * t) + ")", fg: t > 0.5 ? "#fff" : INK };
+  }
   function tableRowsByGroup(spec) {
     var rowKey = spec.row_key || "industry", groups = spec.groups || [], out = [];
     if (!groups.length) return (spec.rows || []).map(function (r) { return { row: r }; });
@@ -762,26 +775,50 @@
     return out;
   }
   function tableSvg(spec, width) {
-    var NS = "http://www.w3.org/2000/svg", rowKey = spec.row_key || "industry", cols = spec.columns || [], items = tableRowsByGroup(spec);
-    var probe = document.createElement("canvas").getContext("2d"), rowH = 28, headH = 34, pad = 16;
-    var labelW = Math.round((width - 2 * pad) * (cols.length > 3 ? 0.34 : 0.42)), colW = (width - 2 * pad - labelW) / Math.max(1, cols.length);
-    var height = headH + items.length * rowH + 10;
+    var NS = "http://www.w3.org/2000/svg", rowKey = spec.row_key || "industry", cols = spec.columns || [], items = tableRowsByGroup(spec), banded = !!spec.banded;
+    var rowH = banded ? 34 : 28, headH = banded ? 46 : 34, pad = 16, keyH = spec.heat && spec.heat.key_label ? 30 : 0;
+    var labelW = Math.round((width - 2 * pad) * (cols.length > 3 ? 0.30 : 0.42)), colW = (width - 2 * pad - labelW) / Math.max(1, cols.length);
+    var height = headH + items.length * rowH + 10 + keyH;
     var svg = document.createElementNS(NS, "svg"); svg.setAttribute("xmlns", NS); svg.setAttribute("width", width); svg.setAttribute("height", height);
     svg.style.fontFamily = FONT;
-    function text(x, y, str, o) { var t = document.createElementNS(NS, "text"); t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("font-size", o.size || 14);
-      t.setAttribute("fill", o.fill || NAVY); if (o.bold) t.setAttribute("font-weight", "700"); if (o.anchor) t.setAttribute("text-anchor", o.anchor); t.setAttribute("font-family", FONT); t.textContent = str; svg.appendChild(t); }
-    function line(y, w) { var l = document.createElementNS(NS, "line"); l.setAttribute("x1", pad); l.setAttribute("x2", width - pad); l.setAttribute("y1", y); l.setAttribute("y2", y);
-      l.setAttribute("stroke", NAVY); l.setAttribute("stroke-width", w); svg.appendChild(l); }
-    text(pad, 22, spec.row_header || "", { bold: true, size: 13 });
-    cols.forEach(function (c, i) { text(pad + labelW + colW * (i + 1), 22, c.label, { bold: true, size: 13, anchor: "end" }); });
-    line(headH - 4, 1.5);
+    function node(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); svg.appendChild(n); return n; }
+    function text(x, y, str, o) { var t = node("text", { x: x, y: y, "font-size": o.size || 14, fill: o.fill || (banded ? INK : NAVY), "font-family": FONT }); if (o.bold) t.setAttribute("font-weight", "700"); if (o.anchor) t.setAttribute("text-anchor", o.anchor); t.textContent = str; }
+    function line(y, w, color) { node("line", { x1: pad, x2: width - pad, y1: y, y2: y, stroke: color || (banded ? INK : NAVY), "stroke-width": w }); }
+    // Header: wrap a label onto two lines at its last space when it is wider than the column.
+    var probe = document.createElement("canvas").getContext("2d"); probe.font = "bold 13px " + FONT;
+    function headText(x, str, anchor, fill) {
+      var parts = [str], i = str.lastIndexOf(" ");
+      if (banded && probe.measureText(str).width > colW - 14 && i > 0) parts = [str.slice(0, i), str.slice(i + 1)];
+      parts.forEach(function (ln, k) { text(x, parts.length === 1 ? (banded ? 28 : 22) : 19 + k * 16, ln, { bold: true, size: 13, anchor: anchor, fill: banded ? "#fff" : undefined }); });
+    }
+    if (banded) node("rect", { x: pad, y: 0, width: width - 2 * pad, height: headH, fill: INK });
+    headText(banded ? pad + 10 : pad, spec.row_header || "", null);
+    cols.forEach(function (c, i) { headText(pad + labelW + colW * (i + 1) - (banded ? 10 : 0), c.label, "end"); });
+    if (!banded) line(headH - 4, 1.5);
+    var n = 0;
     items.forEach(function (it, i) {
-      var y = headH + i * rowH + 19;
-      if (it.group != null) { text(pad, y, it.group, { bold: true, size: 13, fill: "#555" }); line(headH + (i + 1) * rowH - 6, 0.5); return; }
-      text(pad + (spec.groups && spec.groups.length ? 10 : 0), y, String(it.row[rowKey] == null ? "" : it.row[rowKey]), {});
-      cols.forEach(function (c, j) { text(pad + labelW + colW * (j + 1), y, tableFormat(c, it.row[c.key]), { anchor: "end" }); });
-      line(headH + (i + 1) * rowH - 6, 0.25);
+      var top = headH + i * rowH, y = top + (banded ? 22 : 19);
+      if (it.group != null) { text(pad, y, it.group, { bold: true, size: 13, fill: "#555" }); line(top + rowH - 6, 0.5); return; }
+      var r = it.row, em = banded && r.emphasis;
+      if (banded && n++ % 2 === 1) node("rect", { x: pad, y: top, width: width - 2 * pad, height: rowH, fill: BAND });
+      cols.forEach(function (c, j) {
+        var h = heatFor(spec, c, r, r[c.key]);
+        if (h) node("rect", { x: pad + labelW + colW * j + 0.5, y: top, width: colW - 1, height: rowH - 1, fill: h.bg });
+      });
+      text(pad + (banded ? 10 : spec.groups && spec.groups.length ? 10 : 0), y, String(r[rowKey] == null ? "" : r[rowKey]), { bold: em });
+      cols.forEach(function (c, j) {
+        var h = heatFor(spec, c, r, r[c.key]);
+        text(pad + labelW + colW * (j + 1) - (banded ? 10 : 0), y, tableFormat(c, r[c.key]), { anchor: "end", bold: em, fill: h ? h.fg : undefined });
+      });
+      if (banded) line(top + rowH - (em ? 1 : 0.5), em ? 2 : 1, em ? INK : RULE); else line(top + rowH - 6, 0.25);
     });
+    if (keyH) {
+      var y0 = headH + items.length * rowH + 10, g = node("linearGradient", { id: "heatkey" });
+      node("defs", {}).appendChild(g);
+      [["0", "#fff"], ["1", heatFor(spec, { key: "" }, {}, spec.heat.max).bg]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); g.appendChild(e); });
+      node("rect", { x: pad + 10, y: y0 + 6, width: 120, height: 8, fill: "url(#heatkey)", stroke: RULE, "stroke-width": 0.5 });
+      text(pad + 10 + 126, y0 + 14, spec.heat.key_label, { size: 12, fill: tok("--muted", "#425b6b") });
+    }
     return svg;
   }
   function renderTable(container, spec) {
@@ -793,11 +830,16 @@
     var body = el("tbody", {});
     tableRowsByGroup(spec).forEach(function (it) {
       if (it.group != null) { body.appendChild(el("tr", { class: "group" }, [el("th", { scope: "colgroup", colspan: String(cols.length + 1), text: it.group })])); return; }
-      body.appendChild(el("tr", {}, [el("th", { scope: "row", class: "row-head", text: String(it.row[rowKey] == null ? "" : it.row[rowKey]) })]
-        .concat(cols.map(function (c) { return el("td", { class: "num", text: tableFormat(c, it.row[c.key]) }); }))));
+      body.appendChild(el("tr", { class: it.row.emphasis ? "total" : "" }, [el("th", { scope: "row", class: "row-head", text: String(it.row[rowKey] == null ? "" : it.row[rowKey]) })]
+        .concat(cols.map(function (c) {
+          var h = heatFor(spec, c, it.row, it.row[c.key]), td = el("td", { class: "num", text: tableFormat(c, it.row[c.key]) });
+          if (h) { td.style.background = h.bg; td.style.color = h.fg; }
+          return td; }))));
     });
-    var table = el("table", { class: "chart-table", "aria-label": spec.title }, [el("thead", {}, [head]), body]);
-    container.replaceChildren(bar, el("div", { class: "chart-figure table-wrap" }, [table]));
+    var table = el("table", { class: "chart-table" + (spec.banded ? " banded" : ""), "aria-label": spec.title }, [el("thead", {}, [head]), body]);
+    var fig = [el("div", { class: "chart-figure table-wrap" }, [table])];
+    if (spec.heat && spec.heat.key_label) fig.push(el("div", { class: "table-key" }, [el("i", { style: "background:linear-gradient(90deg,#fff," + heatFor(spec, { key: "" }, {}, spec.heat.max).bg + ")" }), el("span", { text: spec.heat.key_label })]));
+    container.replaceChildren.apply(container, [bar].concat(fig));
     choosePngTitle(dl, spec, function (exportSpec) { toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(spec, 900), spec.id + ".png", container); });
     return { redraw: function () {}, destroy: function () {} };
   }

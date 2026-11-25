@@ -1,7 +1,8 @@
 """Question registry: content/questions/questions.yml is the source of truth for which questions exist and which are current.
 
 Each entry: slug, title (the question as the homepage prints it), first_published (YYYY-MM-DD), status (current | archived | draft),
-order (position among current questions, 1 = first), optional one-line summary.
+order (position among current questions, 1 = first), optional one-line summary, optional answer (the one sentence shown
+when a reader hovers the question on the homepage; set it with `questions answer SLUG "..."` or the "Homepage answer" box in the question editor).
 
 Every change goes through the CLI (python3 -m editor questions ...), which edits questions.yml and then regenerates the two files readers use:
   public/questions/index.json   the registry plus each question's published snapshots (the homepage and the edition dropdown read it)
@@ -21,12 +22,20 @@ ROOT = Path(__file__).resolve().parent.parent
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("current", "archived", "draft")
+ANSWER_MAX = 240
 HEADER = ("# Question registry. Edit with `python3 -m editor questions ...` (it also regenerates public/questions/index.json and the archive).\n"
           "# status: current (shown on the homepage, ordered by `order`), archived (archive page only), draft (no page yet).\n")
 
 
 class QuestionsError(Exception):
     pass
+
+
+def clean_answer(text) -> str | None:
+    """One sentence on one line (whitespace collapsed); blank clears it. Longer than ANSWER_MAX characters is refused, not cut."""
+    t = " ".join(str(text or "").split())
+    if len(t) > ANSWER_MAX: raise QuestionsError(f"the answer is {len(t)} characters; keep it to one sentence of {ANSWER_MAX} or fewer")
+    return t or None
 
 
 def registry_path(content_root: Path | None = None) -> Path:
@@ -47,7 +56,8 @@ def load(content_root: Path | None = None) -> list:
         if not str(e.get("title") or "").strip(): raise QuestionsError(f"{slug}: title is required")
         if not DATE_RE.match(str(e.get("first_published") or "")): raise QuestionsError(f"{slug}: first_published must be YYYY-MM-DD")
         entries.append({"slug": slug, "title": str(e["title"]).strip(), "first_published": str(e["first_published"]), "status": e["status"],
-                        "order": e.get("order"), "summary": (str(e["summary"]).strip() if e.get("summary") else None)})
+                        "order": e.get("order"), "summary": (str(e["summary"]).strip() if e.get("summary") else None),
+                        "answer": (clean_answer(e["answer"]) if e.get("answer") else None)})
     return entries
 
 
@@ -97,6 +107,16 @@ def set_current(slug: str, position: int | None = None, allow_more: bool = False
     return entries
 
 
+def set_answer(slug: str, text, content_root: Path | None = None) -> list:
+    """Set (or, with blank text, clear) the one-sentence answer shown when the question is hovered on the homepage."""
+    entries = load(content_root)
+    e = next((x for x in entries if x["slug"] == slug), None)
+    if e is None: raise QuestionsError(f"unknown question {slug!r}; registered: {', '.join(x['slug'] for x in entries) or 'none'}")
+    e["answer"] = clean_answer(text)
+    save(entries, content_root)
+    return entries
+
+
 def archive(slug: str, content_root: Path | None = None) -> list:
     entries = load(content_root)
     e = next((x for x in entries if x["slug"] == slug), None)
@@ -110,7 +130,21 @@ def baked_titles(public_root: Path) -> list:
     """The questions printed in public/index.html's <ul class="question-list"> (the fallback shown when questions/index.json cannot load)."""
     f = public_root / "index.html"
     m = re.search(r'<ul class="question-list">(.*?)</ul>', f.read_text() if f.is_file() else "", re.S)
-    return [html.unescape(re.sub(r"<[^>]+>", "", li)).strip() for li in re.findall(r"<li>(.*?)</li>", m.group(1), re.S)] if m else []
+    lis = re.findall(r"<li[^>]*>(.*?)</li>", m.group(1), re.S) if m else []
+    return [html.unescape(re.sub(r"<[^>]+>", "", re.sub(r'<p class="ans">.*?</p>', "", li, flags=re.S))).strip() for li in lis]
+
+
+def homepage_items(ordered: list, public_root: Path) -> str:
+    """The homepage's baked <ul class="question-list"> for `ordered` entries (the fallback when questions/index.json cannot load). Each row is one link
+    (the whole row is clickable), with the one-sentence answer, when there is one, in a <p class="ans"> that home.css reveals on hover or focus."""
+    items = []
+    for e in ordered:
+        title = f'<span class="t">{html.escape(e["title"])}</span>'
+        if snapshots_of(e["slug"], public_root):
+            title = f'<a href="questions/{e["slug"]}/index.html">{title}</a>'
+        ans = f'<p class="ans"><span>{html.escape(e["answer"])}</span></p>' if e.get("answer") else ""
+        items.append(f'        <li class="q">{title}{ans}</li>')
+    return '<ul class="question-list">\n' + "\n".join(items) + '\n      </ul>'
 
 
 def homepage_warnings(entries: list, public_root: Path) -> list:
@@ -166,6 +200,11 @@ def _redirect(latest: str) -> str:
     return redirect_html(latest)
 
 
+def latest_root_html(html: str) -> str:
+    from .editions import latest_root_html as f
+    return f(html)
+
+
 def _fmt(ymd: str | None) -> str:
     from .assemble import date_label
     return date_label(ymd) if ymd else ""
@@ -192,16 +231,35 @@ def archive_html(index: dict) -> str:
             '<script src="../site/questions.js"></script></body></html>\n')
 
 
+def _write_index_files(qdir: Path, index: dict) -> None:
+    """index.json for fetch, plus index.js (same data as a script) so the homepage's question search also works when opened from file://."""
+    text = json.dumps(index, indent=2, ensure_ascii=False) + "\n"
+    _atomic(qdir / "index.json", text)
+    _atomic(qdir / "index.js", "window.QUESTIONS_INDEX = " + text.rstrip("\n") + ";\n")
+
+
 def write_index(public_root: Path, content_root: Path | None = None, titles: dict | None = None) -> dict:
-    """Regenerate public/questions/index.json, the archive page and each question's redirect to its newest snapshot."""
+    """Regenerate public/questions/index.json, the archive page and each question's slug page, which IS its newest snapshot (re-homed one level up, no redirect)."""
     index = build_index(public_root, content_root, titles)
     qdir = public_root / "questions"
     for q in index["questions"]:
         if q["latest"]:
-            _atomic(qdir / q["slug"] / "index.html", _redirect(q["latest"]))
-    _atomic(qdir / "index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+            page = qdir / q["slug"] / q["latest"] / "index.html"
+            _atomic(qdir / q["slug"] / "index.html", latest_root_html(page.read_text()) if page.is_file() else _redirect(q["latest"]))
+    _write_index_files(qdir, index)
     _atomic(qdir / "index.html", archive_html(index))
     return index
+
+
+def sync_homepage(public_root: Path, content_root: Path | None = None) -> None:
+    """Rewrite the homepage's baked question list from the registry (current questions in order, with their answers). Run after an answer changes."""
+    homepage = public_root / "index.html"
+    if not homepage.is_file(): return
+    cur = current(load(content_root))
+    if not cur: return
+    updated, count = re.subn(r'<ul class="question-list">.*?</ul>', lambda _: homepage_items(cur, public_root), homepage.read_text(), flags=re.S)
+    if count != 1: raise QuestionsError("Could not locate the homepage question list.")
+    _atomic(homepage, updated)
 
 
 def select_homepage(entries, selected, public_root, content_root=None):
@@ -212,13 +270,7 @@ def select_homepage(entries, selected, public_root, content_root=None):
         raise QuestionsError("Choose each registered question at most once.")
     homepage = public_root / "index.html"
     source = homepage.read_text()
-    items = []
-    for slug in selected:
-        title = html.escape(by_slug[slug]["title"])
-        if snapshots_of(slug, public_root):
-            title = f'<a href="questions/{slug}/index.html">{title}</a>'
-        items.append(f"        <li>{title}</li>")
-    replacement = '<ul class="question-list">\n' + "\n".join(items) + '\n      </ul>'
+    replacement = homepage_items([by_slug[s] for s in selected], public_root)
     updated, count = re.subn(r'<ul class="question-list">.*?</ul>', lambda _: replacement, source, flags=re.S)
     if count != 1:
         raise QuestionsError("Could not locate the homepage question list.")
@@ -234,7 +286,7 @@ def select_homepage(entries, selected, public_root, content_root=None):
             q.update(by_slug[q["slug"]])
     index["current"] = selected
     _atomic(public_root / "questions/index.html", archive_html(index))
-    _atomic(public_root / "questions/index.json", json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    _write_index_files(public_root / "questions", index)
     _atomic(homepage, updated)
     save(entries, content_root)
     return entries

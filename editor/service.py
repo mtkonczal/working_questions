@@ -308,7 +308,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
     Release flow: Stage a complete candidate, validate it, then activate:
       public/releases/<slug>/<YYYY-MM>/{index.html, library.html, status.json}   (commit point = atomic replace of index.html)
       content/releases/<slug>/<YYYY-MM>/                                          the frozen edition (see editions.py)
-      public/releases/<slug>/index.html (the redirect to the newest edition) and public/releases/index.json
+      public/releases/<slug>/index.html and library.html (the newest edition, re-homed one level up) and public/releases/index.json
     Republishing a month overwrites that month only; a new month never touches an older one. Assets are immutable and added first,
     so a failure at any earlier step leaves the previous page and its assets untouched. status.json is written after the commit."""
     import secrets

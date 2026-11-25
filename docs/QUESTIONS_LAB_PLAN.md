@@ -62,8 +62,8 @@ The current jobs collection pulls named series from the BLS API, not the CES fla
 - **Registry:** a question is a page in `editor/pages.yml` with `kind: question`, `route: questions/<slug>`,
   `story: content/questions/<slug>/story.md`, and **any number of collections**.
 - **Snapshots:** publishing freezes `content/questions/<slug>/<YYYY-MM-DD>/` (story, `snapshot.json`, and one frozen build folder **per
-  collection used**) and writes `public/questions/<slug>/<YYYY-MM-DD>/index.html`. `public/questions/<slug>/index.html` redirects to the
-  newest snapshot. The header dropdown that lists older months on briefings lists older snapshot dates here. A second publish on the same
+  collection used**) and writes `public/questions/<slug>/<YYYY-MM-DD>/index.html`. `public/questions/<slug>/index.html` is the
+  newest snapshot itself (no redirect, stable URL). The header dropdown that lists older months on briefings lists older snapshot dates here. A second publish on the same
   day replaces that day's snapshot, the way republishing a month does for a release.
 - **Data vintage on the page:** each snapshot records each collection's reference month and build ID. The page footer says which
   data each chart uses (for example "CES through September 2026"), because one question can mix collections with different vintages.

@@ -37,6 +37,12 @@ ul.findings{margin:0 0 28px;padding-left:20px;max-width:46em}
 .chart-table thead th{border-bottom:2px solid var(--ink);font-weight:600}
 .chart-table tr.group th{background:var(--tint);font-weight:600;color:var(--muted)}
 .chart-table tbody th.row-head{font-weight:400}
+.chart-table.banded thead th{background:var(--ink);color:#fff;border-bottom:0}
+.chart-table.banded tbody tr:nth-child(even) th,.chart-table.banded tbody tr:nth-child(even) td{background:#eaf1f8}
+.chart-table.banded tbody td{border-bottom-color:#fff}
+.chart-table.banded tr.total th,.chart-table.banded tr.total td{font-weight:700;border-bottom:2px solid var(--ink)}
+.table-key{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:400 12px/1 var(--body);color:var(--muted)}
+.table-key i{display:block;width:120px;height:8px;border:1px solid var(--rule)}
 .pending{border-style:dashed}
 .pending p{margin:6px 0 0;color:var(--muted)}
 .library-filters{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}

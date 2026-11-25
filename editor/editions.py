@@ -8,7 +8,7 @@ An EDITION is one published month of a release page. It is frozen under content/
   build/            the build's manifest.json and charts/ plus a fresh SHA256SUMS over exactly those copied files
 The site no longer depends on collections/*/work/builds/ or data/runs/: chart data, specs, manifest, story and headlines are regenerated
 from this folder (service.rebuild_site). It is NOT self-contained, though. Rebuilding also reads, from the working tree: the CURRENT collections/<name>/charts/*.yml (seq, section, title_neutral and, for jobs, the series and seasonal fields that jobs_credit turns into the caption), the CURRENT collections/<name>/config.yml library labels, collections/jobs/R/hooks.R, and public/site/ and assemble.py for markup and assets.
-Editing any of those changes an older edition the next time the site is rebuilt. Readers see public/releases/<slug>/<YYYY-MM>/, a redirect to the newest edition at public/releases/<slug>/ and
+Editing any of those changes an older edition the next time the site is rebuilt. Readers see public/releases/<slug>/<YYYY-MM>/, the newest edition itself at public/releases/<slug>/ and
 public/releases/index.json. Nothing here reads the clock: published times come from the record.
 """
 import hashlib
@@ -146,13 +146,21 @@ def _atomic_write(path: Path, text: str) -> None:
 
 
 def redirect_html(month: str) -> str:
-    """public/releases/<slug>/index.html (or questions/<slug>/): a minimal redirect to the newest edition (meta refresh plus a plain link).
+    """Questions only now (releases serve the latest edition at the slug root): public/questions/<slug>/index.html, a minimal redirect to the newest edition (meta refresh plus a plain link).
     The key is a month (releases) or a YYYY-MM-DD date (questions)."""
     from .assemble import date_label, month_label
     label = date_label(month) if DATE_RE.match(month) else month_label(month)
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Latest edition</title><meta http-equiv="refresh" content="0; url={month}/index.html"></head>'
             f'<body><p><a href="{month}/index.html">Latest edition: {label}</a></p></body></html>\n')
+
+
+def latest_root_html(html: str) -> str:
+    """The newest edition's page re-homed one directory up, at public/releases/<slug>/, so a reader's URL for "the latest" never contains a month.
+    Every site-level path in a published page starts with ../../../ (releases/<slug>/<YYYY-MM>/); from the slug folder it is ../../.
+    data-edition-root tells editions.js the page lives at the slug root (its edition links go down into month folders, its index.json is one level up)."""
+    html = re.sub(r'((?:href|src)=")\.\./\.\./\.\./', r'\1../../', html)
+    return html.replace('data-edition-kind=', 'data-edition-root="1" data-edition-kind=', 1)
 
 
 def refresh_indexes(public_root: Path, titles: dict | None = None, frequencies: dict | None = None) -> dict:
@@ -172,10 +180,23 @@ def refresh_indexes(public_root: Path, titles: dict | None = None, frequencies: 
         out[d.name] = {"title": (titles or {}).get(d.name) or old.get(d.name, {}).get("title") or d.name,
                        "latest": latest, "last_published_at": status.get("published_at"), "months": list(reversed(published)),
                        "frequency": (frequencies or {}).get(d.name) or old.get(d.name, {}).get("frequency") or "monthly"}
-        _atomic_write(d / "index.html", redirect_html(latest))
+        # The slug root is the newest edition itself (not a redirect): releases/<slug>/ and releases/<slug>/library.html always show the latest.
+        page = d / latest / "index.html"
+        if page.is_file():
+            _atomic_write(d / "index.html", latest_root_html(page.read_text()))
+            lib = d / latest / "library.html"
+            if lib.is_file():
+                _atomic_write(d / "library.html", latest_root_html(lib.read_text()))
+            elif (d / "library.html").exists():
+                (d / "library.html").unlink()
+        else:
+            _atomic_write(d / "index.html", redirect_html(latest))
     if out or rel.is_dir():
         rel.mkdir(parents=True, exist_ok=True)
-        _atomic_write(rel / "index.json", json.dumps({"collections": out}, indent=2, ensure_ascii=False) + "\n")
+        text = json.dumps({"collections": out}, indent=2, ensure_ascii=False) + "\n"
+        _atomic_write(rel / "index.json", text)
+        # Same data as a script, so the homepage status block also works when opened from file:// (where fetch fails).
+        _atomic_write(rel / "index.js", "window.RELEASES_INDEX = " + text.rstrip("\n") + ";\n")
     return out
 
 
