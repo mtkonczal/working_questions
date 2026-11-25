@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "gdp-revisions-measures",
+  "type": "category_bar",
+  "title": "Real GDP growth by estimate, with income-side measures",
+  "subtitle": "Quarterly percent change in real output and income, annual rate.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3. Mike Konczal.",
+  "groups": [
+    {
+      "id": "output",
+      "label": "Output"
+    },
+    {
+      "id": "income",
+      "label": "Income side (first available at the second estimate)"
+    }
+  ],
+  "series": [],
+  "color": "#2c3254",
+  "y": {
+    "suffix": "%",
+    "decimals": 1,
+    "signed": true
+  },
+  "panel_columns": 1,
+  "data": [
+    {
+      "group": "output",
+      "name": "GDP, advance",
+      "value": 3.4,
+      "order": 1,
+      "tip": "GDP, advance\n3.4% (advance estimate)"
+    },
+    {
+      "group": "output",
+      "name": "GDP, second",
+      "value": 4.3,
+      "order": 2,
+      "tip": "GDP, second\n4.3% (second estimate)"
+    },
+    {
+      "group": "output",
+      "name": "Private final sales, second",
+      "value": 5.8,
+      "order": 3,
+      "tip": "Private final sales, second\n5.8% (second estimate)"
+    },
+    {
+      "group": "income",
+      "name": "GDI",
+      "value": 4.4,
+      "order": 1,
+      "tip": "GDI\n4.4% (second estimate)"
+    },
+    {
+      "group": "income",
+      "name": "Average of GDP and GDI",
+      "value": 4.4,
+      "order": 2,
+      "tip": "Average of GDP and GDI\n4.4% (second estimate)"
+    }
+  ]
+}

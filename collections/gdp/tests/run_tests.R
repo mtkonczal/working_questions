@@ -87,7 +87,7 @@ test_that("charts: shape, text and generated quarter wording", {
 })
 
 test_that("a reference quarter the data do not reach is PENDING for every figure; an earlier quarter builds through that quarter only", {
-  mig <- Filter(\(ch) identical(ch$status, "migrated"), reg); expect_length(mig, 4)
+  mig <- Filter(\(ch) identical(ch$status, "migrated") && !grepl("^revisions_", ch$calc), reg); expect_length(mig, 4)   # revision charts have their own test below
   later <- ctx0; later$ref <- as.Date("2026-12-01")
   for (id in names(mig)) expect_true(is.character(tryCatch(BUILDERS[[mig[[id]]$calc]](later, mig[[id]]), error = function(e) conditionMessage(e))), info = id)
   earlier <- make_context(tabs0, cfg, root, as.Date("2026-03-01"), EST)
@@ -106,11 +106,11 @@ test_that("chart text follows the one-line standard", {
 })
 
 test_that("registry: six charts, four migrated, held ones carry a reason, order and sections as in the inventory", {
-  expect_length(reg, 6); st <- vapply(reg, \(x) x$status, ""); expect_equal(sum(st == "migrated"), 4); expect_equal(sum(st == "held"), 2)
+  expect_length(reg, 11); st <- vapply(reg, \(x) x$status, ""); expect_equal(sum(st == "migrated"), 9); expect_equal(sum(st == "held"), 2)
   for (id in names(reg)[st == "held"]) expect_true(nzchar(reg[[id]]$hold_reason %||% ""), info = id)
   expect_match(reg[["gdp-growth-by-component"]]$hold_reason, "wrong label")                                   # the mislabelled chart stays held, labels not fixed
   expect_true(all(vapply(reg, \(x) x$section %in% names(cfg$library$sections), TRUE)))
-  expect_equal(names(sort(vapply(reg, \(x) as.integer(x$seq), 1L))), c("gdp-growth-overview", "gdp-yoy-growth", "gdp-contributions", "gdp-investment-components", "gdp-growth-by-component", "gdp-durable-goods-price-quantity"))
+  expect_equal(names(sort(vapply(reg, \(x) as.integer(x$seq), 1L))), c("gdp-growth-overview", "gdp-yoy-growth", "gdp-contributions", "gdp-investment-components", "gdp-growth-by-component", "gdp-durable-goods-price-quantity", "gdp-revisions-contributions", "gdp-revisions-price-nominal", "gdp-revisions-measures", "gdp-revisions-ai-proxy", "gdp-estimates-by-component"))
   for (id in names(reg)[st == "migrated"]) expect_false(is.null(BUILDERS[[reg[[id]]$calc]]), info = id)
 })
 
@@ -125,8 +125,9 @@ test_that("a saved run reloads, verifies, rebuilds from its raw bytes, records i
   expect_true(same_tables(run$tables, extract_tables(read_nipa_raw(file.path(run$dir, GDP_RAW_DIR)), TABLE_IDS)))
   expect_true(run$manifest$estimate %in% unlist(cfg$estimates)); expect_match(run$manifest$reference_quarter, "^20[0-9]{2} Q[1-4]$")
   ref <- as.Date(paste0(run$manifest$reference_month, "-01")); expect_true(is_quarter_end(ref))
-  ctx <- make_context(run$tables, cfg, root, ref, run$manifest$estimate)
+  ctx <- make_context(run$tables, cfg, root, ref, run$manifest$estimate); ctx$run_id <- rid
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
+    if (grepl("^revisions_", ch$calc) && identical(run$manifest$estimate, "advance")) { expect_match(BUILDERS[[ch$calc]](ctx, ch) |> tryCatch(error = function(e) conditionMessage(e)), "earlier estimate", info = id); next }   # an advance run has nothing to revise
     res <- BUILDERS[[ch$calc]](ctx, ch); expect_equal(res$summary$latest_observation, format(ref, "%Y-%m"), info = id); expect_length(check_chart_text(res$spec, cfg$display$byline, caption_lines = ch$caption_lines %||% 1), 0) }
   later <- ctx; later$ref <- seq_months(max(run$tables$date), 3)
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
@@ -203,3 +204,21 @@ test_that("ORIGINAL CODE: the verbatim source assignments, run on getNIPAFiles()
     expect_equal(th$date, ours$date, info = spec$id); for (k in names(spec$map)) expect_equal(100 * th[[k]], ours[[spec$map[[k]]]], tolerance = 1e-10, info = paste(spec$id, k)) }
 })
 cat("\nGDP tests: every test_that block above passed (a failure stops this script with a non-zero exit).\n")
+
+test_that("revision charts: second less advance reproduces BEA's published revision, and a same-or-later prior vintage is refused", {
+  adv <- "run-20261111T143700Z-a0bc"; sec <- "run-20261125T135021Z-3ead"
+  skip_if(!all(dir.exists(file.path(root, "collections/gdp/data/runs", c(adv, sec)))), "advance and second runs not both saved")
+  run <- load_run(root, sec); ref <- as.Date("2026-09-01"); ctx <- make_context(run$tables, cfg, root, ref, "second"); ctx$run_id <- sec
+  out <- BUILDERS$revisions_contributions(ctx, reg[["gdp-revisions-contributions"]])
+  expect_equal(out$summary$gdp_revision_pp, 0.9); expect_lt(abs(out$summary$sum_of_major_components_pp - out$summary$gdp_revision_pp), 0.05)   # components sum to GDP within rounding
+  expect_equal(out$summary$earlier_quarters_changed, 0)
+  expect_length(check_chart_text(out$spec, cfg$display$byline), 0)
+  pn <- BUILDERS$revisions_price_nominal(ctx, reg[["gdp-revisions-price-nominal"]])$csv
+  expect_lt(max(abs(with(pn, tapply(revision_pp, measure, \(x) x[1] - x[2] - x[3])))), 0.5)   # nominal - prices = real only approximately: growth rates compound (largest gap is structures, ~0.35 pp)
+  expect_length(check_chart_text(BUILDERS$revisions_measures(ctx, reg[["gdp-revisions-measures"]])$spec, cfg$display$byline), 0)
+  ai <- BUILDERS$revisions_ai_proxy(ctx, reg[["gdp-revisions-ai-proxy"]]); expect_equal(ai$summary$revisions_pp$both_together_the_usual_ai_proxy, 0.37); expect_equal(ai$summary$revisions_pp$software, 0.28)
+  es <- BUILDERS$revisions_ai_proxy(ctx, reg[["gdp-estimates-by-component"]]); expect_equal(es$summary$revisions_pp$real_gdp_growth, 0.9)
+  expect_length(check_chart_text(ai$spec, cfg$display$byline), 0)
+  ch <- reg[["gdp-revisions-contributions"]]; ch$params$prior_run <- sec                                                     # same vintage as itself
+  expect_match(tryCatch(BUILDERS$revisions_contributions(ctx, ch), error = function(e) conditionMessage(e)), "earlier estimate")
+})

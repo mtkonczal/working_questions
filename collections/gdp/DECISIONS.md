@@ -67,3 +67,10 @@ The economics inventory is `INVENTORY.md` (Head of Macro, 2026-11-11). This file
 4. Edition key: one edition per quarter that updates in place (built here), or a separate edition per estimate?
 5. Add a quarter label option to the renderer, or keep month labels with quarter wording in the captions (built here)?
 6. Is `8_gdp_release.r` a one-time fact sheet or a standing release-day tool?
+
+## Revision charts (2026-11-25, second estimate of 2026 Q3)
+- Three category-bar charts (`gdp-revisions-contributions`, `gdp-revisions-price-nominal`, `gdp-revisions-measures`, library section 05) compare the current run with an earlier estimate of the same quarter. Each pins that run in `params.prior_run` (now the advance run `run-20261111T143700Z-a0bc`). **When the third estimate arrives, point `prior_run` at the second-estimate run `run-20261125T135021Z-3ead`.** The builder refuses a prior run that is not an earlier estimate of the same quarter, so an advance-only build shows these as PENDING.
+- Both vintages are read from the runs' raw BEA files (the saved `gdp_tables.csv.gz` holds only four tables). Nothing is downloaded.
+- Nominal growth in `gdp-revisions-price-nominal` is computed from current-dollar levels; real growth and prices are BEA's one-decimal rates, so the three agree only approximately (largest gap, structures, about 0.35 pp).
+- The advance-estimate edition was backed up before the refresh: `collections/gdp/work/backups/advance-estimate-20261125/` (frozen edition, published pages, advance run, build; verified identical to the originals).
+- The story prose in `content/releases/gdp/story.md` ("Where The Revisions Were") is a draft for Mike's review. The attributions of the revisions to new spending data and a deflator change are read off the BEA tables; BEA's release text has not been checked for its stated sources.

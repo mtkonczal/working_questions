@@ -1,0 +1,35 @@
+id: gdp-revisions-ai-proxy
+title_neutral: 'Information processing equipment and software in GDP growth'
+topics: [revisions, investment, contributions]
+tier: core
+refresh: every_release
+status: migrated
+calc: revisions_ai_proxy
+seasonal: SA
+units: percentage points, annual rate
+basket: Information processing equipment, software, and (as an upper bound on data centers) nonresidential structures (Table 1.5.2)
+denominator: contribution to total real GDP growth (BEA's additive contributions)
+horizon: reference quarter only, annual rate
+weight_column: none
+params:
+  prior_run: run-20261111T143700Z-a0bc
+  subtitle: 'Contribution to quarterly real GDP growth, percentage points at an annual rate.'
+  panels:
+    - id: ipe
+      label: 'Information processing equipment'
+      parts: [{table: T10502, code: Y034RY, line: 31, label: 'Information processing equipment', metric: 'Quantity Contributions'}]
+    - id: software
+      label: 'Software'
+      parts: [{table: T10502, code: B985RY, line: 38, label: 'Software', metric: 'Quantity Contributions'}]
+    - id: both
+      label: 'Both together (the usual AI proxy)'
+      parts: [{table: T10502, code: Y034RY, line: 31, label: 'Information processing equipment', metric: 'Quantity Contributions'},
+              {table: T10502, code: B985RY, line: 38, label: 'Software', metric: 'Quantity Contributions'}]
+    - id: structures
+      label: 'Nonresidential structures (data centers not separable)'
+      parts: [{table: T10502, code: A009RY, line: 29, label: 'Structures', metric: 'Quantity Contributions'}]
+source:
+  script: none (new in the 2026 Q3 second-estimate edition)
+  note: "Proxy, not a measurement: BEA does not identify AI spending. Both categories include non-AI spending, and BEA does not separate data-center construction from other structures, so the structures panel is a ceiling on what data centers could add. Sums of BEA's published two-decimal contributions."
+section: '05'
+seq: 10

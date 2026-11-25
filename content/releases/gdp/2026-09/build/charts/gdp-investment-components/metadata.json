@@ -27,15 +27,15 @@
     "residential": "T10102:13 A011RY",
     "inventories": "T10102:14 A014RY"
   },
-  "run_id": "run-20261111T143700Z-a0bc",
-  "estimate": "advance",
+  "run_id": "run-20261125T135021Z-3ead",
+  "estimate": "second",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "advance",
-    "nonresidential_pp": 1.78,
-    "residential_pp": -0.12,
-    "inventories_pp": 1.61,
-    "sum_of_panels_pp": 3.27
+    "estimate": "second",
+    "nonresidential_pp": 2.22,
+    "residential_pp": -0.13,
+    "inventories_pp": 1.64,
+    "sum_of_panels_pp": 3.73
   }
 }

@@ -5,7 +5,7 @@
   "facet_type": "column",
   "title": "Contributions to real GDP growth from private investment",
   "subtitle": "Contribution to real GDP growth from investment components, percentage points at an annual rate.",
-  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Mike Konczal.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal.",
   "series": [
     {
       "key": "Nonresidential",
@@ -170,9 +170,9 @@
     },
     {
       "date": "2026-09-01",
-      "Nonresidential": 1.78,
-      "Residential": -0.12,
-      "Inventories": 1.61
+      "Nonresidential": 2.22,
+      "Residential": -0.13,
+      "Inventories": 1.64
     }
   ]
 }

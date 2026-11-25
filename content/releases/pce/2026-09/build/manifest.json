@@ -1,12 +1,12 @@
 {
-  "build_id": "build-20261111T054722Z-9c1f",
-  "run_id": "run-20261111T052234Z-b2e7",
+  "build_id": "build-20261125T112208Z-9d91",
+  "run_id": "run-20261125T110923Z-124f",
   "reference_month": "2026-09",
-  "built_at": "2026-11-11T05:47:22Z",
+  "built_at": "2026-11-25T11:22:12Z",
   "run_status": "complete",
   "rehearsal": false,
   "run_note": null,
-  "retrieved_utc": "2026-11-11T05:22:34Z",
+  "retrieved_utc": "2026-11-25T11:09:23Z",
   "r_version": "R version 4.4.2 (2024-10-31)",
   "packages": {
     "dplyr": "1.2.1",
@@ -17,11 +17,11 @@
   },
   "code_sha256": {
     "collections/pce/R/calc.R": "2a1c7aafec0122325a8ab616e8a7edaa4965ab6f7b42af02877cb7043f9716ab",
-    "collections/pce/R/charts.R": "917aa5ca9fa06773bbef53ed8d8cad62e3b325e63bd1632e5f1ec48c7573a514",
+    "collections/pce/R/charts.R": "fd89213c491456682be933eb19986ce3d06b1861221474f854cc34da6021f0a2",
     "collections/pce/R/checks.R": "e86fe5528c668f56f8b13acab79019d95194c92264e566c8d0a86ecffb2f7624",
     "collections/pce/R/snapshot.R": "a48c24e60a06f3b1edf247b55b97d2f3cc678b6ea29bc2783e8e383e2897a203",
-    "collections/pce/charts/pce-contribution-table-12m.yml": "0875c02254ac48651ed62bfb8ce6a053ca0b4f1706028dce8a48d62339e09dfc",
-    "collections/pce/charts/pce-contribution-table.yml": "0aee90d949bd3ad9e037a57f23ca1dd3d123cdc04b9a12aaa4f4ad3b8f909249",
+    "collections/pce/charts/pce-contribution-table-12m.yml": "a8fd90a16e4df0d05ef81ca852ce6beead09600809ba827604ef1d65b2cafc91",
+    "collections/pce/charts/pce-contribution-table.yml": "d2ae90e13d7a39db49e8c58f2fb94686028d2de705605f226fdc516d747b97d1",
     "collections/pce/charts/pce-core-momentum.yml": "ed1cb9e027e317be6b4387fa93a1d1f78cf05fc32242942ca60f1cc23c3b10b5",
     "collections/pce/charts/pce-core-monthly.yml": "4e9a9c97ed8f6f877d81690493b778b3c4b185bdb12ac2f02f7d6c0ee4057281",
     "collections/pce/charts/pce-cyclical.yml": "cc8cdd3030759cd428a0d28f9eeb30e03e303de6c300bc18f8bcb99b74e3d9bd",
@@ -30,18 +30,34 @@
     "collections/pce/charts/pce-real-spending-categories.yml": "cf51cbf0da3b5b8a1177d95d96d26cf4116021836d0ea034a61bf4a987433210",
     "collections/pce/charts/pce-real-spending.yml": "348c33aed88aad8cb9b96dca4739aa51b53c4187e72231dc5d012fc475d74c15",
     "collections/pce/charts/pce-three-categories.yml": "9d93f0001a5059590cdbbd34afffc9786ec3556e42939f51750127613b80a0eb",
-    "collections/pce/config.yml": "514a8c2cb5c5949271d21b69d9df7cd4bbe23c4b777496ef8feedce96962d6e3",
-    "public/site/renderer.js": "c405b80101f1c8b23b2eab905febde098ff7be34ca57eec1b25d368bfe9cd114"
+    "collections/pce/config.yml": "72997ded288f6ea78896cef2ceee861b8f99d25d687576fac8a95f5af0fdea28",
+    "public/site/renderer.js": "d3e91a972fd213dff9c55d156dbe6bb758bd5367d9d47872fcb943e23b52bd3f"
   },
   "contribution_table": "written (latest month 2026-09)",
   "results": {
     "pce-contribution-table-12m": {
-      "status": "held",
-      "reason": "No table renderer on the page yet (same deferral as jobs-jobs-table, 2026-11-05). The 12-month column is computed and parity-tested with pce-contribution-table and written to contribution_table.csv."
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "window": "12m",
+        "denominator": "total PCE (nominal share, lagged one month)",
+        "total_1m_pct": 6.0517,
+        "total_3m_pct": 3.5582,
+        "total_6m_pct": 3.3355,
+        "total_12m_pct": 3.6489
+      }
     },
     "pce-contribution-table": {
-      "status": "held",
-      "reason": "No table renderer on the page yet (same deferral as jobs-jobs-table, 2026-11-05). The numbers are computed and parity-tested every build and written to the build as contribution_table.csv; only the figure is held. Awaits Mike's decision (INVENTORY.md question 1)."
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "window": "ytd",
+        "denominator": "total PCE (nominal share, lagged one month)",
+        "total_1m_pct": 6.0517,
+        "total_3m_pct": 3.5582,
+        "total_6m_pct": 3.3355,
+        "total_12m_pct": 3.6489
+      }
     },
     "pce-core-momentum": {
       "status": "built",
@@ -128,5 +144,5 @@
       }
     }
   },
-  "build_seconds": 1
+  "build_seconds": 23.7
 }

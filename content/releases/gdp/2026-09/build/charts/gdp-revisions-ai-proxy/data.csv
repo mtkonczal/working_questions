@@ -1,0 +1,13 @@
+"panel","series","contribution_pp"
+"Information processing equipment","Advance estimate",0.86
+"Information processing equipment","Second estimate",0.95
+"Information processing equipment","Revision",0.09
+"Software","Advance estimate",0.23
+"Software","Second estimate",0.51
+"Software","Revision",0.28
+"Both together (the usual AI proxy)","Advance estimate",1.09
+"Both together (the usual AI proxy)","Second estimate",1.46
+"Both together (the usual AI proxy)","Revision",0.37
+"Nonresidential structures (data centers not separable)","Advance estimate",0.15
+"Nonresidential structures (data centers not separable)","Second estimate",0.27
+"Nonresidential structures (data centers not separable)","Revision",0.12

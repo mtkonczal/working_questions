@@ -30,16 +30,16 @@
     "net_exports": "T10102:15 A019RY",
     "government": "T10102:22 A822RY"
   },
-  "run_id": "run-20261111T143700Z-a0bc",
-  "estimate": "advance",
+  "run_id": "run-20261125T135021Z-3ead",
+  "estimate": "second",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "advance",
-    "consumption_pp": 2.52,
-    "investment_pp": 3.27,
-    "net_exports_pp": -3.32,
-    "government_pp": 0.9,
-    "sum_of_panels_pp": 3.37
+    "estimate": "second",
+    "consumption_pp": 2.78,
+    "investment_pp": 3.74,
+    "net_exports_pp": -3.21,
+    "government_pp": 0.97,
+    "sum_of_panels_pp": 4.28
   }
 }

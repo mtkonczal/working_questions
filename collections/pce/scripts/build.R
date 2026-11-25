@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # OFFLINE. Builds every eligible figure from ONE saved run into a new immutable build under collections/pce/work/builds/<build-id>/.
 # Never touches the network. Usage: Rscript collections/pce/scripts/build.R --run-id <run-id> [--charts id1,id2]
-# Also writes contribution_table.csv (the held table's numbers, computed every build) and report.md.
+# Also writes contribution_table.csv (the table's numbers, both windows) and report.md.
 
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
@@ -39,7 +39,8 @@ for (id in names(reg)) {
   results[[id]] <- list(status = "built", summary = out$summary)
 }
 
-# The contribution table is held as a figure (no table renderer), but its numbers are computed every build. Fractions; x100 for display.
+# The contribution table is also written as contribution_table.csv (both window variants, fractions; x100 for display). The figures themselves
+# (pce-contribution-table, -12m) are built above through the shared renderer's table type.
 tab <- tryCatch(contribution_table(ctx), error = function(e) conditionMessage(e))
 if (is.list(tab) && tab$latest == ref) {
   out <- tab$table; names(out) <- c("row", "past_1_month", "past_3_months", "past_6_months", "past_12_months", "since_prior_december", "dec2023_to_dec2024", "dec2017_to_dec2019")

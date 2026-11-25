@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "gdp-estimates-by-component",
+  "type": "category_bar",
+  "title": "Real GDP growth and contributions, by estimate",
+  "subtitle": "Growth and contributions to quarterly real GDP growth, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
+  "groups": [
+    {
+      "id": "gdp",
+      "label": "Real GDP growth"
+    },
+    {
+      "id": "consumption",
+      "label": "Consumption"
+    },
+    {
+      "id": "investment",
+      "label": "Investment"
+    },
+    {
+      "id": "net_exports",
+      "label": "Net exports"
+    },
+    {
+      "id": "government",
+      "label": "Government"
+    }
+  ],
+  "series": [],
+  "color": "#2c3254",
+  "y": {
+    "suffix": " pp",
+    "decimals": 2,
+    "signed": true
+  },
+  "panel_columns": 1,
+  "data": [
+    {
+      "group": "gdp",
+      "name": "Advance estimate",
+      "value": 3.4,
+      "order": 1,
+      "tip": "Real GDP growth\nAdvance estimate: +3.40 pp"
+    },
+    {
+      "group": "gdp",
+      "name": "Second estimate",
+      "value": 4.3,
+      "order": 2,
+      "tip": "Real GDP growth\nSecond estimate: +4.30 pp"
+    },
+    {
+      "group": "gdp",
+      "name": "Revision",
+      "value": 0.9,
+      "order": 3,
+      "tip": "Real GDP growth\nRevision: +0.90 pp"
+    },
+    {
+      "group": "consumption",
+      "name": "Advance estimate",
+      "value": 2.52,
+      "order": 1,
+      "tip": "Consumption\nAdvance estimate: +2.52 pp"
+    },
+    {
+      "group": "consumption",
+      "name": "Second estimate",
+      "value": 2.78,
+      "order": 2,
+      "tip": "Consumption\nSecond estimate: +2.78 pp"
+    },
+    {
+      "group": "consumption",
+      "name": "Revision",
+      "value": 0.26,
+      "order": 3,
+      "tip": "Consumption\nRevision: +0.26 pp"
+    },
+    {
+      "group": "investment",
+      "name": "Advance estimate",
+      "value": 3.27,
+      "order": 1,
+      "tip": "Investment\nAdvance estimate: +3.27 pp"
+    },
+    {
+      "group": "investment",
+      "name": "Second estimate",
+      "value": 3.74,
+      "order": 2,
+      "tip": "Investment\nSecond estimate: +3.74 pp"
+    },
+    {
+      "group": "investment",
+      "name": "Revision",
+      "value": 0.47,
+      "order": 3,
+      "tip": "Investment\nRevision: +0.47 pp"
+    },
+    {
+      "group": "net_exports",
+      "name": "Advance estimate",
+      "value": -3.32,
+      "order": 1,
+      "tip": "Net exports\nAdvance estimate: -3.32 pp"
+    },
+    {
+      "group": "net_exports",
+      "name": "Second estimate",
+      "value": -3.21,
+      "order": 2,
+      "tip": "Net exports\nSecond estimate: -3.21 pp"
+    },
+    {
+      "group": "net_exports",
+      "name": "Revision",
+      "value": 0.11,
+      "order": 3,
+      "tip": "Net exports\nRevision: +0.11 pp"
+    },
+    {
+      "group": "government",
+      "name": "Advance estimate",
+      "value": 0.9,
+      "order": 1,
+      "tip": "Government\nAdvance estimate: +0.90 pp"
+    },
+    {
+      "group": "government",
+      "name": "Second estimate",
+      "value": 0.97,
+      "order": 2,
+      "tip": "Government\nSecond estimate: +0.97 pp"
+    },
+    {
+      "group": "government",
+      "name": "Revision",
+      "value": 0.07,
+      "order": 3,
+      "tip": "Government\nRevision: +0.07 pp"
+    }
+  ]
+}

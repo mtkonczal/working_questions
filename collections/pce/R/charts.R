@@ -160,8 +160,42 @@ build_real_spending_categories <- function(ctx, ch) {
     list(bea_labels = as.list(unname(labels)))))
 }
 
+# ---- contribution table (4_inflation_chart.R) -------------------------------------------------------------------------------------------
+# Numbers come from calc.R::contribution_table (compound-then-weight, kept as coded; INVENTORY.md flags 1 and 2). Values are fractions there; the
+# table spec carries percent (x100) with two decimals, as the source's gt table printed. params$window: "ytd" (since-December column, the default
+# table) or "12m" (past-12-months column). Rendered by the shared renderer's "table" type: banded navy header, the total row bold over a heavy rule (as the
+# source set it apart), and heat shading of the component cells on one scale (the total is not shaded).
+build_contribution_table <- function(ctx, ch) {
+  p <- ch$params; cfg <- ctx$cfg; window <- p$window %||% "ytd"
+  if (!window %in% c("ytd", "12m")) stop("params$window must be 'ytd' or '12m', not '", window, "'.", call. = FALSE)
+  tab <- contribution_table(ctx)
+  if (tab$latest != ctx$ref) stop("Contribution table ends ", ym(tab$latest), ", not the reference month (", ym(ctx$ref), ").", call. = FALSE)
+  t <- tab$table; pct <- function(x) round(100 * x, 4)
+  long_col <- if (window == "ytd") "since_d" else "m12_ann"; long_lab <- if (window == "ytd") tab$since_label else "Past 12 Months"
+  keys <- c("m1_ann", "m3_ann", "m6_ann", long_col, "yoy_2024", "a_1819")
+  labs <- c("Past 1 Month", "Past 3 Months", "Past 6 Months", long_lab, "2024", "2018-2019")
+  names(t) <- c("row", TABLE_MEASURES)
+  if (anyNA(t[keys])) stop("Contribution table has missing cells for the reference month (", ym(ctx$ref), ").", call. = FALSE)
+  is_total <- t$row == "Total PCE Inflation"
+  rows <- lapply(seq_len(nrow(t)), \(i) c(list(category = t$row[i]), if (is_total[i]) list(emphasis = TRUE, heat = FALSE),
+                                         setNames(lapply(keys, \(k) pct(t[[k]][i])), keys)))
+  # Heat scale: white to navy over 0..max, one scale for every shaded cell (component rows, all columns), max rounded up to 0.1 pp.
+  heat_max <- ceiling(10 * max(unlist(lapply(keys, \(k) pct(t[[k]][!is_total]))))) / 10
+  spec <- list(schema = 1L, id = ch$id, type = "table",
+    title = paste0("Breakdown of weighted contribution to ", format(tab$latest, "%B %Y"), " PCE inflation"),
+    subtitle = "Contribution to total PCE inflation by category, annualized percentage points.",
+    caption = credit(cfg, notes = " Weights are nominal spending shares; rows may not sum to the total."),
+    row_key = "category", row_header = "Category", banded = TRUE, heat = list(max = heat_max, key_label = sprintf("Shading: 0 to %.1f pp", heat_max)),
+    columns = lapply(seq_along(keys), \(i) list(key = keys[i], label = labs[i], decimals = 2, suffix = "%")), rows = rows)
+  csv <- data.frame(category = t$row, setNames(lapply(keys, \(k) pct(t[[k]])), labs), check.names = FALSE)
+  tot <- t[t$row == "Total PCE Inflation", ]
+  list(spec = spec, csv = csv, summary = list(latest_observation = ym(ctx$ref), window = window, denominator = "total PCE (nominal share, lagged one month)",
+    total_1m_pct = pct(tot$m1_ann), total_3m_pct = pct(tot$m3_ann), total_6m_pct = pct(tot$m6_ann), total_12m_pct = pct(tot$m12_ann)))
+}
+
 BUILDERS <- list(core_monthly = build_core_monthly, momentum = build_momentum, three_categories = build_three_categories,
-                 real_spending = build_real_spending, real_spending_categories = build_real_spending_categories)
+                 real_spending = build_real_spending, real_spending_categories = build_real_spending_categories,
+                 contribution_table = build_contribution_table)
 
 # Series behind a chart (for metadata.json): "<table>:<line> <code>".
 series_for_chart <- function(ctx, ch) {
@@ -173,5 +207,6 @@ series_for_chart <- function(ctx, ch) {
     core_monthly = px(p$series),
     momentum = if (identical(p$index, "nhs")) unique(c(pr("services_ex_energy"), pr("housing"), pr("total")[2])) else px(p$index),
     three_categories = unique(c(unlist(lapply(c("goods", "food_off_premises", "gasoline", "services", "electricity_gas", "housing"), pr)), pr("total")[2])),
+    contribution_table = unique(unlist(lapply(c("total", "food_energy", "core_goods", "services_ex_energy", "housing"), pr))),
     real_spending = rl(p$series), real_spending_categories = vapply(unlist(p$series), rl, ""), character())
 }

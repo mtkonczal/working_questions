@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "gdp-revisions-contributions",
+  "type": "category_bar",
+  "title": "Revisions to real GDP growth by component",
+  "subtitle": "Change in contribution to quarterly real GDP growth, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
+  "groups": [
+    {
+      "id": "major",
+      "label": "Total and major components"
+    },
+    {
+      "id": "investment",
+      "label": "Inside investment"
+    },
+    {
+      "id": "consumption",
+      "label": "Inside consumption"
+    }
+  ],
+  "series": [],
+  "color": "#2c3254",
+  "y": {
+    "suffix": " pp",
+    "decimals": 2,
+    "signed": true
+  },
+  "panel_columns": 1,
+  "data": [
+    {
+      "group": "major",
+      "name": "Real GDP",
+      "value": 0.9,
+      "order": 1,
+      "tip": "Real GDP\nRevision: +0.90 pp\nAdvance: 3.40\nSecond: 4.30"
+    },
+    {
+      "group": "major",
+      "name": "Consumption",
+      "value": 0.26,
+      "order": 2,
+      "tip": "Consumption\nRevision: +0.26 pp\nAdvance: 2.52\nSecond: 2.78"
+    },
+    {
+      "group": "major",
+      "name": "Investment",
+      "value": 0.47,
+      "order": 3,
+      "tip": "Investment\nRevision: +0.47 pp\nAdvance: 3.27\nSecond: 3.74"
+    },
+    {
+      "group": "major",
+      "name": "Net exports",
+      "value": 0.11,
+      "order": 4,
+      "tip": "Net exports\nRevision: +0.11 pp\nAdvance: -3.32\nSecond: -3.21"
+    },
+    {
+      "group": "major",
+      "name": "Government",
+      "value": 0.07,
+      "order": 5,
+      "tip": "Government\nRevision: +0.07 pp\nAdvance: 0.90\nSecond: 0.97"
+    },
+    {
+      "group": "investment",
+      "name": "Structures",
+      "value": 0.12,
+      "order": 1,
+      "tip": "Structures\nRevision: +0.12 pp\nAdvance: 0.15\nSecond: 0.27"
+    },
+    {
+      "group": "investment",
+      "name": "Equipment",
+      "value": 0.05,
+      "order": 2,
+      "tip": "Equipment\nRevision: +0.05 pp\nAdvance: 1.16\nSecond: 1.21"
+    },
+    {
+      "group": "investment",
+      "name": "Intellectual property",
+      "value": 0.28,
+      "order": 3,
+      "tip": "Intellectual property\nRevision: +0.28 pp\nAdvance: 0.47\nSecond: 0.75"
+    },
+    {
+      "group": "investment",
+      "name": "Residential",
+      "value": -0.01,
+      "order": 4,
+      "tip": "Residential\nRevision: -0.01 pp\nAdvance: -0.12\nSecond: -0.13"
+    },
+    {
+      "group": "investment",
+      "name": "Inventories",
+      "value": 0.03,
+      "order": 5,
+      "tip": "Inventories\nRevision: +0.03 pp\nAdvance: 1.61\nSecond: 1.64"
+    },
+    {
+      "group": "consumption",
+      "name": "Durable goods",
+      "value": 0.13,
+      "order": 1,
+      "tip": "Durable goods\nRevision: +0.13 pp\nAdvance: 0.17\nSecond: 0.30"
+    },
+    {
+      "group": "consumption",
+      "name": "Nondurable goods",
+      "value": 0.21,
+      "order": 2,
+      "tip": "Nondurable goods\nRevision: +0.21 pp\nAdvance: 0.47\nSecond: 0.68"
+    },
+    {
+      "group": "consumption",
+      "name": "Services",
+      "value": -0.09,
+      "order": 3,
+      "tip": "Services\nRevision: -0.09 pp\nAdvance: 1.89\nSecond: 1.80"
+    }
+  ]
+}

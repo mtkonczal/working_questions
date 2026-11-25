@@ -4,7 +4,7 @@
   "type": "line",
   "title": "Real GDP and final sales to private domestic purchasers: growth over four quarters",
   "subtitle": "Percent change from the same quarter one year earlier.",
-  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Mike Konczal.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal.",
   "series": [
     {
       "key": "Real GDP",
@@ -166,8 +166,8 @@
     },
     {
       "date": "2026-09-01",
-      "Real GDP": 2.0657,
-      "Final sales to private domestic purchasers": 3.2759
+      "Real GDP": 2.2902,
+      "Final sales to private domestic purchasers": 3.4806
     }
   ]
 }

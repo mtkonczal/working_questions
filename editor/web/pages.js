@@ -62,12 +62,51 @@ function drawChoices() {
     input.type = 'checkbox';
     input.value = question.slug;
     input.checked = question.status === 'current';
-    label.append(input, question.title);
+    const text = document.createElement('span');
+    text.textContent = question.title;
+    const move = document.createElement('span');
+    move.className = 'move';
+    for (const [dir, glyph, name] of [[-1, '\u2191', 'up'], [1, '\u2193', 'down']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = glyph;
+      button.dataset.dir = dir;
+      button.setAttribute('aria-label', 'Move ' + question.title + ' ' + name);
+      move.append(button);
+    }
+    label.append(input, text, move);
     choices.append(label);
   }
   save.disabled = true;
+  updateMoves();
 }
+// Order on the homepage is the order of the checked rows here. Arrows swap a checked row with its nearest checked neighbor.
+function updateMoves() {
+  const rows = Array.from(choices.querySelectorAll('label'));
+  const on = rows.filter(row => row.querySelector('input').checked);
+  for (const row of rows) {
+    const checked = on.includes(row), i = on.indexOf(row);
+    row.classList.toggle('off', !checked);
+    const [up, down] = row.querySelectorAll('.move button');
+    up.disabled = !checked || i === 0;
+    down.disabled = !checked || i === on.length - 1;
+  }
+}
+choices.addEventListener('click', event => {
+  const button = event.target.closest('.move button');
+  if (!button || button.disabled) return;
+  const row = button.closest('label');
+  const on = Array.from(choices.querySelectorAll('label')).filter(r => r.querySelector('input').checked);
+  const other = on[on.indexOf(row) + Number(button.dataset.dir)];
+  if (!other) return;
+  if (button.dataset.dir === '-1') other.before(row); else other.after(row);
+  updateMoves();
+  button.disabled ? row.querySelector('.move button:not(:disabled)')?.focus() : button.focus();
+  save.disabled = false;
+  feedback.textContent = 'Unsaved selection';
+});
 choices.onchange = () => {
+  updateMoves();
   save.disabled = false;
   feedback.textContent = 'Unsaved selection';
 };

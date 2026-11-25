@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "id": "gdp-contributions",
+  "type": "column",
+  "facet_type": "column",
+  "title": "Contributions to real GDP growth by component",
+  "subtitle": "Contribution to real GDP growth, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Components may not sum to total growth because of rounding. Mike Konczal.",
+  "series": [
+    {
+      "key": "Consumption",
+      "label": "Consumption",
+      "color": "#2c3254"
+    },
+    {
+      "key": "Investment",
+      "label": "Investment",
+      "color": "#ff8361"
+    },
+    {
+      "key": "Net exports",
+      "label": "Net exports",
+      "color": "#70ad8f"
+    },
+    {
+      "key": "Government",
+      "label": "Government",
+      "color": "#ebc382"
+    }
+  ],
+  "facets": [
+    {
+      "id": "Consumption",
+      "label": "Consumption",
+      "series": [
+        {
+          "key": "Consumption",
+          "label": "Consumption",
+          "color": "#2c3254"
+        }
+      ]
+    },
+    {
+      "id": "Investment",
+      "label": "Investment",
+      "series": [
+        {
+          "key": "Investment",
+          "label": "Investment",
+          "color": "#ff8361"
+        }
+      ]
+    },
+    {
+      "id": "Net exports",
+      "label": "Net exports",
+      "series": [
+        {
+          "key": "Net exports",
+          "label": "Net exports",
+          "color": "#70ad8f"
+        }
+      ]
+    },
+    {
+      "id": "Government",
+      "label": "Government",
+      "series": [
+        {
+          "key": "Government",
+          "label": "Government",
+          "color": "#ebc382"
+        }
+      ]
+    }
+  ],
+  "facet_columns": 2,
+  "y": {
+    "suffix": " pp",
+    "decimals": 1,
+    "signed": true,
+    "domain": [-4.72, 5.17]
+  },
+  "windows": [
+    {
+      "id": "4q",
+      "label": "4 Quarters",
+      "months": 12
+    },
+    {
+      "id": "8q",
+      "label": "8 Quarters",
+      "months": 24
+    },
+    {
+      "id": "max",
+      "label": "Max (2023 Q1)",
+      "start": null
+    }
+  ],
+  "default_window": "max",
+  "data": [
+    {
+      "date": "2023-03-01",
+      "Consumption": 2.92,
+      "Investment": -1.52,
+      "Net exports": 0.97,
+      "Government": 0.98
+    },
+    {
+      "date": "2023-06-01",
+      "Consumption": 0.61,
+      "Investment": 1.22,
+      "Net exports": -0.49,
+      "Government": 0.83
+    },
+    {
+      "date": "2023-09-01",
+      "Consumption": 1.86,
+      "Investment": 1.73,
+      "Net exports": -0.09,
+      "Government": 1.02
+    },
+    {
+      "date": "2023-12-01",
+      "Consumption": 2.13,
+      "Investment": 0.67,
+      "Net exports": -0.05,
+      "Government": 0.88
+    },
+    {
+      "date": "2024-03-01",
+      "Consumption": 1.18,
+      "Investment": -0.25,
+      "Net exports": -0.1,
+      "Government": 0.6
+    },
+    {
+      "date": "2024-06-01",
+      "Consumption": 2.62,
+      "Investment": 1.46,
+      "Net exports": -1.13,
+      "Government": 0.63
+    },
+    {
+      "date": "2024-09-01",
+      "Consumption": 2.48,
+      "Investment": 0.57,
+      "Net exports": -0.78,
+      "Government": 0.89
+    },
+    {
+      "date": "2024-12-01",
+      "Consumption": 2.84,
+      "Investment": -0.89,
+      "Net exports": -0.15,
+      "Government": 0.61
+    },
+    {
+      "date": "2025-03-01",
+      "Consumption": 0.44,
+      "Investment": 3.86,
+      "Net exports": -4.04,
+      "Government": -0.12
+    },
+    {
+      "date": "2025-06-01",
+      "Consumption": 1.43,
+      "Investment": -2.3,
+      "Net exports": 4.49,
+      "Government": 0.4
+    },
+    {
+      "date": "2025-09-01",
+      "Consumption": 2.45,
+      "Investment": 0.15,
+      "Net exports": 1,
+      "Government": 0.28
+    },
+    {
+      "date": "2025-12-01",
+      "Consumption": 1.28,
+      "Investment": 0.19,
+      "Net exports": -0.25,
+      "Government": -1.01
+    },
+    {
+      "date": "2026-03-01",
+      "Consumption": 0.49,
+      "Investment": 1.25,
+      "Net exports": -0.04,
+      "Government": 0.8
+    },
+    {
+      "date": "2026-06-01",
+      "Consumption": 2.51,
+      "Investment": 0.82,
+      "Net exports": -1.1,
+      "Government": -0.01
+    },
+    {
+      "date": "2026-09-01",
+      "Consumption": 2.52,
+      "Investment": 3.27,
+      "Net exports": -3.32,
+      "Government": 0.9
+    }
+  ]
+}

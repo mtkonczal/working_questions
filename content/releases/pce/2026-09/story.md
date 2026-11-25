@@ -1,5 +1,9 @@
 ## What Is Driving Inflation
 
+Contributions to total PCE inflation by category, over several horizons.
+
+{{chart pce/pce-contribution-table}}
+
 Contributions to total PCE inflation from core goods, housing and core services excluding housing.
 
 {{chart pce/pce-three-categories}}

@@ -41,9 +41,11 @@ def main(argv=None) -> int:
     lb.add_parser("list")
     q = sub.add_parser("questions").add_subparsers(dest="qcmd", required=True)
     q.add_parser("list")
-    p = q.add_parser("add"); p.add_argument("slug"); p.add_argument("--title", required=True); p.add_argument("--summary"); p.add_argument("--first-published", help="YYYY-MM-DD (default: today, New York)")
+    p = q.add_parser("add"); p.add_argument("slug"); p.add_argument("--title", required=True); p.add_argument("--summary"); p.add_argument("--answer", help="one sentence shown when the question is hovered on the homepage"); p.add_argument("--first-published", help="YYYY-MM-DD (default: today, New York)")
     p = q.add_parser("current"); p.add_argument("slug"); p.add_argument("--position", type=int); p.add_argument("--allow-more", action="store_true", help="no longer needed: the homepage holds any number of questions")
     p = q.add_parser("archive"); p.add_argument("slug")
+    p = q.add_parser("answer", help="set the one-sentence answer shown when a question is hovered on the homepage (blank or --clear removes it)")
+    p.add_argument("slug"); p.add_argument("text", nargs="?", default=""); p.add_argument("--clear", action="store_true")
     p = q.add_parser("refresh", help="update a question's graphics to the newest validated builds; the text is carried forward unchanged")
     p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")
     q.add_parser("notify", help="print how many questions have newer data (used by the release scripts)")
@@ -178,10 +180,14 @@ def _questions(a, pages, service) -> int:
         if a.qcmd == "add":
             first = a.first_published or datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
             questions.add(a.slug, a.title, first, a.summary)
+            if a.answer: questions.set_answer(a.slug, a.answer)
         elif a.qcmd == "current":
             questions.set_current(a.slug, a.position, a.allow_more)
         elif a.qcmd == "archive":
             questions.archive(a.slug)
+        elif a.qcmd == "answer":
+            questions.set_answer(a.slug, "" if a.clear else a.text)
+            questions.sync_homepage(public)
         titles = {editions.question_slug(p): p.title for p in pages.values() if editions.question_slug(p)}
         index = questions.write_index(public, titles=titles)
     except questions.QuestionsError as e:
@@ -194,6 +200,7 @@ def _questions(a, pages, service) -> int:
         snap = f"latest {q['latest']} ({len(q['snapshots'])} snapshot(s))" if q["latest"] else "no snapshot"
         flag = "; newer data available: " + ", ".join(f"{s['collection']} {s['snapshot_reference_month']} -> {s['latest_reference_month']}" for s in stale.get(q["slug"], [])) if stale.get(q["slug"]) else ""
         print(f"{pos:3} {q['status']:9} {q['slug']:28} {snap}{flag}  | {q['title']}")
+        if q["status"] == "current": print(f"{'':44}answer: {q.get('answer') or '(none; set with: questions answer ' + q['slug'] + ' \"...\")'}")
     return 0
 
 

@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "gdp-revisions-ai-proxy",
+  "type": "category_bar",
+  "title": "Information processing equipment and software in GDP growth",
+  "subtitle": "Contribution to quarterly real GDP growth, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
+  "groups": [
+    {
+      "id": "ipe",
+      "label": "Information processing equipment"
+    },
+    {
+      "id": "software",
+      "label": "Software"
+    },
+    {
+      "id": "both",
+      "label": "Both together (the usual AI proxy)"
+    },
+    {
+      "id": "structures",
+      "label": "Nonresidential structures (data centers not separable)"
+    }
+  ],
+  "series": [],
+  "color": "#2c3254",
+  "y": {
+    "suffix": " pp",
+    "decimals": 2,
+    "signed": true
+  },
+  "panel_columns": 1,
+  "data": [
+    {
+      "group": "ipe",
+      "name": "Advance estimate",
+      "value": 0.86,
+      "order": 1,
+      "tip": "Information processing equipment\nAdvance estimate: +0.86 pp"
+    },
+    {
+      "group": "ipe",
+      "name": "Second estimate",
+      "value": 0.95,
+      "order": 2,
+      "tip": "Information processing equipment\nSecond estimate: +0.95 pp"
+    },
+    {
+      "group": "ipe",
+      "name": "Revision",
+      "value": 0.09,
+      "order": 3,
+      "tip": "Information processing equipment\nRevision: +0.09 pp"
+    },
+    {
+      "group": "software",
+      "name": "Advance estimate",
+      "value": 0.23,
+      "order": 1,
+      "tip": "Software\nAdvance estimate: +0.23 pp"
+    },
+    {
+      "group": "software",
+      "name": "Second estimate",
+      "value": 0.51,
+      "order": 2,
+      "tip": "Software\nSecond estimate: +0.51 pp"
+    },
+    {
+      "group": "software",
+      "name": "Revision",
+      "value": 0.28,
+      "order": 3,
+      "tip": "Software\nRevision: +0.28 pp"
+    },
+    {
+      "group": "both",
+      "name": "Advance estimate",
+      "value": 1.09,
+      "order": 1,
+      "tip": "Both together (the usual AI proxy)\nAdvance estimate: +1.09 pp"
+    },
+    {
+      "group": "both",
+      "name": "Second estimate",
+      "value": 1.46,
+      "order": 2,
+      "tip": "Both together (the usual AI proxy)\nSecond estimate: +1.46 pp"
+    },
+    {
+      "group": "both",
+      "name": "Revision",
+      "value": 0.37,
+      "order": 3,
+      "tip": "Both together (the usual AI proxy)\nRevision: +0.37 pp"
+    },
+    {
+      "group": "structures",
+      "name": "Advance estimate",
+      "value": 0.15,
+      "order": 1,
+      "tip": "Nonresidential structures (data centers not separable)\nAdvance estimate: +0.15 pp"
+    },
+    {
+      "group": "structures",
+      "name": "Second estimate",
+      "value": 0.27,
+      "order": 2,
+      "tip": "Nonresidential structures (data centers not separable)\nSecond estimate: +0.27 pp"
+    },
+    {
+      "group": "structures",
+      "name": "Revision",
+      "value": 0.12,
+      "order": 3,
+      "tip": "Nonresidential structures (data centers not separable)\nRevision: +0.12 pp"
+    }
+  ]
+}

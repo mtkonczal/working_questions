@@ -43,17 +43,17 @@ build about 3 s. Its `nipadataM.txt` is byte-identical (md5 `cb02b5ff...`) to th
 - Resolves every series in `config.yml` by table, `SeriesCode` and `LineNo`, and stops if the code is not on that line, if BEA changed its
   label, if a value is missing, or if a month is skipped (every lag in the source is positional).
 - Uses data through the reference month only, so a run pulled after a later release still builds the month it was asked for.
-- Writes `charts/<id>/{spec.json, data.csv, metadata.json}` for the six migrated figures. `metadata.json` lists the months each outlier
+- Writes `charts/<id>/{spec.json, data.csv, metadata.json}` for the eight migrated figures (including the two contribution tables, which use the shared renderer's `table` type). `metadata.json` lists the months each outlier
   filter removed.
-- Writes `contribution_table.csv`: the numbers of the held contribution table (fractions; multiply by 100), both window variants.
+- Writes `contribution_table.csv`: the contribution table's numbers (fractions; multiply by 100), both window variants.
 - A figure whose inputs do not reach the reference month is PENDING with the reason, never built from older data.
 
 ## Charts
 
 | seq | Chart | Status |
 |---|---|---|
-| 1 | `pce-contribution-table` | held (no table renderer; numbers in `contribution_table.csv`) |
-| 2 | `pce-contribution-table-12m` | held (same) |
+| 1 | `pce-contribution-table` | migrated (table; also `contribution_table.csv`) |
+| 2 | `pce-contribution-table-12m` | migrated (table) |
 | 3 | `pce-three-categories` | migrated |
 | 4 | `pce-core-monthly` | migrated |
 | 5 | `pce-core-momentum` | migrated |

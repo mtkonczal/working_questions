@@ -81,8 +81,8 @@ How I know these are the ones Mike uses: `0_run_monthly_graphics.R` sources scri
 
 | Figure | Source script | Source output | Series (table:line, code) | Basket | Denominator | Adj. | Horizon | Units | Weight | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `pce-contribution-table` | `4_inflation_chart.R` (`build_pce_table(pce)`) | `graphics/inflation_chart.png` | U20404/U20405: 1 `DPCERG`, 370 `DPFERG`, 375 `IA000062`, 376 `IA000063`, 153 `DHSGRG` | Total PCE = Food and energy + Core goods + Core non-housing services + Housing | Total PCE (nominal share) | SA | 1, 3, 6 months and since prior December, each annualized by compounding; Dec 2023 to Dec 2024; Dec 2017 to Dec 2019 annualized | contribution to total PCE inflation, annualized percentage points (source prints "%", 2 decimals) | lagged nominal share | **HELD** (no table renderer; same deferral as `jobs-jobs-table`, 2026-11-05). Build the calculation, `data.csv` and tests now. |
-| `pce-contribution-table-12m` | `4_inflation_chart.R` (`window = "12m"`) | `graphics/inflation_chart_12m.png` | same | same | same | SA | same, with "Past 12 Months" replacing the since-December column | same | same | **HELD** (same reason) |
+| `pce-contribution-table` | `4_inflation_chart.R` (`build_pce_table(pce)`) | `graphics/inflation_chart.png` | U20404/U20405: 1 `DPCERG`, 370 `DPFERG`, 375 `IA000062`, 376 `IA000063`, 153 `DHSGRG` | Total PCE = Food and energy + Core goods + Core non-housing services + Housing | Total PCE (nominal share) | SA | 1, 3, 6 months and since prior December, each annualized by compounding; Dec 2023 to Dec 2024; Dec 2017 to Dec 2019 annualized | contribution to total PCE inflation, annualized percentage points (source prints "%", 2 decimals) | lagged nominal share | **MIGRATED** 2026-11-25 (renderer's `table` type; no longer held) |
+| `pce-contribution-table-12m` | `4_inflation_chart.R` (`window = "12m"`) | `graphics/inflation_chart_12m.png` | same | same | same | SA | same, with "Past 12 Months" replacing the since-December column | same | same | **MIGRATED** 2026-11-25 |
 | `pce-three-categories` | `1_three_dashboard_graphics.R:117-192` | `graphics/three_categories.png` | U20404/U20405 lines 2, 73, 113, 150, 169, 153 | Core goods; Housing; Core services excluding housing (sum = core PCE) | Total PCE (nominal share) | SA | 1 month, contribution annualized by compounding | annualized percentage points | lagged nominal share | **MIGRATED** |
 | `pce-core-monthly` | `1_three_dashboard_graphics.R:10-51` | `graphics/g1_core.png` | U20404:374 `DPCCRG` | PCE excluding food and energy | n/a (index growth) | SA | 1 month, annualized by compounding | percent, annualized | none | **MIGRATED** |
 | `pce-core-momentum` | `1_three_dashboard_graphics.R:54-114` | `graphics/three_six_core_inflation.png` | U20404:374 `DPCCRG` | PCE excluding food and energy | n/a (index growth) | SA | 3 and 6 months annualized (lines), 1 month annualized (bars) | percent, annualized | none | **MIGRATED** |
@@ -270,8 +270,8 @@ Tier follows CPI and jobs usage: `core` for what leads a briefing every month, `
 
 | seq | Chart | Section | Tier | Status |
 |---|---|---|---|---|
-| 1 | `pce-contribution-table` | '01' | core | held |
-| 2 | `pce-contribution-table-12m` | '01' | reserve | held |
+| 1 | `pce-contribution-table` | '01' | core | migrated |
+| 2 | `pce-contribution-table-12m` | '01' | reserve | migrated |
 | 3 | `pce-three-categories` | '01' | core | migrated |
 | 4 | `pce-core-monthly` | '02' | core | migrated |
 | 5 | `pce-core-momentum` | '02' | core | migrated |
@@ -293,7 +293,7 @@ Six charts build in the first cut. All six fit existing renderer types: `column`
 
 ## 7. Open questions for Mike
 
-1. The contribution table is the output you call most useful, and it has no renderer. Hold it (as with the jobs table), or add a table type now, or show the same numbers as a grouped column chart in the meantime?
+1. RESOLVED 2026-11-25: the table now renders through the shared renderer's `table` type. (Original question: the contribution table has no renderer. Hold it (as with the jobs table), or add a table type now, or show the same numbers as a grouped column chart in the meantime?)
 2. Real spending: display in trillions (divide by 1,000,000) or billions? The source's number and its label disagree.
 3. Keep both annualization rules for contributions (compound-then-weight in the table, weight-then-compound in the three-panel chart), or standardize on one?
 4. Non-housing services: keep the hand-built index, or switch to BEA's published series (`IA001260`, Table 2.8.4 line 28, already in the saved file)? They differ slightly. Related: BEA publishes its own monthly price contributions (Table 2.8.8); should the table eventually use those instead of nominal-share approximations?

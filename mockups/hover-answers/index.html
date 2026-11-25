@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="../../public/">
+<title>Hover answers mockup</title>
+<link rel="stylesheet" href="site/theme.css">
+<link rel="stylesheet" href="site/home.css">
+<style>
+/* Mockup only. Three ways to show a one-sentence answer when a current question is hovered or focused. */
+.mock-bar{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--ink)}
+.mock-bar div{max-width:1320px;margin:0 auto;padding:12px 48px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:500 15px/1.4 var(--body)}
+.mock-bar span{color:var(--muted);margin-right:6px}
+.mock-bar button{font:500 15px/1 var(--body);padding:9px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:var(--radius)}
+.mock-bar button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.mock-note{max-width:640px;margin:18px 0 0;font:400 14px/1.5 var(--body);color:var(--muted)}
+.mock-wrap{padding-top:36px}
+.mock-wrap .columns{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
+
+/* Whole row is one link (stretched ::after). Hover or focus: the row fills with the site tint and an accent bar, the question takes the accent color
+   and gets a thick underline that draws in, and the answer opens beneath. No extra link text. */
+.question-list{gap:22px}
+.q{position:relative;transform:none!important;margin:0 -12px;padding:6px 12px;border-radius:var(--radius);transition:background .2s,box-shadow .2s,padding .2s}
+.q:hover{color:inherit!important}
+.q a{display:block;color:var(--ink);transition:color .2s}
+.q a::after{content:"";position:absolute;inset:0}
+.q a span.t{background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 3px no-repeat;padding-bottom:3px;transition:background-size .3s ease}
+.q:hover,.q:focus-within{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:20px}
+.q:hover a,.q:focus-within a{color:var(--accent)}
+.q:hover a span.t,.q:focus-within a span.t{background-size:100% 3px}
+.q .ans{display:grid;grid-template-rows:0fr;margin-top:0;transition:grid-template-rows .25s ease,margin .25s ease;font:400 17px/1.55 var(--prose);color:var(--ink)}
+.q .ans>span{overflow:hidden;min-height:0}
+.q .ans b{font-weight:400}
+.q:hover .ans,.q:focus-within .ans{grid-template-rows:1fr;margin-top:10px}
+
+/* Option 2: answer in plain ink on the tint. */
+/* Option 1: answer marked in a white highlighter strip, so it reads as a second layer over the tint. */
+[data-v="1"] .q .ans b{background:linear-gradient(transparent 6%,var(--surface) 6%,var(--surface) 94%,transparent 94%);padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+/* Touch screens: no hover, so one tap opens the briefing. The answer stays hidden and the row only flashes the tint while pressed. */
+@media(hover:none){
+  .q .ans{display:none}
+  .q:hover,.q:focus-within{background:transparent;box-shadow:none;padding-left:12px}
+  .q:hover a,.q:focus-within a{color:var(--ink)}
+  .q:hover a span.t,.q:focus-within a span.t{background-size:0 3px}
+  .q:active{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent)}
+  .q:active a{color:var(--accent)}
+  .q:active a span.t{background-size:100% 3px}
+}
+
+@media(max-width:760px){.mock-bar div{padding:10px 16px}}
+@media(prefers-reduced-motion:reduce){.q .ans,.q,.q a{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mock-bar"><div role="group" aria-label="Answer style"><span>Answer style</span>
+  <button type="button" data-set="1" aria-pressed="true">White strip behind the answer</button>
+  <button type="button" data-set="2" aria-pressed="false">Plain answer on the tint</button></div></div>
+
+<main id="main" class="home mock-wrap" data-v="1">
+  <div class="columns upper">
+    <section class="tool-box questions" aria-labelledby="t-questions">
+      <div class="question-head"><h2 id="t-questions">Current questions</h2></div>
+      <p class="mock-note">The answers below are placeholder sentences, not published claims. Hover or tab to a question: the row tints, the question underlines, and the answer opens. The whole row opens the briefing. On a phone, one tap opens the briefing and the answer is not shown (narrow the window or use device emulation to see it).</p>
+      <ul class="question-list">
+        <li class="q"><a href="questions/labor-market/index.html"><span class="t">How is the labor market doing?</span></a><p class="ans"><span><b>Placeholder: Hiring has cooled, but layoffs are still low, so this looks like a slowdown rather than a break.</b></span></p></li>
+        <li class="q"><a href="questions/ai-effects/index.html"><span class="t">Can we see the effects of AI?</span></a><p class="ans"><span><b>Placeholder: Not yet in the aggregate data, though some exposed occupations and young workers are worth watching.</b></span></p></li>
+        <li class="q"><a href="questions/inflation-control/index.html"><span class="t">Are we losing control of inflation?</span></a><p class="ans"><span><b>Placeholder: Price pressure is broad enough to take seriously, but the evidence for losing control is thin.</b></span></p></li>
+        <li class="q"><a href="questions/affordability/index.html"><span class="t">Why is everyone discontented about the economy and affordability?</span></a><p class="ans"><span><b>Placeholder: Households are judging the economy by the price level and big bills, not by the inflation rate.</b></span></p></li>
+        <li class="q"><a href="questions/interest-rates/index.html"><span class="t">What is going on with interest rates?</span></a><p class="ans"><span><b>Placeholder: Short rates are falling while long rates are not, and that gap is what borrowers feel.</b></span></p></li>
+      </ul>
+    </section>
+    <section class="tool-box monthly" aria-labelledby="t-monthly">
+      <h2 id="t-monthly">Monthly data</h2>
+      <ul class="releases"><li class="live"><a href="#">Employment Situation</a><span class="status">October 2026 data</span></li><li class="live"><a href="#">Consumer Price Index</a><span class="status">September 2026 data</span></li></ul>
+    </section>
+  </div>
+  <div style="height:260px"></div>
+</main>
+<script>
+var main=document.getElementById('main'),btns=document.querySelectorAll('[data-set]');
+btns.forEach(function(b){b.onclick=function(){main.dataset.v=b.dataset.set;btns.forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+</script>
+</body>
+</html>

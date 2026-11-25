@@ -1,0 +1,16 @@
+{
+  "page": "pce",
+  "collection": "pce",
+  "state": "published",
+  "reference_month": "2026-10",
+  "first_published_at": "2026-11-25T13:58:47Z",
+  "published_at": "2026-11-25T13:58:47Z",
+  "run_id": "run-20261125T134949Z-219e",
+  "build_id": "build-20261125T135004Z-ab1c",
+  "edition_id": null,
+  "story_revision": "18110e92d3ae07d9",
+  "assets": "944d9d8f20",
+  "content_hash": "1c3fea59a56c42152ebbc0c0870afc1dd08c0d65c6bb99c46c064abff98bb633",
+  "built_at": "2026-11-25T13:50:04Z",
+  "retrieved_at": "2026-11-25T13:49:49Z"
+}

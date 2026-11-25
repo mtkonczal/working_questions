@@ -19,13 +19,13 @@
     "T10106:1 A191RX",
     "T10403:8 IB000003"
   ],
-  "run_id": "run-20261111T143700Z-a0bc",
-  "estimate": "advance",
+  "run_id": "run-20261125T135021Z-3ead",
+  "estimate": "second",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "advance",
-    "gdp_yoy_pct": 2.06574,
-    "final_sales_yoy_pct": 3.27595
+    "estimate": "second",
+    "gdp_yoy_pct": 2.2902,
+    "final_sales_yoy_pct": 3.48059
   }
 }

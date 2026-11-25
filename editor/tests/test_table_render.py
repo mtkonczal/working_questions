@@ -17,6 +17,14 @@ class TableRenderTests(unittest.TestCase):
         self.assertEqual(r["tableRows"], [["All jobs", "+29", "51.3", "", "100.0%"], ["Total private", "−46", "54.0", "3.0%", "86.5%"], ["Construction", "+11", "15.0", "4.2%", ""]])
         self.assertEqual(r["downloads"], ["fixture-table.png"], "the PNG export did not complete")
 
+    def test_banded_heat_table_shades_cells_and_the_png_export_runs(self):
+        spec = {**SPEC, "banded": True, "groups": [], "heat": {"max": 100, "key_label": "Shading: 0 to 100"},
+                "rows": [{"industry": "Total", "emphasis": True, "heat": False, "change": 1, "avg": 2, "wage": 0.03, "share": 100.0},
+                         {"industry": "Part", "change": 5, "avg": 50.0, "wage": None, "share": -4.0}]}
+        r = run_page(spec)
+        self.assertEqual(r["errors"], [], "the banded/heat renderer or its PNG export threw")
+        self.assertEqual(r["tableRows"][0][0], "Total"); self.assertEqual(r["downloads"], ["fixture-table.png"], "the PNG export did not complete")
+
     def test_empty_rows_draw_a_notice(self):
         r = run_page({**SPEC, "rows": []})
         self.assertEqual(r["errors"], []); self.assertEqual(r["tableHeaders"], []); self.assertIn("No data to draw", r["text"])

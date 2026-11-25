@@ -66,3 +66,30 @@ baseline_cagr <- function(df, years, what) {
 
 # Change from the same quarter one year earlier, from levels (01_real_gdp.R:307-325): value / lag(value, 4) - 1, positional lag.
 yoy_change <- function(df) data.frame(date = df$date, yoy = df$value / lag_k(df$value, 4) - 1)
+
+# ---- vintage comparison (revisions) --------------------------------------------------------------------------------------------------------------
+# Two saved runs of the SAME quarter, read from their raw BEA files (not from gdp_tables.csv.gz, which keeps only four tables). Offline.
+# Stops unless `prior` is an EARLIER estimate of the same quarter than `cur`: a revision is only meaningful between two vintages of one quarter.
+vintage_pair <- function(root, cur_run, prior_run, table_ids) {
+  rd <- function(id) file.path(root, "collections/gdp/data/runs", id)
+  if (!dir.exists(rd(prior_run))) stop("Prior run ", prior_run, " is not in collections/gdp/data/runs.", call. = FALSE)
+  bad <- verify_run_hashes(rd(prior_run)); if (length(bad)) stop("Prior run ", prior_run, " failed its integrity check: ", paste(bad, collapse = ", "), call. = FALSE)
+  mc <- jsonlite::fromJSON(file.path(rd(cur_run), "manifest.json"), simplifyVector = FALSE); mp <- jsonlite::fromJSON(file.path(rd(prior_run), "manifest.json"), simplifyVector = FALSE)
+  if (!identical(mc$reference_month, mp$reference_month)) stop("Prior run covers ", mp$reference_month, ", this run ", mc$reference_month, "; a revision compares one quarter.", call. = FALSE)
+  rank <- c(advance = 1, second = 2, third = 3)
+  if (is.null(mp$estimate) || is.null(mc$estimate) || rank[[mp$estimate]] >= rank[[mc$estimate]])
+    stop("Revision charts need an earlier estimate of the same quarter: this run is the ", mc$estimate, " estimate and prior run ", prior_run, " is the ", mp$estimate, " estimate.", call. = FALSE)
+  if (isTRUE(mp$rehearsal) || isTRUE(mc$rehearsal)) stop("A rehearsal run cannot anchor a revision comparison.", call. = FALSE)
+  ld <- function(id) extract_tables(read_nipa_raw(file.path(rd(id), GDP_RAW_DIR)), table_ids)
+  list(cur = ld(cur_run), prior = ld(prior_run), cur_estimate = mc$estimate, prior_estimate = mp$estimate, prior_retrieved = mp$retrieved_date_local)
+}
+# Value of one configured series at date d (pick_series checks code, line, label and metric and contiguity).
+vintage_value <- function(tables, s, d) { x <- pick_series(tables, s); v <- x$value[x$date == d]; if (length(v) != 1) stop("No value for ", s$code, " at ", format(d), call. = FALSE); v }
+# Annualized nominal growth of the reference quarter from current-dollar levels.
+vintage_nominal_growth <- function(tables, s, d) { x <- pick_series(tables, s); i <- which(x$date == d); if (length(i) != 1 || i < 2) stop("No prior quarter for ", s$code, call. = FALSE); 100 * ((x$value[i] / x$value[i - 1])^4 - 1) }
+# Earlier quarters whose published values changed between vintages (BEA normally leaves them alone outside an annual update).
+count_earlier_quarters_changed <- function(pair, d, table_ids) {
+  a <- pair$prior[pair$prior$date < d & pair$prior$TableId %in% table_ids, c("TableId", "LineNo", "SeriesCode", "date", "Value")]
+  b <- pair$cur[pair$cur$date < d & pair$cur$TableId %in% table_ids, c("TableId", "LineNo", "SeriesCode", "date", "Value")]
+  m <- merge(a, b, by = c("TableId", "LineNo", "SeriesCode", "date"), suffixes = c(".p", ".c")); sum(abs(m$Value.p - m$Value.c) > 1e-9, na.rm = TRUE)
+}

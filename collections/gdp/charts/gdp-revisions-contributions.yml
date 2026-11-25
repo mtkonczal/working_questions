@@ -1,0 +1,46 @@
+id: gdp-revisions-contributions
+title_neutral: 'Revisions to real GDP growth by component'
+topics: [revisions, contributions, growth]
+tier: core
+refresh: every_release
+status: migrated
+calc: revisions_contributions
+seasonal: SA
+units: percentage points, annual rate
+basket: Consumption, investment, net exports, government, plus investment and consumption detail (Table 1.1.2)
+denominator: contribution to total real GDP growth (BEA's additive contributions)
+horizon: reference quarter only, annual rate
+weight_column: none
+params:
+  # The earlier vintage of the SAME quarter. Pinned by run id so the comparison is reproducible; the builder stops if this run is not an
+  # earlier estimate of the same quarter. For the third estimate, point it at the second-estimate run.
+  prior_run: run-20261111T143700Z-a0bc
+  subtitle: 'Change in contribution to quarterly real GDP growth, percentage points at an annual rate.'
+  panels:
+    - id: major
+      label: 'Total and major components'
+      items:
+        - {name: 'Real GDP',            table: T10102, code: A191RL, line: 1,  label: 'Gross domestic product', metric: 'Fisher Quantity Index'}
+        - {name: 'Consumption',         table: T10102, code: DPCERY, line: 2,  label: 'Personal consumption expenditures', metric: 'Quantity Contributions'}
+        - {name: 'Investment',          table: T10102, code: A006RY, line: 7,  label: 'Gross private domestic investment', metric: 'Quantity Contributions'}
+        - {name: 'Net exports',         table: T10102, code: A019RY, line: 15, label: 'Net exports of goods and services', metric: 'Quantity Contributions'}
+        - {name: 'Government',          table: T10102, code: A822RY, line: 22, label: 'Government consumption expenditures and gross investment', metric: 'Quantity Contributions'}
+    - id: investment
+      label: 'Inside investment'
+      items:
+        - {name: 'Structures',          table: T10102, code: A009RY, line: 10, label: 'Structures', metric: 'Quantity Contributions'}
+        - {name: 'Equipment',           table: T10102, code: Y033RY, line: 11, label: 'Equipment', metric: 'Quantity Contributions'}
+        - {name: 'Intellectual property', table: T10102, code: Y001RY, line: 12, label: 'Intellectual property products', metric: 'Quantity Contributions'}
+        - {name: 'Residential',         table: T10102, code: A011RY, line: 13, label: 'Residential', metric: 'Quantity Contributions'}
+        - {name: 'Inventories',         table: T10102, code: A014RY, line: 14, label: 'Change in private inventories', metric: 'Quantity Contributions'}
+    - id: consumption
+      label: 'Inside consumption'
+      items:
+        - {name: 'Durable goods',       table: T10102, code: DDURRY, line: 4,  label: 'Durable goods', metric: 'Quantity Contributions'}
+        - {name: 'Nondurable goods',    table: T10102, code: DNDGRY, line: 5,  label: 'Nondurable goods', metric: 'Quantity Contributions'}
+        - {name: 'Services',            table: T10102, code: DSERRY, line: 6,  label: 'Services', metric: 'Quantity Contributions'}
+source:
+  script: none (new in the 2026 Q3 second-estimate edition; no source script)
+  note: "Second estimate minus the advance estimate of the same quarter, from the two saved BEA flat-file runs. Every bar is a difference of BEA's published one-line contributions (two decimals), so the components sum to the revision to GDP growth within rounding."
+section: '05'
+seq: 7

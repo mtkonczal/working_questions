@@ -42,16 +42,34 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 /* Monthly data: white box, 2px navy border, solid navy heading band */
 .monthly{padding:30px;background:var(--surface);border:2px solid var(--ink);align-self:start}
 .monthly>h2{margin:-30px -30px 22px;padding:20px 30px;background:var(--ink);color:var(--surface)}
-/* Current questions: open on the page background; each question lifts and takes the accent color on hover */
+/* Current questions: open on the page background. Each row is one link. On hover or keyboard focus the row fills with the tint and an accent bar,
+   the question takes the accent color and draws a thick underline, and its one-sentence answer (<p class="ans">, when there is one) opens beneath.
+   Touch screens have no hover: one tap opens the briefing and the answer stays hidden. */
 .questions{padding-top:12px}
-.question-list{display:grid;gap:34px;margin-top:26px}
-.question-list li{font:400 21px/1.45 var(--prose);transform-origin:left center;transition:transform .2s ease,color .2s ease}
-.question-list li:hover{transform:scale(1.045);color:var(--accent)}
-.question-list a{color:inherit;text-decoration:none}
+.question-list{display:grid;gap:22px;margin-top:26px}
+.question-list li{position:relative;margin:0 -12px;padding:6px 12px;border-radius:var(--radius);font:400 21px/1.45 var(--prose);transition:background .2s,box-shadow .2s,padding .2s}
+.question-list a{display:block;color:var(--ink);text-decoration:none;transition:color .2s}
+.question-list a::after{content:"";position:absolute;inset:0}
+.question-list .t{background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 3px no-repeat;padding-bottom:3px;transition:background-size .3s ease}
+.question-list li:hover,.question-list li:focus-within{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:20px}
+.question-list li:hover a,.question-list li:focus-within a{color:var(--accent)}
+.question-list li:hover .t,.question-list li:focus-within .t{background-size:100% 3px}
+.question-list .ans{display:grid;grid-template-rows:0fr;font:400 17px/1.55 var(--prose);color:var(--ink);transition:grid-template-rows .25s ease,margin .25s ease}
+.question-list .ans>span{overflow:hidden;min-height:0}
+.question-list li:hover .ans,.question-list li:focus-within .ans{grid-template-rows:1fr;margin-top:10px}
+@media(hover:none){
+  .question-list .ans{display:none}
+  .question-list li:hover,.question-list li:focus-within{background:transparent;box-shadow:none;padding-left:12px}
+  .question-list li:hover a,.question-list li:focus-within a{color:var(--ink)}
+  .question-list li:hover .t,.question-list li:focus-within .t{background-size:0 3px}
+  .question-list li:active{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent)}
+  .question-list li:active a{color:var(--accent)}
+  .question-list li:active .t{background-size:100% 3px}
+}
 .past-questions{margin-top:30px;font:500 15px/1.4 var(--body)}
 .past-questions a{color:var(--ink)}
 .past-questions a:hover{color:var(--accent)}
-@media(prefers-reduced-motion:reduce){.question-list li{transition:none}.question-list li:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.question-list li,.question-list a,.question-list .t,.question-list .ans{transition:none}}
 .releases{display:grid;gap:20px;margin-top:28px}
 .releases li{display:flex;justify-content:space-between;align-items:baseline;gap:15px;flex-wrap:wrap}
 .releases .live{flex-direction:column;align-items:flex-start;gap:2px}
@@ -80,15 +98,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .mini .release-name{display:block;margin-top:4px;font:600 12px/1.2 var(--body);overflow-wrap:anywhere}
 .mini .covered-day{background:var(--ink)}
 .mini .covered-day .d{color:var(--surface)}
-/* Covered, but no briefing for it yet (upcoming, or out and not written up): pale hatch, navy text.
-   A fill rather than an inset frame, so it needs no room inside a 38px phone cell. */
-.mini .pending-day,.cal-key .k.k-pending{background:repeating-linear-gradient(135deg,var(--tint) 0 4px,var(--surface) 4px 8px)}
-.mini .pending-day .d{color:var(--ink)}
 .mini .release-day .day-number{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .mini .current-day{box-shadow:inset 0 0 0 4px var(--gold)}
 .mini a.d:hover{background:var(--tint);color:var(--ink)}
 .mini .covered-day a.d:hover{background:var(--accent);color:var(--surface)}
-.mini .pending-day a.d:hover{background:var(--tint);color:var(--ink)}
 .mini a.d:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
 .agenda-note{margin-top:12px;font-size:14px;color:var(--ink)}
 .agenda-note[hidden],.cal-key[hidden],.cal-key li[hidden]{display:none}
@@ -186,9 +199,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .monthly{border-color:CanvasText}
   .calendar-sheet{box-shadow:none}
   .mini .covered-day{outline:2px solid Highlight;outline-offset:-3px}
-  .mini .pending-day{outline-style:dashed}
   .cal-key .k-posted{background:Highlight}
-  .cal-key .k.k-pending{border:2px dashed CanvasText}
   .cal-key .k-other{border-bottom:3px solid CanvasText}
   .cal-key .k-today{border:3px double Highlight}
   .mini .current-day{outline:4px double Highlight;outline-offset:-5px}
@@ -224,5 +235,15 @@ a.result strong:after{content:" ↗";font:16px var(--body);color:var(--accent)}
 .result small,.result span{display:block;color:var(--muted);font:15px/1.4 var(--body);margin-top:4px}
 #empty{padding:12px 10px}
 @keyframes arrive{from{transform:translate(var(--dx,0),var(--dy,-12px));opacity:.5}}
+/* Question index: the answer opens under a row on hover or focus, with the same tint, accent bar and title color as the homepage list */
+.result{border-radius:var(--radius);transition:background .2s,box-shadow .2s,padding .2s}
+a.result:hover,a.result:focus-visible{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:18px}
+.result strong{transition:color .2s}
+a.result:hover strong,a.result:focus-visible strong{color:var(--accent)}
+.result .answer{display:grid;grid-template-rows:0fr;color:var(--ink);font:400 16px/1.5 var(--prose);transition:grid-template-rows .25s ease,margin .25s ease}
+.result .answer>span{overflow:hidden;min-height:0;margin:0;color:inherit;font:inherit}
+a.result:hover .answer,a.result:focus-visible .answer{grid-template-rows:1fr;margin-top:8px}
+@media(hover:none){.result .answer{display:none}}
+@media(prefers-reduced-motion:reduce){.result,.result strong,.result .answer{transition:none}}
 @media(max-width:580px){.archive-head{padding:20px}#count{padding-left:20px}.results{padding-inline:10px}.result strong{font-size:19px}.question-head{gap:2px 12px}.question-head h2{font-size:27px}}
 @media(prefers-reduced-motion:reduce){#archive[open]{animation:none}}

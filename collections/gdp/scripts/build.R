@@ -21,7 +21,7 @@ if (!is.null(getarg("--charts"))) { w <- strsplit(getarg("--charts"), ",")[[1]];
 
 # Resolves every configured series by code + line + label and stops the build if any of them skips a month (calc.R::assert_contiguous).
 if (is.null(man$estimate)) stop("The run manifest records no estimate (advance, second or third); refresh with --estimate.")
-ctx <- make_context(run$tables, cfg, root, ref, man$estimate)
+ctx <- make_context(run$tables, cfg, root, ref, man$estimate); ctx$run_id <- run_id
 
 build_id <- new_id("build"); bdir <- file.path(root, "collections/gdp/work/builds", build_id); create_immutable_dir(bdir)
 ok <- FALSE; on.exit(if (!ok && dir.exists(bdir)) { Sys.chmod(bdir, "0755"); unlink(bdir, recursive = TRUE) }, add = TRUE)   # a failed build leaves nothing behind

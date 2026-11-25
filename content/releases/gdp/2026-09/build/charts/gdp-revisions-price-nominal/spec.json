@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "gdp-revisions-price-nominal",
+  "type": "category_bar",
+  "title": "Revisions to growth: spending, prices and real output",
+  "subtitle": "Change in the quarterly growth rate of each measure, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
+  "groups": [
+    {
+      "id": "gdp",
+      "label": "Real GDP"
+    },
+    {
+      "id": "goods",
+      "label": "Consumer goods"
+    },
+    {
+      "id": "structures",
+      "label": "Nonresidential structures"
+    },
+    {
+      "id": "ipp",
+      "label": "Intellectual property"
+    }
+  ],
+  "series": [],
+  "color": "#2c3254",
+  "y": {
+    "suffix": " pp",
+    "decimals": 1,
+    "signed": true
+  },
+  "panel_columns": 1,
+  "data": [
+    {
+      "group": "gdp",
+      "name": "Spending (nominal)",
+      "value": 0.592,
+      "order": 1,
+      "tip": "Real GDP: Spending (nominal)\nRevision: +0.6 pp\nAdvance: 5.6%\nSecond: 6.2%"
+    },
+    {
+      "group": "gdp",
+      "name": "Prices",
+      "value": -0.4,
+      "order": 2,
+      "tip": "Real GDP: Prices\nRevision: -0.4 pp\nAdvance: 2.3%\nSecond: 1.9%"
+    },
+    {
+      "group": "gdp",
+      "name": "Real output",
+      "value": 0.9,
+      "order": 3,
+      "tip": "Real GDP: Real output\nRevision: +0.9 pp\nAdvance: 3.4%\nSecond: 4.3%"
+    },
+    {
+      "group": "goods",
+      "name": "Spending (nominal)",
+      "value": 1.7165,
+      "order": 1,
+      "tip": "Consumer goods: Spending (nominal)\nRevision: +1.7 pp\nAdvance: 3.6%\nSecond: 5.3%"
+    },
+    {
+      "group": "goods",
+      "name": "Prices",
+      "value": 0,
+      "order": 2,
+      "tip": "Consumer goods: Prices\nRevision: +0.0 pp\nAdvance: 0.5%\nSecond: 0.5%"
+    },
+    {
+      "group": "goods",
+      "name": "Real output",
+      "value": 1.7,
+      "order": 3,
+      "tip": "Consumer goods: Real output\nRevision: +1.7 pp\nAdvance: 3.0%\nSecond: 4.7%"
+    },
+    {
+      "group": "structures",
+      "name": "Spending (nominal)",
+      "value": 4.4476,
+      "order": 1,
+      "tip": "Nonresidential structures: Spending (nominal)\nRevision: +4.4 pp\nAdvance: 13.8%\nSecond: 18.2%"
+    },
+    {
+      "group": "structures",
+      "name": "Prices",
+      "value": 0,
+      "order": 2,
+      "tip": "Nonresidential structures: Prices\nRevision: +0.0 pp\nAdvance: 7.9%\nSecond: 7.9%"
+    },
+    {
+      "group": "structures",
+      "name": "Real output",
+      "value": 4.1,
+      "order": 3,
+      "tip": "Nonresidential structures: Real output\nRevision: +4.1 pp\nAdvance: 5.4%\nSecond: 9.5%"
+    },
+    {
+      "group": "ipp",
+      "name": "Spending (nominal)",
+      "value": 0.7977,
+      "order": 1,
+      "tip": "Intellectual property: Spending (nominal)\nRevision: +0.8 pp\nAdvance: 11.1%\nSecond: 11.9%"
+    },
+    {
+      "group": "ipp",
+      "name": "Prices",
+      "value": -4.1,
+      "order": 2,
+      "tip": "Intellectual property: Prices\nRevision: -4.1 pp\nAdvance: 2.5%\nSecond: -1.6%"
+    },
+    {
+      "group": "ipp",
+      "name": "Real output",
+      "value": 5.2,
+      "order": 3,
+      "tip": "Intellectual property: Real output\nRevision: +5.2 pp\nAdvance: 8.4%\nSecond: 13.6%"
+    }
+  ]
+}

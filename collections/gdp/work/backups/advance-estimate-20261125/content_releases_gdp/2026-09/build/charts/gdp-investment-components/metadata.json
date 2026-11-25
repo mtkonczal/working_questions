@@ -1,0 +1,41 @@
+{
+  "id": "gdp-investment-components",
+  "calc": "contributions",
+  "params": {
+    "display_start": "2023-01-01",
+    "series": ["nonresidential", "residential", "inventories"],
+    "panel_labels": {
+      "nonresidential": "Nonresidential",
+      "residential": "Residential",
+      "inventories": "Inventories"
+    },
+    "subtitle": "Contribution to real GDP growth from investment components, percentage points at an annual rate."
+  },
+  "seasonal": "SA",
+  "units": "percentage points, annual rate",
+  "basket": "Nonresidential fixed investment, residential fixed investment, change in private inventories (Table 1.1.2 lines 9, 13, 14)",
+  "denominator": "contribution to total real GDP growth (BEA's additive contributions)",
+  "horizon": "quarterly, annual rate",
+  "weight_column": "none",
+  "source": {
+    "script": "03_contribute_investment.R:8-53",
+    "outputs": "graphics/g2a_investment_components.png",
+    "note": "Stale title 'Investments Broken Down' replaced. The three panels sum to the contribution of gross private domestic investment (line 7). Bar labels not drawn."
+  },
+  "series": {
+    "nonresidential": "T10102:9 A008RY",
+    "residential": "T10102:13 A011RY",
+    "inventories": "T10102:14 A014RY"
+  },
+  "run_id": "run-20261111T143700Z-a0bc",
+  "estimate": "advance",
+  "summary": {
+    "latest_observation": "2026-09",
+    "latest_quarter": "2026 Q3",
+    "estimate": "advance",
+    "nonresidential_pp": 1.78,
+    "residential_pp": -0.12,
+    "inventories_pp": 1.61,
+    "sum_of_panels_pp": 3.27
+  }
+}

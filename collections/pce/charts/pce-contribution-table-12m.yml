@@ -3,8 +3,7 @@ title_neutral: 'Contributions to PCE inflation by category, with the past 12 mon
 topics: [headline, contributions]
 tier: reserve
 refresh: every_release
-status: held
-hold_reason: "No table renderer on the page yet (same deferral as jobs-jobs-table, 2026-11-05). The 12-month column is computed and parity-tested with pce-contribution-table and written to contribution_table.csv."
+status: migrated
 calc: contribution_table
 seasonal: SA
 units: contribution to total PCE inflation, annualized percentage points

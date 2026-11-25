@@ -33,21 +33,17 @@
         <button id="browse" type="button" aria-haspopup="dialog" aria-controls="archive" hidden><i aria-hidden="true"></i>Search for more</button>
       </div>
       <ul class="question-list">
-        <li><a href="questions/immigration-jobs/index.html">Are industries with the most non-citizen workers driving the job slowdown and rebound?</a></li>
-        <li><a href="questions/labor-market/index.html">How is the labor market doing?</a></li>
-        <li><a href="questions/ai-effects/index.html">Can we see the effects of AI?</a></li>
-        <li><a href="questions/inflation-control/index.html">Are we losing control of inflation?</a></li>
-        <li><a href="questions/affordability/index.html">Why is everyone discontented about the economy and affordability?</a></li>
-        <li><a href="questions/doordash/index.html">Are young people spending all their money on DoorDash?</a></li>
-        <li><a href="questions/interest-rates/index.html">What is going on with interest rates?</a></li>
-        <li><a href="questions/wage-price-timing/index.html">Are wages leading or lagging prices?</a></li>
+        <li class="q"><a href="questions/labor-market/index.html"><span class="t">How is the labor market doing?</span></a><p class="ans"><span>Employment is holding up, but hiring is slow and job searches are lasting longer, which makes this a hard market for anyone trying to change jobs.</span></p></li>
+        <li class="q"><a href="questions/ai-effects/index.html"><span class="t">Can we see the effects of AI?</span></a><p class="ans"><span>Young college graduates are having a harder time than before the pandemic, but through September 2026 I don’t see a distinct AI effect in the data.</span></p></li>
+        <li class="q"><a href="questions/inflation-control/index.html"><span class="t">Are we losing control of inflation?</span></a><p class="ans"><span>Inflation is worrying at 3.65%, but a measure that sets aside the largest price moves is near 2.3% and bond markets price in about 2.2%, so this is not yet a loss of control.</span></p></li>
+        <li class="q"><a href="questions/affordability/index.html"><span class="t">Why is everyone discontented about the economy and affordability?</span></a><p class="ans"><span>Higher prices are what people name most, and the median hourly wage of native-born workers bought 1.7% less than a year earlier.</span></p></li>
+        <li class="q"><a href="questions/interest-rates/index.html"><span class="t">What is going on with interest rates?</span></a><p class="ans"><span>The 10-year Treasury yield barely moved over the past month, but underneath it real rates rose while inflation compensation fell.</span></p></li>
       </ul>
       <p class="past-questions"><a href="questions/index.html">Past questions</a></p>
     </section>
 
     <section class="tool-box monthly" aria-labelledby="t-monthly">
         <h2 id="t-monthly">Monthly data</h2>
-        <p class="lede">Inside the economic releases</p>
         <ul class="releases">
           <li class="live">
             <a href="releases/jobs/index.html">Employment Situation</a>
@@ -98,8 +94,7 @@
           </table>
           </div>
           <ul class="cal-key" id="cal-key" aria-label="Calendar key">
-            <li id="key-posted"><i class="k k-posted" aria-hidden="true"></i><span>Briefing posted</span></li>
-            <li id="key-pending"><i class="k k-pending" aria-hidden="true"></i>Covered, no briefing yet</li>
+            <li><i class="k k-posted" aria-hidden="true"></i>Covered here</li>
             <li><i class="k k-other" aria-hidden="true"></i>Other BLS or BEA release</li>
             <li><i class="k k-today" aria-hidden="true"></i>Today</li>
           </ul>
@@ -137,6 +132,8 @@
 <p id="count" role="status"></p><div class="results" tabindex="0" aria-label="Search results"><ul id="matches"></ul><p id="empty" hidden>Try a broader term, such as “prices” or “jobs”.</p></div></dialog>
 <script src="calendar/assets/calendar.js"></script>
 <script src="site/calendar-date.js"></script>
+<script src="questions/index.js"></script>
+<script src="releases/index.js"></script>
 <script src="site/home.js"></script>
 </body>
 </html>

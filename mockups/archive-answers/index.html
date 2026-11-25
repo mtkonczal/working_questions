@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="../../public/">
+<title>Archive answers mockup</title>
+<link rel="stylesheet" href="site/theme.css">
+<link rel="stylesheet" href="site/home.css">
+<style>
+/* Mockup only. The real dialog is a <dialog id="archive">; here it is a static frame so three treatments can be compared. Data: questions/index.js. */
+.mock-bar{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--ink)}
+.mock-bar div{max-width:1000px;margin:0 auto;padding:12px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:500 15px/1.4 var(--body)}
+.mock-bar span{color:var(--muted);margin-right:6px}
+.mock-bar button{font:500 15px/1 var(--body);padding:9px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--ink);border-radius:var(--radius);cursor:pointer}
+.mock-bar button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.stage{max-width:1000px;margin:0 auto;padding:28px 24px 60px}
+.stage>p{margin:0 0 16px;font:400 14px/1.5 var(--body);color:var(--muted);max-width:700px}
+#archive{display:flex;flex-direction:column;height:auto;max-height:none;width:min(765px,100%);margin:0 auto;box-shadow:0 12px 55px color-mix(in srgb,var(--ink) 22%,transparent)}
+#archive .results{max-height:640px}
+.result{position:relative}
+.result mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;padding:0 1px}
+.result .a{display:block}
+.result time{display:block}
+
+/* A. Always shown: the answer sits under each question in the prose face; the date moves to the end of the answer's line. */
+[data-v="a"] .result .a{margin-top:5px;font:400 16px/1.5 var(--prose);color:var(--ink)}
+[data-v="a"] .result small{margin-top:6px}
+[data-v="a"] a.result:hover strong,[data-v="a"] a.result:focus-visible strong{color:var(--accent)}
+
+/* B. Same as the homepage: the answer opens only on hover or focus, with the tint, accent bar and underline. Closed rows stay compact. */
+[data-v="b"] .result{transition:background .2s,box-shadow .2s,padding .2s;border-radius:var(--radius)}
+[data-v="b"] a.result:hover,[data-v="b"] a.result:focus-visible{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:18px}
+[data-v="b"] .result strong{transition:color .2s}
+[data-v="b"] a.result:hover strong,[data-v="b"] a.result:focus-visible strong{color:var(--accent)}
+[data-v="b"] .result .a{display:grid;grid-template-rows:0fr;font:400 16px/1.5 var(--prose);color:var(--ink);transition:grid-template-rows .25s ease,margin .25s ease}
+[data-v="b"] .result .a>span{overflow:hidden;min-height:0;margin:0;font:inherit;color:inherit}
+[data-v="b"] a.result:hover .a,[data-v="b"] a.result:focus-visible .a{grid-template-rows:1fr;margin-top:8px}
+[data-v="b"] .result small{margin-top:4px}
+
+/* C. Answer first, matches marked: the answer is always shown and the words you typed are highlighted in the title and answer,
+      so a result explains why it matched. Date and a status tag sit in a quiet footer. */
+[data-v="c"] .result{border-bottom:1px solid var(--rule);padding:16px 10px}
+[data-v="c"] li:last-child .result{border-bottom:0}
+[data-v="c"] .result strong{font-size:20px}
+[data-v="c"] .result .a{margin-top:6px;font:400 16px/1.55 var(--prose);color:var(--muted)}
+[data-v="c"] a.result:hover .a,[data-v="c"] a.result:focus-visible .a{color:var(--ink)}
+[data-v="c"] a.result:hover strong,[data-v="c"] a.result:focus-visible strong{color:var(--accent)}
+.tag{display:inline-block;margin-left:8px;padding:0 7px;border:1px solid var(--rule);border-radius:99px;font:500 12.5px/1.6 var(--body);color:var(--muted)}
+[data-v="c"] .tag.cur{border-color:var(--accent);color:var(--accent)}
+.tag{display:none}[data-v="c"] .tag{display:inline-block}
+@media(prefers-reduced-motion:reduce){.result,.result strong,.result .a{transition:none!important}}
+@media(hover:none){[data-v="b"] .result .a{display:none}}
+</style>
+<script src="questions/index.js"></script>
+</head>
+<body>
+<div class="mock-bar"><div role="group" aria-label="Dialog treatment"><span>Dialog treatment</span>
+  <button type="button" data-set="a" aria-pressed="true">A. Answer always shown</button>
+  <button type="button" data-set="b" aria-pressed="false">B. Opens on hover</button>
+  <button type="button" data-set="c" aria-pressed="false">C. Answer first, matches marked</button></div></div>
+<main class="stage" id="stage" data-v="a">
+  <p>The "Search for more" dialog with real questions and their one-sentence answers. Type to filter: the search now matches the answer text as well as the title. Click a row to open its briefing.</p>
+  <div id="archive" open>
+    <header class="archive-head"><div class="archive-title"><h2>Question index</h2><button type="button" aria-label="Close question index">×</button></div>
+    <div class="search-field"><i aria-hidden="true"></i><input id="query" type="text" aria-label="Search questions" placeholder="Search questions" autocomplete="off"></div></header>
+    <p id="count" role="status"></p>
+    <div class="results" tabindex="0" aria-label="Search results"><ul id="matches"></ul><p id="empty" hidden>Try a broader term, such as “prices” or “jobs”.</p></div>
+  </div>
+</main>
+<script>
+var all=(window.QUESTIONS_INDEX.questions||[]).filter(function(q){return q.latest||q.status!=='draft'}).sort(function(a,b){return (b.latest||'').localeCompare(a.latest||'')||(b.last_published_at||'').localeCompare(a.last_published_at||'')});
+var fmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+var query=document.getElementById('query'),stage=document.getElementById('stage');
+function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function mark(text,words){var out=esc(text);words.filter(Boolean).forEach(function(w){out=out.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','ig'),'<mark>$1</mark>')});return out}
+function render(){
+  var words=query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  var hits=all.filter(function(q){return words.every(function(w){return [q.title,q.slug,q.summary,q.answer].join(' ').toLowerCase().indexOf(w)>=0})});
+  document.getElementById('count').textContent=hits.length?hits.length+(hits.length===1?' question':' questions'):'No matching questions';
+  var hl=stage.dataset.v==='c'?words:[];
+  document.getElementById('matches').innerHTML=hits.map(function(q){
+    var tag=stage.dataset.v==='c'?'<span class="tag'+(q.status==='current'?' cur':'')+'">'+(q.status==='current'?'Current':'Past')+'</span>':'';
+    return '<li><a class="result" href="'+(q.latest?'questions/'+q.slug+'/index.html':'#')+'"><strong>'+mark(q.title,hl)+'</strong>'+
+      (q.answer?'<span class="a"><span>'+mark(q.answer,hl)+'</span></span>':'')+
+      '<small>'+(q.latest?fmt.format(new Date(q.latest)):'')+tag+'</small></a></li>'}).join('');
+  document.getElementById('empty').hidden=hits.length>0;
+}
+query.addEventListener('input',render);
+document.querySelectorAll('[data-set]').forEach(function(b){b.onclick=function(){stage.dataset.v=b.dataset.set;document.querySelectorAll('[data-set]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
+render();
+</script>
+</body>
+</html>

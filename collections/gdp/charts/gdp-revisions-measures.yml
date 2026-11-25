@@ -1,0 +1,33 @@
+id: gdp-revisions-measures
+title_neutral: 'Real GDP growth by estimate, with income-side measures'
+topics: [revisions, gdi, growth]
+tier: core
+refresh: every_release
+status: migrated
+calc: revisions_measures
+seasonal: SA
+units: percent, annual rate
+basket: Real GDP in both estimates, real GDI, their average, final sales to private domestic purchasers (Table 1.17.1)
+denominator: none
+horizon: reference quarter only, annual rate
+weight_column: none
+params:
+  prior_run: run-20261111T143700Z-a0bc
+  subtitle: 'Quarterly percent change in real output and income, annual rate.'
+  panels:
+    - id: output
+      label: 'Output'
+      items:
+        - {name: 'GDP, advance',  from: prior, table: T11701, code: A191RL, line: 1, label: 'Gross domestic product', metric: 'Fisher Quantity Index'}
+        - {name: 'GDP, second',   from: cur,   table: T11701, code: A191RL, line: 1, label: 'Gross domestic product', metric: 'Fisher Quantity Index'}
+        - {name: 'Private final sales, second', from: cur, table: T11701, code: PB000003, line: 11, label: 'Final sales to private domestic purchasers', metric: 'Fisher Quantity Index'}
+    - id: income
+      label: 'Income side (first available at the second estimate)'
+      items:
+        - {name: 'GDI',            from: cur,   table: T11701, code: A261RL, line: 2, label: 'Gross domestic income (GDI)', metric: 'Chained Dollars'}
+        - {name: 'Average of GDP and GDI', from: cur, table: T11701, code: PB000009, line: 3, label: 'Average of GDP and GDI', metric: 'Chained Dollars'}
+source:
+  script: none (new in the 2026 Q3 second-estimate edition)
+  note: "Published one-decimal rates from the saved runs. GDI is not in the advance estimate."
+section: '05'
+seq: 9

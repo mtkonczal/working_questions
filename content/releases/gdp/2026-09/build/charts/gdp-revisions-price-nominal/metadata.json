@@ -1,0 +1,155 @@
+{
+  "id": "gdp-revisions-price-nominal",
+  "calc": "revisions_price_nominal",
+  "params": {
+    "prior_run": "run-20261111T143700Z-a0bc",
+    "subtitle": "Change in the quarterly growth rate of each measure, percentage points at an annual rate.",
+    "panels": [
+      {
+        "id": "gdp",
+        "label": "Real GDP",
+        "real": {
+          "table": "T10101",
+          "code": "A191RL",
+          "line": 1,
+          "label": "Gross domestic product",
+          "metric": "Fisher Quantity Index"
+        },
+        "price": {
+          "table": "T10107",
+          "code": "A191RV",
+          "line": 1,
+          "label": "Gross domestic product",
+          "metric": "Fisher Price Index"
+        },
+        "nominal": {
+          "table": "T10105",
+          "code": "A191RC",
+          "line": 1,
+          "label": "Gross domestic product",
+          "metric": "Current Dollars"
+        }
+      },
+      {
+        "id": "goods",
+        "label": "Consumer goods",
+        "real": {
+          "table": "T10101",
+          "code": "DGDSRL",
+          "line": 3,
+          "label": "Goods",
+          "metric": "Fisher Quantity Index"
+        },
+        "price": {
+          "table": "T10107",
+          "code": "DGDSRV",
+          "line": 3,
+          "label": "Goods",
+          "metric": "Fisher Price Index"
+        },
+        "nominal": {
+          "table": "T10105",
+          "code": "DGDSRC",
+          "line": 3,
+          "label": "Goods",
+          "metric": "Current Dollars"
+        }
+      },
+      {
+        "id": "structures",
+        "label": "Nonresidential structures",
+        "real": {
+          "table": "T10101",
+          "code": "A009RL",
+          "line": 10,
+          "label": "Structures",
+          "metric": "Fisher Quantity Index"
+        },
+        "price": {
+          "table": "T10107",
+          "code": "A009RV",
+          "line": 10,
+          "label": "Structures",
+          "metric": "Fisher Price Index"
+        },
+        "nominal": {
+          "table": "T10105",
+          "code": "B009RC",
+          "line": 10,
+          "label": "Structures",
+          "metric": "Current Dollars"
+        }
+      },
+      {
+        "id": "ipp",
+        "label": "Intellectual property",
+        "real": {
+          "table": "T10101",
+          "code": "Y001RL",
+          "line": 12,
+          "label": "Intellectual property products",
+          "metric": "Fisher Quantity Index"
+        },
+        "price": {
+          "table": "T10107",
+          "code": "Y001RV",
+          "line": 12,
+          "label": "Intellectual property products",
+          "metric": "Fisher Price Index"
+        },
+        "nominal": {
+          "table": "T10105",
+          "code": "Y001RC",
+          "line": 12,
+          "label": "Intellectual property products",
+          "metric": "Current Dollars"
+        }
+      }
+    ]
+  },
+  "seasonal": "SA",
+  "units": "percent, annual rate (change in the rate, percentage points)",
+  "basket": "Real GDP, goods consumption, nonresidential structures, intellectual property products (Tables 1.1.1, 1.1.5, 1.1.7)",
+  "denominator": "none (revision to each line's own quarterly growth rate)",
+  "horizon": "reference quarter only, annual rate",
+  "weight_column": "none",
+  "source": {
+    "script": "none (new in the 2026 Q3 second-estimate edition; no source script)",
+    "note": "Second estimate minus the advance estimate of the same quarter. Real growth and prices are BEA's published one-decimal rates; nominal growth is computed from current-dollar levels, (level / previous level)^4 - 1, so real, prices and nominal agree only within rounding. Structures is the nonresidential structures line (line 10 in each table)."
+  },
+  "series": [
+    "T10101:1 A191RL",
+    "T10107:1 A191RV",
+    "T10105:1 A191RC",
+    "T10101:3 DGDSRL",
+    "T10107:3 DGDSRV",
+    "T10105:3 DGDSRC",
+    "T10101:10 A009RL",
+    "T10107:10 A009RV",
+    "T10105:10 B009RC",
+    "T10101:12 Y001RL",
+    "T10107:12 Y001RV",
+    "T10105:12 Y001RC"
+  ],
+  "run_id": "run-20261125T135021Z-3ead",
+  "estimate": "second",
+  "summary": {
+    "latest_observation": "2026-09",
+    "latest_quarter": "2026 Q3",
+    "estimate": "second",
+    "prior_run": "run-20261111T143700Z-a0bc",
+    "prior_estimate": "advance",
+    "real_gdp_spending_nominal__revision_pp": 0.592,
+    "real_gdp_prices_revision_pp": -0.4,
+    "real_gdp_real_output_revision_pp": 0.9,
+    "consumer_goods_spending_nominal__revision_pp": 1.716,
+    "consumer_goods_prices_revision_pp": 0,
+    "consumer_goods_real_output_revision_pp": 1.7,
+    "nonresidential_structures_spending_nominal__revision_pp": 4.448,
+    "nonresidential_structures_prices_revision_pp": 0,
+    "nonresidential_structures_real_output_revision_pp": 4.1,
+    "intellectual_property_spending_nominal__revision_pp": 0.798,
+    "intellectual_property_prices_revision_pp": -4.1,
+    "intellectual_property_real_output_revision_pp": 5.2
+  }
+}

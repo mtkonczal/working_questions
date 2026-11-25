@@ -3,8 +3,7 @@ title_neutral: 'Contributions to PCE inflation by category (table)'
 topics: [headline, contributions]
 tier: core
 refresh: every_release
-status: held
-hold_reason: "No table renderer on the page yet (same deferral as jobs-jobs-table, 2026-11-05). The numbers are computed and parity-tested every build and written to the build as contribution_table.csv; only the figure is held. Awaits Mike's decision (INVENTORY.md question 1)."
+status: migrated
 calc: contribution_table
 seasonal: SA
 units: contribution to total PCE inflation, annualized percentage points

@@ -1,0 +1,98 @@
+{
+  "id": "gdp-revisions-ai-proxy",
+  "calc": "revisions_ai_proxy",
+  "params": {
+    "prior_run": "run-20261111T143700Z-a0bc",
+    "subtitle": "Contribution to quarterly real GDP growth, percentage points at an annual rate.",
+    "panels": [
+      {
+        "id": "ipe",
+        "label": "Information processing equipment",
+        "parts": [
+          {
+            "table": "T10502",
+            "code": "Y034RY",
+            "line": 31,
+            "label": "Information processing equipment",
+            "metric": "Quantity Contributions"
+          }
+        ]
+      },
+      {
+        "id": "software",
+        "label": "Software",
+        "parts": [
+          {
+            "table": "T10502",
+            "code": "B985RY",
+            "line": 38,
+            "label": "Software",
+            "metric": "Quantity Contributions"
+          }
+        ]
+      },
+      {
+        "id": "both",
+        "label": "Both together (the usual AI proxy)",
+        "parts": [
+          {
+            "table": "T10502",
+            "code": "Y034RY",
+            "line": 31,
+            "label": "Information processing equipment",
+            "metric": "Quantity Contributions"
+          },
+          {
+            "table": "T10502",
+            "code": "B985RY",
+            "line": 38,
+            "label": "Software",
+            "metric": "Quantity Contributions"
+          }
+        ]
+      },
+      {
+        "id": "structures",
+        "label": "Nonresidential structures (data centers not separable)",
+        "parts": [
+          {
+            "table": "T10502",
+            "code": "A009RY",
+            "line": 29,
+            "label": "Structures",
+            "metric": "Quantity Contributions"
+          }
+        ]
+      }
+    ]
+  },
+  "seasonal": "SA",
+  "units": "percentage points, annual rate",
+  "basket": "Information processing equipment, software, and (as an upper bound on data centers) nonresidential structures (Table 1.5.2)",
+  "denominator": "contribution to total real GDP growth (BEA's additive contributions)",
+  "horizon": "reference quarter only, annual rate",
+  "weight_column": "none",
+  "source": {
+    "script": "none (new in the 2026 Q3 second-estimate edition)",
+    "note": "Proxy, not a measurement: BEA does not identify AI spending. Both categories include non-AI spending, and BEA does not separate data-center construction from other structures, so the structures panel is a ceiling on what data centers could add. Sums of BEA's published two-decimal contributions."
+  },
+  "series": [
+    "T10502:31 Y034RY",
+    "T10502:38 B985RY",
+    "T10502:29 A009RY"
+  ],
+  "run_id": "run-20261125T135021Z-3ead",
+  "estimate": "second",
+  "summary": {
+    "latest_observation": "2026-09",
+    "latest_quarter": "2026 Q3",
+    "estimate": "second",
+    "prior_run": "run-20261111T143700Z-a0bc",
+    "revisions_pp": {
+      "information_processing_equipment": 0.09,
+      "software": 0.28,
+      "both_together_the_usual_ai_proxy_": 0.37,
+      "nonresidential_structures_data_centers_not_separable_": 0.12
+    }
+  }
+}

@@ -1,9 +1,11 @@
 // Shared by the calendar and the release status block below.
 // releasesIndex: releases/index.json, fetched once (rewritten by every explicit Publish and by rebuild-site; draft autosaves never touch it).
 // Resolves null on any failure (file:// open, missing file), and both blocks fall back to what the page can show without it.
+// releases/index.js (window.RELEASES_INDEX, same data) is the fallback, so file:// opens show the same status as the served site.
 var releasesIndex = window.fetch && window.Promise
   ? fetch('releases/index.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-  : { then: function (f) { f(null); } };
+      .then(function (j) { return j || window.RELEASES_INDEX || null; })
+  : { then: function (f) { f(window.RELEASES_INDEX || null); } };
 var WQ = (function () {
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var ORD = { '1st': 1, first: 1, '2nd': 2, second: 2, '3rd': 3, third: 3, '4th': 4, fourth: 4 };
@@ -37,7 +39,8 @@ var WQ = (function () {
 })();
 
 // Month calendar from the saved calendar file. No agency requests.
-// A day with one covered release whose briefing is posted links straight to that edition; every other release day links to the full calendar.
+// Every covered day has the same navy fill. A day with one covered release whose briefing is posted links straight to that edition;
+// every other release day links to the full calendar.
 // Mouse and keyboard: hover or focus shows the day's releases. Touch: the first tap pins them (with links), a second tap follows the cell's link.
 (function () {
   var host = document.getElementById('mini'), note = document.getElementById('home-agenda-note');
@@ -47,11 +50,11 @@ var WQ = (function () {
     return;
   }
   var data = window.CALENDAR_DATA, pop = document.getElementById('mini-pop'), label = document.getElementById('mini-label');
-  var todayBtn = document.getElementById('mini-today'), keyPosted = document.querySelector('#key-posted span'), keyPending = document.getElementById('key-pending');
+  var todayBtn = document.getElementById('mini-today');
   var MONTHS = WQ.MONTHS, pad = WQ.pad;
   var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var now = releaseCalendarDate.today(), y = now.y, m = now.m;
-  var idx = null;   // releases/index.json once loaded; until then (or if it fails) covered days keep the plain navy fill and link to the calendar
+  var idx = null;   // releases/index.json once loaded; until then (or if it fails) covered days link to the calendar
   var pinned = null, lastPointer = 'mouse';
   function clock(t) { if (!t) return 'time not listed'; var h = +t.slice(0, 2), pm = h >= 12; h = h % 12 || 12; return h + ':' + t.slice(3) + ' ' + (pm ? 'p.m.' : 'a.m.') + ' ET'; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -71,7 +74,7 @@ var WQ = (function () {
       if (e.covered) {
         var href = idx && WQ.briefingFor(e, idx);
         if (href && pin) { var link = el('a', 'tag', 'Read the briefing'); link.href = href; li.appendChild(document.createTextNode(' ')); li.appendChild(link); }
-        else li.appendChild(el('span', 'tag', href ? ' Briefing posted' : idx ? ' Covered here, no briefing yet' : ' Covered here'));
+        else li.appendChild(el('span', 'tag', href ? ' Briefing posted' : ' Covered here'));
       }
       ul.appendChild(li);
     });
@@ -92,11 +95,10 @@ var WQ = (function () {
   function dayLink(evs, iso, d) {
     var covered = evs.filter(function (e) { return e.covered; }), others = evs.length - covered.length;
     var posted = idx ? covered.map(function (e) { return WQ.briefingFor(e, idx); }) : [];
-    var anyPosted = posted.some(Boolean);
     var href = covered.length === 1 && posted[0] ? posted[0] : 'calendar/index.html#' + iso;
-    var parts = covered.map(function (e, i) { return WQ.nameOf(e) + (idx ? (posted[i] ? ', briefing posted' : ', no briefing yet') : ', covered here'); });
+    var parts = covered.map(function (e, i) { return WQ.nameOf(e) + (posted[i] ? ', briefing posted' : ', covered here'); });
     if (others) parts.push(others + (others === 1 ? ' other release' : ' other releases'));
-    return { href: href, covered: covered, pending: !!idx && covered.length > 0 && !anyPosted,
+    return { href: href, covered: covered,
       label: MONTHS[m - 1] + ' ' + d + ': ' + parts.join('; ') + (href.indexOf('calendar/') === 0 ? '. Opens the full calendar.' : '. Opens the briefing.') };
   }
 
@@ -118,7 +120,7 @@ var WQ = (function () {
         // Covered days name their releases ("Jobs", "CPI", "ECI"...) inside the cell; other release days are underlined by CSS.
         var seen = {};
         info.covered.forEach(function (e) { var s = shortName(e); if (!seen[s]) { seen[s] = 1; c.appendChild(el('span', 'release-name', s)); } });
-        td.className = info.covered.length ? 'covered-day' + (info.pending ? ' pending-day' : '') : 'release-day';
+        td.className = info.covered.length ? 'covered-day' : 'release-day';
         c.setAttribute('aria-label', info.label);
         (function (a, s) {
           a.addEventListener('mouseenter', function () { if (!pinned) show(a, s); });
@@ -146,15 +148,10 @@ var WQ = (function () {
   document.getElementById('mini-next').addEventListener('click', function () { m++; if (m > 12) { m = 1; y++; } render(); });
   if (todayBtn) todayBtn.addEventListener('click', function () { y = now.y; m = now.m; render(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(true); });
-  // Without releases/index.json the key cannot tell posted from not posted, so it says only "Covered here".
-  if (keyPosted) keyPosted.textContent = 'Covered here';
-  if (keyPending) keyPending.hidden = true;
   render();
   releasesIndex.then(function (loaded) {
     if (!loaded || !loaded.collections) return;
     idx = loaded;
-    if (keyPosted) keyPosted.textContent = 'Briefing posted';
-    if (keyPending) keyPending.hidden = false;
     render();
   });
 
@@ -199,7 +196,8 @@ var WQ = (function () {
     const fallback = document.querySelector('#archive-fallback');
     if (!dialog?.showModal || !fallback) return;
     let catalog = Array.from(list.children, item => ({
-      title: item.textContent.trim(), href: item.querySelector('a')?.getAttribute('href')
+      title: (item.querySelector('.t') || item.querySelector('a') || item).textContent.trim(), href: item.querySelector('a')?.getAttribute('href'),
+      answer: item.querySelector('.ans')?.textContent.trim()
     }));
     const query = document.querySelector('#query');
     const browse = document.querySelector('#browse');
@@ -208,7 +206,7 @@ var WQ = (function () {
     const dateFormat = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
     function render() {
       const words = query.value.toLowerCase().trim().split(/\s+/);
-      const matches = catalog.filter(q => words.every(word => [q.title,q.slug,q.summary].join(' ').toLowerCase().includes(word)));
+      const matches = catalog.filter(q => words.every(word => [q.title,q.slug,q.summary,q.answer].join(' ').toLowerCase().includes(word)));
       document.querySelector('#count').textContent = matches.length ? matches.length + (matches.length === 1 ? ' question' : ' questions') : 'No matching questions';
       const list = document.querySelector('#matches');
       list.replaceChildren();
@@ -221,7 +219,16 @@ var WQ = (function () {
         title.textContent = q.title;
         const meta = document.createElement('small');
         meta.textContent = q.date ? dateFormat.format(new Date(q.date)) : (q.href ? 'Published briefing' : 'No published briefing');
-        row.append(title,meta);
+        row.append(title);
+        if (q.answer) {
+          // Same reveal as the homepage list: the answer opens on hover or focus (home.css); hidden on touch screens.
+          const answer = document.createElement('div'), text = document.createElement('span');
+          answer.className = 'answer';
+          text.textContent = q.answer;
+          answer.append(text);
+          row.append(answer);
+        }
+        row.append(meta);
         item.append(row);
         list.append(item);
       }
@@ -258,6 +265,8 @@ var WQ = (function () {
     };
   }
   const updateArchive = enableArchive();
+  // questions/index.js carries the same data as index.json, so the full list is available even from file:// where fetch fails.
+  if (updateArchive && window.QUESTIONS_INDEX && Array.isArray(window.QUESTIONS_INDEX.questions) && window.QUESTIONS_INDEX.questions.length) updateArchive(window.QUESTIONS_INDEX.questions);
   if (!window.fetch) return;
   fetch('questions/index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
     if (!idx || !Array.isArray(idx.questions)) return;
@@ -265,10 +274,12 @@ var WQ = (function () {
     if (!Array.isArray(idx.current) || !idx.current.length) return;
     var by = {}; idx.questions.forEach(function (q) { by[q.slug] = q; });
     var items = idx.current.map(function (slug) { return by[slug]; }).filter(Boolean).map(function (q) {
-      var li = document.createElement('li');
+      var li = document.createElement('li'); li.className = 'q';
+      var t = document.createElement('span'); t.className = 't'; t.textContent = q.title;
       if (q.latest && /^[a-z0-9-]+$/.test(q.slug)) {
-        var a = document.createElement('a'); a.href = 'questions/' + q.slug + '/index.html'; a.textContent = q.title; li.appendChild(a);
-      } else { li.textContent = q.title; }
+        var a = document.createElement('a'); a.href = 'questions/' + q.slug + '/index.html'; a.appendChild(t); li.appendChild(a);
+      } else { li.appendChild(t); }
+      if (q.answer) { var p = document.createElement('p'); p.className = 'ans'; var s = document.createElement('span'); s.textContent = q.answer; p.appendChild(s); li.appendChild(p); }
       return li;
     });
     if (items.length) list.replaceChildren.apply(list, items);

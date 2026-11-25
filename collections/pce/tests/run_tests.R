@@ -89,11 +89,15 @@ test_that("log-linear trend matches tidyusmacro::logLinearProjection and is NA b
 })
 
 test_that("a reference month the data do not reach is PENDING for every figure; an earlier month builds through that month only", {
-  t <- synth(); reg <- load_registry(root, "pce"); mig <- Filter(\(ch) identical(ch$status, "migrated"), reg); expect_length(mig, 6)
+  t <- synth(); reg <- load_registry(root, "pce"); mig <- Filter(\(ch) identical(ch$status, "migrated"), reg); expect_length(mig, 8)
   later <- make_context(t, cfg, root, seq_months(max(months), 1))
   for (id in names(mig)) expect_true(is.character(tryCatch(BUILDERS[[mig[[id]]$calc]](later, mig[[id]]), error = function(e) conditionMessage(e))), info = id)
   earlier <- make_context(t, cfg, root, as.Date("2026-06-01"))
-  for (id in names(mig)) { out <- BUILDERS[[mig[[id]]$calc]](earlier, mig[[id]])
+  # The contribution tables are not time series (no date column) and need history back to 2017 for the fixed 2018-2019 column, which the 2024-start synthetic data
+  # lacks: there the builder must refuse (PENDING) and never draw a table with empty cells. Real BEA data starts in 1959; the fixture test covers the numbers.
+  for (id in names(mig)) { if (identical(mig[[id]]$calc, "contribution_table")) {
+      expect_match(tryCatch(BUILDERS$contribution_table(earlier, mig[[id]]), error = function(e) conditionMessage(e)), "missing cells", info = id); next }
+    out <- BUILDERS[[mig[[id]]$calc]](earlier, mig[[id]])
     expect_equal(out$summary$latest_observation, "2026-06", info = id); expect_equal(max(out$csv$date), as.Date("2026-06-01"), info = id) }
 })
 
@@ -106,9 +110,9 @@ test_that("chart text follows the one-line standard", {
   expect_gt(length(check_chart_text(modifyList(ok, list(caption = "BEA.")), "Mike Konczal")), 0)
 })
 
-test_that("registry: ten charts, six migrated, held ones carry a reason, sections and seq as in the inventory", {
+test_that("registry: ten charts, eight migrated, held ones carry a reason, sections and seq as in the inventory", {
   reg <- load_registry(root, "pce"); expect_length(reg, 10)
-  st <- vapply(reg, \(x) x$status, ""); expect_equal(sum(st == "migrated"), 6); expect_equal(sum(st == "held"), 4)
+  st <- vapply(reg, \(x) x$status, ""); expect_equal(sum(st == "migrated"), 8); expect_equal(sum(st == "held"), 2)
   for (id in names(reg)[st == "held"]) expect_true(nzchar(reg[[id]]$hold_reason %||% ""), info = id)
   expect_true(all(vapply(reg, \(x) x$section %in% names(cfg$library$sections), TRUE)))
   seqs <- vapply(reg, \(x) as.integer(x$seq), 1L)
@@ -178,6 +182,18 @@ test_that("FIXTURES: every number quoted in INVENTORY.md is reproduced on the vi
   tab <- contribution_table(ctx); got <- as.matrix(tab$table[, colnames(fixture)]); rownames(got) <- tab$table$row
   expect_equal(rownames(got), rownames(fixture)); expect_lt(max(abs(got - fixture)), 5.1e-7)
   expect_equal(tab$since_label, "2026 (So far)")
+  # the figure: the table spec carries percent (x100), both window variants, and passes the chart text standard
+  for (id in c("pce-contribution-table", "pce-contribution-table-12m")) {
+    ch <- reg[[id]]; out <- BUILDERS$contribution_table(ctx, ch); sp <- out$spec
+    expect_identical(sp$type, "table"); expect_length(check_chart_text(sp, cfg$display$byline), 0)
+    expect_true(sp$banded); expect_equal(sp$heat$max, 2.8)                                         # heat scale: component cells only, rounded up to 0.1 pp
+    expect_true(sp$rows[[1]]$emphasis); expect_false(sp$rows[[1]]$heat)                              # the total row is bold and unshaded
+    expect_null(sp$groups)
+    expect_equal(vapply(sp$rows, \(r) r$category, ""), rownames(fixture))
+    key <- if (identical(ch$params$window, "12m")) "m12_ann" else "since_d"
+    expect_equal(vapply(sp$rows, \(r) r[[key]], 0), unname(100 * tab$table[[key]]), tolerance = 1e-4)
+    expect_equal(sp$columns[[4]]$label, if (identical(ch$params$window, "12m")) "Past 12 Months" else "2026 (So far)")
+  }
 })
 
 test_that("ORIGINAL CODE: the verbatim source scripts, run on getPCEInflation output from a saved run, give the same numbers", {

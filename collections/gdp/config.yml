@@ -52,6 +52,7 @@ library:
     '02': What drove growth
     '03': Components over four quarters
     '04': Other measures
+    '05': Revisions between estimates
 
 # Editor adapter (editor/adapters/base.py). A GDP rehearsal pull may be previewed, never published.
 editor:

@@ -5,7 +5,7 @@
   "facet_type": "column",
   "title": "Real GDP and final sales to private domestic purchasers: quarterly growth",
   "subtitle": "Quarterly percent change in real output, annual rate.",
-  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the advance estimate. Mike Konczal.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal.",
   "series": [
     {
       "key": "Real GDP",
@@ -93,7 +93,7 @@
   "y": {
     "suffix": "%",
     "decimals": 1,
-    "domain": [0, 5.29]
+    "domain": [0, 6.26]
   },
   "windows": [
     {
@@ -186,8 +186,8 @@
     },
     {
       "date": "2026-09-01",
-      "Real GDP": 3.4,
-      "Final sales to private domestic purchasers": 4.9
+      "Real GDP": 4.3,
+      "Final sales to private domestic purchasers": 5.8
     }
   ]
 }

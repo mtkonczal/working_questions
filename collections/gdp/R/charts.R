@@ -99,11 +99,96 @@ build_contributions <- function(ctx, ch) {
     setNames(lapply(lab, \(k) last[[k]]), paste0(gsub("[^a-z]+", "_", tolower(lab)), "_pp")), list(sum_of_panels_pp = round(sum(unlist(last[lab])), 4))))
 }
 
-BUILDERS <- list(growth_overview = build_growth_overview, growth_yoy = build_growth_yoy, contributions = build_contributions)
+# ---- revisions between two estimates of one quarter ------------------------------------------------------------------------------------------------
+# Second estimate minus advance estimate (or third minus second), read from two saved runs of the SAME quarter (calc.R::vintage_pair). Each chart pins its
+# earlier run in params.prior_run. A category_bar chart: one horizontal bar per item, one panel per group. Offline.
+revision_caption <- function(ctx, pair, note = "") paste0("BEA, seasonally adjusted. ", quarter_label(ctx$ref), ", ", pair$cur_estimate, " estimate less ", pair$prior_estimate, " estimate.", note, " ", ctx$cfg$display$byline, ".")
+cat_bar_spec <- function(ch, p, caption, rows, groups, suffix = " pp", decimals = 1) {
+  list(schema = 1L, id = ch$id, type = "category_bar", title = ch$title_neutral, subtitle = p$subtitle, caption = caption,
+    groups = lapply(groups, \(g) list(id = g$id, label = g$label)), series = list(), color = "#2c3254",
+    y = list(suffix = suffix, decimals = decimals, signed = TRUE), panel_columns = 1L, data = rows)
+}
+build_revisions_contributions <- function(ctx, ch) {
+  p <- ch$params; pair <- vintage_pair(ctx$root, ctx$run_id, p$prior_run, "T10102")
+  rows <- list(); out <- list(); o <- 0L
+  for (g in p$panels) for (it in g$items) {
+    cur <- vintage_value(pair$cur, it, ctx$ref); pri <- vintage_value(pair$prior, it, ctx$ref); rev <- round(cur - pri, 4); o <- o + 1L
+    rows[[o]] <- list(group = g$id, name = it$name, value = rev, order = which(vapply(g$items, \(x) identical(x$name, it$name), TRUE)),
+      tip = sprintf("%s\nRevision: %+.2f pp\n%s: %.2f\n%s: %.2f", it$name, rev, tools::toTitleCase(pair$prior_estimate), pri, tools::toTitleCase(pair$cur_estimate), cur))
+    out[[o]] <- data.frame(panel = g$label, item = it$name, prior_estimate = pri, current_estimate = cur, revision_pp = rev)
+  }
+  csv <- do.call(rbind, out)
+  maj <- csv[csv$panel == p$panels[[1]]$label, ]; parts <- maj[maj$item != "Real GDP", ]
+  summary <- c(list(latest_observation = ym(ctx$ref), latest_quarter = quarter_label(ctx$ref), estimate = ctx$estimate, prior_run = p$prior_run, prior_estimate = pair$prior_estimate,
+      gdp_revision_pp = maj$revision_pp[maj$item == "Real GDP"], sum_of_major_components_pp = round(sum(parts$revision_pp), 4),
+      earlier_quarters_changed = count_earlier_quarters_changed(pair, ctx$ref, "T10102")),
+    setNames(as.list(csv$revision_pp), paste0(gsub("[^a-z]+", "_", tolower(csv$item)), "_revision_pp")))
+  list(spec = cat_bar_spec(ch, p, revision_caption(ctx, pair), rows, p$panels, decimals = 2), csv = csv, summary = summary)
+}
+
+# For each measure: revision to nominal growth, to price inflation and to real growth. Real growth is roughly nominal growth minus price inflation (rates compound, and BEA's rates are rounded to one decimal), so a revision to real
+# output that comes with a revision to prices in the opposite direction is a deflator revision, not a spending revision.
+build_revisions_price_nominal <- function(ctx, ch) {
+  p <- ch$params; pair <- vintage_pair(ctx$root, ctx$run_id, p$prior_run, c("T10101", "T10105", "T10107"))
+  rows <- list(); out <- list(); o <- 0L
+  for (g in p$panels) {
+    v <- list(nominal = c(vintage_nominal_growth(pair$prior, g$nominal, ctx$ref), vintage_nominal_growth(pair$cur, g$nominal, ctx$ref)),
+              price = c(vintage_value(pair$prior, g$price, ctx$ref), vintage_value(pair$cur, g$price, ctx$ref)),
+              real = c(vintage_value(pair$prior, g$real, ctx$ref), vintage_value(pair$cur, g$real, ctx$ref)))
+    for (k in seq_along(v)) { o <- o + 1L; nm <- c(nominal = "Spending (nominal)", price = "Prices", real = "Real output")[[names(v)[k]]]; rev <- round(v[[k]][2] - v[[k]][1], 4)
+      rows[[o]] <- list(group = g$id, name = nm, value = rev, order = k,
+        tip = sprintf("%s: %s\nRevision: %+.1f pp\n%s: %.1f%%\n%s: %.1f%%", g$label, nm, rev, tools::toTitleCase(pair$prior_estimate), v[[k]][1], tools::toTitleCase(pair$cur_estimate), v[[k]][2]))
+      out[[o]] <- data.frame(measure = g$label, series = nm, prior_estimate_pct = v[[k]][1], current_estimate_pct = v[[k]][2], revision_pp = rev) }
+  }
+  csv <- do.call(rbind, out)
+  summary <- c(list(latest_observation = ym(ctx$ref), latest_quarter = quarter_label(ctx$ref), estimate = ctx$estimate, prior_run = p$prior_run, prior_estimate = pair$prior_estimate),
+    setNames(as.list(round(csv$revision_pp, 3)), paste0(gsub("[^a-z]+", "_", tolower(paste(csv$measure, csv$series))), "_revision_pp")))
+  note <- ""
+  list(spec = cat_bar_spec(ch, p, revision_caption(ctx, pair, note), rows, p$panels), csv = csv, summary = summary)
+}
+
+# Growth of the reference quarter by measure, each item read from the earlier or the current vintage (params.panels[].items[].from).
+build_revisions_measures <- function(ctx, ch) {
+  p <- ch$params; pair <- vintage_pair(ctx$root, ctx$run_id, p$prior_run, "T11701"); rows <- list(); out <- list(); o <- 0L
+  for (g in p$panels) for (k in seq_along(g$items)) { it <- g$items[[k]]; o <- o + 1L
+    v <- round(vintage_value(pair[[if (identical(it$from, "prior")) "prior" else "cur"]], it, ctx$ref), 4)
+    est <- if (identical(it$from, "prior")) pair$prior_estimate else pair$cur_estimate
+    rows[[o]] <- list(group = g$id, name = it$name, value = v, order = k, tip = sprintf("%s\n%.1f%% (%s estimate)", it$name, v, est))
+    out[[o]] <- data.frame(panel = g$label, item = it$name, estimate = est, growth_pct = v) }
+  csv <- do.call(rbind, out)
+  get <- function(n) csv$growth_pct[csv$item == n]
+  list(spec = cat_bar_spec(ch, p, paste0("BEA, seasonally adjusted. ", quarter_label(ctx$ref), ". ", ctx$cfg$display$byline, "."), rows, p$panels, suffix = "%"), csv = csv,
+    summary = list(latest_observation = ym(ctx$ref), latest_quarter = quarter_label(ctx$ref), estimate = ctx$estimate, prior_run = p$prior_run,
+      gdp_advance_pct = get("GDP, advance"), gdp_second_pct = get("GDP, second"), gdi_pct = get("GDI"), average_gdp_gdi_pct = get("Average of GDP and GDI")))
+}
+
+# Advance, second and revision for one or more summed contribution lines (Table 1.5.2): the information-processing-plus-software proxy analysts use for AI
+# investment. A proxy, not a measurement (see the chart YAML note).
+build_revisions_ai_proxy <- function(ctx, ch) {
+  p <- ch$params; pair <- vintage_pair(ctx$root, ctx$run_id, p$prior_run, unique(unlist(lapply(p$panels, \(g) vapply(g$parts, \(s) s$table, ""))))); rows <- list(); out <- list(); o <- 0L
+  for (g in p$panels) {
+    pri <- sum(vapply(g$parts, \(s) vintage_value(pair$prior, s, ctx$ref), 0)); cur <- sum(vapply(g$parts, \(s) vintage_value(pair$cur, s, ctx$ref), 0))
+    v <- c(`Advance estimate` = pri, `Second estimate` = cur, Revision = cur - pri)
+    for (k in seq_along(v)) { o <- o + 1L; val <- round(v[[k]], 4)
+      rows[[o]] <- list(group = g$id, name = names(v)[k], value = val, order = k, tip = sprintf("%s\n%s: %+.2f pp", g$label, names(v)[k], val))
+      out[[o]] <- data.frame(panel = g$label, series = names(v)[k], contribution_pp = val) }
+  }
+  csv <- do.call(rbind, out); gv <- function(id, k) csv$contribution_pp[csv$panel == Filter(\(g) g$id == id, p$panels)[[1]]$label & csv$series == k]
+  list(spec = cat_bar_spec(ch, p, revision_caption(ctx, pair), rows, p$panels, decimals = 2), csv = csv,
+    summary = list(latest_observation = ym(ctx$ref), latest_quarter = quarter_label(ctx$ref), estimate = ctx$estimate, prior_run = p$prior_run,
+      revisions_pp = as.list(setNames(round(csv$contribution_pp[csv$series == "Revision"], 4), gsub("[^a-z]+", "_", tolower(csv$panel[csv$series == "Revision"]))))))
+}
+
+BUILDERS <- list(growth_overview = build_growth_overview, growth_yoy = build_growth_yoy, contributions = build_contributions,
+  revisions_contributions = build_revisions_contributions, revisions_price_nominal = build_revisions_price_nominal, revisions_measures = build_revisions_measures, revisions_ai_proxy = build_revisions_ai_proxy)
 
 # Series behind a chart (for metadata.json): "<table>:<line> <code>".
 series_for_chart <- function(ctx, ch) {
   s <- ctx$cfg$series; f <- function(x) sprintf("%s:%d %s", x$table, x$line, x$code)
   switch(ch$calc, growth_overview = c(f(s$growth$gdp), f(s$growth$final_sales)), growth_yoy = c(f(s$levels$gdp), f(s$levels$final_sales)),
-    contributions = vapply(unlist(ch$params$series), \(k) f(s$contributions[[k]]), ""), character())
+    contributions = vapply(unlist(ch$params$series), \(k) f(s$contributions[[k]]), ""),
+    revisions_contributions = unlist(lapply(ch$params$panels, \(g) vapply(g$items, f, ""))),
+    revisions_price_nominal = unlist(lapply(ch$params$panels, \(g) c(f(g$real), f(g$price), f(g$nominal)))),
+    revisions_measures = unlist(lapply(ch$params$panels, \(g) vapply(g$items, f, ""))),
+    revisions_ai_proxy = unique(unlist(lapply(ch$params$panels, \(g) vapply(g$parts, f, "")))), character())
 }

@@ -1,12 +1,12 @@
 {
-  "build_id": "build-20261111T191254Z-4e2f",
-  "run_id": "run-20261111T143700Z-a0bc",
+  "build_id": "build-20261125T140449Z-03c8",
+  "run_id": "run-20261125T135021Z-3ead",
   "reference_month": "2026-09",
-  "built_at": "2026-11-11T19:12:54Z",
+  "built_at": "2026-11-25T14:04:55Z",
   "run_status": "complete",
   "rehearsal": false,
   "run_note": null,
-  "retrieved_utc": "2026-11-11T14:37:00Z",
+  "retrieved_utc": "2026-11-25T13:50:21Z",
   "r_version": "R version 4.4.2 (2024-10-31)",
   "packages": {
     "dplyr": "1.2.1",
@@ -16,38 +16,59 @@
     "yaml": "2.3.12"
   },
   "code_sha256": {
-    "collections/gdp/R/calc.R": "d1f5ee7243002d96456be9b4e4a4fc3e6dcdde515fb97c0233c7cbfc9dc254b8",
-    "collections/gdp/R/charts.R": "7106c0638a7d3f274789d3adbc7e65bfd327573e42221bcba5fdd126c9cbfdf7",
+    "collections/gdp/R/calc.R": "5cdccceec5ad97c752e91f6a583dcb22ca2ddf3af33db7f465c7559748dc6c34",
+    "collections/gdp/R/charts.R": "15fcd9253333fc83f9c3b9dcbca028c2f93155992b39da8b400297865cc41c02",
     "collections/gdp/R/checks.R": "219fb00617364cbc6555ab36d585d33b36990bcdc63dcec5932b8d532668ca51",
     "collections/gdp/R/snapshot.R": "5ff3029ebd0b86294e96181d98a93168f24158ff8ee4880ad641c0f8b5a79755",
     "collections/gdp/charts/gdp-contributions.yml": "a128d37437b4d697a832a44ccb1fd49f047d4e8c818c8b4faa3dc53a6af8d267",
     "collections/gdp/charts/gdp-durable-goods-price-quantity.yml": "77da582d076751eb76c4ceeb8b220db8cac051f81bdac3309bf0b990350bc1da",
+    "collections/gdp/charts/gdp-estimates-by-component.yml": "1a7a5f0d378a0d01fcafab0c854c3aea62ba33369d6c2d9e6ec87dbdc8c2988b",
     "collections/gdp/charts/gdp-growth-by-component.yml": "821e6e37eee10281267acae0d7b18770fb494da419b035610a2aa8f7e231edcc",
     "collections/gdp/charts/gdp-growth-overview.yml": "2239fdc92bd9e898d2c020c8ba3f27cd2c0a3a517098b4f4ed299cba3ed672b2",
     "collections/gdp/charts/gdp-investment-components.yml": "c2f5f7e1fb79f09922e220e7cf78a1cd5dcc4d91486ab8eeb1fdbd9b8c94955d",
+    "collections/gdp/charts/gdp-revisions-ai-proxy.yml": "4f1b2ea688f5af28c4b903fe8f01c49f0dd800c5daef3468d38e1e32cd633083",
+    "collections/gdp/charts/gdp-revisions-contributions.yml": "7e4848e2ba124695bf83e4b444226be82f8a94db0c04fab15a5ae8025f79ffac",
+    "collections/gdp/charts/gdp-revisions-measures.yml": "f469cb4ba8e4e06021436b931a1f3ff599276762957750d9eba5d84422a13448",
+    "collections/gdp/charts/gdp-revisions-price-nominal.yml": "ffc5469c1526ae09fa333ee35c92ad72ef82c70b78ce80a1437475e66dfdb742",
     "collections/gdp/charts/gdp-yoy-growth.yml": "04a0669527a367208f3888003f4c807b40825187b4878ff9ee34141bba15f5ed",
-    "collections/gdp/config.yml": "ab5cdbab013d3ece8499ccf9283e9077c8cf39fb89f29f8b2b58c5f856309371",
-    "public/site/renderer.js": "c405b80101f1c8b23b2eab905febde098ff7be34ca57eec1b25d368bfe9cd114"
+    "collections/gdp/config.yml": "896ff8447605472298e9689982dc3ce694699de56f72ae34ebdcdc67fa70e6c4",
+    "public/site/renderer.js": "d3e91a972fd213dff9c55d156dbe6bb758bd5367d9d47872fcb943e23b52bd3f"
   },
   "reference_quarter": "2026 Q3",
-  "estimate": "advance",
+  "estimate": "second",
   "results": {
     "gdp-contributions": {
       "status": "built",
       "summary": {
         "latest_observation": "2026-09",
         "latest_quarter": "2026 Q3",
-        "estimate": "advance",
-        "consumption_pp": 2.52,
-        "investment_pp": 3.27,
-        "net_exports_pp": -3.32,
-        "government_pp": 0.9,
-        "sum_of_panels_pp": 3.37
+        "estimate": "second",
+        "consumption_pp": 2.78,
+        "investment_pp": 3.74,
+        "net_exports_pp": -3.21,
+        "government_pp": 0.97,
+        "sum_of_panels_pp": 4.28
       }
     },
     "gdp-durable-goods-price-quantity": {
       "status": "held",
       "reason": "A path in (quantity, price) space needs a scatter or path chart type, which the shared renderer does not have. The source title 'Durable Goods Seeing a Supply Shock' is an interpretation the data alone do not carry."
+    },
+    "gdp-estimates-by-component": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "latest_quarter": "2026 Q3",
+        "estimate": "second",
+        "prior_run": "run-20261111T143700Z-a0bc",
+        "revisions_pp": {
+          "real_gdp_growth": 0.9,
+          "consumption": 0.26,
+          "investment": 0.47,
+          "net_exports": 0.11,
+          "government": 0.07
+        }
+      }
     },
     "gdp-growth-by-component": {
       "status": "held",
@@ -58,9 +79,9 @@
       "summary": {
         "latest_observation": "2026-09",
         "latest_quarter": "2026 Q3",
-        "estimate": "advance",
-        "gdp_growth_pct": 3.4,
-        "final_sales_growth_pct": 4.9,
+        "estimate": "second",
+        "gdp_growth_pct": 4.3,
+        "final_sales_growth_pct": 5.8,
         "avg_2023_24": {
           "Real GDP": 3.03342,
           "Final sales to private domestic purchasers": 3.31014
@@ -76,11 +97,87 @@
       "summary": {
         "latest_observation": "2026-09",
         "latest_quarter": "2026 Q3",
-        "estimate": "advance",
-        "nonresidential_pp": 1.78,
-        "residential_pp": -0.12,
-        "inventories_pp": 1.61,
-        "sum_of_panels_pp": 3.27
+        "estimate": "second",
+        "nonresidential_pp": 2.22,
+        "residential_pp": -0.13,
+        "inventories_pp": 1.64,
+        "sum_of_panels_pp": 3.73
+      }
+    },
+    "gdp-revisions-ai-proxy": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "latest_quarter": "2026 Q3",
+        "estimate": "second",
+        "prior_run": "run-20261111T143700Z-a0bc",
+        "revisions_pp": {
+          "information_processing_equipment": 0.09,
+          "software": 0.28,
+          "both_together_the_usual_ai_proxy_": 0.37,
+          "nonresidential_structures_data_centers_not_separable_": 0.12
+        }
+      }
+    },
+    "gdp-revisions-contributions": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "latest_quarter": "2026 Q3",
+        "estimate": "second",
+        "prior_run": "run-20261111T143700Z-a0bc",
+        "prior_estimate": "advance",
+        "gdp_revision_pp": 0.9,
+        "sum_of_major_components_pp": 0.91,
+        "earlier_quarters_changed": 0,
+        "real_gdp_revision_pp": 0.9,
+        "consumption_revision_pp": 0.26,
+        "investment_revision_pp": 0.47,
+        "net_exports_revision_pp": 0.11,
+        "government_revision_pp": 0.07,
+        "structures_revision_pp": 0.12,
+        "equipment_revision_pp": 0.05,
+        "intellectual_property_revision_pp": 0.28,
+        "residential_revision_pp": -0.01,
+        "inventories_revision_pp": 0.03,
+        "durable_goods_revision_pp": 0.13,
+        "nondurable_goods_revision_pp": 0.21,
+        "services_revision_pp": -0.09
+      }
+    },
+    "gdp-revisions-measures": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "latest_quarter": "2026 Q3",
+        "estimate": "second",
+        "prior_run": "run-20261111T143700Z-a0bc",
+        "gdp_advance_pct": 3.4,
+        "gdp_second_pct": 4.3,
+        "gdi_pct": 4.4,
+        "average_gdp_gdi_pct": 4.4
+      }
+    },
+    "gdp-revisions-price-nominal": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "latest_quarter": "2026 Q3",
+        "estimate": "second",
+        "prior_run": "run-20261111T143700Z-a0bc",
+        "prior_estimate": "advance",
+        "real_gdp_spending_nominal__revision_pp": 0.592,
+        "real_gdp_prices_revision_pp": -0.4,
+        "real_gdp_real_output_revision_pp": 0.9,
+        "consumer_goods_spending_nominal__revision_pp": 1.716,
+        "consumer_goods_prices_revision_pp": 0,
+        "consumer_goods_real_output_revision_pp": 1.7,
+        "nonresidential_structures_spending_nominal__revision_pp": 4.448,
+        "nonresidential_structures_prices_revision_pp": 0,
+        "nonresidential_structures_real_output_revision_pp": 4.1,
+        "intellectual_property_spending_nominal__revision_pp": 0.798,
+        "intellectual_property_prices_revision_pp": -4.1,
+        "intellectual_property_real_output_revision_pp": 5.2
       }
     },
     "gdp-yoy-growth": {
@@ -88,11 +185,11 @@
       "summary": {
         "latest_observation": "2026-09",
         "latest_quarter": "2026 Q3",
-        "estimate": "advance",
-        "gdp_yoy_pct": 2.06574,
-        "final_sales_yoy_pct": 3.27595
+        "estimate": "second",
+        "gdp_yoy_pct": 2.2902,
+        "final_sales_yoy_pct": 3.48059
       }
     }
   },
-  "build_seconds": 0.4
+  "build_seconds": 6.4
 }

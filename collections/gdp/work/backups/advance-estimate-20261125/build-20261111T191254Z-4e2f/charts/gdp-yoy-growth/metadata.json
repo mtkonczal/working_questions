@@ -1,0 +1,31 @@
+{
+  "id": "gdp-yoy-growth",
+  "calc": "growth_yoy",
+  "params": {
+    "display_start": "2022-01-01"
+  },
+  "seasonal": "SA",
+  "units": "percent",
+  "basket": "Real GDP (T10106 line 1, chained dollars) and real final sales to private domestic purchasers (T10403 line 8, quantity index)",
+  "denominator": "the same quarter one year earlier",
+  "horizon": "4 quarters (positional lag, guarded by a contiguity check)",
+  "weight_column": "none",
+  "source": {
+    "script": "01_real_gdp.R:307-386",
+    "outputs": "graphics/g1_yoy_gdp.png",
+    "note": "Stale title 'Real Growth Values Slowed in 2025' replaced by a neutral title. Computed from levels, so unrounded. The source's highlighted fourth-quarter points (2023 to 2025) are not drawn."
+  },
+  "series": [
+    "T10106:1 A191RX",
+    "T10403:8 IB000003"
+  ],
+  "run_id": "run-20261111T143700Z-a0bc",
+  "estimate": "advance",
+  "summary": {
+    "latest_observation": "2026-09",
+    "latest_quarter": "2026 Q3",
+    "estimate": "advance",
+    "gdp_yoy_pct": 2.06574,
+    "final_sales_yoy_pct": 3.27595
+  }
+}
