@@ -20,15 +20,31 @@ Intellectual property is the opposite case. Nominal spending on it barely change
 
 The first source is the kind of revision that comes with better data. The second is a judgment about prices, and it is the one to watch.
 
-## Is It AI?
+## Is This All AI?
 
-BEA does not identify AI spending, so analysts add up information processing equipment and software. By that proxy, the revision is worth 0.37 points of the 0.9, about two-fifths. The two categories now contribute 1.46 points of the quarter's 4.3 percent growth, up from 1.09 in the advance estimate.
+BEA does not identify AI spending, so analysts add up the categories it is most likely to show up in: information processing equipment, software and data centers. BEA does measure data centers directly, as a line within private fixed investment in structures, so there is no need to guess at them.
 
-The revision is almost all software, which added 0.28 points. Information processing equipment added 0.09, driven by computers. And the software revision is mostly a price revision: spending on software was revised up 2.4 points, while BEA's software price index went from rising 1.6 percent to falling 7.0 percent at an annual rate. Hardware is the opposite: its revision comes from higher spending, with prices barely changed.
+On that gross basis, the three categories contributed 1.67 points of the quarter's 4.3 percent growth, up from 1.27 in the advance estimate. The revision is worth 0.41 points, a little under half of the total 0.9. Software added 0.28 of it, information processing equipment 0.09 and data centers 0.04.
 
 {{chart gdp/gdp-revisions-ai-proxy}}
 
-This is a proxy, not a measurement. Both categories include plenty of spending that has nothing to do with AI, and BEA does not separate data centers from other nonresidential structures. If every bit of the 0.12 point structures revision were data centers, the combined figure would reach about 0.49 points, or just over half the revision. That is a ceiling, not an estimate. Software deflators are also among the harder prices to measure, so the quarter's strongest AI-linked number rests on one of its softest inputs.
+Software is mostly a price story. Spending on software was revised up 2.4 points, while BEA's software price index went from rising 1.6 percent to falling 7.0 percent at an annual rate. Hardware is the reverse: its revision comes from higher spending, with prices barely changed.
+
+### Net of imports
+
+That gross number overstates what the U.S. produced. A large share of the computers and parts that firms buy as investment is imported, and imports are subtracted from GDP. Counting the investment without the offset credits domestic output with foreign production.
+
+The fix is to net imports out. Add the investment categories to household spending on computers and software and government spending on software, then subtract imports of computers, peripherals and parts and add exports. This is the calculation behind a widely shared version of this analysis by @ernietedeschi. Run on our data, it reproduces his quarterly figures through 2025 to within 0.01 points, and the later quarters to within 0.07.
+
+The offset is large. Imports of computers, peripherals and parts subtracted 1.36 points from growth in the second estimate, up from 1.11 in the advance. That takes the gross 1.67 down to a net contribution of 0.35 points, about 8 percent of the quarter's growth. In the advance estimate the net contribution was essentially zero, minus 0.02.
+
+{{chart gdp/gdp-ai-net-revision}}
+
+So the second estimate does not just revise this contribution, it creates it. Of the net 0.35 points, 0.37 is revision. Over four quarters the net contribution is 0.50 points, which is large for a handful of categories but well under the gross figure, and the quarterly pattern is lumpy because it follows import surges and pullbacks.
+
+{{chart gdp/gdp-ai-net-contribution}}
+
+Three caveats apply. First, none of this isolates AI. Software and information processing equipment include ordinary business spending, and imports of computers include household and non-AI purchases. Second, the calculation is a standard approximation of BEA's chain-weighted contributions, and it matches BEA's published numbers for equipment and software to within a few hundredths of a point, but it is not a BEA series. Third, the quarter's biggest moves rest on revisable inputs: the import estimate moved by a quarter of a point between estimates, and the software price index moved by almost nine points.
 
 ## Headline Growth
 

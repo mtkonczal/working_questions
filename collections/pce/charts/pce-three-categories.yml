@@ -19,4 +19,4 @@ source:
   outputs: [graphics/three_categories.png]
   note: "Interpretive title 'Core Non-Housing Services Remains Elevated' replaced by a neutral title. Core goods = Goods - Food and beverages off-premises - Gasoline and other energy goods; core services excluding housing = Services - Electricity and gas - Housing; subtraction on 1-month contributions, then (1 + w)^12 - 1. Source drops values at or below -0.02."
 section: '01'
-seq: 3
+seq: 4

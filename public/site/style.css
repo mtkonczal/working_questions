@@ -38,7 +38,8 @@ ul.findings{margin:0 0 28px;padding-left:20px;max-width:46em}
 .chart-table tr.group th{background:var(--tint);font-weight:600;color:var(--muted)}
 .chart-table tbody th.row-head{font-weight:400}
 .chart-table.banded thead th{background:var(--ink);color:#fff;border-bottom:0}
-.chart-table.banded tbody tr:nth-child(even) th,.chart-table.banded tbody tr:nth-child(even) td{background:#eaf1f8}
+.chart-table.banded tbody tr.alt th,.chart-table.banded tbody tr.alt td{background:#eaf1f8}
+.chart-table.banded tr.group th{background:var(--tint);color:var(--muted);border-bottom:0;padding-top:6px;padding-bottom:6px}
 .chart-table.banded tbody td{border-bottom-color:#fff}
 .chart-table.banded tr.total th,.chart-table.banded tr.total td{font-weight:700;border-bottom:2px solid var(--ink)}
 .table-key{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:400 12px/1 var(--body);color:var(--muted)}
@@ -61,10 +62,11 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 
 /* Shared reader layout. The story controls the order of figures and prose. */
 .briefing{max-width:720px;margin:32px auto 0}
-.briefing h1{font:500 20px/1.3 var(--body);margin:0 0 8px}
+.briefing h1{font:500 clamp(28px,3.6vw,38px)/1.14 var(--display);text-wrap:balance;margin:0 0 10px}
+.briefing .answer-deck{font:italic 400 clamp(17px,1.5vw,18px)/1.45 var(--prose);color:var(--ink);max-width:40em;margin:0 0 14px;text-wrap:pretty}
 .briefing .dateline{margin:0 0 32px;font-size:14px}
 .briefing-figure{margin:0 0 14px}
-.briefing-figure h2{font:500 clamp(21px,2.6vw,30px)/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
+.briefing-figure h2{font:500 clamp(18px,2vw,21px)/1.25 var(--display);margin:0 0 4px;text-wrap:balance}
 .briefing-figure .sub{font-size:17px;line-height:1.4;color:var(--ink);margin:6px 0 8px}
 .briefing-figure .cap{font-size:13.5px;line-height:1.45;color:var(--muted);margin:5px 0}
 .briefing-figure .mount{display:flex;flex-direction:column}
@@ -109,8 +111,8 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 .chartbook summary{cursor:pointer}
 .all-graphics-link{font-size:14px;margin-top:32px}
 
-.briefing .prose h2{margin-top:36px}
-@media(max-width:760px){.briefing .prose h2,.chartbook section h2{font-size:29px}}
+.briefing .prose h2{font-size:clamp(23px,2.6vw,27px);line-height:1.2;margin-top:36px}
+@media(max-width:760px){.chartbook section h2{font-size:29px}}
 .briefing-figure figcaption h3{font:600 19px/1.3 var(--body);margin:0 0 4px}
 /* The chart renderer never draws narrower than 320px, but a 320px screen leaves a 288px column after the 16px page gutters.
    Below 352px let the chart bleed through the gutters so its measured width is the full screen. */

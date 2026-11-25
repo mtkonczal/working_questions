@@ -25,6 +25,7 @@ series:
     core:               {code: DPCCRG,   nominal_code: DPCCRC,   line: 374, label: PCE excluding food and energy}
     core_goods:         {code: IA000062, nominal_code: LA000062, line: 375, label: PCE goods excluding food and energy}
     services_ex_energy: {code: IA000063, nominal_code: LA000063, line: 376, label: PCE services excluding energy}
+    airlines:           {code: DAITRG,   nominal_code: DAITRC,   line: 207, label: Air transportation (64)}   # PCE air transportation (sits inside services excluding energy and housing)
   real:
     total:       {code: DPCERX,   line: 1,  label: Personal consumption expenditures}
     durable:     {code: DDURRX,   line: 3,  label: Durable goods}

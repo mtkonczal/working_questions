@@ -21,4 +21,4 @@ source:
   outputs: [graphics/pce_overall_spending.png]
   note: "Interpretive title 'Consumers Are Spending Less Money in 2026' replaced by a neutral title. Same numbers as the source (millions / 1000); the unit is labelled billions, which is what they are (the source's 'Trillions' was a labelling error)."
 section: '03'
-seq: 8
+seq: 9

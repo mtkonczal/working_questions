@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "gdp-revisions-ai-proxy",
   "type": "category_bar",
-  "title": "Information processing equipment and software in GDP growth",
+  "title": "Information processing equipment, software and data centers",
   "subtitle": "Contribution to quarterly real GDP growth, percentage points at an annual rate.",
   "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
   "groups": [
@@ -15,12 +15,12 @@
       "label": "Software"
     },
     {
-      "id": "both",
-      "label": "Both together (the usual AI proxy)"
+      "id": "datacenters",
+      "label": "Data centers (measured by BEA, not a proxy)"
     },
     {
-      "id": "structures",
-      "label": "Nonresidential structures (data centers not separable)"
+      "id": "all",
+      "label": "All three, gross of imports"
     }
   ],
   "series": [],
@@ -35,86 +35,86 @@
     {
       "group": "ipe",
       "name": "Advance estimate",
-      "value": 0.86,
+      "value": 0.8487,
       "order": 1,
-      "tip": "Information processing equipment\nAdvance estimate: +0.86 pp"
+      "tip": "Information processing equipment\nAdvance estimate: +0.85 pp"
     },
     {
       "group": "ipe",
       "name": "Second estimate",
-      "value": 0.95,
+      "value": 0.9349,
       "order": 2,
-      "tip": "Information processing equipment\nSecond estimate: +0.95 pp"
+      "tip": "Information processing equipment\nSecond estimate: +0.93 pp"
     },
     {
       "group": "ipe",
       "name": "Revision",
-      "value": 0.09,
+      "value": 0.0862,
       "order": 3,
       "tip": "Information processing equipment\nRevision: +0.09 pp"
     },
     {
       "group": "software",
       "name": "Advance estimate",
-      "value": 0.23,
+      "value": 0.2313,
       "order": 1,
       "tip": "Software\nAdvance estimate: +0.23 pp"
     },
     {
       "group": "software",
       "name": "Second estimate",
-      "value": 0.51,
+      "value": 0.5131,
       "order": 2,
       "tip": "Software\nSecond estimate: +0.51 pp"
     },
     {
       "group": "software",
       "name": "Revision",
-      "value": 0.28,
+      "value": 0.2818,
       "order": 3,
       "tip": "Software\nRevision: +0.28 pp"
     },
     {
-      "group": "both",
+      "group": "datacenters",
       "name": "Advance estimate",
-      "value": 1.09,
+      "value": 0.1856,
       "order": 1,
-      "tip": "Both together (the usual AI proxy)\nAdvance estimate: +1.09 pp"
+      "tip": "Data centers (measured by BEA, not a proxy)\nAdvance estimate: +0.19 pp"
     },
     {
-      "group": "both",
+      "group": "datacenters",
       "name": "Second estimate",
-      "value": 1.46,
+      "value": 0.2251,
       "order": 2,
-      "tip": "Both together (the usual AI proxy)\nSecond estimate: +1.46 pp"
+      "tip": "Data centers (measured by BEA, not a proxy)\nSecond estimate: +0.23 pp"
     },
     {
-      "group": "both",
+      "group": "datacenters",
       "name": "Revision",
-      "value": 0.37,
+      "value": 0.0395,
       "order": 3,
-      "tip": "Both together (the usual AI proxy)\nRevision: +0.37 pp"
+      "tip": "Data centers (measured by BEA, not a proxy)\nRevision: +0.04 pp"
     },
     {
-      "group": "structures",
+      "group": "all",
       "name": "Advance estimate",
-      "value": 0.15,
+      "value": 1.2656,
       "order": 1,
-      "tip": "Nonresidential structures (data centers not separable)\nAdvance estimate: +0.15 pp"
+      "tip": "All three, gross of imports\nAdvance estimate: +1.27 pp"
     },
     {
-      "group": "structures",
+      "group": "all",
       "name": "Second estimate",
-      "value": 0.27,
+      "value": 1.6731,
       "order": 2,
-      "tip": "Nonresidential structures (data centers not separable)\nSecond estimate: +0.27 pp"
+      "tip": "All three, gross of imports\nSecond estimate: +1.67 pp"
     },
     {
-      "group": "structures",
+      "group": "all",
       "name": "Revision",
-      "value": 0.12,
+      "value": 0.4075,
       "order": 3,
-      "tip": "Nonresidential structures (data centers not separable)\nRevision: +0.12 pp"
+      "tip": "All three, gross of imports\nRevision: +0.41 pp"
     }
   ]
 }

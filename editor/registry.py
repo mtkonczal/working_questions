@@ -21,6 +21,7 @@ class Page:
     collections: tuple
     root: Path = ROOT
     library_title: str = "All graphics"       # heading and link text of the page's chartbook (pages.yml: library_title)
+    heading: str | None = None                # optional per-edition H1 template with {period} (pages.yml: heading); None => title
     frequency: str = "monthly"                # "monthly" (default) or "quarterly": how the homepage and calendar label the latest edition (pages.yml: frequency)
 
     @property
@@ -55,5 +56,5 @@ def load(path: Path | None = None, root: Path = ROOT):
         frequency = p.get("frequency", "monthly")
         if frequency not in FREQUENCIES: raise ValueError(f"page {pid}: frequency must be one of {', '.join(FREQUENCIES)}, not {frequency!r}")
         ids.add(pid); routes.add(route)
-        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"), frequency)
+        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"), frequency=frequency, heading=p.get("heading"))
     return pages, collections

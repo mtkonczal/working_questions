@@ -146,3 +146,21 @@ contribution_table <- function(ctx) {
   yr <- format(latest, "%Y")
   list(table = out, latest = latest, since_label = if (format(latest, "%m") == "12") yr else paste0(yr, " (So far)"))
 }
+
+# The contribution table with airlines broken out of Core Non-Housing Services (same methodology, same columns, same weights).
+# Airlines = PCE air transportation (Table 2.4.4U/2.4.5U line 207), contributed exactly as every other row: compound-then-weight, lagged nominal share.
+# "Core Non-Housing Services excluding Airlines" = Core Non-Housing Services minus Airlines, column by column, the same subtraction that builds
+# Core Non-Housing Services from services excluding energy and housing. Airlines sit inside services excluding energy, so the pieces tie to the parent
+# exactly. Rows come back in display order with an `indent` level; fractions as in contribution_table().
+contribution_table_airlines <- function(ctx) {
+  base <- contribution_table(ctx); t <- base$table
+  if (max(ctx$price$airlines$date) != base$latest) stop("Airlines input ends in a different month than the other contribution table inputs.", call. = FALSE)
+  air <- contrib_columns(ctx$price$airlines)
+  nhs <- unlist(t[t$row == "Core Non-Housing Services", TABLE_MEASURES]); names(nhs) <- TABLE_MEASURES
+  mk <- function(label, v, indent) data.frame(row = label, as.list(v), indent = indent, check.names = FALSE)
+  at <- function(label) cbind(t[t$row == label, ], indent = 0L)
+  out <- rbind(at("Total PCE Inflation"), at("Food and Energy"), at("Core Goods"), at("Core Non-Housing Services"),
+               mk("Airlines", air, 1L), mk("Core Non-Housing Services excluding Airlines", nhs - air, 1L), at("Housing"))
+  rownames(out) <- NULL
+  list(table = out, latest = base$latest, since_label = base$since_label)
+}

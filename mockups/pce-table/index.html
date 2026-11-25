@@ -63,6 +63,10 @@
   .d td.bar span{padding-right:10px}
   .d td.bar i.neg{background:#f2c3b4}
 
+  .f tr.grp th{background:var(--tint);color:var(--muted);font-weight:600;text-align:left;padding:6px 10px}
+  .f tbody tr:nth-child(even) td,.f tbody tr:nth-child(even) th{background:transparent}
+  .f tbody tr.alt td,.f tbody tr.alt th{background:#eaf1f8}
+  .f th.rh{padding-left:10px}
   /* E: current site style, for comparison */
   .e table{border-collapse:collapse;width:100%;font:400 14px/1.4 var(--body)}
 
@@ -95,6 +99,31 @@
           <tr><th class="row-head">Core Goods</th><td class="num">0.52%</td><td class="num">0.36%</td><td class="num">0.26%</td><td class="num">0.49%</td><td class="num">−0.07%</td><td class="num">−0.08%</td></tr>
           <tr><th class="row-head">Core Non-Housing Services</th><td class="num">2.32%</td><td class="num">1.74%</td><td class="num">1.77%</td><td class="num">1.90%</td><td class="num">1.93%</td><td class="num">1.16%</td></tr>
           <tr><th class="row-head">Housing</th><td class="num">0.61%</td><td class="num">0.49%</td><td class="num">0.58%</td><td class="num">0.53%</td><td class="num">0.74%</td><td class="num">0.51%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="cap">BEA, seasonally adjusted. Weights are nominal spending shares; rows may not sum to the total. Mike Konczal.</p>
+    </div>
+  </section>
+
+  <!-- F: current subheads + A formatting -->
+  <section class="v a f">
+    <h2>F. Current subheads, A formatting (chosen)</h2>
+    <p class="why">The Total and Components subheads from the current page, with A's navy header, zebra rows and bold total over a heavy rule.</p>
+    <div class="fig">
+      <h3>Breakdown of weighted contribution to September 2026 PCE inflation</h3>
+      <p class="sub">Contribution to total PCE inflation by category, annualized percentage points.</p>
+      <div class="wrap">
+      <table class="t">
+        <thead><tr><th>Category</th><th>Past 1 Month</th><th>Past 3 Months</th><th>Past 6 Months</th><th>2026 (So far)</th><th>2024</th><th>2018-2019</th></tr></thead>
+        <tbody>
+          <tr class="grp"><th colspan="7">Total</th></tr>
+          <tr class="total"><th class="rh">Total PCE Inflation</th><td>6.05%</td><td>3.56%</td><td>3.34%</td><td>3.97%</td><td>2.65%</td><td>1.71%</td></tr>
+          <tr class="grp"><th colspan="7">Components</th></tr>
+          <tr class="alt"><th class="rh">Food and Energy</th><td>2.78%</td><td>0.99%</td><td>0.74%</td><td>1.06%</td><td>0.07%</td><td>0.13%</td></tr>
+          <tr><th class="rh">Core Goods</th><td>0.52%</td><td>0.36%</td><td>0.26%</td><td>0.49%</td><td>−0.07%</td><td>−0.08%</td></tr>
+          <tr class="alt"><th class="rh">Core Non-Housing Services</th><td>2.32%</td><td>1.74%</td><td>1.77%</td><td>1.90%</td><td>1.93%</td><td>1.16%</td></tr>
+          <tr><th class="rh">Housing</th><td>0.61%</td><td>0.49%</td><td>0.58%</td><td>0.53%</td><td>0.74%</td><td>0.51%</td></tr>
         </tbody>
       </table>
       </div>

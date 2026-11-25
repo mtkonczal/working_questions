@@ -755,9 +755,10 @@
   // Optional look, all additive (the jobs table sets none of these and renders as before):
   //   spec.banded: true            navy header band, zebra rows.
   //   row.emphasis: true           bold row with a heavy rule under it (the total).
+  //   row.indent: n                indent the row label n steps (a sub-row of the row above).
   //   spec.heat: {max, columns?, key_label?}  shade each numeric cell: white to the site's navy for 0..max, a flat pale red for negatives. Rows with row.heat === false
   //                                (the total) and null cells are not shaded. columns (keys) limits it; default every numeric column. key_label captions the color key.
-  var INK = tok("--ink", "#12365a"), RULE = tok("--rule", "#c3d3e3"), BAND = "#eaf1f8", NEG = "#f2c3b4";
+  var INK = tok("--ink", "#12365a"), RULE = tok("--rule", "#c3d3e3"), BAND = "#eaf1f8", NEG = "#f2c3b4", TINT = tok("--tint", "#d1e2ee");
   function heatFor(spec, col, row, v) {
     var h = spec.heat;
     if (!h || v == null || isNaN(v) || row.heat === false || (h.columns && h.columns.indexOf(col.key) < 0)) return null;
@@ -778,7 +779,16 @@
     var NS = "http://www.w3.org/2000/svg", rowKey = spec.row_key || "industry", cols = spec.columns || [], items = tableRowsByGroup(spec), banded = !!spec.banded;
     var rowH = banded ? 34 : 28, headH = banded ? 46 : 34, pad = 16, keyH = spec.heat && spec.heat.key_label ? 30 : 0;
     var labelW = Math.round((width - 2 * pad) * (cols.length > 3 ? 0.30 : 0.42)), colW = (width - 2 * pad - labelW) / Math.max(1, cols.length);
-    var height = headH + items.length * rowH + 10 + keyH;
+    var lp = document.createElement("canvas").getContext("2d"); lp.font = "14px " + FONT;
+    function labelLines(it) {   // a label wider than its column wraps at the space nearest its middle
+      var str = String(it.row[rowKey] == null ? "" : it.row[rowKey]), room = labelW - (banded ? 10 : 0) - 10 - 20 * (it.row.indent || 0), i, best = -1;
+      if (lp.measureText(str).width <= room) return [str];
+      for (i = str.indexOf(" "); i >= 0; i = str.indexOf(" ", i + 1)) if (best < 0 || Math.abs(i - str.length / 2) < Math.abs(best - str.length / 2)) best = i;
+      return best < 0 ? [str] : [str.slice(0, best), str.slice(best + 1)];
+    }
+    var hts = items.map(function (it) { return it.group != null ? (banded ? 30 : rowH) : labelLines(it).length > 1 ? rowH + 16 : rowH; }), tops = [], acc = headH;
+    hts.forEach(function (h, k) { tops.push(acc); acc += h; });
+    var height = acc + 10 + keyH;
     var svg = document.createElementNS(NS, "svg"); svg.setAttribute("xmlns", NS); svg.setAttribute("width", width); svg.setAttribute("height", height);
     svg.style.fontFamily = FONT;
     function node(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); svg.appendChild(n); return n; }
@@ -797,23 +807,27 @@
     if (!banded) line(headH - 4, 1.5);
     var n = 0;
     items.forEach(function (it, i) {
-      var top = headH + i * rowH, y = top + (banded ? 22 : 19);
-      if (it.group != null) { text(pad, y, it.group, { bold: true, size: 13, fill: "#555" }); line(top + rowH - 6, 0.5); return; }
-      var r = it.row, em = banded && r.emphasis;
-      if (banded && n++ % 2 === 1) node("rect", { x: pad, y: top, width: width - 2 * pad, height: rowH, fill: BAND });
+      var top = tops[i], rh = hts[i], y = top + (banded ? 22 : 19) + (rh - rowH) / 2;
+      if (it.group != null) {
+        if (banded) { node("rect", { x: pad, y: top, width: width - 2 * pad, height: rh, fill: TINT }); text(pad + 10, y - 2, it.group, { bold: true, size: 13, fill: tok("--muted", "#425b6b") }); }
+        else { text(pad, y, it.group, { bold: true, size: 13, fill: "#555" }); line(top + rh - 6, 0.5); }
+        return;
+      }
+      var r = it.row, em = banded && r.emphasis, lines = labelLines(it);
+      if (banded && n++ % 2 === 1) node("rect", { x: pad, y: top, width: width - 2 * pad, height: rh, fill: BAND });
       cols.forEach(function (c, j) {
         var h = heatFor(spec, c, r, r[c.key]);
-        if (h) node("rect", { x: pad + labelW + colW * j + 0.5, y: top, width: colW - 1, height: rowH - 1, fill: h.bg });
+        if (h) node("rect", { x: pad + labelW + colW * j + 0.5, y: top, width: colW - 1, height: rh - 1, fill: h.bg });
       });
-      text(pad + (banded ? 10 : spec.groups && spec.groups.length ? 10 : 0), y, String(r[rowKey] == null ? "" : r[rowKey]), { bold: em });
+      lines.forEach(function (ln, k) { text(pad + (banded ? 10 : spec.groups && spec.groups.length ? 10 : 0) + 20 * (r.indent || 0), lines.length > 1 ? top + 21 + k * 17 : y, ln, { bold: em }); });
       cols.forEach(function (c, j) {
         var h = heatFor(spec, c, r, r[c.key]);
         text(pad + labelW + colW * (j + 1) - (banded ? 10 : 0), y, tableFormat(c, r[c.key]), { anchor: "end", bold: em, fill: h ? h.fg : undefined });
       });
-      if (banded) line(top + rowH - (em ? 1 : 0.5), em ? 2 : 1, em ? INK : RULE); else line(top + rowH - 6, 0.25);
+      if (banded) line(top + rh - (em ? 1 : 0.5), em ? 2 : 1, em ? INK : RULE); else line(top + rh - 6, 0.25);
     });
     if (keyH) {
-      var y0 = headH + items.length * rowH + 10, g = node("linearGradient", { id: "heatkey" });
+      var y0 = acc + 10, g = node("linearGradient", { id: "heatkey" });
       node("defs", {}).appendChild(g);
       [["0", "#fff"], ["1", heatFor(spec, { key: "" }, {}, spec.heat.max).bg]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); g.appendChild(e); });
       node("rect", { x: pad + 10, y: y0 + 6, width: 120, height: 8, fill: "url(#heatkey)", stroke: RULE, "stroke-width": 0.5 });
@@ -827,10 +841,12 @@
     var bar = el("div", { class: "chart-controls" }), dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
     addDownloads(bar, dl, spec);
     var head = el("tr", {}, [el("th", { scope: "col", class: "row-head", text: spec.row_header || "" })].concat(cols.map(function (c) { return el("th", { scope: "col", class: "num", text: c.label }); })));
-    var body = el("tbody", {});
+    var body = el("tbody", {}), dataRow = 0;
     tableRowsByGroup(spec).forEach(function (it) {
       if (it.group != null) { body.appendChild(el("tr", { class: "group" }, [el("th", { scope: "colgroup", colspan: String(cols.length + 1), text: it.group })])); return; }
-      body.appendChild(el("tr", { class: it.row.emphasis ? "total" : "" }, [el("th", { scope: "row", class: "row-head", text: String(it.row[rowKey] == null ? "" : it.row[rowKey]) })]
+      var lbl = el("th", { scope: "row", class: "row-head", text: String(it.row[rowKey] == null ? "" : it.row[rowKey]) });
+      if (it.row.indent) lbl.style.paddingLeft = (10 + 20 * it.row.indent) + "px";
+      body.appendChild(el("tr", { class: (it.row.emphasis ? "total" : "") + (spec.banded && dataRow++ % 2 === 1 ? " alt" : "") }, [lbl]
         .concat(cols.map(function (c) {
           var h = heatFor(spec, c, it.row, it.row[c.key]), td = el("td", { class: "num", text: tableFormat(c, it.row[c.key]) });
           if (h) { td.style.background = h.bg; td.style.color = h.fg; }

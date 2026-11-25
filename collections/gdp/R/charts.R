@@ -179,9 +179,64 @@ build_revisions_ai_proxy <- function(ctx, ch) {
       revisions_pp = as.list(setNames(round(csv$contribution_pp[csv$series == "Revision"], 4), gsub("[^a-z]+", "_", tolower(csv$panel[csv$series == "Revision"]))))))
 }
 
-BUILDERS <- list(growth_overview = build_growth_overview, growth_yoy = build_growth_yoy, contributions = build_contributions,
-  revisions_contributions = build_revisions_contributions, revisions_price_nominal = build_revisions_price_nominal, revisions_measures = build_revisions_measures, revisions_ai_proxy = build_revisions_ai_proxy)
+# ---- AI-related demand (see calc.R::ai_component) ---------------------------------------------------------------------------------------------------
+ai_at <- function(tables, p, ids, d, col = "q") sum(vapply(ids, \(i) { x <- ai_component(tables, p$components[[i]], p$gdp_nominal); v <- x[[col]][x$date == d]; if (length(v) != 1 || is.na(v)) stop("No ", col, " for ", i, " at ", format(d), call. = FALSE); v }, 0))
+est_names <- function(pair) c(prior = paste(tools::toTitleCase(pair$prior_estimate), "estimate"), cur = paste(tools::toTitleCase(pair$cur_estimate), "estimate"))
 
+# Gross, investment side only: information processing equipment, software and data centers (Table 5.4, BEA's own line), advance, second and revision.
+build_ai_gross_revision <- function(ctx, ch) {
+  p <- ch$params; pair <- vintage_pair(ctx$root, ctx$run_id, p$prior_run, ai_table_ids(p)); en <- est_names(pair); rows <- list(); out <- list(); o <- 0L
+  for (g in p$panels) { ids <- unlist(g$use); pri <- ai_at(pair$prior, p, ids, ctx$ref); cur <- ai_at(pair$cur, p, ids, ctx$ref)
+    v <- setNames(c(pri, cur, cur - pri), c(en[["prior"]], en[["cur"]], "Revision"))
+    for (k in seq_along(v)) { o <- o + 1L; val <- round(v[[k]], 4)
+      rows[[o]] <- list(group = g$id, name = names(v)[k], value = val, order = k, tip = sprintf("%s\n%s: %+.2f pp", g$label, names(v)[k], val))
+      out[[o]] <- data.frame(panel = g$label, series = names(v)[k], contribution_pp = val) } }
+  csv <- do.call(rbind, out)
+  rv <- csv[csv$series == "Revision", ]
+  list(spec = cat_bar_spec(ch, p, revision_caption(ctx, pair), rows, p$panels, decimals = 2), csv = csv,
+    summary = c(list(latest_observation = ym(ctx$ref), latest_quarter = quarter_label(ctx$ref), estimate = ctx$estimate, prior_run = p$prior_run),
+      setNames(as.list(rv$contribution_pp), paste0(gsub("[^a-z]+", "_", tolower(rv$panel)), "_revision_pp")),
+      list(all_three_advance_pp = csv$contribution_pp[grepl("^All three", csv$panel) & csv$series == en[["prior"]]], all_three_second_pp = csv$contribution_pp[grepl("^All three", csv$panel) & csv$series == en[["cur"]]])))
+}
+
+# Net of imports: every component, three panels (advance, second, revision), plus the net total.
+build_ai_net_revision <- function(ctx, ch) {
+  p <- ch$params; pair <- vintage_pair(ctx$root, ctx$run_id, p$prior_run, ai_table_ids(p)); en <- est_names(pair); ids <- unlist(p$order)
+  names_of <- vapply(ids, \(i) p$components[[i]]$name, ""); groups <- list(list(id = "prior", label = en[["prior"]]), list(id = "cur", label = en[["cur"]]), list(id = "rev", label = "Revision"))
+  vals <- lapply(ids, \(i) { a <- ai_at(pair$prior, p, i, ctx$ref); b <- ai_at(pair$cur, p, i, ctx$ref); c(prior = a, cur = b, rev = b - a) }); names(vals) <- ids
+  tot <- Reduce(`+`, vals); rows <- list(); o <- 0L
+  for (g in groups) { all_rows <- c(vals, list(net = tot)); nm <- c(names_of, "Net contribution")
+    for (k in seq_along(all_rows)) { o <- o + 1L; val <- round(all_rows[[k]][[g$id]], 4)
+      rows[[o]] <- list(group = g$id, name = nm[k], value = val, order = k, tip = sprintf("%s\n%s: %+.2f pp", nm[k], g$label, val)) } }
+  csv <- data.frame(component = rep(c(names_of, "Net contribution"), 3), series = rep(c(en[["prior"]], en[["cur"]], "Revision"), each = length(ids) + 1),
+    contribution_pp = vapply(rows, \(r) r$value, 0))
+  list(spec = cat_bar_spec(ch, p, revision_caption(ctx, pair), rows, groups, decimals = 2), csv = csv,
+    summary = list(latest_observation = ym(ctx$ref), latest_quarter = quarter_label(ctx$ref), estimate = ctx$estimate, prior_run = p$prior_run,
+      net_advance_pp = round(tot[["prior"]], 4), net_second_pp = round(tot[["cur"]], 4), net_revision_pp = round(tot[["rev"]], 4),
+      imports_second_pp = round(vals$imports[["cur"]], 4), imports_revision_pp = round(vals$imports[["rev"]], 4)))
+}
+
+# Quarterly and four-quarter net contribution over time, second-estimate vintage of the current run.
+build_ai_net_series <- function(ctx, ch) {
+  p <- ch$params; cl <- pal(ctx$cfg); tabs <- run_tables(ctx$root, ctx$run_id, ai_table_ids(p)); tabs <- tabs[tabs$date <= ctx$ref, ]
+  parts <- lapply(p$components[unlist(p$order)], \(c) ai_component(tabs, c, p$gdp_nominal)); for (x in parts) stop_if_stale(x$date, ctx$ref, "AI component")
+  d <- Reduce(function(a, b) merge(a, b, by = "date"), lapply(seq_along(parts), \(i) setNames(parts[[i]], c("date", paste0("q", i), paste0("y", i)))))
+  d <- d[order(d$date), ]; out <- data.frame(date = d$date, quarterly = rowSums(d[, grepl("^q", names(d)), drop = FALSE]), four_quarter = rowSums(d[, grepl("^y", names(d)), drop = FALSE]))
+  out <- out[out$date >= as.Date(p$display_start), ]; last <- out[out$date == ctx$ref, ]
+  if (nrow(last) != 1 || anyNA(last)) stop("The net contribution is unavailable for the reference quarter.", call. = FALSE)
+  keys <- c("quarterly", "four_quarter")
+  spec <- list(schema = 1L, id = ch$id, type = "grouped_column", title = ch$title_neutral, subtitle = p$subtitle, caption = credit(ctx),
+    series = list(list(key = "quarterly", label = "Quarterly", color = cl$coral), list(key = "four_quarter", label = "Four-quarter", color = cl$navy)),
+    y = list(suffix = " pp", decimals = 2, signed = TRUE), windows = win_list(out$date[1]), default_window = "max", data = rows_of(out, keys))
+  list(spec = spec, csv = out, summary = list(latest_observation = ym(ctx$ref), latest_quarter = quarter_label(ctx$ref), estimate = ctx$estimate,
+    quarterly_pp = round(last$quarterly, 4), four_quarter_pp = round(last$four_quarter, 4)))
+}
+
+BUILDERS <- list(growth_overview = build_growth_overview, growth_yoy = build_growth_yoy, contributions = build_contributions,
+  revisions_contributions = build_revisions_contributions, revisions_price_nominal = build_revisions_price_nominal, revisions_measures = build_revisions_measures, revisions_ai_proxy = build_revisions_ai_proxy,
+  ai_gross_revision = build_ai_gross_revision, ai_net_revision = build_ai_net_revision, ai_net_series = build_ai_net_series)
+
+ai_series_for <- function(ch) unlist(lapply(ch$params$components, \(c) c(sprintf("%s:%d %s", c$real$table, c$real$line, c$real$code), sprintf("%s:%d %s", c$nominal$table, c$nominal$line, c$nominal$code))))
 # Series behind a chart (for metadata.json): "<table>:<line> <code>".
 series_for_chart <- function(ctx, ch) {
   s <- ctx$cfg$series; f <- function(x) sprintf("%s:%d %s", x$table, x$line, x$code)
@@ -190,5 +245,6 @@ series_for_chart <- function(ctx, ch) {
     revisions_contributions = unlist(lapply(ch$params$panels, \(g) vapply(g$items, f, ""))),
     revisions_price_nominal = unlist(lapply(ch$params$panels, \(g) c(f(g$real), f(g$price), f(g$nominal)))),
     revisions_measures = unlist(lapply(ch$params$panels, \(g) vapply(g$items, f, ""))),
+    ai_gross_revision = ai_series_for(ch), ai_net_revision = ai_series_for(ch), ai_net_series = ai_series_for(ch),
     revisions_ai_proxy = unique(unlist(lapply(ch$params$panels, \(g) vapply(g$parts, f, "")))), character())
 }

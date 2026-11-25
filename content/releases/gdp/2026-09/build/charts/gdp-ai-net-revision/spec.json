@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "id": "gdp-ai-net-revision",
+  "type": "category_bar",
+  "title": "Domestic AI-related demand: net contribution by component",
+  "subtitle": "Contribution to quarterly real GDP growth, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
+  "groups": [
+    {
+      "id": "prior",
+      "label": "Advance estimate"
+    },
+    {
+      "id": "cur",
+      "label": "Second estimate"
+    },
+    {
+      "id": "rev",
+      "label": "Revision"
+    }
+  ],
+  "series": [],
+  "color": "#2c3254",
+  "y": {
+    "suffix": " pp",
+    "decimals": 2,
+    "signed": true
+  },
+  "panel_columns": 1,
+  "data": [
+    {
+      "group": "prior",
+      "name": "Information processing equipment",
+      "value": 0.8487,
+      "order": 1,
+      "tip": "Information processing equipment\nAdvance estimate: +0.85 pp"
+    },
+    {
+      "group": "prior",
+      "name": "Software",
+      "value": 0.2313,
+      "order": 2,
+      "tip": "Software\nAdvance estimate: +0.23 pp"
+    },
+    {
+      "group": "prior",
+      "name": "Data centers",
+      "value": 0.1856,
+      "order": 3,
+      "tip": "Data centers\nAdvance estimate: +0.19 pp"
+    },
+    {
+      "group": "prior",
+      "name": "Household computers and software",
+      "value": -0.0807,
+      "order": 4,
+      "tip": "Household computers and software\nAdvance estimate: -0.08 pp"
+    },
+    {
+      "group": "prior",
+      "name": "Government software",
+      "value": 0.0294,
+      "order": 5,
+      "tip": "Government software\nAdvance estimate: +0.03 pp"
+    },
+    {
+      "group": "prior",
+      "name": "Imports of computers and parts",
+      "value": -1.1133,
+      "order": 6,
+      "tip": "Imports of computers and parts\nAdvance estimate: -1.11 pp"
+    },
+    {
+      "group": "prior",
+      "name": "Exports of computers and parts",
+      "value": -0.1223,
+      "order": 7,
+      "tip": "Exports of computers and parts\nAdvance estimate: -0.12 pp"
+    },
+    {
+      "group": "prior",
+      "name": "Net contribution",
+      "value": -0.0212,
+      "order": 8,
+      "tip": "Net contribution\nAdvance estimate: -0.02 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Information processing equipment",
+      "value": 0.9349,
+      "order": 1,
+      "tip": "Information processing equipment\nSecond estimate: +0.93 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Software",
+      "value": 0.5131,
+      "order": 2,
+      "tip": "Software\nSecond estimate: +0.51 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Data centers",
+      "value": 0.2251,
+      "order": 3,
+      "tip": "Data centers\nSecond estimate: +0.23 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Household computers and software",
+      "value": -0.0473,
+      "order": 4,
+      "tip": "Household computers and software\nSecond estimate: -0.05 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Government software",
+      "value": 0.0959,
+      "order": 5,
+      "tip": "Government software\nSecond estimate: +0.10 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Imports of computers and parts",
+      "value": -1.3623,
+      "order": 6,
+      "tip": "Imports of computers and parts\nSecond estimate: -1.36 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Exports of computers and parts",
+      "value": -0.0113,
+      "order": 7,
+      "tip": "Exports of computers and parts\nSecond estimate: -0.01 pp"
+    },
+    {
+      "group": "cur",
+      "name": "Net contribution",
+      "value": 0.3481,
+      "order": 8,
+      "tip": "Net contribution\nSecond estimate: +0.35 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Information processing equipment",
+      "value": 0.0862,
+      "order": 1,
+      "tip": "Information processing equipment\nRevision: +0.09 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Software",
+      "value": 0.2818,
+      "order": 2,
+      "tip": "Software\nRevision: +0.28 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Data centers",
+      "value": 0.0395,
+      "order": 3,
+      "tip": "Data centers\nRevision: +0.04 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Household computers and software",
+      "value": 0.0334,
+      "order": 4,
+      "tip": "Household computers and software\nRevision: +0.03 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Government software",
+      "value": 0.0664,
+      "order": 5,
+      "tip": "Government software\nRevision: +0.07 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Imports of computers and parts",
+      "value": -0.249,
+      "order": 6,
+      "tip": "Imports of computers and parts\nRevision: -0.25 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Exports of computers and parts",
+      "value": 0.111,
+      "order": 7,
+      "tip": "Exports of computers and parts\nRevision: +0.11 pp"
+    },
+    {
+      "group": "rev",
+      "name": "Net contribution",
+      "value": 0.3693,
+      "order": 8,
+      "tip": "Net contribution\nRevision: +0.37 pp"
+    }
+  ]
+}

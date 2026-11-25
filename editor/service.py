@@ -139,7 +139,8 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         read_csv = getattr(ADAPTERS.get(placement.collection), "chart_csv", None)
         if read_csv and chart.get("status") == "built":
             chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
-    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
+    answer = next((e.get("answer") for e in questions.load(content_root) if e["slug"] == page.route.split("/")[-1]), None) if question else None   # the homepage's one-sentence answer, shown as the italic deck under the title
+    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], answer=answer, mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
                                     asset_href=asset_href, vendor_href=vendor_href, editions=ed_info and {**ed_info, "kind": "index.html"})
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point

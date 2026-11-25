@@ -85,3 +85,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 #choices .move button:hover:not(:disabled){border-color:var(--accent);background:var(--accent);color:var(--surface)}
 #choices .move button:disabled{opacity:.35;cursor:not-allowed}
 #choices label.off .move{visibility:hidden}
+
+/* Homepage picker: draggable rows. The grip marks the handle; selected rows drag, unselected rows stay put. */
+#choices label{border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);padding:.5rem .7rem;margin:0 0 .4rem}
+#choices label:not(.off){cursor:grab}
+#choices label.off{background:transparent;border-style:dashed}
+#choices .grip{color:var(--muted);letter-spacing:-.1em;font-size:18px;line-height:1;user-select:none}
+#choices label.off .grip{visibility:hidden}
+#choices label.dragging{opacity:.45}
+#choices label.drop-before{box-shadow:0 -3px 0 0 var(--accent)}
+#choices label.drop-after{box-shadow:0 3px 0 0 var(--accent)}

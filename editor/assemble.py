@@ -208,6 +208,15 @@ def edition_select(ed) -> str:
     return f'<select class="edition-select" aria-label="Edition">{opts}</select>'
 
 
+def page_heading(page, meta) -> str:
+    """The H1 of a briefing. A release page with a `heading` template in pages.yml names the period it covers ("October 2026 Employment Situation"):
+    {period} is the edition's reference month ("October 2026"), or "2026 Q3" for a quarterly page. Otherwise the page title."""
+    tpl, ref = getattr(page, "heading", None), (meta or {}).get("reference_month") or ""
+    if not tpl or not re.fullmatch(r"\d{4}-\d{2}", ref):
+        return page.title
+    return tpl.replace("{period}", quarter_label(ref) if page.frequency == "quarterly" else month_label(ref))
+
+
 def question_dateline(meta) -> str:
     """Under a question page's title: when the graphics and when the text last changed (they diverge: graphics refresh with each data release, the text is a slow guide).
     Placeholder wording, edit here: "Graphics last updated: <date> (<source> through <Month YYYY>) · Text last updated: <date> (Both may diverge.)"."""
@@ -223,7 +232,7 @@ def question_dateline(meta) -> str:
 
 
 def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
-                   asset_href=None, vendor_href=None, editions=None) -> str:
+                   asset_href=None, vendor_href=None, editions=None, answer=None) -> str:
     """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
     parts, specs = [], {}
     md = _md()
@@ -242,7 +251,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             parts.append(_card(b, r, title))
             if r.get("status") == "built":
                 specs[b.occurrence] = {**r["spec"], "png_title": title}
-    body = (f'<article class="briefing"><h1>{esc(page.title)}</h1>' + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
+    body = (f'<article class="briefing"><h1>{esc(page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
         body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'
@@ -259,7 +268,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
         footer = data + (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at") else "")
     else:
         footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
-    return _shell(title=page.title, body=body, ver=ver, mode=mode, home_href=home_href,
+    return _shell(title=page_heading(page, meta), body=body, ver=ver, mode=mode, home_href=home_href,
                   footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 

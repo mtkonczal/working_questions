@@ -20,4 +20,4 @@ source:
   outputs: [graphics/pce_broken_down.png]
   note: "Same interpretive title replaced. Panels in the source's alphabetical order by BEA label. Chained-dollar components are not additive; shown in separate panels. The source's dotted January 2025 line is not drawn (facet panels carry no vertical markers)."
 section: '03'
-seq: 9
+seq: 10

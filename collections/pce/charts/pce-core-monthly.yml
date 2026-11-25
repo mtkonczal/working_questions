@@ -21,4 +21,4 @@ source:
   outputs: [graphics/g1_core.png]
   note: "Month-specific title 'PCE Inflation Fell Last Month' replaced by a neutral title. Source drops months at or below -0.04 (none in the window today) and prints value labels from 2025 on; the column renderer has no value labels."
 section: '02'
-seq: 4
+seq: 5

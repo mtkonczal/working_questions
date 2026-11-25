@@ -22,4 +22,4 @@ source:
   outputs: [graphics/pce_nhs_inflation.png]
   note: "Month-specific title 'PCE Non-Housing Core Services Jumped Up This Month' replaced by a neutral title. The hand-built index is kept as coded; BEA's published index (IA001260, Table 2.8.4 line 28) is in the saved file and is NOT used (INVENTORY.md flag 4)."
 section: '02'
-seq: 6
+seq: 7

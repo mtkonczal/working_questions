@@ -17,12 +17,14 @@ collections:
 pages:
   - id: jobs
     title: Job Reports Briefing
+    heading: "{period} Employment Situation"   # the H1 and tab title name the month covered; `title` stays the series name on the homepage
     kind: update
     route: releases/jobs            # /releases/jobs/ redirects to the latest edition; each month lives at /releases/jobs/<YYYY-MM>/
     story: content/releases/jobs/story.md
     collections: [jobs]
   - id: cpi
     title: CPI Briefing
+    heading: "{period} Consumer Price Index"
     kind: update
     route: releases/cpi             # /releases/cpi/ redirects to the latest edition; the full chartbook is /releases/cpi/<YYYY-MM>/library.html
     story: content/releases/cpi/story.md
@@ -30,6 +32,7 @@ pages:
     library_title: All CPI graphics
   - id: pce
     title: PCE Briefing
+    heading: "{period} Personal Income and Outlays"
     kind: update
     route: releases/pce             # /releases/pce/ redirects to the latest edition; the full chartbook is /releases/pce/<YYYY-MM>/library.html
     story: content/releases/pce/story.md
@@ -37,6 +40,7 @@ pages:
     library_title: All PCE graphics
   - id: jolts
     title: JOLTS Briefing
+    heading: "{period} Job Openings (JOLTS)"
     kind: update
     route: releases/jolts           # /releases/jolts/ redirects to the latest edition; the full chartbook is /releases/jolts/<YYYY-MM>/library.html
     story: content/releases/jolts/story.md
@@ -44,6 +48,7 @@ pages:
     library_title: All JOLTS graphics
   - id: gdp
     title: GDP Briefing
+    heading: "{period} Gross Domestic Product"
     kind: update
     route: releases/gdp             # quarterly: the edition key is the last month of the quarter (2026 Q3 = 2026-09); /releases/gdp/ redirects to the latest
     story: content/releases/gdp/story.md
@@ -52,6 +57,7 @@ pages:
     frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month
   - id: eci
     title: ECI Briefing
+    heading: "{period} Employment Cost Index"
     kind: update
     route: releases/eci             # quarterly: the edition key is the last month of the quarter (2026 Q3 = 2026-09); /releases/eci/ redirects to the latest
     story: content/releases/eci/story.md
@@ -60,6 +66,7 @@ pages:
     frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month
   - id: ipums
     title: IPUMS
+    heading: "IPUMS Briefing: data through {period}"
     kind: update
     route: releases/ipums
     story: content/releases/ipums/story.md

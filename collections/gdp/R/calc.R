@@ -71,6 +71,7 @@ yoy_change <- function(df) data.frame(date = df$date, yoy = df$value / lag_k(df$
 # Two saved runs of the SAME quarter, read from their raw BEA files (not from gdp_tables.csv.gz, which keeps only four tables). Offline.
 # Stops unless `prior` is an EARLIER estimate of the same quarter than `cur`: a revision is only meaningful between two vintages of one quarter.
 vintage_pair <- function(root, cur_run, prior_run, table_ids) {
+  if (is.null(cur_run)) stop("This chart compares saved runs and needs this run's id.", call. = FALSE)
   rd <- function(id) file.path(root, "collections/gdp/data/runs", id)
   if (!dir.exists(rd(prior_run))) stop("Prior run ", prior_run, " is not in collections/gdp/data/runs.", call. = FALSE)
   bad <- verify_run_hashes(rd(prior_run)); if (length(bad)) stop("Prior run ", prior_run, " failed its integrity check: ", paste(bad, collapse = ", "), call. = FALSE)
@@ -93,3 +94,19 @@ count_earlier_quarters_changed <- function(pair, d, table_ids) {
   b <- pair$cur[pair$cur$date < d & pair$cur$TableId %in% table_ids, c("TableId", "LineNo", "SeriesCode", "date", "Value")]
   m <- merge(a, b, by = c("TableId", "LineNo", "SeriesCode", "date"), suffixes = c(".p", ".c")); sum(abs(m$Value.p - m$Value.c) > 1e-9, na.rm = TRUE)
 }
+
+# ---- AI-related demand, net of imports ------------------------------------------------------------------------------------------------------------
+# Contribution of one component to real GDP growth from its chained-dollar quantity and its current-dollar level (BEA's weights are the previous period's
+# nominal shares): quarterly, annualized x4: sign * 400 * nominal(t-1) * (real(t)/real(t-1) - 1) / nominal GDP(t-1); over four quarters:
+# sign * 100 * nominal(t-4) * (real(t)/real(t-4) - 1) / nominal GDP(t-4). Tested against BEA's published contributions (RMS ~0.005 pp).
+ai_component <- function(tables, comp, gdp_nom) {
+  r <- pick_series(tables, comp$real); n <- pick_series(tables, comp$nominal); g <- pick_series(tables, gdp_nom)
+  d <- Reduce(function(a, b) merge(a, b, by = "date"), list(setNames(r, c("date", "real")), setNames(n, c("date", "nom")), setNames(g, c("date", "gdp")))); d <- d[order(d$date), ]
+  assert_contiguous(d$date, paste("AI component", comp$name))
+  sg <- comp$sign %||% 1
+  d$q <- sg * 400 * lag_k(d$nom, 1) * (d$real / lag_k(d$real, 1) - 1) / lag_k(d$gdp, 1)
+  d$y4 <- sg * 100 * lag_k(d$nom, 4) * (d$real / lag_k(d$real, 4) - 1) / lag_k(d$gdp, 4)
+  d[, c("date", "q", "y4")]
+}
+ai_table_ids <- function(p) unique(c(p$gdp_nominal$table, unlist(lapply(p$components, \(c) c(c$real$table, c$nominal$table)))))
+run_tables <- function(root, run_id, table_ids) { if (is.null(run_id)) stop("This chart reads a saved run and needs its run id.", call. = FALSE); extract_tables(read_nipa_raw(file.path(root, "collections/gdp/data/runs", run_id, GDP_RAW_DIR)), table_ids) }

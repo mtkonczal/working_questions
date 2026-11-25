@@ -1,13 +1,13 @@
 "panel","series","contribution_pp"
-"Information processing equipment","Advance estimate",0.86
-"Information processing equipment","Second estimate",0.95
-"Information processing equipment","Revision",0.09
-"Software","Advance estimate",0.23
-"Software","Second estimate",0.51
-"Software","Revision",0.28
-"Both together (the usual AI proxy)","Advance estimate",1.09
-"Both together (the usual AI proxy)","Second estimate",1.46
-"Both together (the usual AI proxy)","Revision",0.37
-"Nonresidential structures (data centers not separable)","Advance estimate",0.15
-"Nonresidential structures (data centers not separable)","Second estimate",0.27
-"Nonresidential structures (data centers not separable)","Revision",0.12
+"Information processing equipment","Advance estimate",0.8487
+"Information processing equipment","Second estimate",0.9349
+"Information processing equipment","Revision",0.0862
+"Software","Advance estimate",0.2313
+"Software","Second estimate",0.5131
+"Software","Revision",0.2818
+"Data centers (measured by BEA, not a proxy)","Advance estimate",0.1856
+"Data centers (measured by BEA, not a proxy)","Second estimate",0.2251
+"Data centers (measured by BEA, not a proxy)","Revision",0.0395
+"All three, gross of imports","Advance estimate",1.2656
+"All three, gross of imports","Second estimate",1.6731
+"All three, gross of imports","Revision",0.4075

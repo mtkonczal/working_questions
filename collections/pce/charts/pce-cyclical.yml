@@ -18,4 +18,4 @@ source:
   outputs: [graphics/cyclical_inflation.png]
   note: Partial replication; see INVENTORY.md flag 10.
 section: '04'
-seq: 10
+seq: 11

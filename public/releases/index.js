@@ -22,7 +22,7 @@ window.RELEASES_INDEX = {
     "gdp": {
       "title": "GDP Briefing",
       "latest": "2026-09",
-      "last_published_at": "2026-11-25T14:05:57Z",
+      "last_published_at": "2026-11-25T14:49:05Z",
       "months": [
         "2026-09"
       ],

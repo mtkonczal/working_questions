@@ -89,7 +89,7 @@ test_that("log-linear trend matches tidyusmacro::logLinearProjection and is NA b
 })
 
 test_that("a reference month the data do not reach is PENDING for every figure; an earlier month builds through that month only", {
-  t <- synth(); reg <- load_registry(root, "pce"); mig <- Filter(\(ch) identical(ch$status, "migrated"), reg); expect_length(mig, 8)
+  t <- synth(); reg <- load_registry(root, "pce"); mig <- Filter(\(ch) identical(ch$status, "migrated"), reg); expect_length(mig, 9)
   later <- make_context(t, cfg, root, seq_months(max(months), 1))
   for (id in names(mig)) expect_true(is.character(tryCatch(BUILDERS[[mig[[id]]$calc]](later, mig[[id]]), error = function(e) conditionMessage(e))), info = id)
   earlier <- make_context(t, cfg, root, as.Date("2026-06-01"))
@@ -110,13 +110,13 @@ test_that("chart text follows the one-line standard", {
   expect_gt(length(check_chart_text(modifyList(ok, list(caption = "BEA.")), "Mike Konczal")), 0)
 })
 
-test_that("registry: ten charts, eight migrated, held ones carry a reason, sections and seq as in the inventory", {
-  reg <- load_registry(root, "pce"); expect_length(reg, 10)
-  st <- vapply(reg, \(x) x$status, ""); expect_equal(sum(st == "migrated"), 8); expect_equal(sum(st == "held"), 2)
+test_that("registry: eleven charts, nine migrated, held ones carry a reason, sections and seq as in the inventory", {
+  reg <- load_registry(root, "pce"); expect_length(reg, 11)
+  st <- vapply(reg, \(x) x$status, ""); expect_equal(sum(st == "migrated"), 9); expect_equal(sum(st == "held"), 2)
   for (id in names(reg)[st == "held"]) expect_true(nzchar(reg[[id]]$hold_reason %||% ""), info = id)
   expect_true(all(vapply(reg, \(x) x$section %in% names(cfg$library$sections), TRUE)))
   seqs <- vapply(reg, \(x) as.integer(x$seq), 1L)
-  expect_equal(names(sort(seqs)), c("pce-contribution-table", "pce-contribution-table-12m", "pce-three-categories", "pce-core-monthly", "pce-core-momentum", "pce-nhs-momentum",
+  expect_equal(names(sort(seqs)), c("pce-contribution-table", "pce-contribution-table-12m", "pce-contribution-table-airlines", "pce-three-categories", "pce-core-monthly", "pce-core-momentum", "pce-nhs-momentum",
     "pce-market-services-momentum", "pce-real-spending", "pce-real-spending-categories", "pce-cyclical"))
   for (id in names(reg)[st == "migrated"]) expect_false(is.null(BUILDERS[[reg[[id]]$calc]]), info = id)
 })
@@ -186,14 +186,24 @@ test_that("FIXTURES: every number quoted in INVENTORY.md is reproduced on the vi
   for (id in c("pce-contribution-table", "pce-contribution-table-12m")) {
     ch <- reg[[id]]; out <- BUILDERS$contribution_table(ctx, ch); sp <- out$spec
     expect_identical(sp$type, "table"); expect_length(check_chart_text(sp, cfg$display$byline), 0)
-    expect_true(sp$banded); expect_equal(sp$heat$max, 2.8)                                         # heat scale: component cells only, rounded up to 0.1 pp
-    expect_true(sp$rows[[1]]$emphasis); expect_false(sp$rows[[1]]$heat)                              # the total row is bold and unshaded
-    expect_null(sp$groups)
+    expect_true(sp$banded); expect_null(sp$heat)                                                     # banded, no heat shading
+    expect_true(sp$rows[[1]]$emphasis)                                                               # the total row is bold
+    expect_equal(unlist(sp$groups), c("Total", "Components")); expect_equal(sp$rows[[1]]$group, "Total")
     expect_equal(vapply(sp$rows, \(r) r$category, ""), rownames(fixture))
     key <- if (identical(ch$params$window, "12m")) "m12_ann" else "since_d"
     expect_equal(vapply(sp$rows, \(r) r[[key]], 0), unname(100 * tab$table[[key]]), tolerance = 1e-4)
     expect_equal(sp$columns[[4]]$label, if (identical(ch$params$window, "12m")) "Past 12 Months" else "2026 (So far)")
   }
+})
+
+test_that("the airlines table: sub-rows tie to Core Non-Housing Services, indented, in display order", {
+  reg <- load_registry(root, "pce"); ctx <- make_context(synth(), cfg, root, max(months))
+  ta <- contribution_table_airlines(ctx); tb <- contribution_table(ctx)$table; m <- ta$table
+  expect_equal(m$row, c("Total PCE Inflation", "Food and Energy", "Core Goods", "Core Non-Housing Services", "Airlines", "Core Non-Housing Services excluding Airlines", "Housing"))
+  expect_equal(m$indent, c(0, 0, 0, 0, 1, 1, 0))
+  nhs <- unlist(m[m$row == "Core Non-Housing Services", TABLE_MEASURES]); parts <- unlist(m[m$row == "Airlines", TABLE_MEASURES]) + unlist(m[m$row == "Core Non-Housing Services excluding Airlines", TABLE_MEASURES])
+  expect_equal(unname(parts), unname(nhs), tolerance = 1e-12)                                       # airlines + excluding airlines = the parent, every column
+  expect_equal(m[m$row == "Core Non-Housing Services", TABLE_MEASURES], tb[tb$row == "Core Non-Housing Services", TABLE_MEASURES], ignore_attr = TRUE)   # the original rows are untouched
 })
 
 test_that("ORIGINAL CODE: the verbatim source scripts, run on getPCEInflation output from a saved run, give the same numbers", {

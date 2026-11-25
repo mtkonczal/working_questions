@@ -21,4 +21,4 @@ source:
   outputs: [graphics/three_six_core_inflation.png]
   note: "Interpretive title 'Core PCE Inflation Now at 2 Percent?!' replaced by a neutral title. Lags on the full history, display from 2019. Source drops 1-month bars at or below -0.02 (April 2020)."
 section: '02'
-seq: 5
+seq: 6

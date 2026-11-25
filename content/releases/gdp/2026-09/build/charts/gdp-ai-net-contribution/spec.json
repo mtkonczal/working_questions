@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "gdp-ai-net-contribution",
+  "type": "grouped_column",
+  "title": "Net contribution of computers, software and data centers to GDP growth",
+  "subtitle": "Contribution to real GDP growth, net of imports of computers, percentage points at an annual rate.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal.",
+  "series": [
+    {
+      "key": "quarterly",
+      "label": "Quarterly",
+      "color": "#ff8361"
+    },
+    {
+      "key": "four_quarter",
+      "label": "Four-quarter",
+      "color": "#2c3254"
+    }
+  ],
+  "y": {
+    "suffix": " pp",
+    "decimals": 2,
+    "signed": true
+  },
+  "windows": [
+    {
+      "id": "4q",
+      "label": "4 Quarters",
+      "months": 12
+    },
+    {
+      "id": "8q",
+      "label": "8 Quarters",
+      "months": 24
+    },
+    {
+      "id": "max",
+      "label": "Max (2024 Q1)",
+      "start": null
+    }
+  ],
+  "default_window": "max",
+  "data": [
+    {
+      "date": "2024-03-01",
+      "quarterly": 0.1019,
+      "four_quarter": 0.2436
+    },
+    {
+      "date": "2024-06-01",
+      "quarterly": 0.2944,
+      "four_quarter": 0.2797
+    },
+    {
+      "date": "2024-09-01",
+      "quarterly": 0.2422,
+      "four_quarter": 0.2563
+    },
+    {
+      "date": "2024-12-01",
+      "quarterly": 0.4079,
+      "four_quarter": 0.2655
+    },
+    {
+      "date": "2025-03-01",
+      "quarterly": 0.4889,
+      "four_quarter": 0.3615
+    },
+    {
+      "date": "2025-06-01",
+      "quarterly": 1.0825,
+      "four_quarter": 0.5652
+    },
+    {
+      "date": "2025-09-01",
+      "quarterly": 0.5317,
+      "four_quarter": 0.6415
+    },
+    {
+      "date": "2025-12-01",
+      "quarterly": -0.2847,
+      "four_quarter": 0.4547
+    },
+    {
+      "date": "2026-03-01",
+      "quarterly": 0.699,
+      "four_quarter": 0.5152
+    },
+    {
+      "date": "2026-06-01",
+      "quarterly": 0.9978,
+      "four_quarter": 0.4885
+    },
+    {
+      "date": "2026-09-01",
+      "quarterly": 0.3481,
+      "four_quarter": 0.4982
+    }
+  ]
+}

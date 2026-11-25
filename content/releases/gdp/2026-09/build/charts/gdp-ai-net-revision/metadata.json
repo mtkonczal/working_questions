@@ -1,0 +1,183 @@
+{
+  "id": "gdp-ai-net-revision",
+  "calc": "ai_net_revision",
+  "params": {
+    "prior_run": "run-20261111T143700Z-a0bc",
+    "subtitle": "Contribution to quarterly real GDP growth, percentage points at an annual rate.",
+    "gdp_nominal": {
+      "table": "T10105",
+      "code": "A191RC",
+      "line": 1,
+      "label": "Gross domestic product",
+      "metric": "Current Dollars"
+    },
+    "components": {
+      "ipe": {
+        "name": "Information processing equipment",
+        "sign": 1,
+        "real": {
+          "table": "T10506",
+          "code": "Y034RX",
+          "line": 31,
+          "label": "Information processing equipment",
+          "metric": "Chained Dollars"
+        },
+        "nominal": {
+          "table": "T10505",
+          "code": "Y034RC",
+          "line": 31,
+          "label": "Information processing equipment",
+          "metric": "Current Dollars"
+        }
+      },
+      "software": {
+        "name": "Software",
+        "sign": 1,
+        "real": {
+          "table": "T10506",
+          "code": "B985RX",
+          "line": 38,
+          "label": "Software",
+          "metric": "Chained Dollars"
+        },
+        "nominal": {
+          "table": "T10505",
+          "code": "B985RC",
+          "line": 38,
+          "label": "Software",
+          "metric": "Current Dollars"
+        }
+      },
+      "datacenters": {
+        "name": "Data centers",
+        "sign": 1,
+        "real": {
+          "table": "T50406",
+          "code": "LB001282",
+          "line": 5,
+          "label": "Data centers",
+          "metric": "Chained Dollars"
+        },
+        "nominal": {
+          "table": "T50405",
+          "code": "LA001282",
+          "line": 5,
+          "label": "Data centers",
+          "metric": "Current Dollars"
+        }
+      },
+      "household": {
+        "name": "Household computers and software",
+        "sign": 1,
+        "real": {
+          "table": "T20506",
+          "code": "DIPERX",
+          "line": 76,
+          "label": "Information processing equipment",
+          "metric": "Chained Dollars"
+        },
+        "nominal": {
+          "table": "T20505",
+          "code": "DIPERC",
+          "line": 76,
+          "label": "Information processing equipment",
+          "metric": "Current Dollars"
+        }
+      },
+      "govsoftware": {
+        "name": "Government software",
+        "sign": 1,
+        "real": {
+          "table": "T30906",
+          "code": "Y056RX",
+          "line": 7,
+          "label": "Software",
+          "metric": "Chained Dollars"
+        },
+        "nominal": {
+          "table": "T30905",
+          "code": "Y056RC",
+          "line": 7,
+          "label": "Software",
+          "metric": "Current Dollars"
+        }
+      },
+      "imports": {
+        "name": "Imports of computers and parts",
+        "sign": -1,
+        "real": {
+          "table": "T40206B",
+          "code": "B852RX",
+          "line": 119,
+          "label": "Computers, peripherals, and parts",
+          "metric": "Chained Dollars"
+        },
+        "nominal": {
+          "table": "T40205B",
+          "code": "B852RC",
+          "line": 118,
+          "label": "Computers, peripherals, and parts",
+          "metric": "Current Dollars"
+        }
+      },
+      "exports": {
+        "name": "Exports of computers and parts",
+        "sign": 1,
+        "real": {
+          "table": "T40206B",
+          "code": "B850RX",
+          "line": 26,
+          "label": "Computers, peripherals, and parts",
+          "metric": "Chained Dollars"
+        },
+        "nominal": {
+          "table": "T40205B",
+          "code": "B850RC",
+          "line": 26,
+          "label": "Computers, peripherals, and parts",
+          "metric": "Current Dollars"
+        }
+      }
+    },
+    "order": ["ipe", "software", "datacenters", "household", "govsoftware", "imports", "exports"]
+  },
+  "seasonal": "SA",
+  "units": "percentage points, annual rate",
+  "basket": "Gross investment, household and government spending, less imports of computers, plus exports",
+  "denominator": "nominal GDP, previous quarter (weights as BEA's contribution formula)",
+  "horizon": "quarterly",
+  "weight_column": "nominal share of GDP, previous period",
+  "source": {
+    "script": "none (new in the 2026 Q3 second-estimate edition)",
+    "note": "Contribution of component i = 400 * nominal_i(t-1) * (real_i(t) / real_i(t-1) - 1) / nominal GDP(t-1), imports with a negative sign. This reproduces BEA's published contributions for information processing equipment and software with an RMS error of about 0.005 pp, and reproduces the published reference chart's 2024 Q1 to 2025 Q4 quarterly values to within 0.01 pp. AI is not identified by BEA: all of these categories include non-AI spending, and imports of computers and parts are a proxy for imported AI hardware. Reproduces the method of the circulated 'Computer, Software, & Data Center Spending' chart."
+  },
+  "series": {
+    "ipe1": "T10506:31 Y034RX",
+    "ipe2": "T10505:31 Y034RC",
+    "software1": "T10506:38 B985RX",
+    "software2": "T10505:38 B985RC",
+    "datacenters1": "T50406:5 LB001282",
+    "datacenters2": "T50405:5 LA001282",
+    "household1": "T20506:76 DIPERX",
+    "household2": "T20505:76 DIPERC",
+    "govsoftware1": "T30906:7 Y056RX",
+    "govsoftware2": "T30905:7 Y056RC",
+    "imports1": "T40206B:119 B852RX",
+    "imports2": "T40205B:118 B852RC",
+    "exports1": "T40206B:26 B850RX",
+    "exports2": "T40205B:26 B850RC"
+  },
+  "run_id": "run-20261125T135021Z-3ead",
+  "estimate": "second",
+  "summary": {
+    "latest_observation": "2026-09",
+    "latest_quarter": "2026 Q3",
+    "estimate": "second",
+    "prior_run": "run-20261111T143700Z-a0bc",
+    "net_advance_pp": -0.0212,
+    "net_second_pp": 0.3481,
+    "net_revision_pp": 0.3693,
+    "imports_second_pp": -1.3623,
+    "imports_revision_pp": -0.249
+  }
+}

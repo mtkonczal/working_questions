@@ -1,8 +1,8 @@
 {
-  "build_id": "build-20261125T140449Z-03c8",
+  "build_id": "build-20261125T144752Z-8593",
   "run_id": "run-20261125T135021Z-3ead",
   "reference_month": "2026-09",
-  "built_at": "2026-11-25T14:04:55Z",
+  "built_at": "2026-11-25T14:48:04Z",
   "run_status": "complete",
   "rehearsal": false,
   "run_note": null,
@@ -16,17 +16,19 @@
     "yaml": "2.3.12"
   },
   "code_sha256": {
-    "collections/gdp/R/calc.R": "5cdccceec5ad97c752e91f6a583dcb22ca2ddf3af33db7f465c7559748dc6c34",
-    "collections/gdp/R/charts.R": "15fcd9253333fc83f9c3b9dcbca028c2f93155992b39da8b400297865cc41c02",
+    "collections/gdp/R/calc.R": "ed2461ae246bbe35b894be18c92d580015f42bf35b8e7a79cda84d03fd6d0972",
+    "collections/gdp/R/charts.R": "99b0a32530517befc21199a955e82b5534c140b7ca6d0c5d975f9d2d5ac0c09b",
     "collections/gdp/R/checks.R": "219fb00617364cbc6555ab36d585d33b36990bcdc63dcec5932b8d532668ca51",
     "collections/gdp/R/snapshot.R": "5ff3029ebd0b86294e96181d98a93168f24158ff8ee4880ad641c0f8b5a79755",
+    "collections/gdp/charts/gdp-ai-net-contribution.yml": "b604378a314b3f2311dad700f4a4ef83939af2f00cbae8f6478833b8c8dffc4c",
+    "collections/gdp/charts/gdp-ai-net-revision.yml": "7808132b54c5397b10fba4bfc14001fb873f70f23a696639616e5f832cc6cd31",
     "collections/gdp/charts/gdp-contributions.yml": "a128d37437b4d697a832a44ccb1fd49f047d4e8c818c8b4faa3dc53a6af8d267",
     "collections/gdp/charts/gdp-durable-goods-price-quantity.yml": "77da582d076751eb76c4ceeb8b220db8cac051f81bdac3309bf0b990350bc1da",
     "collections/gdp/charts/gdp-estimates-by-component.yml": "1a7a5f0d378a0d01fcafab0c854c3aea62ba33369d6c2d9e6ec87dbdc8c2988b",
     "collections/gdp/charts/gdp-growth-by-component.yml": "821e6e37eee10281267acae0d7b18770fb494da419b035610a2aa8f7e231edcc",
     "collections/gdp/charts/gdp-growth-overview.yml": "2239fdc92bd9e898d2c020c8ba3f27cd2c0a3a517098b4f4ed299cba3ed672b2",
     "collections/gdp/charts/gdp-investment-components.yml": "c2f5f7e1fb79f09922e220e7cf78a1cd5dcc4d91486ab8eeb1fdbd9b8c94955d",
-    "collections/gdp/charts/gdp-revisions-ai-proxy.yml": "4f1b2ea688f5af28c4b903fe8f01c49f0dd800c5daef3468d38e1e32cd633083",
+    "collections/gdp/charts/gdp-revisions-ai-proxy.yml": "9c67b3b7b4f4226b657915d0b315be2ff35a45c16a7163056eaab369d5656e96",
     "collections/gdp/charts/gdp-revisions-contributions.yml": "7e4848e2ba124695bf83e4b444226be82f8a94db0c04fab15a5ae8025f79ffac",
     "collections/gdp/charts/gdp-revisions-measures.yml": "f469cb4ba8e4e06021436b931a1f3ff599276762957750d9eba5d84422a13448",
     "collections/gdp/charts/gdp-revisions-price-nominal.yml": "ffc5469c1526ae09fa333ee35c92ad72ef82c70b78ce80a1437475e66dfdb742",
@@ -37,6 +39,30 @@
   "reference_quarter": "2026 Q3",
   "estimate": "second",
   "results": {
+    "gdp-ai-net-contribution": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "latest_quarter": "2026 Q3",
+        "estimate": "second",
+        "quarterly_pp": 0.3481,
+        "four_quarter_pp": 0.4982
+      }
+    },
+    "gdp-ai-net-revision": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09",
+        "latest_quarter": "2026 Q3",
+        "estimate": "second",
+        "prior_run": "run-20261111T143700Z-a0bc",
+        "net_advance_pp": -0.0212,
+        "net_second_pp": 0.3481,
+        "net_revision_pp": 0.3693,
+        "imports_second_pp": -1.3623,
+        "imports_revision_pp": -0.249
+      }
+    },
     "gdp-contributions": {
       "status": "built",
       "summary": {
@@ -111,12 +137,12 @@
         "latest_quarter": "2026 Q3",
         "estimate": "second",
         "prior_run": "run-20261111T143700Z-a0bc",
-        "revisions_pp": {
-          "information_processing_equipment": 0.09,
-          "software": 0.28,
-          "both_together_the_usual_ai_proxy_": 0.37,
-          "nonresidential_structures_data_centers_not_separable_": 0.12
-        }
+        "information_processing_equipment_revision_pp": 0.0862,
+        "software_revision_pp": 0.2818,
+        "data_centers_measured_by_bea_not_a_proxy__revision_pp": 0.0395,
+        "all_three_gross_of_imports_revision_pp": 0.4075,
+        "all_three_advance_pp": 1.2656,
+        "all_three_second_pp": 1.6731
       }
     },
     "gdp-revisions-contributions": {
@@ -191,5 +217,5 @@
       }
     }
   },
-  "build_seconds": 6.4
+  "build_seconds": 11.5
 }
