@@ -39,20 +39,36 @@ body #drawing:has(.stream:is(:hover,:focus-visible)) .stream:not(:hover):not(:fo
 .river-side{filter:brightness(.64)}
 @media(max-width:760px){#river-views{margin-left:0}}
 
-#scene{max-width:1000px;margin-inline:auto}
-#charts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:22px}
-#charts .card-slot{flex:1 1 210px;max-width:360px}
-.card-slot{position:relative;min-width:0;perspective:900px}
-.card-slot .chart{display:block;width:100%;padding:14px;background:#f2f6f6;border:1px solid #d2dfe0;border-radius:3px;text-decoration:none;font-variant-numeric:tabular-nums;backface-visibility:hidden}
-.card-slot .chart:hover h2{text-decoration:underline}
-.card-slot .card-measure{display:block;font-size:14px;margin:4px 0}
-.card-slot strong{display:block}
-.card-slot svg{display:block;width:100%;height:auto;margin-top:8px}
+#scene{max-width:1040px;margin-inline:auto}
+#charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px;padding:16px;background:#f2f6f6;border:1px solid #d2dfe0;border-radius:4px}
+#charts .card-slot{position:relative;min-width:0;display:flex;overflow:hidden}
+.card-slot::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--a);transform:scaleX(0);transform-origin:left;z-index:2;pointer-events:none}
+.card-slot.swap::before{animation:tileWipe 480ms ease-out var(--d,0ms) both}
+.card-slot.swap .chart{animation:tileCut 420ms ease-out var(--d,0ms) both}
+@keyframes tileWipe{0%{transform:scaleX(0);opacity:1}60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes tileCut{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card-slot.swap::before,.card-slot.swap .chart{animation:none}}
+.card-slot .chart{display:flex;flex-direction:column;width:100%;padding:16px 18px 14px;background:#ffffff;border:1px solid #d2dfe0;border-radius:3px;text-decoration:none;font-variant-numeric:tabular-nums;transition:border-color .16s ease,box-shadow .16s ease}
+.card-slot .chart:hover{border-color:var(--a);box-shadow:0 6px 18px rgba(15,92,102,.08)}
+.card-slot .chart h2{font:600 17px/1.24 var(--body);margin:6px 0 2px;color:var(--ink)}
+.tile-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#4e5c5e}
+.unit-pill{font:600 11px/1 var(--body);padding:3px 7px;border-radius:2px;background:#e3f0f1;color:#0f5c66}
+.unit-pill.real{background:#fbe9dc;color:#b54e00}
+.tile-period{font-variant-numeric:tabular-nums;color:#4e5c5e}
+.tile-big{margin:6px 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tile-big strong{font:600 28px/1.05 var(--body);color:var(--ink)}
+.tile-big small{font:400 12.5px/1.3 var(--body);color:#4e5c5e}
+.card-slot svg{display:block;width:100%;height:auto;margin-top:6px}
 .card-slot .tick{fill:var(--ink);font:13px var(--body)}
-.card-slot .outgoing{position:absolute;inset:0 0 auto;z-index:1;pointer-events:none}
-@media(max-width:550px){
- #charts .card-slot{max-width:none;flex-basis:100%}
-}
+.history-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.history-controls button{font:500 12px/1.2 var(--body);padding:3px 8px;border:1px solid #d2dfe0;border-radius:2px;color:#4e5c5e;text-decoration:none}
+.history-controls button:hover{border-color:var(--a);color:var(--a);text-decoration:none}
+.history-controls [aria-pressed=true]{background:var(--a);border-color:var(--a);color:#ffffff;font-weight:600;text-decoration:none}
+.tile-foot{margin-top:auto;padding-top:10px;border-top:1px solid #eef2f3;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inspect-hint{font:600 12px/1 var(--body);color:var(--a);opacity:0;transition:opacity .16s ease}
+.card-slot .chart:hover .inspect-hint,.card-slot .chart:focus-within .inspect-hint{opacity:1}
+@media(max-width:1040px){#charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#charts{grid-template-columns:1fr;padding:10px}}
 
 /* Mirrored income paths run from right to left, including deductions. */
 #drawing.income-detail .reach .current.subtract{animation-direction:normal}
@@ -71,17 +87,8 @@ body #drawing:has(.stream:is(:hover,:focus-visible)) .stream:not(:hover):not(:fo
 .insight button{color:var(--b);text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:6px 6px 6px 0}
 .card-slot .insight:hover h2{text-decoration:none}
 .card-source{display:block;font-size:12px}
-@media(min-width:1050px){
- #layout.expanded{display:grid;grid-template-columns:minmax(205px,1fr) minmax(0,2.85fr) minmax(205px,1fr);gap:14px;align-items:start}
- .expanded #scene{grid-column:2;grid-row:1 / span 2;align-self:center;width:100%}
- .expanded #charts{display:contents}
- .expanded #charts .card-slot{width:100%;max-width:none}
- .expanded .card-slot:nth-child(odd){grid-column:1}
- .expanded .card-slot:nth-child(even){grid-column:3}
- .expanded .card-slot:nth-child(-n+2){grid-row:1}
- .expanded .card-slot:nth-child(n+3){grid-row:2}
-}
-.history-controls [aria-pressed=true]{font-weight:bold;color:var(--ink);text-decoration:none}
+/* Keep full-width 3-column tile wall below the zoomed diagram for 4–6+ cards */
+.history-controls [aria-pressed=true]{font-weight:600}
 
 .profit-details summary{cursor:pointer;color:var(--b);font-size:14px}
 .card-slot .profit-details .chart{padding:14px 0 0}

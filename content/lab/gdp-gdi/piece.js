@@ -290,24 +290,49 @@ function draw(){
 }
 function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
 const insights = JSON.parse(document.getElementById('card-data').textContent);
+const landingCards = ['realgrowth','spending','gdichange','gapshare','shares','realperson'];
 const branchCards = {
-  gdp:['spending','industryoutput','realgrowth','national'],
-  gdi:['gdichange','realgrowth','gapshare','household'],
-  gap:['realgrowth','gapshare'],
-  pay:['paychange','payroll','industrybenefits','realperson'],
-  wages:['payroll','paychange','industrybenefits','household'],
-  supplements:['annualbenefits','industrybenefits','paychange'],
-  surplus:['surpluschange','incomebyindustry','industryprofits','national'],
-  private:['surpluschange','incomebyindustry','industryprofits','selfemployment'],
-  profit:['profituses','industryprofits','retention','shares'],
-  financial:['financeprofits','industryprofits','retention'],
+  gdp:['realgrowth','spending','industryoutput','national','gapshare','realperson'],
+  gdi:['gdichange','realgrowth','gapshare','shares','retention','unitprice'],
+  gap:['realgrowth','gapshare','spending','gdichange'],
+  c:['goodsdemand','servicesdemand','spending','household','realperson'],
+  goods:['goodsdemand','spending','household','realperson'],
+  durable:['goodsdemand','spending','realperson'],
+  nondurable:['goodsdemand','spending','realperson'],
+  services:['servicesdemand','spending','household','realperson'],
+  i:['assetgrowth','ipgrowth','netinvestment','asset16','asset13'],
+  fixed:['assetgrowth','netinvestment','asset16','asset19'],
+  nonres:['assetgrowth','ipgrowth','asset16','asset13'],
+  structures:['asset13','assetgrowth','netinvestment'],
+  equipment:['asset16','assetgrowth','netinvestment'],
+  ip:['ipgrowth','asset19','assetgrowth','netinvestment'],
+  residential:['assetgrowth','netinvestment','household'],
+  inventories:['assetgrowth','spending'],
+  g:['spending','taxchange','subsidies'],
+  federal:['spending','taxchange','subsidies'],
+  defense:['spending','taxchange'],
+  nondefense:['spending','taxchange'],
+  local:['spending','taxchange','subsidies'],
+  nx:['tradegrowth','national','foreignprofits','spending'],
+  exports:['tradegrowth','national','foreignprofits'],
+  imports:['tradegrowth','national','spending'],
+  pay:['paychange','payroll','shares','industrybenefits','realperson'],
+  wages:['payroll','goodswages','paychange','shares','realperson'],
+  supplements:['annualbenefits','industrybenefits','paychange','shares'],
+  surplus:['surpluschange','shares','unitprice','incomebyindustry','industryprofits'],
+  private:['surpluschange','shares','industryprofits','selfemployment','rentaladjust'],
+  public:['surpluschange','taxchange','subsidies'],
+  profit:['profituses','shares','unitprice','retention','industryprofits'],
+  financial:['financeprofits','industryprofits','retention','shares'],
   nonfinancial:['industryprofits','unitprice','shares','retention'],
-  proprietors:['selfemployment','annualprop'], rent:['rentaladjust','annualrent'],
-  taxes:['taxchange','subsidies','surplustaxes'], tax:['taxchange','surplustaxes'],
-  subsidy:['subsidies','surplustaxes'], cfc:['netinvestment','asset13','asset16','asset19'],
-  nx:['tradegrowth','national','foreignprofits','spending'], c:['spending','household','realperson'],
-  goods:['goodsdemand','spending','household'], services:['servicesdemand','spending','realperson'],
-  i:['assetgrowth','netinvestment','asset16','asset19'], ip:['ipgrowth','asset19','netinvestment'], g:['spending','taxchange','subsidies']
+  proprietors:['selfemployment','annualprop','surpluschange'],
+  rent:['rentaladjust','annualrent','surpluschange'],
+  taxes:['taxchange','subsidies','surplustaxes'],
+  tax:['taxchange','surplustaxes'],
+  subsidy:['subsidies','surplustaxes'],
+  cfc:['netinvestment','asset13','asset16','asset19'],
+  privcfc:['netinvestment','asset16','asset19'],
+  govcfc:['netinvestment','asset13']
 };
 function formatPeriod(p){return p.replace('Q',' Q')}
 function formatMetric(v,u){
@@ -548,6 +573,16 @@ titleDialog.querySelector('form').onsubmit=async e=>{
   }catch{findInView('[role=status]').textContent='The image could not be created. Please try again.';}finally{png.disabled=false;}
 };
 
+function unitBadge(c, changeUnit){
+  const isReal=['realgrowth','spending','goodsdemand','servicesdemand','assetgrowth','ipgrowth','tradegrowth','industryoutput','realperson'].includes(c.id);
+  const tag=c.unit==='pp'?(isReal?'Real · pp':'Nominal · pp'):
+    c.unit==='%'?(isReal?'Real · %':'Share / %'):
+    c.unit==='¢'?'Cents / unit':
+    c.unit==='$'?'Real · 2017 $':
+    changeUnit?'QoQ · $B':'Nominal · $B';
+  return {tag, isReal};
+}
+
 function insightCard(initial){
   const el=chartElement('article','chart insight');
   function show(id){
@@ -558,7 +593,11 @@ function insightCard(initial){
     let unit=c.unit==='$B'?(changeUnit?'Change since prior quarter · $B at annual rates':'$ billions'):
       c.unit==='pp'?'Percentage points':c.unit==='%'?'Percent':c.unit==='¢'?'Cents':'2017 dollars';
     if(c.unit==='$B' && !changeUnit)unit=c.period.includes('Q')?'Levels · $B at annual rates':'Annual · $ billions';
-    el.replaceChildren(heading,chartElement('p','period',formatPeriod(c.period)+' · '+unit));
+    const badgeInfo=unitBadge({...c,id}, changeUnit);
+    const topMeta=chartElement('div','tile-meta');
+    topMeta.append(chartElement('span','unit-pill'+(badgeInfo.isReal?' real':''),badgeInfo.tag),
+      chartElement('span','tile-period',formatPeriod(c.period)));
+    el.replaceChildren(topMeta,heading,chartElement('p','period',unit));
     let rows=c.rows.slice();
     const ranked=['industryprofits','factoryprofits','industrybenefits','industryoutput','incomebyindustry','annualprop','annualtax','annualdiv','annualretain'].includes(id);
     if(ranked)rows.sort((a,b)=>b[1]-a[1]);
@@ -566,7 +605,23 @@ function insightCard(initial){
     if(c.series){
       const view=visibleData(model);
       rows=view.rows;
-      el.querySelector('.period').textContent=formatPeriod(view.period)+' · '+unit;
+      topMeta.querySelector('.tile-period').textContent=formatPeriod(view.period);
+      if(rows.length){
+        const leadVal=rows[0][1];
+        const prevSeries=view.series[0];
+        const prevVal=prevSeries && prevSeries.length>=5?prevSeries[prevSeries.length-5]:null;
+        const big=chartElement('div','tile-big');
+        big.append(chartElement('strong','',formatMetric(leadVal,c.unit)));
+        if(prevVal!=null && Number.isFinite(prevVal) && Number.isFinite(leadVal)){
+          const diff=leadVal-prevVal;
+          const dUnit=c.unit==='%'||c.unit==='pp'?' pp':c.unit==='$'?'':'';
+          const dText=(diff>=0?'+':'')+formatMetric(diff,c.unit==='$'?'$':'pp').replace(' pp',dUnit)+' vs. yr ago';
+          big.append(chartElement('small','',rows[0][0]+' · '+dText));
+        }else{
+          big.append(chartElement('small','',rows[0][0]));
+        }
+        el.append(big);
+      }
       el.append(historySurface(view,true));
     }
     const list=chartElement('div','observations');
@@ -614,55 +669,103 @@ function insightCard(initial){
       });
       el.append(detail);
     }
-    if(c.note)el.append(chartElement('p','chart-note',c.note));
-    el.append(chartElement('small','card-source','BEA · '+sourceName(c.source)));
+    const foot=chartElement('div','tile-foot');
+    foot.append(chartElement('small','card-source','BEA · '+sourceName(c.source)),
+      chartElement('span','inspect-hint','Inspect ↗'));
+    el.append(foot);
     makeInspectable(el,model);
   }
   show(initial);
   return el;
 }
 
-// At the leaves, retain the account's own history alongside comparisons for its branch.
-function accountHistory(key){
+// Universal structural history tile for ANY branch or sublevel (share of GDP/GDI, share of parent, YoY % growth, or $B level).
+function accountHistory(key, initialMode='share'){
   const el=chartElement('article','chart insight');
   const data=values[key].values;
   const denominator=trail[0]==='gdi'?'gdi':'gdp';
+  const parentKey=trail.length>=2?trail[trail.length-2]:null;
+  const hasParent=parentKey && parentKey!==denominator && values[parentKey] && key!==denominator;
   const name=accounts[key].label;
+  const modes=key===denominator?[['yoy','YoY %'],['level','Level ($B)']]:
+    hasParent?[['share','% of '+denominator.toUpperCase()],['parent','% of '+accounts[parentKey].label],['yoy','YoY %'],['level','$B']]:
+    [['share','% of '+denominator.toUpperCase()],['yoy','YoY %'],['level','$B']];
   function show(mode){
+    if(!modes.some(m=>m[0]===mode))mode=modes[0][0];
     const periods=[],observed=[];
     for(const [q,v] of Object.entries(data).sort()){
       const yearAgo=(Number(q.slice(0,4))-1)+q.slice(4);
-      if(mode==='change' && !(yearAgo in data))continue;
+      if(mode==='yoy' && (!(yearAgo in data) || !data[yearAgo]))continue;
+      if(mode==='parent' && !(q in values[parentKey].values))continue;
       periods.push(q);
-      observed.push(mode==='share'?100*v/values[denominator].values[q]:
-        (mode==='change'?v-data[yearAgo]:v)/1000);
+      if(mode==='share')observed.push(100*v/values[denominator].values[q]);
+      else if(mode==='parent')observed.push(100*v/values[parentKey].values[q]);
+      else if(mode==='yoy')observed.push(100*(v-data[yearAgo])/Math.abs(data[yearAgo]));
+      else observed.push(v/1000);
     }
-    const unit=mode==='share'?'%':'$B';
-    const label=mode==='share'?'Share of '+denominator.toUpperCase()+' (%)':mode==='change'?'Change from a year earlier · $ billions at annual rates':'Current $ billions at annual rates';
+    const unit=mode==='level'?'$B':'%';
+    const badgeTag=mode==='share'?'% of '+denominator.toUpperCase():mode==='parent'?'% of '+accounts[parentKey].label:mode==='yoy'?'Nominal · YoY %':'Nominal · $B';
+    const title=mode==='share'?name+' as a share of '+denominator.toUpperCase():
+      mode==='parent'?name+' as a share of '+accounts[parentKey].label.toLowerCase():
+      mode==='yoy'?name+' (year-over-year growth)':name+' (annual rate)';
+    const label=mode==='share'?'Share of nominal '+denominator.toUpperCase()+', 2000–present':
+      mode==='parent'?'Share of '+accounts[parentKey].label.toLowerCase()+', 2000–present':
+      mode==='yoy'?'Nominal percent change from a year earlier':'Current $ billions at annual rates';
     const controls=chartElement('div','history-controls');
-    for(const [value,text] of [['level','Level'],['share','Share'],['change','Yearly change']]){
+    for(const [value,text] of modes){
       const b=button(text,()=>{show(value);el.querySelector('[aria-pressed=true]').focus()});
       b.setAttribute('aria-pressed',String(value===mode));controls.append(b);
     }
-    const model={id:key+'-'+mode+'-'+denominator,title:name,description:label,source:values[key].table,
+    const model={id:key+'-'+mode+'-'+denominator,title,description:label,source:values[key].table,
       periods,period:periods.at(-1),series:[observed],unit,rows:[[name,observed.at(-1)]]};
     const view=visibleData(model);
-    el.replaceChildren(chartElement('h2','',name),chartElement('p','period',formatPeriod(view.period)+' · '+label),
-      chartElement('strong','',formatMetric(view.rows[0][1],unit)),historySurface(view,true),controls,
-      chartElement('small','card-source','BEA · '+sourceName(model.source)));
+    const cur=view.rows[0][1];
+    const prev=view.series[0].length>=5?view.series[0][view.series[0].length-5]:null;
+    const big=chartElement('div','tile-big');
+    big.append(chartElement('strong','',formatMetric(cur,unit)));
+    if(prev!=null && Number.isFinite(prev)){
+      const d=cur-prev;
+      const delta=unit==='%'?(d>=0?'+':'')+d.toFixed(1)+' pp vs. yr ago':(d>=0?'+':'')+formatMetric(d,'$B')+' vs. yr ago';
+      big.append(chartElement('small','',delta));
+    }
+    const topMeta=chartElement('div','tile-meta');
+    topMeta.append(chartElement('span','unit-pill',badgeTag),chartElement('span','tile-period',formatPeriod(view.period)));
+    const foot=chartElement('div','tile-foot');
+    foot.append(chartElement('small','card-source','BEA · '+sourceName(model.source)),
+      chartElement('span','inspect-hint','Inspect ↗'));
+    el.replaceChildren(topMeta,chartElement('h2','',title),chartElement('p','period',label),
+      big,historySurface(view,true),controls,foot);
     makeInspectable(el,model);
   }
-  show('level');return el;
+  show(initialMode);return el;
 }
+
 let lastCardPath;
 function updateCards(key){
  const path=trail.join('/');
  const animate=lastCardPath!==undefined && path!==lastCardPath && !motionPaused && !motionSetting.matches;
  lastCardPath=path;
- const owner=[...trail].reverse().find(k=>branchCards[k]);
- const leaf=key && !accounts[key].children.length;
- const related=owner?branchCards[owner]:[];
- const cards=leaf?[accountHistory(key),...related.slice(0,3).map(insightCard)]:related.map(insightCard);
+ let cards=[];
+ if(!key){
+   cards=landingCards.map(insightCard);
+ }else{
+   const owner=[...trail].reverse().find(k=>branchCards[k]);
+   const related=owner?branchCards[owner]:[];
+   const hist=[];
+   if(values[key]){
+     if(key==='gdp'||key==='gdi') hist.push(accountHistory(key,'yoy'));
+     else {
+       hist.push(accountHistory(key,'share'));
+       if(trail.length>=2 && trail[trail.length-2]!=='gdp' && trail[trail.length-2]!=='gdi' && values[trail[trail.length-2]])
+         hist.push(accountHistory(key,'parent'));
+       else
+         hist.push(accountHistory(key,'yoy'));
+     }
+   }
+   const maxTotal=6;
+   const bespoke=related.slice(0, Math.max(2, maxTotal - hist.length)).map(insightCard);
+   cards=[...hist, ...bespoke];
+ }
  document.querySelector('#layout').classList.toggle('expanded',Boolean(key));
  const bottom=$('#charts');
  while(bottom.children.length<cards.length){
@@ -673,19 +776,13 @@ function updateCards(key){
  while(bottom.children.length>cards.length)bottom.lastChild.remove();
  const slots=[...bottom.children];
  slots.forEach((slot,i)=>{
-   const previous=slot.querySelector('.chart:last-child');
+   slot.classList.remove('swap');
+   slot.style.setProperty('--d', Math.min(i,5)*45+'ms');
    slot.replaceChildren(cards[i]);
-   if(!animate)return;
-   const delay=Math.min(i,5)*55;
-   const timing={duration:500,delay,fill:'backwards',easing:'ease-in-out'};
-   if(previous){
-     previous.inert=true;
-     previous.classList.add('outgoing');
-     slot.prepend(previous);
-     const out=previous.animate([{transform:'rotateX(0deg)',opacity:1},{offset:.45,transform:'rotateX(86deg)',opacity:0},{opacity:0}],timing);
-     out.onfinish=()=>previous.remove();
+   if(animate){
+     void slot.offsetWidth;
+     slot.classList.add('swap');
    }
-   cards[i].animate([{transform:'rotateX(-86deg)',opacity:0},{offset:.4,transform:'rotateX(-86deg)',opacity:0},{transform:'rotateX(0deg)',opacity:1}],timing);
  });
 }
 function render(){
