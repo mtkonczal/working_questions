@@ -36,8 +36,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .tool-box{min-width:0}
 .tool-box h2{font:600 28px/1.18 var(--display);font-optical-sizing:auto}
 
-/* Current Questions: balanced 2-column spread with visible one-sentence answers */
+/* Current Questions: full-width lead question above balanced 2-column spread */
 .questions{padding-top:2px}
+.question-deck{margin-top:4px;font:400 15.5px/1.45 var(--prose);color:var(--muted)}
 .question-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:22px}
 .question-list li{position:relative;margin:0 -14px;padding:14px;border-radius:var(--radius);transition:background .18s,box-shadow .18s,padding .18s}
 .question-list li:first-child,.question-list li.featured{grid-column:1 / -1}
