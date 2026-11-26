@@ -33,8 +33,60 @@
   // Chart colors and font come from site/theme.css (--chart-*); the literals are fallbacks if the variable is missing.
   var cs = global.document ? global.getComputedStyle(global.document.documentElement) : null;
   function tok(name, fallback) { return (cs && cs.getPropertyValue(name).trim()) || fallback; }
-  var NAVY = tok("--chart-1", "#2c3254"), GREEN = tok("--chart-2", "#70ad8f"), CORAL = tok("--chart-3", "#ff8361"), CREAM = tok("--chart-paper", "#f4f2e4");
+  var C1 = tok("--chart-1", "#0f5c66"), C2 = tok("--chart-2", "#d55e00"), C3 = tok("--chart-3", "#e0a81e"),
+      C4 = tok("--chart-4", "#2f7eb2"), C5 = tok("--chart-5", "#7c4d8b"), CM = tok("--chart-muted", "#8b95a0");
+  var NAVY = tok("--ink", "#16191d"), GREEN = C3, CORAL = C2, CREAM = tok("--chart-paper", "#ffffff");
+  var BRAND_CYCLE = [C1, C2, C4, C3, C5];
   var FONT = tok("--chart-font", "Helvetica, Arial, sans-serif");
+
+  // Map legacy/ad-hoc hex colors in frozen & live chart specs onto the Working Questions System 2 5-color palette,
+  // preserving semantic roles (dark primary -> Deep Teal, warm red/coral -> Burnt Amber, yellow -> Marigold,
+  // mid blue/green -> Sky Steel, purple -> Deep Violet, gray/charcoal -> Pewter/Ink) and avoiding collisions within a chart.
+  function _brandPreferred(hex) {
+    if (!hex || typeof hex !== "string") return null;
+    var h = hex.trim().toLowerCase();
+    if (h === C1.toLowerCase() || h === C2.toLowerCase() || h === C3.toLowerCase() || h === C4.toLowerCase() || h === C5.toLowerCase() || h === CM.toLowerCase()) return h;
+    if (/^#(454545|333|222|16191d|111|000)/.test(h)) return NAVY;
+    if (/^#(caccd4|ccc|bbb|aaa|999|888|777|8b95a0|8c99a8|d|e|f)/.test(h)) return CM;
+    if (/^#(2c3254|1f5a7a|243a50|00366c|2166ac|205871|1d4e89|155b63|0f5c66)/.test(h)) return C1;
+    if (/^#(ff8361|a54848|ad492f|b2182b|b23a48|ef8a62|a51122|d95f02|a4322c|aa4938|c94a38|d55e00|e7298a)/.test(h)) return C2;
+    if (/^#(bf812d|ebc382|e08b3c|d49b27|e0a81e|d99b26)/.test(h)) return C3;
+    if (/^#(2d779c|67a9cf|24718c|70ad8f|19765b|1b7f5a|006228|004616|97bc56|1b9e77|20705a|2a827a|2f7eb2|3b558c)/.test(h)) return C4;
+    if (/^#(755292|490062|aa1c97|ed70a9|7570b3|7c4d8b|844d7b)/.test(h)) return C5;
+    return null;
+  }
+
+  function harmonizeSpec(spec) {
+    if (!spec || spec._harmonized || spec.type === "table" || spec.type === "source_figure") return spec;
+    var map = {}, used = {};
+    function assign(orig, isSingle) {
+      if (!orig) return orig;
+      var k = String(orig).trim().toLowerCase();
+      if (map[k]) return map[k];
+      var pref = _brandPreferred(k);
+      if (pref === NAVY || pref === CM) { map[k] = pref; return pref; }
+      if (isSingle) { map[k] = C1; used[C1] = 1; return C1; }
+      var chosen = pref && !used[pref] ? pref : BRAND_CYCLE.find(function (c) { return !used[c]; }) || pref || C1;
+      map[k] = chosen; used[chosen] = 1; return chosen;
+    }
+    var out = Object.assign({}, spec, { _harmonized: true });
+    var nSer = (spec.series || []).length;
+    if (spec.series) out.series = spec.series.map(function (s) { return s.color ? Object.assign({}, s, { color: assign(s.color, nSer === 1 && !(spec.overlay_lines || []).length) }) : s; });
+    if (spec.overlay_lines) out.overlay_lines = spec.overlay_lines.map(function (s) { return s.color ? Object.assign({}, s, { color: assign(s.color, false) }) : s; });
+    if (spec.facets) out.facets = spec.facets.map(function (f) {
+      return Object.assign({}, f, {
+        series: (f.series || []).map(function (s) { return s.color ? Object.assign({}, s, { color: assign(s.color, false) }) : s; }),
+        ref_lines: (f.ref_lines || []).map(function (r) { return r.color && map[r.color.toLowerCase()] ? Object.assign({}, r, { color: map[r.color.toLowerCase()] }) : r; })
+      });
+    });
+    if (spec.legend) out.legend = spec.legend.map(function (l) { return l.color ? Object.assign({}, l, { color: assign(l.color, false) }) : l; });
+    if (spec.groups) out.groups = spec.groups.map(function (g) { return g.color ? Object.assign({}, g, { color: assign(g.color, false) }) : g; });
+    if (spec.ref_lines) out.ref_lines = spec.ref_lines.map(function (r) { return r.color && map[r.color.toLowerCase()] ? Object.assign({}, r, { color: map[r.color.toLowerCase()] }) : r; });
+    if (spec.vlines) out.vlines = spec.vlines.map(function (v) { return v.color ? Object.assign({}, v, { color: C2 }) : v; });
+    if (spec.diverging_colors && spec.diverging_colors.length >= 2) out.diverging_colors = [C1, C2];
+    if (typeof spec.color === "string") out.color = assign(spec.color, true);
+    return out;
+  }
   var fmtMonth = d3.utcFormat("%B %Y"), fmtYear = d3.utcFormat("%Y");
 
   function fmtValue(v, y) {
@@ -1222,6 +1274,7 @@
 
   function renderChart(container, spec, options) {
     options = options || {};
+    spec = harmonizeSpec(spec);
     if (spec.views) {
       const selector = el("select", {"aria-label": "Compare sentiment"});
       for (const view of spec.views) selector.add(new Option(view.label));

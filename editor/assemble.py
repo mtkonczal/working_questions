@@ -16,7 +16,7 @@ from .story import Chart, Embed, Prose, Parsed
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "public" / "site"
-SHARED_ASSET_FILES = [("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"),
+SHARED_ASSET_FILES = [("mike-workbench.png", SITE / "mike-workbench.png"), ("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"),
                       ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"), ("editions.js", SITE / "editions.js")]
 # theme.css declares @font-face as url(fonts/<file>), so the font files travel with it: assets/<hash>/fonts/<file>.
 FONT_FILES = [(f"fonts/{p.name}", p) for p in sorted((SITE / "fonts").glob("*.ttf"))]
@@ -199,7 +199,7 @@ def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=Fals
     v = vendor_href or a                       # published pages load d3 and Plot straight from public/site/vendor/
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
-            f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>{_site_nav(home_href)}{edition_select(editions)}'
+            f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="brand-mark" src="{a}/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Working Questions</span></a>{_site_nav(home_href)}{edition_select(editions)}'
             f'</div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
             + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions else '') + f'{scripts}</body></html>')

@@ -13,8 +13,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .band-top{padding-top:26px;padding-bottom:54px}
 
 /* Masthead */
-.masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:22px;border-bottom:4px solid var(--accent)}
-.masthead h1{font:500 clamp(42px,5.4vw,64px)/1.05 var(--display);font-optical-sizing:auto}
+.masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:20px;border-bottom:4px solid var(--accent)}
+.masthead-brand{display:flex;align-items:center;gap:26px}
+.masthead-art{width:230px;height:auto;flex-shrink:0;display:block;mix-blend-mode:multiply}
+.masthead h1{font:500 clamp(40px,5.2vw,64px)/1.05 var(--display);font-optical-sizing:auto}
 .masthead p{margin-top:8px;font:400 17.5px/1.5 var(--prose);color:var(--muted)}
 .top-links{font:500 14.5px/1.3 var(--body)}
 .top-links a{color:var(--muted)}
@@ -135,6 +137,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 @media(max-width:860px){
   .band-top,.band-inner,.band-viz{padding-left:20px;padding-right:20px}
   .band-top{padding-top:20px;padding-bottom:40px}
+  .masthead-brand{gap:16px}
+  .masthead-art{width:130px}
   .question-list,.band-inner,.viz-stack{grid-template-columns:1fr;gap:28px}
   .question-list li:first-child .t{font-size:23px}
   .desk-band{padding:36px 0 40px}
