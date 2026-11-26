@@ -255,11 +255,11 @@ var WQ = (function () {
     document.querySelector('.past-questions').hidden = true;
     fallback.hidden = false;
     return function updateArchive(questions) {
-      catalog = questions.filter(q => q.latest || q.status !== "draft").sort((a, b) =>
+      catalog = questions.filter(q => q.latest || q.href || q.status !== "draft").sort((a, b) =>
         (b.latest || '').localeCompare(a.latest || '') ||
         (b.last_published_at || '').localeCompare(a.last_published_at || '')
-      ).map(q => ({ ...q, date: q.latest, href: q.latest && /^[a-z0-9-]+$/.test(q.slug)
-        ? 'questions/' + q.slug + '/index.html' : null }));
+      ).map(q => ({ ...q, date: q.latest, href: q.href || (q.latest && /^[a-z0-9-]+$/.test(q.slug)
+        ? 'questions/' + q.slug + '/index.html' : null) }));
       fallback.hidden = true;
       if (dialog.open) render();
     };
@@ -276,8 +276,8 @@ var WQ = (function () {
     var items = idx.current.map(function (slug) { return by[slug]; }).filter(Boolean).map(function (q) {
       var li = document.createElement('li'); li.className = 'q';
       var t = document.createElement('span'); t.className = 't'; t.textContent = q.title;
-      if (q.latest && /^[a-z0-9-]+$/.test(q.slug)) {
-        var a = document.createElement('a'); a.href = 'questions/' + q.slug + '/index.html'; a.appendChild(t); li.appendChild(a);
+      if (q.href || (q.latest && /^[a-z0-9-]+$/.test(q.slug))) {
+        var a = document.createElement('a'); a.href = q.href || ('questions/' + q.slug + '/index.html'); a.appendChild(t); li.appendChild(a);
       } else { li.appendChild(t); }
       if (q.answer) { var p = document.createElement('p'); p.className = 'ans'; var s = document.createElement('span'); s.textContent = q.answer; p.appendChild(s); li.appendChild(p); }
       return li;
@@ -376,19 +376,21 @@ var WQ = (function () {
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 })();
 
-// The SVG preview shares the published wall's tank geometry and flow directions.
+// Animated homepage previews (Labor Market + GDP & GDI) share one Pause/Play motion toggle and honor prefers-reduced-motion.
 (function () {
-  const image = document.getElementById('labor-preview');
-  const toggle = document.getElementById('labor-motion');
-  if (!image || !toggle) return;
-  const source = image.getAttribute('src');
+  const images = Array.from(document.querySelectorAll('.viz-preview[data-animated-src]'));
+  const toggle = document.getElementById('viz-motion');
+  if (!images.length || !toggle) return;
+  const statics = images.map(img => img.getAttribute('src'));
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  function setMotion(playing) {
-    image.src = playing ? image.dataset.animatedSrc : source;
+  let playing = !preference.matches;
+  function setMotion(next) {
+    playing = next;
+    images.forEach((img, i) => { img.src = playing ? img.dataset.animatedSrc : statics[i]; });
     toggle.textContent = playing ? 'Pause motion' : 'Play motion';
   }
-  setMotion(!preference.matches);
+  setMotion(playing);
   toggle.hidden = false;
-  toggle.onclick = () => setMotion(image.getAttribute('src') !== image.dataset.animatedSrc);
+  toggle.onclick = () => setMotion(!playing);
   preference.addEventListener('change', () => setMotion(!preference.matches));
 })();

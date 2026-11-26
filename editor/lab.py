@@ -88,7 +88,8 @@ def load_piece(slug: str, content_root: Path | None = None) -> dict:
     if not (src / "data" / "PROVENANCE.md").is_file(): raise LabError(f"{slug}: a static piece needs data/PROVENANCE.md")
     thumb = cfg.get("thumbnail")
     if thumb and not (src / str(thumb)).is_file(): raise LabError(f"{slug}: thumbnail {thumb!r} not found")
-    return {"slug": slug, "src": src, "title": title, "description": desc, "status": status, "mode": mode, "files": [str(f) for f in files], "thumbnail": str(thumb) if thumb else None, "layout": layout}
+    listed = bool(cfg.get("listed", True))
+    return {"slug": slug, "src": src, "title": title, "description": desc, "status": status, "mode": mode, "files": [str(f) for f in files], "thumbnail": str(thumb) if thumb else None, "layout": layout, "listed": listed}
 
 
 def _atomic(path: Path, text: str) -> None:
@@ -127,6 +128,7 @@ def _stage_files(piece: dict, staging: Path, page: str, ver: str, date: str, pub
               "thumbnail": "thumb.png" if piece["thumbnail"] else None, "assets": ver,
               "data": {n: sha256(staging / "data" / n) for n in piece["files"]}}
     if piece["layout"] == "single": record["layout"] = "single"
+    if not piece.get("listed", True): record["listed"] = False
     (staging / "lab.json").write_text(json.dumps(record, indent=2) + "\n")
     return record
 
@@ -252,5 +254,5 @@ def write_index(public_root: Path) -> list:
     pieces = published_pieces(public_root)
     for p in pieces:
         if p["layout"] != "single": _atomic(public_root / "lab" / p["slug"] / "index.html", _redirect(p["versions"][0]))
-    _atomic(public_root / "lab" / "index.html", picker_html(pieces))
+    _atomic(public_root / "lab" / "index.html", picker_html([p for p in pieces if p.get("listed", True)]))
     return pieces

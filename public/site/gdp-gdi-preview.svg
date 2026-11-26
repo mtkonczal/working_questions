@@ -1,0 +1,107 @@
+<svg role="group" aria-label="Spending streams flow into GDP, which connects to GDI and its income streams across the national accounts." viewBox="0 0 1080 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="fade-left" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+    <stop offset="28%" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="100%" stop-color="#fff" stop-opacity="1"/>
+  </linearGradient>
+  <linearGradient id="fade-right" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="72%" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="mask-left"><rect x="0" y="0" width="420" height="420" fill="url(#fade-left)"/></mask>
+  <mask id="mask-right"><rect x="660" y="0" width="420" height="420" fill="url(#fade-right)"/></mask>
+</defs>
+<style>
+  text{font-family:Jost,Arial,sans-serif;fill:#12365a}
+  .lbl{font-size:16px;font-weight:600}
+  .lbl-r{font-size:16px;font-weight:600;text-anchor:end}
+  .loop-lbl{font-size:19px;font-weight:600;text-anchor:middle}
+  .cyl-title{font-family:'Bodoni Moda',Georgia,serif;font-size:46px;font-weight:500;text-anchor:middle;fill:#1a2b3c}
+  .cyl-val{font-size:19px;font-weight:600;text-anchor:middle;fill:#1a2b3c}
+  .dash-stream{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:6 18;animation:streamFlow 2.2s linear infinite}
+  .dash-stream-r{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:6 18;animation:streamFlow 2.2s linear infinite}
+  .dash-top{fill:none;stroke:#8c3b23;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:8 22;animation:streamFlow 2.8s linear infinite}
+  .dash-bot{fill:none;stroke:#1d5a5f;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:8 22;animation:streamFlow 2.8s linear infinite}
+  @keyframes streamFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-60}}
+</style>
+<!-- Left spending streams into GDP (faded at far left end) -->
+<g aria-hidden="true" mask="url(#mask-left)">
+  <!-- Consumption -->
+  <path d="M18,62 C160,62 225,158 340,158 L340,218 C225,218 160,126 18,126 Z" fill="#4b78a8"/>
+  <path d="M18,126 C160,126 225,218 340,218 L340,226 C225,226 160,134 18,134 Z" fill="#35587d"/>
+  <path class="dash-stream" d="M24,94 C160,94 225,188 334,188"/>
+  <!-- Investment -->
+  <path d="M18,186 C150,186 220,220 340,220 L340,240 C220,240 150,206 18,206 Z" fill="#5d9c8e"/>
+  <path d="M18,206 C150,206 220,240 340,240 L340,246 C220,246 150,212 18,212 Z" fill="#3f7267"/>
+  <path class="dash-stream" d="M24,196 C150,196 220,230 334,230"/>
+  <!-- Government -->
+  <path d="M18,258 C150,258 220,240 340,240 L340,258 C220,258 150,276 18,276 Z" fill="#a69367"/>
+  <path d="M18,276 C150,276 220,258 340,258 L340,264 C220,264 150,282 18,282 Z" fill="#7c6c49"/>
+  <path class="dash-stream" d="M24,267 C150,267 220,249 334,249"/>
+  <!-- Net exports -->
+  <path d="M18,346 C160,346 228,258 340,258 L340,264 C228,264 160,352 18,352 Z" fill="#9a4b35"/>
+  <path class="dash-stream" d="M24,349 C160,349 228,261 334,261"/>
+</g>
+<text class="lbl" x="28" y="52">Consumption</text>
+<text class="lbl" x="28" y="178">Investment</text>
+<text class="lbl" x="28" y="250">Government</text>
+<text class="lbl" x="28" y="336">Net exports</text>
+
+<!-- Right income streams out of GDI (faded at far right end) -->
+<g aria-hidden="true" mask="url(#mask-right)">
+  <!-- Compensation of employees -->
+  <path d="M740,158 C855,158 920,66 1062,66 L1062,122 C920,122 855,212 740,212 Z" fill="#3b7a75"/>
+  <path d="M740,212 C855,212 920,122 1062,122 L1062,130 C920,130 855,220 740,220 Z" fill="#285854"/>
+  <path class="dash-stream-r" d="M746,185 C855,185 920,94 1056,94"/>
+  <!-- Operating surplus -->
+  <path d="M740,214 C855,214 920,180 1062,180 L1062,208 C920,208 855,238 740,238 Z" fill="#6d8f7e"/>
+  <path d="M740,238 C855,238 920,208 1062,208 L1062,214 C920,214 855,244 740,244 Z" fill="#4d6a5c"/>
+  <path class="dash-stream-r" d="M746,226 C855,226 920,194 1056,194"/>
+  <!-- Taxes less subsidies -->
+  <path d="M740,240 C855,240 925,258 1062,258 L1062,272 C925,272 855,252 740,252 Z" fill="#b09266"/>
+  <path d="M740,252 C855,252 925,272 1062,272 L1062,277 C925,277 855,257 740,257 Z" fill="#826a47"/>
+  <path class="dash-stream-r" d="M746,246 C855,246 925,265 1056,265"/>
+  <!-- Depreciation -->
+  <path d="M740,254 C855,254 925,334 1062,334 L1062,350 C925,350 855,266 740,266 Z" fill="#7a8ea3"/>
+  <path d="M740,266 C855,266 925,350 1062,350 L1062,355 C925,355 855,271 740,271 Z" fill="#586a7c"/>
+  <path class="dash-stream-r" d="M746,260 C855,260 925,342 1056,342"/>
+</g>
+<text class="lbl-r" x="1052" y="56">Compensation</text>
+<text class="lbl-r" x="1052" y="172">Operating surplus</text>
+<text class="lbl-r" x="1052" y="250">Taxes less subsidies</text>
+<text class="lbl-r" x="1052" y="326">Depreciation</text>
+
+<!-- Top circular arrow: GDP -> GDI -->
+<g aria-hidden="true">
+  <path d="M418,150 A134,114 0 0,1 652,132" fill="none" stroke="#e8b8a2" stroke-width="18"/>
+  <path class="dash-top" d="M422,146 A134,114 0 0,1 648,128"/>
+  <polygon points="664,148 630,120 670,104" fill="#8c3b23"/>
+</g>
+<text class="loop-lbl" x="540" y="36">Spending creates incomes</text>
+
+<!-- Bottom circular arrow: GDI -> GDP -->
+<g aria-hidden="true">
+  <path d="M662,272 A134,114 0 0,1 428,292" fill="none" stroke="#9cc8c5" stroke-width="18"/>
+  <path class="dash-bot" d="M658,276 A134,114 0 0,1 432,296"/>
+  <polygon points="416,276 450,302 412,318" fill="#1d5a5f"/>
+</g>
+<text class="loop-lbl" x="540" y="388">Incomes create spending</text>
+
+<!-- GDP cylinder -->
+<g aria-hidden="true">
+  <path d="M334,174 L334,248 A76,33 0 0,0 486,248 L486,174 Z" fill="#e8b8a2" stroke="#8c3b23" stroke-width="2"/>
+  <ellipse cx="410" cy="174" rx="76" ry="33" fill="#efd0c0" stroke="#8c3b23" stroke-width="2"/>
+</g>
+<text class="cyl-title" x="410" y="198">GDP</text>
+<text class="cyl-val" x="410" y="232">$32.6T</text>
+
+<!-- GDI cylinder -->
+<g aria-hidden="true">
+  <path d="M594,174 L594,248 A76,33 0 0,0 746,248 L746,174 Z" fill="#9cc8c5" stroke="#1d5a5f" stroke-width="2"/>
+  <ellipse cx="670" cy="174" rx="76" ry="33" fill="#b4d8d5" stroke="#1d5a5f" stroke-width="2"/>
+</g>
+<text class="cyl-title" x="670" y="198">GDI</text>
+<text class="cyl-val" x="670" y="232">$32.8T</text>
+</svg>

@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 DIRECTIVE = re.compile(r"^\{\{chart\s+([a-z0-9][a-z0-9_-]*)/([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s+window=([A-Za-z0-9_-]+))?(\s+show-title)?\s*\}\}\s*$")
+EMBED_DIRECTIVE = re.compile(r"^\{\{embed\s+lab/([a-z0-9][a-z0-9-]*)\s*\}\}\s*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 
 
@@ -22,6 +23,12 @@ class Chart:
     line: int            # 1-based source line
     occurrence: str = ""
     show_title: bool = False
+
+
+@dataclass
+class Embed:
+    slug: str
+    line: int            # 1-based source line
 
 
 @dataclass
@@ -69,6 +76,19 @@ def parse(text: str) -> Parsed:
             buf.append(raw)
             continue
         indented = raw.startswith("    ") or raw.startswith("\t")
+        looks_embed = raw.lstrip().startswith("{{embed") and not indented
+        if looks_embed:
+            em = EMBED_DIRECTIVE.match(raw)
+            prev_blank = i == 1 or not lines[i - 2].strip()
+            next_blank = i == len(lines) or not lines[i].strip()
+            if em and prev_blank and next_blank:
+                flush()
+                out.blocks.append(Embed(em.group(1), i))
+                buf_start = i + 1
+                continue
+            why = ("directive must be on its own line, with a blank line above and below" if em
+                   else "malformed embed directive; expected {{embed lab/<slug>}}")
+            out.diagnostics.append({"line": i, "level": "error", "message": why})
         looks = raw.lstrip().startswith("{{chart") and not indented
         if looks:
             d = DIRECTIVE.match(raw)

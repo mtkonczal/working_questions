@@ -1,115 +1,100 @@
-/* Working Questions homepage ("Blue paper"). All colors, fonts and the radius come from site/theme.css. */
+/* Working Questions homepage (Federal Press: Crisp White, Newsreader, Ink Blue). All colors and fonts come from site/theme.css. */
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable;scrollbar-color:var(--accent) var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul{margin:0}
 ul{padding:0;list-style:none}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;cursor:pointer}
 a:hover{color:var(--accent)}
 button{cursor:pointer}
-a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-.home{max-width:1320px;margin:0 auto;padding:0 48px 64px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-/* Title and illustration */
-.top-links{display:flex;justify-content:flex-end;padding-top:20px;font-size:15px}
-.intro{display:flex;align-items:center;gap:34px;min-height:245px;padding:12px 0 38px}
-.intro-art{width:280px;height:190px;flex-shrink:0;object-fit:contain;mix-blend-mode:multiply}
-.intro h1{font:500 clamp(42px,5.5vw,76px)/1.12 var(--display)}
-.intro p{margin-top:18px;font:400 17px/1.6 var(--prose);color:var(--muted)}
+.band-top,.band-inner,.band-viz{max-width:1240px;margin:0 auto;padding:0 44px}
+.band-top{padding-top:26px;padding-bottom:54px}
 
-/* Release desk: the next covered release and the newest briefing, ruled like a newspaper dateline.
-   Filled by home.js from the saved calendar and releases/index.json; stays hidden when neither is available. */
-.desk{margin:0 0 44px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+/* Masthead */
+.masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:22px;border-bottom:4px solid var(--accent)}
+.masthead h1{font:500 clamp(42px,5.4vw,64px)/1.05 var(--display);font-optical-sizing:auto}
+.masthead p{margin-top:8px;font:400 17.5px/1.5 var(--prose);color:var(--muted)}
+.top-links{font:500 14.5px/1.3 var(--body)}
+.top-links a{color:var(--muted)}
+.top-links a:hover{color:var(--accent)}
+
+/* Release desk dateline */
+.desk{margin:0 0 42px;border-bottom:1px solid var(--rule)}
 .desk[hidden],.desk-item[hidden]{display:none}
-/* Same tracks as .columns, so the divider meets the Monthly data box and "Latest" aligns with its release names (30px = .monthly padding). */
-.desk dl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);column-gap:64px;margin:0}
-.desk-item{min-width:0;padding:14px 0 15px;font:400 17px/1.5 var(--prose)}
-#desk-latest{grid-column:2;padding-left:30px;border-left:1px solid var(--rule)}
-#desk-next[hidden]+#desk-latest{border-left:0}
-.desk dt{display:inline;margin-right:12px;white-space:nowrap;font:500 14px/1.5 var(--body);color:var(--muted)}
+.desk dl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 36px;margin:0}
+.desk-item{min-width:0;padding:13px 0;font:400 15.5px/1.45 var(--prose)}
+.desk dt{display:inline;margin-right:8px;white-space:nowrap;font:500 13.5px/1.4 var(--body);color:var(--muted)}
 .desk dd{display:inline;margin:0}
-.desk .desk-when{margin-right:10px;white-space:nowrap;font:600 15px/1.5 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}
+.desk .desk-when{margin-right:8px;white-space:nowrap;font:600 14.5px/1.4 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}
 .desk a.desk-when{text-underline-offset:4px}
 
-/* Questions beside Monthly data; the calendar and Lab reuse the same two columns */
-.columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:64px}
-.lower{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:48px;align-items:start}
-
+/* Section headings */
 .tool-box{min-width:0}
-.tool-box h2{font:500 31px/1.2 var(--display)}
-.tool-box .lede{margin-top:10px;font-size:15px;color:var(--muted)}
+.tool-box h2{font:600 28px/1.18 var(--display);font-optical-sizing:auto}
 
-/* Monthly data: white box, 2px navy border, solid navy heading band */
-.monthly{padding:30px;background:var(--surface);border:2px solid var(--ink);align-self:start}
-.monthly>h2{margin:-30px -30px 22px;padding:20px 30px;background:var(--ink);color:var(--surface)}
-/* Current questions: open on the page background. Each row is one link. On hover or keyboard focus the row fills with the tint and an accent bar,
-   the question takes the accent color and draws a thick underline, and its one-sentence answer (<p class="ans">, when there is one) opens beneath.
-   Touch screens have no hover: one tap opens the briefing and the answer stays hidden. */
-.questions{padding-top:12px}
-.question-list{display:grid;gap:22px;margin-top:26px}
-.question-list li{position:relative;margin:0 -12px;padding:6px 12px;border-radius:var(--radius);font:400 21px/1.45 var(--prose);transition:background .2s,box-shadow .2s,padding .2s}
-.question-list a{display:block;color:var(--ink);text-decoration:none;transition:color .2s}
+/* Current Questions: full-width 2-column spread with lead question spanning across and visible one-sentence answers */
+.questions{padding-top:2px}
+.question-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:22px}
+.question-list li{position:relative;margin:0 -14px;padding:14px;border-radius:var(--radius);transition:background .18s,box-shadow .18s,padding .18s}
+.question-list li:first-child{grid-column:1 / -1}
+.question-list a{display:block;color:var(--ink);text-decoration:none;transition:color .18s}
 .question-list a::after{content:"";position:absolute;inset:0}
-.question-list .t{background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 3px no-repeat;padding-bottom:3px;transition:background-size .3s ease}
-.question-list li:hover,.question-list li:focus-within{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:20px}
+.question-list .t{font:600 22px/1.3 var(--display);font-optical-sizing:auto;background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 3px no-repeat;padding-bottom:2px;transition:background-size .25s ease}
+.question-list li:first-child .t{font-size:28px}
+.question-list li:hover,.question-list li:focus-within{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:22px}
 .question-list li:hover a,.question-list li:focus-within a{color:var(--accent)}
 .question-list li:hover .t,.question-list li:focus-within .t{background-size:100% 3px}
-.question-list .ans{display:grid;grid-template-rows:0fr;font:400 17px/1.55 var(--prose);color:var(--ink);transition:grid-template-rows .25s ease,margin .25s ease}
-.question-list .ans>span{overflow:hidden;min-height:0}
-.question-list li:hover .ans,.question-list li:focus-within .ans{grid-template-rows:1fr;margin-top:10px}
-@media(hover:none){
-  .question-list .ans{display:none}
-  .question-list li:hover,.question-list li:focus-within{background:transparent;box-shadow:none;padding-left:12px}
-  .question-list li:hover a,.question-list li:focus-within a{color:var(--ink)}
-  .question-list li:hover .t,.question-list li:focus-within .t{background-size:0 3px}
-  .question-list li:active{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent)}
-  .question-list li:active a{color:var(--accent)}
-  .question-list li:active .t{background-size:100% 3px}
-}
-.past-questions{margin-top:30px;font:500 15px/1.4 var(--body)}
-.past-questions a{color:var(--ink)}
-.past-questions a:hover{color:var(--accent)}
-@media(prefers-reduced-motion:reduce){.question-list li,.question-list a,.question-list .t,.question-list .ans{transition:none}}
-.releases{display:grid;gap:20px;margin-top:28px}
+.question-list .ans{margin-top:6px;font:400 16px/1.55 var(--prose);color:var(--muted);max-width:66ch}
+.past-questions{margin-top:26px;font:500 15px/1.4 var(--body)}
+.past-questions a{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.question-list li,.question-list a,.question-list .t{transition:none}}
+
+/* Middle tinted band: Data Release Analysis beside the full spacious Wall Calendar */
+.desk-band{background:var(--wash);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:46px 0 50px}
+.band-inner{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.25fr);gap:56px;align-items:start}
+
+/* Releases list */
+.monthly h2{margin-bottom:20px}
+.releases{display:grid;gap:16px}
 .releases li{display:flex;justify-content:space-between;align-items:baseline;gap:15px;flex-wrap:wrap}
 .releases .live{flex-direction:column;align-items:flex-start;gap:2px}
-.releases .live a{font:400 18px/1.4 var(--prose)}
-.releases .status{font-size:14px;color:var(--muted)}
+.releases .live a{font:400 18px/1.35 var(--prose)}
+.releases .status{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .releases .status .seg{white-space:nowrap}
 
-/* Calendar: a wall-calendar sheet with a stacked-paper edge */
-.calendar{width:100%;padding-right:12px}
+/* Wall Calendar */
+.calendar{width:100%}
 .calendar>h2{margin-bottom:16px}
 .mini-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .mini-nav button,.view-toggle button{font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:5px 14px;min-height:34px}
-.mini-nav button:hover:not(:disabled){background:var(--tint)}
+.mini-nav button:hover:not(:disabled),.view-toggle button:hover{background:var(--tint)}
 .mini-nav button:disabled{color:var(--muted);border-color:var(--rule);background:transparent;cursor:default}
-.calendar-sheet{margin:0 0 22px;background:var(--surface);border:2px solid var(--ink);
-  box-shadow:5px 5px 0 var(--surface),5px 5px 0 2px var(--ink),10px 10px 0 var(--surface),10px 10px 0 2px var(--ink)}
-#mini-label{padding:13px 6px;background:var(--ink);color:var(--surface);text-align:center;font:700 34px/1.15 var(--display)}
+.calendar-sheet{margin:0 0 16px;background:var(--surface);border:2px solid var(--ink)}
+#mini-label{padding:12px 6px;background:var(--ink);color:var(--surface);text-align:center;font:600 26px/1.15 var(--display);font-optical-sizing:auto}
 .mini{width:100%;table-layout:fixed;border-collapse:collapse}
 .mini th{padding:8px 0;border-bottom:2px solid var(--ink);font:600 13px/1.2 var(--body);color:var(--ink)}
-.mini td{height:64px;padding:0;border:1px solid var(--ink);vertical-align:top;text-align:left}
+.mini td{height:64px;padding:0;border:1px solid var(--rule);vertical-align:top;text-align:left}
 .mini td:first-child{border-left:0}
 .mini td:last-child{border-right:0}
 .mini tr:last-child td{border-bottom:0}
 .mini .d{display:block;height:100%;min-height:63px;padding:6px 7px;color:var(--ink);text-decoration:none}
 .mini .day-number{display:block;font:600 17px/1.2 var(--body)}
 .mini .release-name{display:block;margin-top:4px;font:600 12px/1.2 var(--body);overflow-wrap:anywhere}
-.mini .covered-day{background:var(--ink)}
+.mini .covered-day{background:var(--accent)}
 .mini .covered-day .d{color:var(--surface)}
 .mini .release-day .day-number{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .mini .current-day{box-shadow:inset 0 0 0 4px var(--gold)}
 .mini a.d:hover{background:var(--tint);color:var(--ink)}
-.mini .covered-day a.d:hover{background:var(--accent);color:var(--surface)}
+.mini .covered-day a.d:hover{background:var(--ink);color:var(--surface)}
 .mini a.d:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
 .agenda-note{margin-top:12px;font-size:14px;color:var(--ink)}
 .agenda-note[hidden],.cal-key[hidden],.cal-key li[hidden]{display:none}
-/* Calendar key: one swatch per cell state, drawn the way the cells are */
 .cal-key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px;font-size:13px;color:var(--muted)}
 .cal-key li{display:flex;align-items:center;gap:7px}
 .cal-key .k{flex:none;width:18px;height:18px;border:1px solid var(--ink);background:var(--surface)}
-.cal-key .k-posted{background:var(--ink)}
+.cal-key .k-posted{background:var(--accent);border-color:var(--accent)}
 .cal-key .k-other{background:linear-gradient(var(--ink),var(--ink)) 50% 72%/9px 2px no-repeat var(--surface)}
 .cal-key .k-today{box-shadow:inset 0 0 0 3px var(--gold)}
 .cal-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
@@ -118,7 +103,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .view-toggle button:first-child{border-radius:var(--radius) 0 0 var(--radius)}
 .view-toggle button:last-child{border-radius:0 var(--radius) var(--radius) 0;border-left:0}
 .view-toggle button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
-/* Touch screens get full-size targets for the calendar controls; the drawn box stays compact on desktop */
 @media(pointer:coarse){.mini-nav button,.view-toggle button{min-height:44px}}
 #cal-view[hidden],#list-view[hidden]{display:none}
 .agenda{display:grid;gap:12px;margin-top:4px}
@@ -126,78 +110,44 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .agenda .what{display:block;font-size:14px}
 .agenda .meta{font-size:13px;color:var(--muted)}
 .agenda .tag,.mini-pop .tag{font-weight:600;font-size:13px;color:var(--accent)}
-.mini-pop{position:fixed;z-index:10;max-width:320px;padding:12px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);box-shadow:0 8px 24px rgb(18 54 90 / 18%);font-size:13px;pointer-events:none}
+.mini-pop{position:fixed;z-index:10;max-width:320px;padding:12px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);box-shadow:0 8px 24px rgb(22 25 29 / 18%);font-size:13px;pointer-events:none}
 .mini-pop[hidden]{display:none}
 .mini-pop strong{display:block;margin-bottom:6px}
 .mini-pop ul{display:grid;gap:6px}
 .mini-pop .t{color:var(--muted)}
-/* Pinned by a tap: holds links, so it takes pointer input */
 .mini-pop.pinned{pointer-events:auto;padding-bottom:6px}
 .mini-pop a.tag{display:inline-block;padding:6px 0;text-underline-offset:3px}
 .mini-pop .more{display:inline-block;margin-top:6px;padding:8px 0;font-weight:500}
 
-/* Data Visualization Lab */
-.lab{display:flex;flex-direction:column;align-items:flex-start}
-.lab-feature{display:block;width:100%;font:400 23px/1.35 var(--prose)}
-.lab-feature img{display:block;width:100%;height:auto;max-height:280px;object-fit:contain;margin:18px 0 10px}
-.lab .lede{max-width:420px}
-.lab-footer{width:100%;max-width:420px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lab-link{color:var(--ink);font:500 15px/1.4 var(--body);text-decoration:underline;text-underline-offset:3px}
-.lab-link:hover{color:var(--accent)}
-.lab-footer button{border:0;background:none;color:var(--accent);padding:4px 0;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.lab-footer button:hover{color:var(--ink)}
+/* Bottom white band: Interactive Visualizations side-by-side */
+.band-viz{padding-top:52px;padding-bottom:80px}
+.lab-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.lab-head button{border:0;background:none;color:var(--accent);padding:4px 0;font:500 13.5px/1.3 var(--body);text-decoration:underline;text-underline-offset:3px}
+.lab-head button:hover{color:var(--ink)}
+.viz-stack{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.viz-item{display:block;margin:0 -12px;padding:14px 12px;border-radius:var(--radius);text-decoration:none;transition:background .18s,box-shadow .18s}
+.viz-item:hover,.viz-item:focus-visible{background:var(--wash)}
+.viz-item img{display:block;width:100%;height:210px;object-fit:contain;margin:0 0 12px}
+.viz-title{display:block;font:600 21px/1.28 var(--display);font-optical-sizing:auto;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.viz-item:hover .viz-title,.viz-item:focus-visible .viz-title{color:var(--accent)}
+.viz-desc{display:block;margin-top:4px;font:400 15px/1.45 var(--body);color:var(--muted)}
 
-@media(max-width:1000px){
-  .intro{gap:24px}
-  .intro-art{width:220px;height:160px}
-  .intro h1{font-size:56px}
-  .columns{gap:36px}
-  /* Narrow tracks cannot hold the label and the unbreakable time on one line, so the label sits above */
-  .desk dt{display:block;margin:0 0 2px}
-  /* The calendar's half column leaves cells about 43px wide here; "JOLTS" at 12px needs 32px */
-  .mini .d{padding:6px 4px}
-}
-@media(max-width:760px){
-  .home{padding:0 22px 40px}
-  .top-links{padding-top:16px;font-size:14px}
-  .intro{gap:16px;min-height:0;padding:12px 0 32px}
-  .intro-art{width:105px;height:100px}
-  .intro h1{font-size:35px}
-  .intro p{margin-top:10px;font-size:13px;line-height:1.5}
-  .columns{display:block}
-  .desk{margin-bottom:30px}
-  .desk dl{display:block}
-  .desk-item{padding:12px 0;font-size:16px}
-  .desk dt{display:block;margin:0 0 2px}
-  #desk-latest{padding-left:0;border-left:0}
-  #desk-next:not([hidden])+#desk-latest{border-top:1px solid var(--rule)}
-  .question-list li{font-size:18px}
-  .monthly{margin:28px -22px 0;border-left:0;border-right:0}
-  .lower{margin-top:34px}
-  .calendar{width:100%;padding-right:14px}
-  .lab{margin-top:34px}
-  #mini-label{padding:18px 6px;font-size:34px}
-  .mini th{padding:10px 0;font-size:17px}
-  .mini td{height:76px}
-  .mini .d{min-height:75px;padding:7px 4px}
-  .mini .day-number{font-size:22px}
-  .mini .release-name{margin-top:7px;font-size:12px}
-  .calendar-sheet{box-shadow:7px 7px 0 var(--surface),7px 7px 0 2px var(--ink),14px 14px 0 var(--surface),14px 14px 0 2px var(--ink)}
+@media(max-width:860px){
+  .band-top,.band-inner,.band-viz{padding-left:20px;padding-right:20px}
+  .band-top{padding-top:20px;padding-bottom:40px}
+  .question-list,.band-inner,.viz-stack{grid-template-columns:1fr;gap:28px}
+  .question-list li:first-child .t{font-size:23px}
+  .desk-band{padding:36px 0 40px}
+  .band-viz{padding-top:40px;padding-bottom:56px}
+  .mini td{height:68px}
+  .mini .d{min-height:67px;padding:6px 4px}
 }
 @media(max-width:400px){
-  .intro-art{width:82px;height:85px}
-  .intro h1{font-size:30px}
-  /* A 320px screen leaves cells about 38px wide. "JOLTS" at 12px is 32px, so trim the side padding rather than the type. */
-  .calendar{padding-right:10px}
-  .calendar-sheet{box-shadow:5px 5px 0 var(--surface),5px 5px 0 2px var(--ink),10px 10px 0 var(--surface),10px 10px 0 2px var(--ink)}
-  #mini-label{font-size:28px}
-  .mini th{font-size:14px}
-  .mini .d{padding:6px 2px}
-  .mini .day-number{font-size:18px}
+  #mini-label{font-size:24px}
+  .mini .d{padding:5px 2px}
+  .mini .day-number{font-size:16px}
 }
 @media(forced-colors:active){
-  .monthly{border-color:CanvasText}
-  .calendar-sheet{box-shadow:none}
   .mini .covered-day{outline:2px solid Highlight;outline-offset:-3px}
   .cal-key .k-posted{background:Highlight}
   .cal-key .k-other{border-bottom:3px solid CanvasText}
@@ -205,7 +155,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .mini .current-day{outline:4px double Highlight;outline-offset:-5px}
 }
 
-/* Homepage question index */
+/* Homepage question index dialog */
 .question-head button,#archive button{font:inherit;color:inherit;background:transparent;border:0;min-height:40px;padding:4px 12px}
 .question-head,.archive-title,.search-field{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .question-head button[hidden]{display:none}
@@ -218,8 +168,8 @@ body:has(#archive[open]){overflow:hidden}
 #archive{border:0;color:var(--ink);background:var(--surface);padding:0;width:min(765px,calc(100% - 64px));max-width:100vw;height:94dvh;max-height:94dvh;box-shadow:0 12px 55px color-mix(in srgb,var(--ink) 22%,transparent)}
 #archive[open]{display:flex;flex-direction:column;animation:arrive .2s ease-out}
 #archive::backdrop{background:color-mix(in srgb,var(--ink) 34%,transparent)}
-.archive-head{padding:24px 32px 20px;background:var(--bg)}
-.archive-title h2{font:500 36px/1.2 var(--display)}
+.archive-head{padding:24px 32px 20px;background:var(--wash);border-bottom:1px solid var(--rule)}
+.archive-title h2{font:600 32px/1.18 var(--display);font-optical-sizing:auto}
 .archive-title button,.search-field button{font:26px/1 var(--body);width:44px}
 .search-field{margin-top:18px;background:var(--surface);border:1px solid var(--accent);padding:0 8px 0 16px;justify-content:flex-start}
 .search-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
@@ -228,22 +178,16 @@ body:has(#archive[open]){overflow:hidden}
 #count{padding:15px 32px 6px;color:var(--muted)}
 .results{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-height:0;padding:0 22px 20px;flex:1}
 .results:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-.result{display:block;padding:13px 10px;color:var(--ink);text-decoration:none}
-a.result:hover,a.result:focus-visible{background:var(--bg)}
-.result strong{display:block;font:400 21px/1.4 var(--prose)}
-a.result strong:after{content:" ↗";font:16px var(--body);color:var(--accent)}
-.result small,.result span{display:block;color:var(--muted);font:15px/1.4 var(--body);margin-top:4px}
+.result{display:block;padding:13px 10px;color:var(--ink);text-decoration:none;border-radius:var(--radius);transition:background .2s,box-shadow .2s,padding .2s}
+a.result:hover,a.result:focus-visible{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:18px}
+.result strong{display:block;font:600 20px/1.35 var(--display);font-optical-sizing:auto;transition:color .2s}
+a.result:hover strong,a.result:focus-visible strong{color:var(--accent)}
+.result small,.result span{display:block;color:var(--muted);font:14.5px/1.4 var(--body);margin-top:4px}
 #empty{padding:12px 10px}
 @keyframes arrive{from{transform:translate(var(--dx,0),var(--dy,-12px));opacity:.5}}
-/* Question index: the answer opens under a row on hover or focus, with the same tint, accent bar and title color as the homepage list */
-.result{border-radius:var(--radius);transition:background .2s,box-shadow .2s,padding .2s}
-a.result:hover,a.result:focus-visible{background:var(--tint);box-shadow:inset 4px 0 0 var(--accent);padding-left:18px}
-.result strong{transition:color .2s}
-a.result:hover strong,a.result:focus-visible strong{color:var(--accent)}
 .result .answer{display:grid;grid-template-rows:0fr;color:var(--ink);font:400 16px/1.5 var(--prose);transition:grid-template-rows .25s ease,margin .25s ease}
 .result .answer>span{overflow:hidden;min-height:0;margin:0;color:inherit;font:inherit}
 a.result:hover .answer,a.result:focus-visible .answer{grid-template-rows:1fr;margin-top:8px}
-@media(hover:none){.result .answer{display:none}}
-@media(prefers-reduced-motion:reduce){.result,.result strong,.result .answer{transition:none}}
-@media(max-width:580px){.archive-head{padding:20px}#count{padding-left:20px}.results{padding-inline:10px}.result strong{font-size:19px}.question-head{gap:2px 12px}.question-head h2{font-size:27px}}
-@media(prefers-reduced-motion:reduce){#archive[open]{animation:none}}
+@media(hover:none){.result .answer{grid-template-rows:1fr;margin-top:6px;font-size:15px;color:var(--muted)}}
+@media(prefers-reduced-motion:reduce){.result,.result strong,.result .answer,#archive[open]{transition:none;animation:none}}
+@media(max-width:580px){.archive-head{padding:20px}#count{padding-left:20px}.results{padding-inline:10px}.result strong{font-size:18px}.question-head{gap:2px 12px}.question-head h2{font-size:25px}}

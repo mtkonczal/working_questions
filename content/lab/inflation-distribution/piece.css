@@ -1,5 +1,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--body);font-variant-ligatures:none;--second:#a64a27}
+html.embedded header,html.embedded .title{display:none}
+html.embedded body{background:var(--surface)}
+html.embedded main{padding:16px 20px 24px}
 header,main{max-width:1330px;margin:auto;padding:0 4vw}
 header,.title,.dates,.utilities,.threshold-controls,.settings,#legend,.key{display:flex;align-items:center}
 header{justify-content:space-between;padding-top:23px;font-size:15px}

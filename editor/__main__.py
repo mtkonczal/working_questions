@@ -35,6 +35,15 @@ def main(argv=None) -> int:
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     sub.add_parser("rebuild-site")
+    sub.add_parser("status", help="show published vs local release status, credentials, and stale questions")
+    rp = sub.add_parser("release", help="run a monthly/quarterly release (refresh, build, rollover, preview, checklist)")
+    rp.add_argument("collection", choices=["jobs", "cpi", "pce", "jolts", "gdp", "eci"])
+    rp.add_argument("reference_month", metavar="YYYY-MM")
+    rp.add_argument("--estimate", choices=["advance", "second", "third"], help="required for GDP")
+    rp.add_argument("--release-date", help="optional release date YYYY-MM-DD (Jobs)")
+    rp.add_argument("--rehearsal", action="store_true", help="practice pull; cannot be published")
+    rp.add_argument("--skip-preview", action="store_true", help="skip preview assembly")
+    rp.add_argument("--dry-run", action="store_true", help="print commands without executing")
     sub.add_parser("about").add_argument("acmd", nargs="?", choices=["publish", "edit"], default="publish")
     lb = sub.add_parser("lab").add_subparsers(dest="lcmd", required=True)
     p = lb.add_parser("publish"); p.add_argument("slug")
@@ -50,7 +59,7 @@ def main(argv=None) -> int:
     p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")
     q.add_parser("notify", help="print how many questions have newer data (used by the release scripts)")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "questions", "lab", "about", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "status", "release", "questions", "lab", "about", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
     if a.cmd not in ("pointer",):
@@ -82,6 +91,20 @@ def main(argv=None) -> int:
             print(f"published {about.publish().relative_to(about.ROOT)}"); return 0
         except about.AboutError as e:
             print(f"about: {e}", file=sys.stderr); return 1
+    if a.cmd == "status":
+        from . import release
+        return release.print_status()
+    if a.cmd == "release":
+        from . import release
+        return release.run_release(
+            a.collection,
+            a.reference_month,
+            estimate=a.estimate,
+            release_date=a.release_date,
+            rehearsal=a.rehearsal,
+            skip_preview=a.skip_preview,
+            dry_run=a.dry_run,
+        )
     if a.cmd == "rebuild-site":
         res = service.rebuild_site(pages)
         print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; Lab versions repointed: {', '.join(res['lab_repointed']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0

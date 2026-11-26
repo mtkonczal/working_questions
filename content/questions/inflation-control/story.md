@@ -18,6 +18,8 @@ Look across the row for core services excluding housing. Those services contribu
 
 An oil price spike can lift headline inflation on its own. In October, about 70% of the weight in the CPI categories tracked here was rising at a 3% annualized pace or faster, up from 65% in September. This is a one-month reading. Several months of that breadth would worry me more.
 
+{{embed lab/inflation-distribution}}
+
 ## Is wage growth fast enough to sustain it?
 
 {{chart inflation/inflation-wages}}

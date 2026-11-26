@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Federal Press (#4) + Newsreader — Accent Palette Reference</title>
+<link rel="stylesheet" href="../public/site/theme.css">
+<style>
+  :root{
+    --f-bg:#ffffff;
+    --f-wash:#f2f4f7;
+    --f-ink:#16191d;
+    --f-muted:#505863;
+    --f-accent:#1d4e89;
+    --f-rule:#d4dce6;
+    --f-tint:#e5eef9;
+    --f-gold:#d99b26;
+    --f-display:'Newsreader',Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--f-bg);color:var(--f-ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+  .study-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 20px;background:#121922;color:#f1f5f9;font-size:13px;border-bottom:1px solid #2b3847}
+  .study-bar strong{font-size:13.5px;margin-right:4px}
+  .swatches{display:flex;gap:6px;flex-wrap:wrap}
+  .swatches button{display:inline-flex;align-items:center;gap:7px;background:#1e2938;color:#e2e8f0;border:1px solid #35465b;border-radius:3px;padding:5px 11px;font:inherit;cursor:pointer}
+  .swatches button:hover{background:#2a394d;color:#fff}
+  .swatches button[aria-pressed="true"]{background:#fff;color:#121922;border-color:#fff;font-weight:600}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.35)}
+  .study-note{margin-left:auto;color:#a8b8ca;font-size:12.5px}
+  a{color:var(--f-ink);text-decoration:underline;text-decoration-color:var(--f-accent);text-underline-offset:4px}
+  a:hover{color:var(--f-accent)}
+  .page{max-width:1240px;margin:0 auto;padding:28px 44px 80px}
+  .masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:22px;border-bottom:4px solid var(--f-accent)}
+  .masthead h1{font:500 clamp(42px,5.4vw,64px)/1.05 var(--f-display);font-optical-sizing:auto;margin:0}
+  .masthead p{margin:8px 0 0;font:400 17.5px/1.5 var(--prose);color:var(--f-muted)}
+  .desk{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 36px;padding:13px 0;border-bottom:1px solid var(--f-rule);margin-bottom:44px;font:400 15.5px/1.45 var(--prose)}
+  .desk-label{font:500 13.5px var(--body);color:var(--f-muted);margin-right:8px}
+  .desk-when{font:600 14.5px var(--body);font-variant-numeric:tabular-nums;margin-right:8px}
+  .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:22px}
+  .sec-head h2{font:600 28px/1.18 var(--f-display);font-optical-sizing:auto;margin:0}
+  .sec-head a{font:500 14.5px var(--body);color:var(--f-accent)}
+  .q-grid{list-style:none;margin:0 0 56px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}
+  .q-grid li:first-child{grid-column:1 / -1}
+  .q-grid a{display:block;margin:0 -14px;padding:14px;border-radius:2px;text-decoration:none;transition:background .18s,box-shadow .18s,padding .18s}
+  .q-grid a:hover{background:var(--f-tint);box-shadow:inset 4px 0 0 var(--f-accent);padding-left:22px}
+  .q-title{display:block;font:600 22px/1.3 var(--f-display);font-optical-sizing:auto;color:var(--f-ink)}
+  .q-grid li:first-child .q-title{font-size:28px}
+  .q-grid a:hover .q-title{color:var(--f-accent)}
+  .q-ans{display:block;margin-top:6px;font:400 16px/1.55 var(--prose);color:var(--f-muted);max-width:66ch}
+  .desk-band{background:var(--f-wash);margin:0 -44px 56px;padding:42px 44px;display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.25fr);gap:56px;align-items:start}
+  .desk-band h2{font:600 26px/1.18 var(--f-display);font-optical-sizing:auto;margin:0 0 18px}
+  .releases{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+  .releases li{display:flex;flex-direction:column;gap:2px}
+  .releases a{font:400 18px/1.35 var(--prose)}
+  .releases .status{font-size:13.5px;color:var(--f-muted);font-variant-numeric:tabular-nums}
+  .calendar-sheet{background:#fff;border:2px solid var(--f-ink);margin-bottom:16px}
+  .cal-month{margin:0;padding:12px 6px;background:var(--f-ink);color:#fff;text-align:center;font:600 26px/1.15 var(--f-display);font-optical-sizing:auto}
+  .mini{width:100%;table-layout:fixed;border-collapse:collapse}
+  .mini th{padding:8px 0;border-bottom:2px solid var(--f-ink);font:600 13px/1.2 var(--body)}
+  .mini td{height:64px;padding:6px 7px;border:1px solid var(--f-rule);vertical-align:top}
+  .mini td:first-child{border-left:0}.mini td:last-child{border-right:0}.mini tr:last-child td{border-bottom:0}
+  .mini .day{display:block;font:600 17px/1.2 var(--body)}
+  .mini .rel{display:block;margin-top:4px;font:600 12px/1.2 var(--body)}
+  .mini .covered{background:var(--f-accent);color:#fff}
+  .mini .other .day{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .mini .today{box-shadow:inset 0 0 0 4px var(--f-gold)}
+  @media(max-width:860px){.page{padding:20px 20px 56px}.q-grid,.desk-band{grid-template-columns:1fr}.desk-band{margin:0 -20px 44px;padding:32px 20px}}
+</style>
+</head>
+<body>
+<div class="study-bar">
+  <strong>Accent palette reference:</strong>
+  <div class="swatches" role="group" aria-label="Accent color options">
+    <button type="button" data-p="prussian" aria-pressed="false"><i class="dot" style="background:#163d6b"></i>1. Prussian Navy</button>
+    <button type="button" data-p="cobalt" aria-pressed="true"><i class="dot" style="background:#1d4e89"></i>2. Ink Blue (Selected)</button>
+    <button type="button" data-p="ultramarine" aria-pressed="false"><i class="dot" style="background:#233d99"></i>3. Ultramarine</button>
+    <button type="button" data-p="teal" aria-pressed="false"><i class="dot" style="background:#155b63"></i>4. Deep Teal</button>
+    <button type="button" data-p="forest" aria-pressed="false"><i class="dot" style="background:#1c5440"></i>5. Central Bank Green</button>
+    <button type="button" data-p="burgundy" aria-pressed="false"><i class="dot" style="background:#7a1f2b"></i>6. Burgundy</button>
+  </div>
+  <span class="study-note" id="study-note">Ink Blue (#1d4e89) — selected primary site &amp; chart anchor.</span>
+</div>
+<main class="page">
+  <header class="masthead">
+    <div><h1>Working Questions</h1><p>Mike Konczal’s current economic investigations and monthly BLS and BEA release analysis.</p></div>
+    <a href="../public/about/index.html" style="font-size:14.5px;color:var(--f-muted)">About this page</a>
+  </header>
+  <section class="desk">
+    <div><span class="desk-label">Next release</span><span class="desk-when">Fri, Dec 4, 8:30 a.m. ET</span>Employment Situation, November 2026</div>
+    <div><span class="desk-label">Latest briefing</span><span class="desk-when">Updated Nov 25</span><a href="../public/releases/pce/index.html">Personal Income &amp; Outlays</a>, October 2026 data</div>
+  </section>
+  <section>
+    <div class="sec-head"><h2>Current Questions</h2><a href="../public/questions/index.html">Search all questions</a></div>
+    <ul class="q-grid">
+      <li><a href="../public/questions/labor-market/index.html"><span class="q-title">How Is the Labor Market Doing?</span><span class="q-ans">Employment is holding up, but hiring is slow and job searches are lasting longer, which makes this a hard market for anyone trying to change jobs.</span></a></li>
+      <li><a href="../public/questions/ai-effects/index.html"><span class="q-title">Can We See the Effects of AI?</span><span class="q-ans">Young college graduates are having a harder time than before the pandemic, but through September 2026 I don’t see a distinct AI effect in the data.</span></a></li>
+      <li><a href="../public/questions/inflation-control/index.html"><span class="q-title">Are We Losing Control of Inflation?</span><span class="q-ans">Inflation is worrying at 3.65%, but a measure that sets aside the largest price moves is near 2.3% and bond markets price in about 2.2%, so this is not yet a loss of control.</span></a></li>
+      <li><a href="../public/questions/affordability/index.html"><span class="q-title">Why Is Everyone Discontented about the Economy and Affordability?</span><span class="q-ans">Higher prices are what people name most, and the median hourly wage of native-born workers bought 1.7% less than a year earlier.</span></a></li>
+      <li><a href="../public/questions/interest-rates/index.html"><span class="q-title">What Is Going on with Interest Rates?</span><span class="q-ans">The 10-year Treasury yield barely moved over the past month, but underneath it real rates rose while inflation compensation fell.</span></a></li>
+    </ul>
+  </section>
+  <section class="desk-band">
+    <div>
+      <h2>Data Release Analysis</h2>
+      <ul class="releases">
+        <li><a href="../public/releases/jobs/index.html">Employment Situation</a><span class="status">October 2026 data, next Dec 4</span></li>
+        <li><a href="../public/releases/cpi/index.html">Consumer Price Index</a><span class="status">October 2026 data, next Dec 10</span></li>
+        <li><a href="../public/releases/jolts/index.html">JOLTS</a><span class="status">September 2026 data, next Dec 1</span></li>
+        <li><a href="../public/releases/pce/index.html">Personal Income &amp; Outlays</a><span class="status">October 2026 data, updated Nov 25</span></li>
+        <li><a href="../public/releases/gdp/index.html">Gross Domestic Product</a><span class="status">2026 Q3 data</span></li>
+        <li><a href="../public/releases/eci/index.html">Employment Cost Index</a><span class="status">2026 Q3 data</span></li>
+        <li><a href="../public/releases/ipums/index.html">IPUMS</a><span class="status">September 2026 data</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Calendar</h2>
+      <div class="calendar-sheet">
+        <h3 class="cal-month">November 2026</h3>
+        <table class="mini">
+          <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+          <tbody>
+            <tr><td><span class="day">1</span></td><td><span class="day">2</span></td><td><span class="day">3</span></td><td class="other"><span class="day">4</span></td><td class="other"><span class="day">5</span></td><td class="covered"><span class="day">6</span><span class="rel">Jobs</span></td><td><span class="day">7</span></td></tr>
+            <tr><td><span class="day">8</span></td><td><span class="day">9</span></td><td class="covered"><span class="day">10</span><span class="rel">CPI</span></td><td><span class="day">11</span></td><td class="other"><span class="day">12</span></td><td class="other"><span class="day">13</span></td><td><span class="day">14</span></td></tr>
+            <tr><td><span class="day">15</span></td><td><span class="day">16</span></td><td class="other"><span class="day">17</span></td><td class="other"><span class="day">18</span></td><td class="other"><span class="day">19</span></td><td class="other"><span class="day">20</span></td><td><span class="day">21</span></td></tr>
+            <tr><td><span class="day">22</span></td><td><span class="day">23</span></td><td class="other"><span class="day">24</span></td><td class="covered"><span class="day">25</span><span class="rel">PCE</span><span class="rel">GDP</span></td><td class="today"><span class="day">26</span></td><td><span class="day">27</span></td><td><span class="day">28</span></td></tr>
+            <tr><td><span class="day">29</span></td><td><span class="day">30</span></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const PALETTES = {
+  prussian:    { accent:'#163d6b', wash:'#f2f5f8', tint:'#e6eef7', rule:'#d5dde6', gold:'#d49b27', note:'Prussian Navy (#163d6b) — deep, authoritative editorial blue.' },
+  cobalt:      { accent:'#1d4e89', wash:'#f2f4f7', tint:'#e5eef9', rule:'#d4dce6', gold:'#d99b26', note:'Ink Blue (#1d4e89) — selected primary site & chart anchor.' },
+  ultramarine: { accent:'#233d99', wash:'#f3f4f9', tint:'#e7ebf8', rule:'#d5d9ea', gold:'#e09f1f', note:'Ultramarine (#233d99) — crisp print-design blue.' },
+  teal:        { accent:'#155b63', wash:'#f2f6f6', tint:'#e3f0f1', rule:'#d2dfe0', gold:'#d49b27', note:'Deep Teal (#155b63) — blue-green crossover.' },
+  forest:      { accent:'#1c5440', wash:'#f3f5f3', tint:'#e4efe9', rule:'#d3ddd7', gold:'#d49b27', note:'Central Bank Green (#1c5440) — institutional green benchmark.' },
+  burgundy:    { accent:'#7a1f2b', wash:'#f4f4f2', tint:'#f6ecee', rule:'#d8dadf', gold:'#d49b27', note:'Burgundy (#7a1f2b) — original Federal Press baseline.' }
+};
+const root = document.documentElement;
+const note = document.getElementById('study-note');
+const btns = [...document.querySelectorAll('.swatches button')];
+function apply(key) {
+  const p = PALETTES[key];
+  root.style.setProperty('--f-accent', p.accent);
+  root.style.setProperty('--f-wash', p.wash);
+  root.style.setProperty('--f-tint', p.tint);
+  root.style.setProperty('--f-rule', p.rule);
+  root.style.setProperty('--f-gold', p.gold);
+  note.textContent = p.note;
+  btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === key)));
+}
+btns.forEach(b => b.onclick = () => apply(b.dataset.p));
+</script>
+</body>
+</html>

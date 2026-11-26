@@ -129,6 +129,17 @@
     });
   }
 
+  function containerBg() { return tok("--bg", CREAM); }
+
+  function tickYFormat(spec, y) {
+    var dedupeK = y.suffix === "k" && /\bthousands\b/i.test(spec.subtitle || "");
+    return Object.assign({}, y, {
+      signed: false,
+      suffix: dedupeK ? "" : y.suffix,
+      decimals: y.tick_decimals != null ? y.tick_decimals : y.decimals
+    });
+  }
+
   function buildPlot(spec, rows, start, width, opts) {
     opts = opts || {};
     var view = rows.filter(function (r) { return r.date >= start; });
@@ -202,19 +213,40 @@
           var mid = (prev && next) ? (prev[s.key] + next[s.key]) / 2 : (prev ? prev[s.key] : next ? next[s.key] : r[s.key]);
           r._up = r[s.key] >= mid; });
         var ly = Object.assign({}, y, { decimals: pl.decimals == null ? y.decimals : pl.decimals });
+        var halo = containerBg(spec);
         marks.push(Plot.dot(pts, { x: "date", y: s.key, fill: s.color, r: 3.2 }),
           Plot.text(pts, { x: "date", y: s.key, text: function (d) { return fmtValue(d[s.key], ly); },
-            dy: -13, fill: s.color, fontWeight: 700, fontSize: 12, filter: function (d) { return d._up; } }),
+            dy: -15, fill: s.color, stroke: halo, strokeWidth: 3.5, paintOrder: "stroke", fontWeight: 700, fontSize: 12, filter: function (d) { return d._up; } }),
           Plot.text(pts, { x: "date", y: s.key, text: function (d) { return fmtValue(d[s.key], ly); },
-            dy: 15, fill: s.color, fontWeight: 700, fontSize: 12, filter: function (d) { return !d._up; } }));
+            dy: 17, fill: s.color, stroke: halo, strokeWidth: 3.5, paintOrder: "stroke", fontWeight: 700, fontSize: 12, filter: function (d) { return !d._up; } }));
       })(spec.point_labels);
-      if (spec.show_latest) series.forEach(function (s) {
-        if (s.mark === "bar") return;
-        var pts = view.filter(function (r) { return r[s.key] != null; }), p = pts[pts.length - 1];
-        if (p) marks.push(Plot.dot([p], { x: "date", y: s.key, fill: s.color, r: 4.5 }),
-          Plot.text([p], { x: "date", y: s.key, text: function (d) { return fmtValue(d[s.key], y); },
-            fill: s.color, fontWeight: 700, fontSize: 13, dx: 8, textAnchor: "start" }));
-      });
+      if (spec.show_latest) (function () {
+        var ends = [];
+        series.forEach(function (s) {
+          if (s.mark === "bar") return;
+          var pts = view.filter(function (r) { return r[s.key] != null; }), p = pts[pts.length - 1];
+          if (p) ends.push({ s: s, p: p, val: p[s.key], dy: 0 });
+        });
+        if (ends.length > 1) {
+          var vals = [];
+          view.forEach(function (r) { series.forEach(function (q) { if (r[q.key] != null) vals.push(r[q.key]); }); });
+          var lo = yDomain ? yDomain[0] : d3.min(vals), hi = yDomain ? yDomain[1] : d3.max(vals);
+          var span = (hi - lo) || 1, plotH = Math.max(120, height - 70), minGap = 16;
+          ends.sort(function (a, b) { return b.val - a.val; });
+          ends.forEach(function (e) { e.py = (hi - e.val) / span * plotH; });
+          for (var i = 1; i < ends.length; i++) {
+            var prev = ends[i - 1], cur = ends[i];
+            if (cur.py + cur.dy - (prev.py + prev.dy) < minGap) {
+              cur.dy = (prev.py + prev.dy + minGap) - cur.py;
+            }
+          }
+        }
+        ends.forEach(function (e) {
+          marks.push(Plot.dot([e.p], { x: "date", y: e.s.key, fill: e.s.color, r: 4.5 }),
+            Plot.text([e.p], { x: "date", y: e.s.key, text: function (d) { return fmtValue(d[e.s.key], y); },
+              fill: e.s.color, stroke: containerBg(spec), strokeWidth: 3, paintOrder: "stroke", fontWeight: 700, fontSize: 13, dx: 8, dy: e.dy, textAnchor: "start" }));
+        });
+      })();
     } else if (spec.type === "grouped_column") {
       // G1 additive. One band per month (fx), one bar per series (x). Missing estimate = no bar.
       var mixedYears = d3.group(view, function (r) { return r.date.getUTCFullYear(); }).size > 1;
@@ -321,13 +353,14 @@
       var step = d3.tickStep(0, Math.max(1, span), Math.max(2, Math.floor(width / 68)));
       xTicks = d3.range(0, span + 1, Math.max(1, step)).reverse().map(function (n) { return d3.utcYear.offset(lastDate, -n); });
     }   // latest-anchored (see dateBreaksGg)
+    var tyFmt = tickYFormat(spec, y);
     var conf = {
       // Month and year occupy two lines, both of which must fit inside the exported SVG.
       marginBottom: opts.compact ? 40 : 46,
-      width: width, height: height, marginRight: spec.show_latest ? 64 : 20, marginLeft: Math.max(48, 16 + 7.4 * fmtValue(-8.88, Object.assign({}, y, { signed: false })).length),   // [G5 additive] fit long tick labels
+      width: width, height: height, marginRight: spec.show_latest ? 64 : 20, marginLeft: Math.max(48, 16 + 7.4 * fmtValue(-8.88, tyFmt).length),   // [G5 additive] fit long tick labels
       style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
       x: { label: null, type: spec.type === "line" ? "utc" : "band", ticks: spec.type === "line" && xTicks ? xTicks : undefined, tickFormat: spec.type === "line" ? (spec.annual ? fmtYear : AXIS_LABEL) : undefined },
-      y: { label: null, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false, decimals: y.tick_decimals != null ? y.tick_decimals : y.decimals })); } },
+      y: { label: null, grid: true, nice: !y.domain, tickFormat: function (d) { return fmtValue(d, tyFmt); } },
       marks: marks
     };
     if (opts.compact) {
@@ -376,32 +409,40 @@
     return fontCssPromise;
   }
 
-  // PNG: header (title, subtitle, legend), the live SVG, and caption on one canvas.
+  // Social-ready PNG (1200px wide at 2x retina): generous margins, crisp header/legend, live SVG, and caption + Working Questions mark.
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var article = container.closest(".briefing");
-    var titleFont = article ? "30px " + tok("--display", "Georgia, serif") : "bold 22px " + FONT;
-    var titleStep = article ? 38 : 28;
-    var w = exportPlot ? 900 : +svgNode.getAttribute("width");
-    var h = +svgNode.getAttribute("height");
+    var PAD = 36, TOP = 28, BOT = 22;
+    var w = exportPlot ? 1200 : Math.max(1000, (+svgNode.getAttribute("width") || 900) + PAD * 2);
+    var plotW = w - PAD * 2;
+    var titleFont = article ? "500 34px " + tok("--display", "Georgia, serif") : "600 28px " + FONT;
+    var titleStep = article ? 42 : 34;
+    var subFont = "400 17px " + FONT;
+    var legFont = "600 14.5px " + FONT;
+    var capFont = "400 13.5px " + FONT;
+    var brandFont = "600 12.5px " + FONT;
     var S = 2, wrap = function (g, text, max) {
-      var words = String(text || "").split(/\s+/), lines = [], cur = "";
+      var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], cur = "";
       words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = wd; } else cur = t; });
       if (cur) lines.push(cur); return lines; };
     var probe = document.createElement("canvas").getContext("2d");
-    probe.font = titleFont; var titleLines = wrap(probe, spec.title, w - 32);
-    probe.font = "14px " + FONT; var subLines = wrap(probe, spec.subtitle || "", w - 32);
-    probe.font = "12px " + FONT;
-    var capLines = wrap(probe, spec.caption, w - 32);
+    probe.font = titleFont; var titleLines = wrap(probe, spec.title, plotW);
+    probe.font = subFont; var subLines = wrap(probe, spec.subtitle || "", plotW);
+    probe.font = brandFont; var brandText = "WORKING QUESTIONS"; var brandW = probe.measureText(brandText).width + 24;
+    probe.font = capFont; var capLines = wrap(probe, spec.caption, Math.max(260, plotW - brandW));
     // [G5 additive] legend entries wrap onto extra rows instead of running off the canvas.
-    var legendItems = spec.series.concat(spec.overlay_lines || []).filter(function (q) { return !(q.opacity != null && q.opacity < 1); });
-    probe.font = "bold 13px " + FONT;
-    var legendRows = 1, lx = 16;
-    legendItems.forEach(function (q) { var ww = 20 + probe.measureText(q.label).width + 22; if (lx + ww > w - 16 && lx > 16) { legendRows++; lx = 16; } lx += ww; });
-    var headH = 14 + titleLines.length * titleStep + subLines.length * 19 + 30 + (legendRows - 1) * 20;
-    var footH = 16 + capLines.length * 16 + 8;
+    var legendItems = (spec.series || []).concat(spec.overlay_lines || []).filter(function (q) { return !(q.opacity != null && q.opacity < 1); });
+    probe.font = legFont;
+    var legendRows = legendItems.length ? 1 : 0, lx = PAD;
+    legendItems.forEach(function (q) { var ww = 22 + probe.measureText(q.label).width + 24; if (lx + ww > w - PAD && lx > PAD) { legendRows++; lx = PAD; } lx += ww; });
+    var headH = TOP + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 23 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 8;
+    var footH = 18 + Math.max(1, capLines.length) * 19 + BOT;
+    var h = +svgNode.getAttribute("height") || 420;
+    var svgW = +svgNode.getAttribute("width") || plotW;
     if (exportPlot) {
-      h = Math.max(240, w * 2 / 3 - headH - footH);
-      svgNode = exportPlot(w, h);
+      h = Math.max(360, Math.round(700 - headH - footH));
+      svgNode = exportPlot(plotW, h);
+      svgW = plotW;
     }
     var clone = svgNode.cloneNode(true);
     if (article) clone.style.fontFamily = tok("--body", FONT);
@@ -409,21 +450,36 @@
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     var img = new Image();
     img.onload = function () {
-      var c = document.createElement("canvas"); c.width = w * S; c.height = (h + headH + footH) * S;
+      var drawW = exportPlot ? plotW : Math.min(plotW, svgW);
+      var drawH = exportPlot ? h : Math.round(h * (drawW / svgW));
+      var drawX = Math.round((w - drawW) / 2);
+      var totalH = headH + drawH + footH;
+      var c = document.createElement("canvas"); c.width = w * S; c.height = totalH * S;
       var g = c.getContext("2d"); g.scale(S, S);
-      g.fillStyle = article ? tok("--bg", CREAM) : CREAM; g.fillRect(0, 0, w, h + headH + footH);
-      var y0 = 14; g.fillStyle = NAVY; g.font = titleFont;
-      titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, 16, y0 - 6); });
-      g.font = "14px " + FONT;
-      subLines.forEach(function (ln) { y0 += 19; g.fillText(ln, 16, y0 - 4); });
-      var x = 16; g.font = "bold 13px " + FONT; y0 += 20;
-      legendItems.forEach(function (s) { var ww = 20 + g.measureText(s.label).width + 22;
-        if (x + ww > w - 16 && x > 16) { x = 16; y0 += 20; }
-        g.fillStyle = s.color; g.fillRect(x, y0 - 9, 14, 4);
-        g.fillStyle = NAVY; g.fillText(s.label, x + 20, y0 - 3); x += ww; });
-      g.drawImage(img, 0, headH);
-      g.fillStyle = "#555"; g.font = "12px " + FONT;
-      capLines.forEach(function (ln, i) { g.fillText(ln, 16, h + headH + 20 + i * 16); });
+      g.fillStyle = article ? tok("--bg", CREAM) : CREAM; g.fillRect(0, 0, w, totalH);
+      var y0 = TOP; g.fillStyle = NAVY; g.font = titleFont;
+      titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 8); });
+      if (subLines.length) {
+        y0 += 4; g.fillStyle = tok("--muted", "#425b6b"); g.font = subFont;
+        subLines.forEach(function (ln) { y0 += 23; g.fillText(ln, PAD, y0 - 5); });
+      }
+      if (legendItems.length) {
+        var x = PAD; g.font = legFont; y0 += 26;
+        legendItems.forEach(function (s) {
+          var ww = 22 + g.measureText(s.label).width + 24;
+          if (x + ww > w - PAD && x > PAD) { x = PAD; y0 += 22; }
+          g.fillStyle = s.color; g.fillRect(x, y0 - 10, 15, 4);
+          g.fillStyle = NAVY; g.fillText(s.label, x + 22, y0 - 3); x += ww;
+        });
+      }
+      g.drawImage(img, drawX, headH, drawW, drawH);
+      g.strokeStyle = tok("--rule", "#c3d3e3"); g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD, headH + drawH + 8); g.lineTo(w - PAD, headH + drawH + 8); g.stroke();
+      g.fillStyle = tok("--muted", "#425b6b"); g.font = capFont;
+      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + drawH + 28 + i * 19); });
+      g.fillStyle = tok("--accent", "#215c8a"); g.font = brandFont; g.textAlign = "right";
+      g.fillText(brandText, w - PAD, headH + drawH + 28);
+      g.textAlign = "left";
       c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b);
         a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); });
@@ -446,16 +502,19 @@
       var overrides = document.getElementById("png-titles");
       var saved = overrides && JSON.parse(overrides.textContent)[spec.id];
       var input = el("input", {type: "text"});
-      input.value = saved || spec.png_title || spec.title;
+      input.value = saved || spec.title || spec.png_title || "";
+      var kids = [el("label", {text: "PNG title"}, [input])];
+      if (spec.png_title && spec.png_title !== input.value) {
+        var useSec = el("button", {type: "button", text: "Use section headline"});
+        useSec.onclick = function () { input.value = spec.png_title; input.focus(); input.select(); };
+        kids.push(el("div", {class: "title-hint"}, [el("span", {text: "Section headline available"}), useSec]));
+      }
       var cancel = el("button", {type: "button", text: "Cancel"});
-      var form = el("form", {}, [el("label", {text: "PNG title"}, [input]),
-        cancel, el("button", {type: "submit", text: "Download PNG"})]);
+      kids.push(el("div", {class: "title-actions"}, [cancel, el("button", {type: "submit", text: "Download PNG"})]));
+      var form = el("form", {}, kids);
       var dialog = el("dialog", {class: "title-dialog", "aria-label": "Download PNG"}, [form]);
       document.body.append(dialog);
       dialog.showModal();
-      var rect = button.getBoundingClientRect();
-      dialog.style.left = Math.max(8, Math.min(innerWidth - dialog.offsetWidth - 8, rect.right - dialog.offsetWidth)) + "px";
-      dialog.style.top = Math.max(8, Math.min(innerHeight - dialog.offsetHeight - 8, rect.bottom + 4)) + "px";
       input.focus(); input.select();
       cancel.onclick = function () { dialog.close(); };
       dialog.onclose = function () { dialog.remove(); button.focus(); };
@@ -687,7 +746,10 @@
     bar.appendChild(sel);
     var dl = el("button", { type: "button", class: "dl", text: "Download PNG" }); addDownloads(bar, dl, spec, function () { return windowStart(spec, rows, current); });
     var dashCss = function (c, dash) { return dash ? "repeating-linear-gradient(90deg," + c + " 0 5px,transparent 5px 8px)" : c; };
-    var legend = el("div", { class: "chart-legend" }, (spec.legend || []).map(function (s) {
+    var redundantLegend = (spec.legend || []).length > 0 && spec.facets.length === spec.legend.length &&
+      spec.facets.every(function (f) { return f.series && f.series.length === 1 && f.series[0].label === f.label; });
+    var facetLegend = redundantLegend ? [] : (spec.legend || []);
+    var legend = el("div", { class: "chart-legend" }, facetLegend.map(function (s) {
       var i = el("i"); i.style.background = dashCss(s.color, s.dash); return el("span", {}, [i, document.createTextNode(s.label)]); }));
     var fig = el("div", { class: "chart-figure", role: "img", "aria-label": spec.title });
     container.replaceChildren(bar, legend, fig);
@@ -736,7 +798,7 @@
       if (current.id.indexOf("y") === 0 && current.id.length === 5) sel.value = current.id.slice(1);
     }
     choosePngTitle(dl, spec, function (exportSpec) {
-      toPng({ id: spec.id, title: exportSpec.title, subtitle: spec.subtitle, caption: spec.caption, series: spec.legend || [] },
+      toPng({ id: spec.id, title: exportSpec.title, subtitle: spec.subtitle, caption: spec.caption, series: facetLegend },
             outer, spec.id + "_" + current.id + ".png", container, container.closest(".briefing") ? panelPlot : null); });
     return responsiveChart(draw);
   }
@@ -755,9 +817,10 @@
   // Optional look, all additive (the jobs table sets none of these and renders as before):
   //   spec.banded: true            navy header band, zebra rows.
   //   row.emphasis: true           bold row with a heavy rule under it (the total).
+  //   row.indent: n                indent the row label n steps (a sub-row of the row above).
   //   spec.heat: {max, columns?, key_label?}  shade each numeric cell: white to the site's navy for 0..max, a flat pale red for negatives. Rows with row.heat === false
   //                                (the total) and null cells are not shaded. columns (keys) limits it; default every numeric column. key_label captions the color key.
-  var INK = tok("--ink", "#12365a"), RULE = tok("--rule", "#c3d3e3"), BAND = "#eaf1f8", NEG = "#f2c3b4";
+  var INK = tok("--ink", "#12365a"), RULE = tok("--rule", "#c3d3e3"), BAND = "#eaf1f8", NEG = "#f2c3b4", TINT = tok("--tint", "#d1e2ee");
   function heatFor(spec, col, row, v) {
     var h = spec.heat;
     if (!h || v == null || isNaN(v) || row.heat === false || (h.columns && h.columns.indexOf(col.key) < 0)) return null;
@@ -778,7 +841,16 @@
     var NS = "http://www.w3.org/2000/svg", rowKey = spec.row_key || "industry", cols = spec.columns || [], items = tableRowsByGroup(spec), banded = !!spec.banded;
     var rowH = banded ? 34 : 28, headH = banded ? 46 : 34, pad = 16, keyH = spec.heat && spec.heat.key_label ? 30 : 0;
     var labelW = Math.round((width - 2 * pad) * (cols.length > 3 ? 0.30 : 0.42)), colW = (width - 2 * pad - labelW) / Math.max(1, cols.length);
-    var height = headH + items.length * rowH + 10 + keyH;
+    var lp = document.createElement("canvas").getContext("2d"); lp.font = "14px " + FONT;
+    function labelLines(it) {   // a label wider than its column wraps at the space nearest its middle
+      var str = String(it.row[rowKey] == null ? "" : it.row[rowKey]), room = labelW - (banded ? 10 : 0) - 10 - 20 * (it.row.indent || 0), i, best = -1;
+      if (lp.measureText(str).width <= room) return [str];
+      for (i = str.indexOf(" "); i >= 0; i = str.indexOf(" ", i + 1)) if (best < 0 || Math.abs(i - str.length / 2) < Math.abs(best - str.length / 2)) best = i;
+      return best < 0 ? [str] : [str.slice(0, best), str.slice(best + 1)];
+    }
+    var hts = items.map(function (it) { return it.group != null ? (banded ? 30 : rowH) : labelLines(it).length > 1 ? rowH + 16 : rowH; }), tops = [], acc = headH;
+    hts.forEach(function (h, k) { tops.push(acc); acc += h; });
+    var height = acc + 10 + keyH;
     var svg = document.createElementNS(NS, "svg"); svg.setAttribute("xmlns", NS); svg.setAttribute("width", width); svg.setAttribute("height", height);
     svg.style.fontFamily = FONT;
     function node(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); svg.appendChild(n); return n; }
@@ -797,23 +869,27 @@
     if (!banded) line(headH - 4, 1.5);
     var n = 0;
     items.forEach(function (it, i) {
-      var top = headH + i * rowH, y = top + (banded ? 22 : 19);
-      if (it.group != null) { text(pad, y, it.group, { bold: true, size: 13, fill: "#555" }); line(top + rowH - 6, 0.5); return; }
-      var r = it.row, em = banded && r.emphasis;
-      if (banded && n++ % 2 === 1) node("rect", { x: pad, y: top, width: width - 2 * pad, height: rowH, fill: BAND });
+      var top = tops[i], rh = hts[i], y = top + (banded ? 22 : 19) + (rh - rowH) / 2;
+      if (it.group != null) {
+        if (banded) { node("rect", { x: pad, y: top, width: width - 2 * pad, height: rh, fill: TINT }); text(pad + 10, y - 2, it.group, { bold: true, size: 13, fill: tok("--muted", "#425b6b") }); }
+        else { text(pad, y, it.group, { bold: true, size: 13, fill: "#555" }); line(top + rh - 6, 0.5); }
+        return;
+      }
+      var r = it.row, em = banded && r.emphasis, lines = labelLines(it);
+      if (banded && n++ % 2 === 1) node("rect", { x: pad, y: top, width: width - 2 * pad, height: rh, fill: BAND });
       cols.forEach(function (c, j) {
         var h = heatFor(spec, c, r, r[c.key]);
-        if (h) node("rect", { x: pad + labelW + colW * j + 0.5, y: top, width: colW - 1, height: rowH - 1, fill: h.bg });
+        if (h) node("rect", { x: pad + labelW + colW * j + 0.5, y: top, width: colW - 1, height: rh - 1, fill: h.bg });
       });
-      text(pad + (banded ? 10 : spec.groups && spec.groups.length ? 10 : 0), y, String(r[rowKey] == null ? "" : r[rowKey]), { bold: em });
+      lines.forEach(function (ln, k) { text(pad + (banded ? 10 : spec.groups && spec.groups.length ? 10 : 0) + 20 * (r.indent || 0), lines.length > 1 ? top + 21 + k * 17 : y, ln, { bold: em }); });
       cols.forEach(function (c, j) {
         var h = heatFor(spec, c, r, r[c.key]);
         text(pad + labelW + colW * (j + 1) - (banded ? 10 : 0), y, tableFormat(c, r[c.key]), { anchor: "end", bold: em, fill: h ? h.fg : undefined });
       });
-      if (banded) line(top + rowH - (em ? 1 : 0.5), em ? 2 : 1, em ? INK : RULE); else line(top + rowH - 6, 0.25);
+      if (banded) line(top + rh - (em ? 1 : 0.5), em ? 2 : 1, em ? INK : RULE); else line(top + rh - 6, 0.25);
     });
     if (keyH) {
-      var y0 = headH + items.length * rowH + 10, g = node("linearGradient", { id: "heatkey" });
+      var y0 = acc + 10, g = node("linearGradient", { id: "heatkey" });
       node("defs", {}).appendChild(g);
       [["0", "#fff"], ["1", heatFor(spec, { key: "" }, {}, spec.heat.max).bg]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); g.appendChild(e); });
       node("rect", { x: pad + 10, y: y0 + 6, width: 120, height: 8, fill: "url(#heatkey)", stroke: RULE, "stroke-width": 0.5 });
@@ -827,10 +903,12 @@
     var bar = el("div", { class: "chart-controls" }), dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
     addDownloads(bar, dl, spec);
     var head = el("tr", {}, [el("th", { scope: "col", class: "row-head", text: spec.row_header || "" })].concat(cols.map(function (c) { return el("th", { scope: "col", class: "num", text: c.label }); })));
-    var body = el("tbody", {});
+    var body = el("tbody", {}), dataRow = 0;
     tableRowsByGroup(spec).forEach(function (it) {
       if (it.group != null) { body.appendChild(el("tr", { class: "group" }, [el("th", { scope: "colgroup", colspan: String(cols.length + 1), text: it.group })])); return; }
-      body.appendChild(el("tr", { class: it.row.emphasis ? "total" : "" }, [el("th", { scope: "row", class: "row-head", text: String(it.row[rowKey] == null ? "" : it.row[rowKey]) })]
+      var lbl = el("th", { scope: "row", class: "row-head", text: String(it.row[rowKey] == null ? "" : it.row[rowKey]) });
+      if (it.row.indent) lbl.style.paddingLeft = (10 + 20 * it.row.indent) + "px";
+      body.appendChild(el("tr", { class: (it.row.emphasis ? "total" : "") + (spec.banded && dataRow++ % 2 === 1 ? " alt" : "") }, [lbl]
         .concat(cols.map(function (c) {
           var h = heatFor(spec, c, it.row, it.row[c.key]), td = el("td", { class: "num", text: tableFormat(c, it.row[c.key]) });
           if (h) { td.style.background = h.bg; td.style.color = h.fg; }

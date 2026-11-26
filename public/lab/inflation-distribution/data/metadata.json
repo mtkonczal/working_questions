@@ -22,15 +22,15 @@
       "source_sha256": "ebe35cc6c43f58aed1ed293f3257d660cdeb85efe42e5379aca4841748c59675"
     },
     "PCE": {
-      "run_id": "run-20261111T052234Z-b2e7",
-      "reference_month": "2026-09",
-      "retrieved_utc": "2026-11-11T05:22:34Z",
+      "run_id": "run-20261125T134949Z-219e",
+      "reference_month": "2026-10",
+      "retrieved_utc": "2026-11-25T13:49:49Z",
       "items": 177,
       "manifest_status": "complete",
       "tolerated_missing_inputs": [],
       "first_month": "1976-01",
-      "last_month": "2026-09",
-      "source_sha256": "222be25e110997f1e09b2534cfe15fec120e3aacf5fe5bbf7f8673201fd2f8ee"
+      "last_month": "2026-10",
+      "source_sha256": "d9f61bb8470b5d89b100a54dbc9795d42f7d93f80760b68d98e585eb651eefac"
     }
   },
   "support_sha256": {
@@ -54,5 +54,5 @@
     "months_without_weights": ["2025-10", "2025-11"]
   },
   "decisions": ["CPI basket rebuilt each month from published relative-importance weights; leaves per distribution.md section 1.", "PCE basket is the 177 Dallas Fed trimmed-mean components, matched on series code with line and label cross-checks.", "Windows 1/3/6 use seasonally adjusted CPI where both endpoints exist, else unadjusted; 12 uses unadjusted.", "A slice is unavailable below 90% covered base-period weight. No interpolation, no bridging of prices.", "When the base weight month has no published weights at all, the most recent earlier month with weights is used (never a later one); each slice reports the weight month used.", "A stale run is accepted only when every missing required input is one this exporter does not read (CPI reads index_sa, index_nsa, weight_1m); tolerated inputs are recorded per source."],
-  "distribution_sha256": "2d72ae8f591bd10539279fb2d7ce6859ce6d818b6c3ae4ab8dc0b62f87fc9d60"
+  "distribution_sha256": "8f49d37f22d1ed115c986f0cc9f9a76d90246ca4529f83a4907873b8068ddd08"
 }

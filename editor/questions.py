@@ -57,7 +57,8 @@ def load(content_root: Path | None = None) -> list:
         if not DATE_RE.match(str(e.get("first_published") or "")): raise QuestionsError(f"{slug}: first_published must be YYYY-MM-DD")
         entries.append({"slug": slug, "title": str(e["title"]).strip(), "first_published": str(e["first_published"]), "status": e["status"],
                         "order": e.get("order"), "summary": (str(e["summary"]).strip() if e.get("summary") else None),
-                        "answer": (clean_answer(e["answer"]) if e.get("answer") else None)})
+                        "answer": (clean_answer(e["answer"]) if e.get("answer") else None),
+                        "href": (str(e["href"]).strip() if e.get("href") else None)})
     return entries
 
 
@@ -140,7 +141,9 @@ def homepage_items(ordered: list, public_root: Path) -> str:
     items = []
     for e in ordered:
         title = f'<span class="t">{html.escape(e["title"])}</span>'
-        if snapshots_of(e["slug"], public_root):
+        if e.get("href"):
+            title = f'<a href="{html.escape(e["href"], quote=True)}">{title}</a>'
+        elif snapshots_of(e["slug"], public_root):
             title = f'<a href="questions/{e["slug"]}/index.html">{title}</a>'
         ans = f'<p class="ans"><span>{html.escape(e["answer"])}</span></p>' if e.get("answer") else ""
         items.append(f'        <li class="q">{title}{ans}</li>')
@@ -184,6 +187,13 @@ def build_index(public_root: Path, content_root: Path | None = None, titles: dic
             entries.append({"slug": d.name, "title": (titles or {}).get(d.name) or d.name, "first_published": first, "status": "draft", "order": None, "summary": None})
     out = []
     for e in entries:
+        if e.get("href"):
+            target = public_root / e["href"]
+            lab_meta = _read(target.parent / "lab.json") if target.parent.is_dir() else None
+            latest = (lab_meta or {}).get("date") or (e["first_published"] if target.is_file() else None)
+            pub_at = (lab_meta or {}).get("published_at")
+            out.append({**e, "latest": latest, "last_published_at": pub_at, "snapshots": [latest] if latest else []})
+            continue
         snaps = snapshots_of(e["slug"], public_root)
         status = _read(qdir / e["slug"] / snaps[0] / "status.json") if snaps else None
         out.append({**e, "latest": snaps[0] if snaps else None, "last_published_at": (status or {}).get("published_at"), "snapshots": snaps})
@@ -217,17 +227,24 @@ def archive_html(index: dict) -> str:
     for q in rows:
         if q["status"] == "draft" and not q["latest"]:
             continue
-        title = f'<a href="{esc(q["slug"])}/index.html">{esc(q["title"])}</a>' if q["latest"] else esc(q["title"])
-        tag = {"current": "Current", "archived": "Archived", "draft": "Draft"}[q["status"]] + ("" if q["latest"] else " &middot; no page yet")
-        dates = f'First published {esc(_fmt(q["first_published"]))} &middot; Last updated {esc(_fmt(q["latest"]))}' if q["latest"] else f'Registered {esc(_fmt(q["first_published"]))}'
-        summary = f'<p class="summary">{esc(q["summary"])}</p>' if q["summary"] else ""
-        text = esc((q["title"] + " " + (q["summary"] or "")).lower(), quote=True)
-        items.append(f'<li class="q" data-text="{text}"><h2>{title}</h2><p class="meta"><span class="tag {esc(q["status"])}">{tag}</span> {dates}</p>{summary}</li>')
+        href = f'../{esc(q["href"])}' if q.get("href") else f'{esc(q["slug"])}/index.html'
+        linked = bool(q["latest"] or q.get("href"))
+        tag = {"current": "Current", "archived": "Archived", "draft": "Draft"}[q["status"]] + ("" if linked else " &middot; no page yet")
+        dates = f'Last updated {esc(_fmt(q["latest"]))}' if q["latest"] else f'Registered {esc(_fmt(q["first_published"]))}'
+        ans_text = q.get("answer") or q.get("summary") or ""
+        answer = f'<div class="answer"><span>{esc(ans_text)}</span></div>' if ans_text else ""
+        text = esc((q["title"] + " " + (q.get("summary") or "") + " " + (q.get("answer") or "")).lower(), quote=True)
+        inner = f'<strong class="t">{esc(q["title"])}</strong>{answer}<small class="meta"><span class="tag {esc(q["status"])}">{tag}</span> &middot; {dates}</small>'
+        row = f'<a class="result" href="{href}">{inner}</a>' if linked else f'<div class="result">{inner}</div>'
+        items.append(f'<li class="q" data-text="{text}">{row}</li>')
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-            '<title>Past questions</title><link rel="stylesheet" href="../site/theme.css"><link rel="stylesheet" href="../site/questions.css"></head>\n'
-            '<body><main class="wrap archive"><p class="back"><a href="../index.html">Working Questions</a></p><h1>All questions</h1>'
-            '<label class="find"><span>Search questions</span><input id="find" type="search" autocomplete="off" placeholder="Search titles and summaries"></label>'
-            f'<ul class="q-list" id="qlist">{"".join(items)}</ul><p id="none" hidden>No questions match.</p></main>'
+            '<title>All questions · Working Questions</title><link rel="stylesheet" href="../site/theme.css?v=3"><link rel="stylesheet" href="../site/questions.css"></head>\n'
+            '<body><header class="site"><div class="wrap"><a class="brand" href="../index.html"><img class="wordmark" src="../site/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>'
+            '<nav class="site-nav" aria-label="Site"><a href="index.html" aria-current="page">Questions</a><a href="../index.html#t-monthly">Releases</a><a href="../calendar/index.html">Calendar</a><a href="../about/index.html">About</a></nav></div></header>'
+            '<main class="wrap archive"><h1>All questions</h1>'
+            '<div class="search-field"><i aria-hidden="true"></i><input id="find" type="search" aria-label="Search questions" autocomplete="off" placeholder="Search questions"></div>'
+            f'<p id="count" role="status">{len(items)} {"question" if len(items) == 1 else "questions"}</p>'
+            f'<ul class="q-list" id="qlist">{"".join(items)}</ul><p id="none" hidden>Try a broader term, such as “prices” or “jobs”.</p></main>'
             '<script src="../site/questions.js"></script></body></html>\n')
 
 
@@ -243,6 +260,8 @@ def write_index(public_root: Path, content_root: Path | None = None, titles: dic
     index = build_index(public_root, content_root, titles)
     qdir = public_root / "questions"
     for q in index["questions"]:
+        if q.get("href"):
+            continue
         if q["latest"]:
             page = qdir / q["slug"] / q["latest"] / "index.html"
             _atomic(qdir / q["slug"] / "index.html", latest_root_html(page.read_text()) if page.is_file() else _redirect(q["latest"]))

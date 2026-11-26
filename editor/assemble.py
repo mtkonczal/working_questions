@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from markdown_it import MarkdownIt
 
-from .story import Chart, Prose, Parsed
+from .story import Chart, Embed, Prose, Parsed
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "public" / "site"
@@ -144,6 +144,54 @@ MOUNT_JS = ('<script>(function(){var S=JSON.parse(document.getElementById("specs
             'document.querySelectorAll(".mount").forEach(function(m){var s=S[m.dataset.occ];if(s)JobsChart.render(m,s)})})()</script>')
 
 
+def _site_nav(home_href: str) -> str:
+    prefix = home_href[:-len("index.html")] if home_href.endswith("index.html") else ""
+    return (f'<nav class="site-nav" aria-label="Site">'
+            f'<a href="{esc(prefix)}questions/index.html">Questions</a>'
+            f'<a href="{esc(prefix)}index.html#t-monthly">Releases</a>'
+            f'<a href="{esc(prefix)}calendar/index.html">Calendar</a>'
+            f'<a href="{esc(prefix)}about/index.html">About</a></nav>')
+
+
+def _embed_card(b: Embed, home_href: str) -> str:
+    import yaml
+    prefix = home_href[:-len("index.html")] if home_href.endswith("index.html") else ""
+    yml = ROOT / "content" / "lab" / b.slug / "lab.yml"
+    title = b.slug.replace("-", " ").title()
+    if yml.is_file():
+        try:
+            title = str((yaml.safe_load(yml.read_text()) or {}).get("title") or title)
+        except Exception:
+            pass
+    page_href = f"{prefix}lab/{b.slug}/index.html"
+    return (f'<section class="lab-embed" aria-label="{esc(title)}">'
+            f'<div class="lab-embed-bar"><span class="lab-embed-title">Interactive: {esc(title)}</span>'
+            f'<a class="lab-embed-open" href="{esc(page_href)}">Open in its own page &nearr;</a></div>'
+            f'<iframe src="{esc(page_href)}?embed=1" title="{esc(title)}" loading="lazy"></iframe></section>')
+
+
+RELEASE_LABELS = {
+    "jobs": "Employment Situation",
+    "cpi": "Consumer Price Index",
+    "pce": "Personal Income & Outlays",
+    "jolts": "JOLTS",
+    "gdp": "Gross Domestic Product",
+    "eci": "Employment Cost Index",
+    "ipums": "IPUMS",
+}
+
+
+def _related_briefings(page, home_href: str) -> str:
+    if page.kind != "question":
+        return ""
+    prefix = home_href[:-len("index.html")] if home_href.endswith("index.html") else ""
+    links = [f'<a href="{esc(prefix)}releases/{esc(c)}/index.html">{esc(RELEASE_LABELS[c])}</a>'
+             for c in (page.collections or []) if c in RELEASE_LABELS]
+    if not links:
+        return ""
+    return '<p class="related-briefings"><span>Related briefings:</span> ' + " &middot; ".join(links) + "</p>"
+
+
 def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=False, asset_href=None, vendor_href=None, libs=True, editions=None) -> str:
     banner = ('<div class="banner rehearsal">DRAFT preview, not reviewed or published.' + (" REHEARSAL data: a practice pull, not a release vintage." if rehearsal else "") + "</div>") if mode != "published" else ""
     robots = '<meta name="robots" content="noindex">' if mode != "published" else ""
@@ -151,7 +199,7 @@ def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=Fals
     v = vendor_href or a                       # published pages load d3 and Plot straight from public/site/vendor/
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{robots}'
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
-            f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>{edition_select(editions)}'
+            f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="wordmark" src="{a}/working-questions.svg" width="1300" height="184" alt="Working Questions home"></a>{_site_nav(home_href)}{edition_select(editions)}'
             f'</div></header><main class="wrap">{body}</main>'
             f'<footer class="site"><div class="wrap">{footer}</div></footer>'
             + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions else '') + f'{scripts}</body></html>')
@@ -245,13 +293,17 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
                     children = tokens[i + 1].children or []
                     subhead = "".join(t.content for t in children if t.type in ("text", "code_inline"))
             parts.append(f'<div class="prose">{md.renderer.render(tokens, md.options, {})}</div>')
+        elif isinstance(b, Embed):
+            parts.append(_embed_card(b, home_href))
         else:
             r = resolved.get(b.occurrence) or {"status": "unknown", "reason": "Not resolved."}
             title = (png_titles or {}).get(b.chart_id) or subhead or (r.get("spec") or {}).get("title", "")
             parts.append(_card(b, r, title))
             if r.get("status") == "built":
                 specs[b.occurrence] = {**r["spec"], "png_title": title}
-    body = (f'<article class="briefing"><h1>{esc(page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
+    kicker = '<p class="page-kicker">Working question, updated as new data arrives</p>' if page.kind == "question" else ""
+    related = _related_briefings(page, home_href)
+    body = (f'<article class="briefing">{kicker}<h1>{esc(page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + related + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
         body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'
@@ -275,7 +327,8 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
 def build_library(meta, body, *, mode, home_href, ver, title="All graphics", rehearsal=False, png_titles=None, editor_page=None, asset_href=None, vendor_href=None, editions=None, source="BLS"):
     footer = f"Data: {esc(source)}. Build <code>{esc(meta['build_id'])}</code> (reference {esc(meta['reference_month'])})."
     editor_script = (f'<script src="/static/editor/png-title.js" data-editor-page="{esc(editor_page)}"></script>' if editor_page else "")
-    return _shell(title=title, body=body, ver=ver, mode=mode, home_href=home_href,
+    back = '<p class="back-to-briefing"><a href="index.html">&larr; Back to briefing</a></p>'
+    return _shell(title=title, body=back + body, ver=ver, mode=mode, home_href=home_href,
                   footer=footer, scripts=editor_script + f'<script id="png-titles" type="application/json">{_json(png_titles or {})}</script>' + MOUNT_JS + f'<script src="{asset_href or f"assets/{ver}"}/chartbook.js"></script>', rehearsal=rehearsal, asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 

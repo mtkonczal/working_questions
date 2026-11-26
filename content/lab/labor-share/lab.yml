@@ -1,8 +1,9 @@
 # One Data Visualization Lab piece. Edit by hand; publish with:  python3 -m editor lab publish labor-share
 # Data: Rscript content/lab/labor-share/scripts/refresh.R, then build.R --run-id RUN (README.md).
-title: Make your own labor share
+title: What Is Happening to Labor’s Share of Income?
 description: Choose how to measure workers’ share of income and compare how it changed over time.
 status: published
+listed: false
 versions: single
 thumbnail: thumb.png
 data:

@@ -11,9 +11,11 @@ if [[ -z "${BLS_KEY:-}" ]] && ! grep -qs "^BLS_KEY" "$HOME/.Renviron"; then echo
 LOG="collections/jolts/work/release_logs/jolts-$REF-$(date -u +%Y%m%dT%H%M%SZ).log"; mkdir -p "$(dirname "$LOG")" collections/jolts/work
 step() { local name="$1"; shift; local t0=$(date +%s); echo "== $name" | tee -a "$LOG"; "$@" 2>&1 | grep -v "built under R\|^Warning message" | tee -a "$LOG"; local rc=${PIPESTATUS[0]}; echo "== $name: $(( $(date +%s) - t0 ))s (exit $rc)" | tee -a "$LOG"; return $rc; }
 step refresh Rscript collections/jolts/scripts/refresh.R --reference-month "$REF" $EXTRA || { echo "REFRESH FAILED: no new run was saved; the previous snapshot is untouched." | tee -a "$LOG"; exit 1; }
-RUN=$(ls -1d collections/jolts/data/runs/run-* | sort | tail -1 | xargs basename)
+RUN=$(sed -n 's/^Run: *\(run-[^ ]*\).*/\1/p' "$LOG" | tail -1)
+[ -n "$RUN" ] || { echo "REFRESH FAILED: refresh did not identify its saved run." | tee -a "$LOG"; exit 1; }
 step build Rscript collections/jolts/scripts/build.R --run-id "$RUN" || exit 1
-BUILD=$(ls -1d collections/jolts/work/builds/build-* | sort | tail -1 | xargs basename)
+BUILD=$(sed -n 's/^Build: *\(build-[^ ]*\).*/\1/p' "$LOG" | tail -1)
+[ -n "$BUILD" ] || { echo "BUILD FAILED: build did not identify its output." | tee -a "$LOG"; exit 1; }
 echo "run=$RUN build=$BUILD ref=$REF" > collections/jolts/work/latest.txt
 step rollover python3 -m editor rollover --page jolts || exit 1
 step preview collections/jolts/scripts/preview.sh || exit 1

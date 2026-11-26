@@ -74,49 +74,49 @@ pages:
     library_title: All IPUMS graphics
     frequency: monthly             # Reference-month labels only. IPUMS has no scheduled calendar event.
   - id: immigration-jobs
-    title: Are industries with the most non-citizen workers driving the job slowdown and rebound?   # wording is a PROPOSAL pending the user
+    title: Are Industries with the Most Non-Citizen Workers Driving the Job Slowdown and Rebound?   # wording is a PROPOSAL pending the user
     kind: question
     route: questions/immigration-jobs   # dated snapshots: /questions/immigration-jobs/<YYYY-MM-DD>/; the bare URL redirects to the newest
     story: content/questions/immigration-jobs/story.md
     collections: [immigration, ipums]
   - id: doordash
-    title: Are young people spending all their money on DoorDash?
+    title: Are Young People Spending All Their Money on DoorDash?
     kind: question
     route: questions/doordash
     story: content/questions/doordash/story.md
     collections: [cex]
   - id: interest-rates
-    title: What is going on with interest rates?
+    title: What Is Going on with Interest Rates?
     kind: question
     route: questions/interest-rates
     story: content/questions/interest-rates/story.md
     collections: [rates]
   - id: inflation-control
-    title: Are we losing control of inflation?
+    title: Are We Losing Control of Inflation?
     kind: question
     route: questions/inflation-control
     story: content/questions/inflation-control/story.md
     collections: [inflation, cpi, pce, rates]
   - id: wage-price-timing
-    title: Are wages leading or lagging prices?
+    title: Are Wages Leading or Lagging Prices?
     kind: question
     route: questions/wage-price-timing
     story: content/questions/wage-price-timing/story.md
     collections: [wageprices]
   - id: labor-market
-    title: How is the labor market doing?
+    title: How Is the Labor Market Doing?
     kind: question
     route: questions/labor-market
     story: content/questions/labor-market/story.md
     collections: [jobs, jolts, eci]
   - id: ai-effects
-    title: Can we see the effects of AI?
+    title: Can We See the Effects of AI?
     kind: question
     route: questions/ai-effects
     story: content/questions/ai-effects/story.md
     collections: [ipums]
   - id: affordability
-    title: Why is everyone discontented about the economy and affordability?
+    title: Why Is Everyone Discontented about the Economy and Affordability?
     kind: question
     route: questions/affordability
     story: content/questions/affordability/story.md
