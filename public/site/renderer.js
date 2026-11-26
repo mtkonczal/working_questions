@@ -36,55 +36,89 @@
   var C1 = tok("--chart-1", "#0f5c66"), C2 = tok("--chart-2", "#d55e00"), C3 = tok("--chart-3", "#e0a81e"),
       C4 = tok("--chart-4", "#2f7eb2"), C5 = tok("--chart-5", "#7c4d8b"), CM = tok("--chart-muted", "#8b95a0");
   var NAVY = tok("--ink", "#16191d"), GREEN = C3, CORAL = C2, CREAM = tok("--chart-paper", "#ffffff");
-  var BRAND_CYCLE = [C1, C2, C4, C3, C5];
+  var BRAND_PALETTE = [C1, C2, C3, C4, C5];
+  var EXTENDED_PALETTE = [C1, C2, C3, C4, C5, CM, "#5d9aa3", "#e6914d", "#9a76ad"];
   var FONT = tok("--chart-font", "Helvetica, Arial, sans-serif");
 
-  // Map legacy/ad-hoc hex colors in frozen & live chart specs onto the Working Questions System 2 5-color palette,
-  // preserving semantic roles (dark primary -> Deep Teal, warm red/coral -> Burnt Amber, yellow -> Marigold,
-  // mid blue/green -> Sky Steel, purple -> Deep Violet, gray/charcoal -> Pewter/Ink) and avoiding collisions within a chart.
-  function _brandPreferred(hex) {
-    if (!hex || typeof hex !== "string") return null;
-    var h = hex.trim().toLowerCase();
-    if (h === C1.toLowerCase() || h === C2.toLowerCase() || h === C3.toLowerCase() || h === C4.toLowerCase() || h === C5.toLowerCase() || h === CM.toLowerCase()) return h;
-    if (/^#(454545|333|222|16191d|111|000)/.test(h)) return NAVY;
-    if (/^#(caccd4|ccc|bbb|aaa|999|888|777|8b95a0|8c99a8|d|e|f)/.test(h)) return CM;
-    if (/^#(2c3254|1f5a7a|243a50|00366c|2166ac|205871|1d4e89|155b63|0f5c66)/.test(h)) return C1;
-    if (/^#(ff8361|a54848|ad492f|b2182b|b23a48|ef8a62|a51122|d95f02|a4322c|aa4938|c94a38|d55e00|e7298a)/.test(h)) return C2;
-    if (/^#(bf812d|ebc382|e08b3c|d49b27|e0a81e|d99b26)/.test(h)) return C3;
-    if (/^#(2d779c|67a9cf|24718c|70ad8f|19765b|1b7f5a|006228|004616|97bc56|1b9e77|20705a|2a827a|2f7eb2|3b558c)/.test(h)) return C4;
-    if (/^#(755292|490062|aa1c97|ed70a9|7570b3|7c4d8b|844d7b)/.test(h)) return C5;
-    return null;
+  // Map legacy/ad-hoc colors in frozen & live chart specs onto the Working Questions System 2 5-color palette
+  // in strict brand order: 1-series -> C1, 2-series -> [C1, C2], 3 -> [C1, C2, C3], 4 -> [C1..C4], 5 -> [C1..C5].
+  function _colorRole(raw) {
+    if (!raw || typeof raw !== "string") return null;
+    var h = raw.trim().toLowerCase();
+    if (h.indexOf("rgba(") === 0 || h.indexOf("hsla(") === 0) return "translucent";
+    if (/^#(000|111|222|333|454545|16191d)$/.test(h)) return "ink";
+    if (/^#(caccd4|8d8b7f|595959|8b95a0|8c99a8|ccc|cccccc|bbb|bbbbbb|aaa|aaaaaa|999|999999|888|888888|777|777777|666|666666|d3d3d3|d9d9d9|e5e5e5|f9f9f9|fcf5f2)$/.test(h)) return "muted";
+    return "active";
+  }
+
+  function _semanticSlot(raw) {
+    var h = String(raw || "").trim().toLowerCase();
+    if (h === C1.toLowerCase() || /^#(2c3254|1f5a7a|243a50|00366c|2166ac|205871|28587b|1d4e89|155b63|0f5c66|2d779c|2c7bb6|24718c)/.test(h)) return 0; // C1 Deep Teal
+    if (h === C2.toLowerCase() || /^#(ff8361|a54848|ad492f|b2182b|b23a48|ef8a62|a51122|d95f02|a4322c|a84b35|aa4938|c94a38|b8685c|d55e00|e7298a|d93b8e)/.test(h)) return 1; // C2 Burnt Amber
+    if (h === C3.toLowerCase() || /^#(bf812d|ebc382|e08b3c|cf9170|d49b27|e0a81e|d99b26)/.test(h)) return 2; // C3 Marigold
+    if (h === C4.toLowerCase() || /^#(67a9cf|4a7fb5|70ad8f|19765b|1b7f5a|006228|004616|447449|97bc56|1b9e77|20705a|2a827a|a4cccc|2f7eb2|3b558c)/.test(h)) return 3; // C4 Sky Steel
+    if (h === C5.toLowerCase() || /^#(755292|490062|6a3d9a|aa1c97|ed70a9|7570b3|7c4d8b|844d7b|ffbfa7|ffc0c0)/.test(h)) return 4; // C5 Deep Violet
+    return -1;
   }
 
   function harmonizeSpec(spec) {
     if (!spec || spec._harmonized || spec.type === "table" || spec.type === "source_figure") return spec;
-    var map = {}, used = {};
-    function assign(orig, isSingle) {
-      if (!orig) return orig;
-      var k = String(orig).trim().toLowerCase();
-      if (map[k]) return map[k];
-      var pref = _brandPreferred(k);
-      if (pref === NAVY || pref === CM) { map[k] = pref; return pref; }
-      if (isSingle) { map[k] = C1; used[C1] = 1; return C1; }
-      var chosen = pref && !used[pref] ? pref : BRAND_CYCLE.find(function (c) { return !used[c]; }) || pref || C1;
-      map[k] = chosen; used[chosen] = 1; return chosen;
+    var activeKeys = [], seenActive = {}, map = {};
+    function collect(raw) {
+      if (!raw || typeof raw !== "string") return;
+      var k = raw.trim().toLowerCase();
+      var role = _colorRole(k);
+      if (role === "translucent") { map[k] = "rgba(15, 92, 102, 0.35)"; return; }
+      if (role === "ink") { map[k] = NAVY; return; }
+      if (role === "muted") { map[k] = CM; return; }
+      if (!seenActive[k]) { seenActive[k] = 1; activeKeys.push(k); }
+    }
+    (spec.series || []).forEach(function (s) { collect(s && s.color); });
+    (spec.overlay_lines || []).forEach(function (s) { collect(s && s.color); });
+    (spec.facets || []).forEach(function (f) { (f && f.series || []).forEach(function (s) { collect(s && s.color); }); });
+    (spec.legend || []).forEach(function (l) { collect(l && l.color); });
+    (spec.groups || []).forEach(function (g) { collect(g && g.color); });
+    if (typeof spec.color === "string") collect(spec.color);
+
+    var n = activeKeys.length;
+    var pool = n <= BRAND_PALETTE.length ? BRAND_PALETTE.slice(0, Math.max(1, n)) : EXTENDED_PALETTE.slice();
+    var used = {};
+    // Pass 1: honor semantic slot when it falls inside this chart's K-color System 2 pool (e.g. primary blue -> C1, warm coral -> C2).
+    activeKeys.forEach(function (k) {
+      var slot = _semanticSlot(k);
+      if (slot >= 0 && slot < pool.length && !used[pool[slot]]) {
+        map[k] = pool[slot];
+        used[pool[slot]] = 1;
+      }
+    });
+    // Pass 2: assign any remaining active colors to the next unused slot in System 2 brand order.
+    activeKeys.forEach(function (k) {
+      if (map[k]) return;
+      var next = pool.find(function (c) { return !used[c]; }) || EXTENDED_PALETTE.find(function (c) { return !used[c]; }) || C1;
+      map[k] = next;
+      used[next] = 1;
+    });
+
+    function mapped(orig) {
+      if (!orig || typeof orig !== "string") return orig;
+      var k = orig.trim().toLowerCase();
+      return map[k] || orig;
     }
     var out = Object.assign({}, spec, { _harmonized: true });
-    var nSer = (spec.series || []).length;
-    if (spec.series) out.series = spec.series.map(function (s) { return s.color ? Object.assign({}, s, { color: assign(s.color, nSer === 1 && !(spec.overlay_lines || []).length) }) : s; });
-    if (spec.overlay_lines) out.overlay_lines = spec.overlay_lines.map(function (s) { return s.color ? Object.assign({}, s, { color: assign(s.color, false) }) : s; });
+    if (spec.series) out.series = spec.series.map(function (s) { return s.color ? Object.assign({}, s, { color: mapped(s.color) }) : s; });
+    if (spec.overlay_lines) out.overlay_lines = spec.overlay_lines.map(function (s) { return s.color ? Object.assign({}, s, { color: mapped(s.color) }) : s; });
     if (spec.facets) out.facets = spec.facets.map(function (f) {
       return Object.assign({}, f, {
-        series: (f.series || []).map(function (s) { return s.color ? Object.assign({}, s, { color: assign(s.color, false) }) : s; }),
+        series: (f.series || []).map(function (s) { return s.color ? Object.assign({}, s, { color: mapped(s.color) }) : s; }),
         ref_lines: (f.ref_lines || []).map(function (r) { return r.color && map[r.color.toLowerCase()] ? Object.assign({}, r, { color: map[r.color.toLowerCase()] }) : r; })
       });
     });
-    if (spec.legend) out.legend = spec.legend.map(function (l) { return l.color ? Object.assign({}, l, { color: assign(l.color, false) }) : l; });
-    if (spec.groups) out.groups = spec.groups.map(function (g) { return g.color ? Object.assign({}, g, { color: assign(g.color, false) }) : g; });
+    if (spec.legend) out.legend = spec.legend.map(function (l) { return l.color ? Object.assign({}, l, { color: mapped(l.color) }) : l; });
+    if (spec.groups) out.groups = spec.groups.map(function (g) { return g.color ? Object.assign({}, g, { color: mapped(g.color) }) : g; });
     if (spec.ref_lines) out.ref_lines = spec.ref_lines.map(function (r) { return r.color && map[r.color.toLowerCase()] ? Object.assign({}, r, { color: map[r.color.toLowerCase()] }) : r; });
     if (spec.vlines) out.vlines = spec.vlines.map(function (v) { return v.color ? Object.assign({}, v, { color: C2 }) : v; });
     if (spec.diverging_colors && spec.diverging_colors.length >= 2) out.diverging_colors = [C1, C2];
-    if (typeof spec.color === "string") out.color = assign(spec.color, true);
+    if (typeof spec.color === "string") out.color = mapped(spec.color);
     return out;
   }
   var fmtMonth = d3.utcFormat("%B %Y"), fmtYear = d3.utcFormat("%Y");
@@ -203,9 +237,9 @@
       (spec.vlines || []).forEach(function (vl) {
         var d0 = new Date(vl.date + "T00:00:00Z"), d = centered ? new Date((+d0 + +d3.utcMonth.offset(d0, 1)) / 2) : d0;
         if (!inView(d0)) return;
-        marks.push(Plot.ruleX([d], { stroke: vl.color || "#B23A48", strokeDasharray: "2,4", strokeWidth: 1.6 }));
+        marks.push(Plot.ruleX([d], { stroke: vl.color || C2, strokeDasharray: "2,4", strokeWidth: 1.6 }));
         if (vl.label) marks.push(Plot.text([d], { x: function (q) { return q; }, text: function () { return vl.label; },
-          frameAnchor: "top", dy: -2, dx: 6, textAnchor: "start", fill: vl.color || "#B23A48", fontWeight: 700, fontSize: 12 }));
+          frameAnchor: "top", dy: -2, dx: 6, textAnchor: "start", fill: vl.color || C2, fontWeight: 700, fontSize: 12 }));
       });
     };
 
@@ -872,7 +906,7 @@
   //   row.indent: n                indent the row label n steps (a sub-row of the row above).
   //   spec.heat: {max, columns?, key_label?}  shade each numeric cell: white to the site's navy for 0..max, a flat pale red for negatives. Rows with row.heat === false
   //                                (the total) and null cells are not shaded. columns (keys) limits it; default every numeric column. key_label captions the color key.
-  var INK = tok("--ink", "#12365a"), RULE = tok("--rule", "#c3d3e3"), BAND = "#eaf1f8", NEG = "#f2c3b4", TINT = tok("--tint", "#d1e2ee");
+  var INK = tok("--ink", "#16191d"), RULE = tok("--rule", "#d2dfe0"), BAND = tok("--wash", "#f2f6f6"), NEG = "#f7d5be", TINT = tok("--tint", "#e3f0f1");
   function heatFor(spec, col, row, v) {
     var h = spec.heat;
     if (!h || v == null || isNaN(v) || row.heat === false || (h.columns && h.columns.indexOf(col.key) < 0)) return null;
@@ -1046,7 +1080,7 @@
           tip.style.top=Math.max(0,Math.min(y(0),y(r))-tip.offsetHeight-4)+"px";
         }
         plot.append("rect").attr("x",x(lag)).attr("width",x.bandwidth()).attr("y",Math.min(y(0),y(r)))
-          .attr("height",Math.max(1,Math.abs(y(0)-y(r)))).attr("fill","#126555")
+          .attr("height",Math.max(1,Math.abs(y(0)-y(r)))).attr("fill",C1)
           .attr("tabindex",0).attr("aria-label",label).on("pointerenter focus click",show)
           .on("pointerleave blur",()=>tip.hidden=true).on("keydown",e=>{if(e.key==="Escape") tip.hidden=true;});
       }
@@ -1095,8 +1129,8 @@
         label, from: a[key], to: b[key], change: Math.round(100 * (b[key] - a[key]))
       }));
       const change = mode.selectedIndex === 1;
-      selected.series = change ? [{label: from.value + " to " + to.value, color: NAVY}] :
-        [{label: from.value, color: "#A54848"}, {label: to.value, color: NAVY}];
+      selected.series = change ? [{label: from.value + " to " + to.value, color: C1}] :
+        [{label: from.value, color: C2}, {label: to.value, color: C1}];
       selected.subtitle = mode.value + " · " + from.value + " to " + to.value;
       selected.csv = d3.csvFormat(values.map(row => ({
         [spec.axis_key || "maturity"]: row.label, from_date: from.value, [spec.axis_key ? "from_rate_pct" : "from_yield_pct"]: row.from,
@@ -1107,7 +1141,7 @@
         swatch.style.background = series.color;
         return el("span", {}, [swatch, document.createTextNode(series.label)]);
       }));
-      const marks = change ? [Plot.barY(values, {x:"label", y:"change", fill:NAVY, inset:4}),
+      const marks = change ? [Plot.barY(values, {x:"label", y:"change", fill:C1, inset:4}),
         Plot.ruleY([0])] : ["from","to"].flatMap((key, i) => [
           Plot.lineY(values, {x:"label", y:key, stroke:selected.series[i].color}),
           Plot.dot(values, {x:"label", y:key, fill:selected.series[i].color, r:3})
@@ -1167,8 +1201,8 @@
       const first = Number(startAge.value), last = Number(endAge.value);
       const inRange = row => row.age >= first && row.age <= last;
       const shown = [
-        {year: primary, color: NAVY},
-        ...(baseline === primary ? [] : [{year: baseline, color: "#a44936", dash: "6 4"}])
+        {year: primary, color: C1},
+        ...(baseline === primary ? [] : [{year: baseline, color: C2, dash: "6 4"}])
       ];
       const label = value => periods.get(value)?.label || String(value);
       const shownPeriods = shown.map(series => periods.get(series.year)).filter(Boolean);
@@ -1252,9 +1286,9 @@
       summary.textContent = last.date.slice(0,4) + " Q" + quarter + " · Rule " + last.implied.toFixed(2) +
         "% · Actual " + last.actual.toFixed(2) + "% · Gap " + d3.format("+.2f")(last.difference) + " pp";
       var label = rule.selectedOptions[0].text + ", " + measure.selectedOptions[0].text;
-      handle = renderChart(chart, Object.assign({}, spec, {type:"line", data:data, csv:d3.csvFormat(data),
+      handle = renderChart(chart, Object.assign({}, spec, {_harmonized:false, type:"line", data:data, csv:d3.csvFormat(data),
         subtitle:label + ". Quarterly rates, percent.", y:{decimals:2,suffix:"%"},
-        series:[{key:"implied",label:label,color:"#205871"},{key:"actual",label:"Effective funds rate",color:"#aa4938"}]}));
+        series:[{key:"implied",label:label,color:C1},{key:"actual",label:"Effective funds rate",color:C2}]}));
     }
     rule.onchange = measure.onchange = update;
     update();
@@ -1286,7 +1320,7 @@
         const view = spec.views[selector.selectedIndex];
         const rows = spec.data.map(row => Object.fromEntries(["date", ...view.series.map(s => s.key)]
           .map(key => [key, row[key]])));
-        handle = renderChart(chart, {...spec, views: undefined, title: spec.title + " · " + view.label,
+        handle = renderChart(chart, {...spec, _harmonized: false, views: undefined, title: spec.title + " · " + view.label,
           data: rows, csv: d3.csvFormat(rows), series: view.series}, options);
       }
       selector.onchange = update;
