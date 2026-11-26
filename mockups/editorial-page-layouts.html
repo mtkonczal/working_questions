@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Working Questions — Editorial Page Formatting &amp; Homepage Refinements</title>
+<style>
+  @font-face {
+    font-family: "Newsreader";
+    src: url("../public/site/fonts/newsreader.ttf") format("truetype");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Jost";
+    src: url("../public/site/fonts/jost-400.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Jost";
+    src: url("../public/site/fonts/jost-500.ttf") format("truetype");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Jost";
+    src: url("../public/site/fonts/jost-600.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Libre Caslon Text";
+    src: url("../public/site/fonts/libre-caslon-text-400.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --wash: #f2f6f6;
+    --ink: #16191d;
+    --muted: #4e5c5e;
+    --accent: #0f5c66;
+    --tint: #e3f0f1;
+    --rule: #d2dfe0;
+    --gold: #e0a81e;
+    --c1: #0f5c66;
+    --c2: #d55e00;
+    --c3: #e0a81e;
+    --c4: #2f7eb2;
+    --c5: #7c4d8b;
+    --cm: #8b95a0;
+    --display: "Newsreader", Georgia, serif;
+    --body: "Jost", system-ui, sans-serif;
+    --prose: "Libre Caslon Text", Georgia, serif;
+    --radius: 3px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #eef2f3;
+    color: var(--ink);
+    font: 15px/1.55 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Deck navigation bar */
+  .deck-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid var(--accent);
+  }
+  .deck-bar h1 {
+    margin: 0;
+    font: 500 18px/1.2 var(--display);
+    color: #fff;
+  }
+  .deck-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .deck-tabs button {
+    font: 500 13.5px/1.2 var(--body);
+    padding: 7px 14px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: transparent;
+    color: #e4ecec;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .deck-tabs button:hover { border-color: #fff; color: #fff; }
+  .deck-tabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .deck-wrap {
+    max-width: 1260px;
+    margin: 28px auto 72px;
+    padding: 0 24px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .intro-note {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    border-radius: var(--radius);
+  }
+  .intro-note h2 {
+    margin: 0 0 6px;
+    font: 600 22px/1.25 var(--display);
+  }
+  .intro-note p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 82ch;
+    font-size: 14.5px;
+  }
+  .intro-note strong { color: var(--ink); }
+
+  /* Simulated browser canvas */
+  .canvas {
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    box-shadow: 0 12px 36px rgba(22,25,29,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .site-header {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 16px 32px 14px;
+    border-bottom: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .site-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .site-brand img { width: 82px; height: auto; mix-blend-mode: multiply; }
+  .site-brand span { font: 500 26px/1.05 var(--display); }
+  .site-nav {
+    display: flex;
+    gap: 20px;
+    font: 500 14px/1.2 var(--body);
+    color: var(--muted);
+  }
+  .site-nav a { color: var(--muted); text-decoration: none; }
+  .site-nav a.on { color: var(--accent); font-weight: 600; }
+
+  /* Shared article pieces */
+  .kicker { color: var(--accent); font: 600 13.5px/1.2 var(--body); margin: 0 0 8px; }
+  .article-h1 {
+    font: 500 clamp(30px, 3.8vw, 44px)/1.12 var(--display);
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .deck {
+    font: italic 400 19px/1.5 var(--prose);
+    color: var(--muted);
+    margin: 0 0 16px;
+    max-width: 42em;
+  }
+  .meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .meta-bar select {
+    font: 500 13px/1.2 var(--body);
+    padding: 5px 10px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--ink);
+  }
+  .prose-col p {
+    font: 17px/1.7 var(--prose);
+    margin: 0 0 18px;
+    color: var(--ink);
+  }
+  .prose-col h2 {
+    font: 500 27px/1.2 var(--display);
+    margin: 34px 0 12px;
+  }
+
+  /* Chart styling */
+  .fig-title { font: 600 22px/1.22 var(--display); margin: 0 0 4px; color: var(--ink); }
+  .fig-sub { font: 400 14.5px/1.4 var(--body); color: var(--muted); margin: 0 0 12px; }
+  .fig-cap { font: 400 12.5px/1.45 var(--body); color: var(--muted); margin: 10px 0 0; }
+  .fig-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font: 600 13px/1.3 var(--body);
+    margin-bottom: 10px;
+  }
+  .fig-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .fig-legend i { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+  .fig-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #eef2f3;
+  }
+  .fig-tools button {
+    font: 500 12.5px/1.2 var(--body);
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--ink);
+    border-radius: var(--radius);
+  }
+  .fig-tools button.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .fig-tools .dl {
+    margin-left: auto;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* OPTION A: Editorial Breakout (Recommended) */
+  .opt-a-body { padding: 36px 32px 56px; }
+  .opt-a-narrow { max-width: 680px; margin: 0 auto; }
+  .opt-a-figure {
+    max-width: 960px;
+    margin: 36px auto 40px;
+    padding: 22px 0 18px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* OPTION B: Two-Track Research Brief */
+  .opt-b-body { max-width: 1080px; margin: 0 auto; padding: 36px 32px 56px; }
+  .opt-b-head { max-width: 780px; }
+  .opt-b-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 660px) 260px;
+    gap: 56px;
+    align-items: start;
+  }
+  .opt-b-rail {
+    position: sticky;
+    top: 76px;
+    padding-left: 20px;
+    border-left: 1px solid var(--rule);
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .opt-b-rail h3 { font: 600 14px/1.3 var(--body); color: var(--ink); margin: 0 0 8px; }
+  .opt-b-rail ul { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 7px; }
+  .opt-b-rail a { color: var(--accent); text-decoration: none; }
+  .opt-b-rail a:hover { text-decoration: underline; }
+  .opt-b-figure {
+    grid-column: 1 / -1;
+    margin: 12px 0 20px;
+    padding: 22px 0 18px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* OPTION C: Framed Plate */
+  .opt-c-body { max-width: 960px; margin: 0 auto; padding: 36px 32px 56px; }
+  .opt-c-narrow { max-width: 660px; margin: 0 auto; }
+  .opt-c-plate {
+    background: var(--wash);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 24px 28px 20px;
+    margin: 32px 0 36px;
+  }
+  .opt-c-plate .chart-inner {
+    background: #fff;
+    border: 1px solid var(--rule);
+    padding: 16px 18px 10px;
+    border-radius: 2px;
+  }
+
+  /* PANEL 4: Homepage Refinements (3D Calendar + Questions Grid) */
+  .home-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 32px;
+  }
+  .comp-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 24px;
+  }
+  .comp-card h3 {
+    font: 600 20px/1.25 var(--display);
+    margin: 0 0 6px;
+  }
+  .comp-card .note {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+
+  /* Stacked 3D paper calendar */
+  .cal-stage {
+    background: var(--wash);
+    padding: 24px 28px 32px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+  .cal-sheet {
+    background: #fff;
+    border: 2px solid var(--ink);
+  }
+  .cal-sheet.depth-stacked {
+    box-shadow:
+      5px 5px 0 #ffffff,
+      5px 5px 0 2px var(--ink),
+      10px 10px 0 #ffffff,
+      10px 10px 0 2px var(--ink);
+  }
+  .cal-sheet.depth-soft {
+    box-shadow:
+      4px 4px 0 #ffffff,
+      4px 4px 0 1.5px var(--accent),
+      8px 8px 0 #ffffff,
+      8px 8px 0 1.5px var(--rule),
+      0 12px 24px rgba(15,92,102,0.10);
+  }
+  .cal-head {
+    background: var(--ink);
+    color: #fff;
+    text-align: center;
+    padding: 10px 6px;
+    font: 600 22px/1.15 var(--display);
+  }
+  .cal-grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+  }
+  .cal-grid th {
+    padding: 6px 0;
+    border-bottom: 2px solid var(--ink);
+    font-weight: 600;
+  }
+  .cal-grid td {
+    height: 48px;
+    padding: 4px 5px;
+    border: 1px solid var(--rule);
+    vertical-align: top;
+    font-weight: 600;
+  }
+  .cal-grid td.posted { background: var(--accent); color: #fff; }
+  .cal-grid td.today { box-shadow: inset 0 0 0 3px var(--gold); }
+  .cal-grid td small { display: block; font-size: 10.5px; margin-top: 2px; font-weight: 600; }
+
+  /* Questions grid comparison */
+  .q-demo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 28px;
+    padding-top: 12px;
+    border-top: 2px solid var(--ink);
+  }
+  .q-demo .q-item {
+    padding: 10px 12px;
+    border-radius: 3px;
+    background: #fff;
+    border-left: 3px solid transparent;
+  }
+  .q-demo .q-item.lead {
+    grid-column: 1 / -1;
+    background: var(--wash);
+    border-left-color: var(--accent);
+  }
+  .q-demo .q-item h4 {
+    margin: 0 0 4px;
+    font: 600 17px/1.28 var(--display);
+  }
+  .q-demo .q-item.lead h4 { font-size: 22px; }
+  .q-demo .q-item p {
+    margin: 0;
+    font: 400 13.5px/1.45 var(--prose);
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .opt-b-grid, .home-compare { grid-template-columns: 1fr; }
+    .opt-b-rail { position: static; border-left: 0; border-top: 1px solid var(--rule); padding: 16px 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck-bar">
+  <h1>Working Questions — Editorial Formatting &amp; Homepage Refinements</h1>
+  <div class="deck-tabs" role="tablist">
+    <button class="active" data-tab="opt-a">Option A · Editorial Breakout (Recommended)</button>
+    <button data-tab="opt-b">Option B · Two-Track Research Brief</button>
+    <button data-tab="opt-c">Option C · Framed Plate</button>
+    <button data-tab="home-ref">Homepage · 3D Calendar &amp; Questions Grid</button>
+  </div>
+</div>
+
+<div class="deck-wrap">
+
+  <!-- OPTION A -->
+  <section class="panel active" id="opt-a">
+    <div class="intro-note">
+      <h2>Option A: Editorial Breakout (Recommended)</h2>
+      <p><strong>Why this fixes the "mishmash of sizing":</strong> Keeps reading prose at a relaxed, book-like <strong>680px</strong> measure while letting every chart break out cleanly to <strong>960px</strong> (33% wider than the current 720px trap). Chart titles step up to 22px Newsreader above a quieter 14.5px subtitle, framed by a crisp 2px ink top rule and 1px bottom rule — matching the Federal Press homepage with zero heavy boxes.</p>
+    </div>
+
+    <div class="canvas">
+      <div class="site-header">
+        <a class="site-brand" href="#"><img src="../public/site/mike-workbench.png" alt=""><span>Working Questions</span></a>
+        <div class="site-nav">
+          <a href="#">Questions</a><a href="#" class="on">Releases</a><a href="#">Calendar</a><a href="#">About</a>
+        </div>
+      </div>
+
+      <div class="opt-a-body">
+        <div class="opt-a-narrow">
+          <p class="kicker">Monthly Data Release · Consumer Price Index</p>
+          <h1 class="article-h1">Inflation cools in October as shelter and core services ease</h1>
+          <p class="deck">Headline CPI rose 0.19% on the month while the three-month core annualized rate edged back toward the Fed's pre-pandemic range.</p>
+          <div class="meta-bar">
+            <span>Updated November 13, 2026 · BLS Consumer Price Index</span>
+            <select aria-label="Edition"><option>October 2026 (Latest)</option><option>September 2026</option></select>
+          </div>
+          <div class="prose-col">
+            <p>The cleanest way to read an inflation release is to peel it into five mutually exclusive pieces: food, energy, core goods, shelter, and the rest of core services. In October, shelter continued its gradual step-down while core goods stayed flat, offsetting modest firmness in food prices.</p>
+          </div>
+        </div>
+
+        <!-- Wide 960px Breakout Figure -->
+        <figure class="opt-a-figure">
+          <div class="fig-title">What is driving headline inflation (five-part onion)</div>
+          <div class="fig-sub">Monthly annualized percentage-point contribution to headline CPI, seasonally adjusted</div>
+          <div class="fig-legend">
+            <span><i style="background:var(--c3)"></i>Food</span>
+            <span><i style="background:var(--c5)"></i>Energy</span>
+            <span><i style="background:var(--c1)"></i>Core goods</span>
+            <span><i style="background:var(--c2)"></i>Shelter</span>
+            <span><i style="background:var(--c4)"></i>Rest of core services</span>
+          </div>
+          <svg viewBox="0 0 920 205" width="100%" height="auto" aria-label="Five-part onion chart mockup">
+            <!-- 5 crisp, roomy panels -->
+            <g font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">
+              <!-- Panel 1: Food -->
+              <g transform="translate(0,0)">
+                <text x="86" y="14" text-anchor="middle" font-weight="600" fill="#16191d">Food</text>
+                <line x1="20" y1="150" x2="164" y2="150" stroke="#16191d" stroke-width="1"/>
+                <line x1="20" y1="60" x2="164" y2="60" stroke="#e3ecec" stroke-width="1"/>
+                <line x1="20" y1="105" x2="164" y2="105" stroke="#e3ecec" stroke-width="1"/>
+                <rect x="28" y="118" width="14" height="32" fill="#e0a81e"/><rect x="46" y="108" width="14" height="42" fill="#e0a81e"/>
+                <rect x="64" y="126" width="14" height="24" fill="#e0a81e"/><rect x="82" y="112" width="14" height="38" fill="#e0a81e"/>
+                <rect x="100" y="122" width="14" height="28" fill="#e0a81e"/><rect x="118" y="102" width="14" height="48" fill="#e0a81e"/>
+                <rect x="136" y="116" width="14" height="34" fill="#e0a81e"/>
+                <text x="35" y="172" text-anchor="middle" font-size="11">2025</text><text x="143" y="172" text-anchor="middle" font-size="11">Oct 26</text>
+              </g>
+              <!-- Panel 2: Energy -->
+              <g transform="translate(184,0)">
+                <text x="86" y="14" text-anchor="middle" font-weight="600" fill="#16191d">Energy</text>
+                <line x1="20" y1="150" x2="164" y2="150" stroke="#16191d" stroke-width="1"/>
+                <line x1="20" y1="60" x2="164" y2="60" stroke="#e3ecec" stroke-width="1"/>
+                <line x1="20" y1="105" x2="164" y2="105" stroke="#e3ecec" stroke-width="1"/>
+                <rect x="28" y="150" width="14" height="24" fill="#7c4d8b"/><rect x="46" y="96" width="14" height="54" fill="#7c4d8b"/>
+                <rect x="64" y="150" width="14" height="32" fill="#7c4d8b"/><rect x="82" y="120" width="14" height="30" fill="#7c4d8b"/>
+                <rect x="100" y="150" width="14" height="18" fill="#7c4d8b"/><rect x="118" y="132" width="14" height="18" fill="#7c4d8b"/>
+                <rect x="136" y="150" width="14" height="20" fill="#7c4d8b"/>
+                <text x="35" y="196" text-anchor="middle" font-size="11">2025</text><text x="143" y="196" text-anchor="middle" font-size="11">Oct 26</text>
+              </g>
+              <!-- Panel 3: Core goods -->
+              <g transform="translate(368,0)">
+                <text x="86" y="14" text-anchor="middle" font-weight="600" fill="#16191d">Core goods</text>
+                <line x1="20" y1="150" x2="164" y2="150" stroke="#16191d" stroke-width="1"/>
+                <line x1="20" y1="60" x2="164" y2="60" stroke="#e3ecec" stroke-width="1"/>
+                <line x1="20" y1="105" x2="164" y2="105" stroke="#e3ecec" stroke-width="1"/>
+                <rect x="28" y="136" width="14" height="14" fill="#0f5c66"/><rect x="46" y="124" width="14" height="26" fill="#0f5c66"/>
+                <rect x="64" y="140" width="14" height="10" fill="#0f5c66"/><rect x="82" y="150" width="14" height="12" fill="#0f5c66"/>
+                <rect x="100" y="138" width="14" height="12" fill="#0f5c66"/><rect x="118" y="144" width="14" height="6" fill="#0f5c66"/>
+                <rect x="136" y="142" width="14" height="8" fill="#0f5c66"/>
+                <text x="35" y="172" text-anchor="middle" font-size="11">2025</text><text x="143" y="172" text-anchor="middle" font-size="11">Oct 26</text>
+              </g>
+              <!-- Panel 4: Shelter -->
+              <g transform="translate(552,0)">
+                <text x="86" y="14" text-anchor="middle" font-weight="600" fill="#16191d">Shelter</text>
+                <line x1="20" y1="150" x2="164" y2="150" stroke="#16191d" stroke-width="1"/>
+                <line x1="20" y1="60" x2="164" y2="60" stroke="#e3ecec" stroke-width="1"/>
+                <line x1="20" y1="105" x2="164" y2="105" stroke="#e3ecec" stroke-width="1"/>
+                <rect x="28" y="54" width="14" height="96" fill="#d55e00"/><rect x="46" y="64" width="14" height="86" fill="#d55e00"/>
+                <rect x="64" y="72" width="14" height="78" fill="#d55e00"/><rect x="82" y="78" width="14" height="72" fill="#d55e00"/>
+                <rect x="100" y="88" width="14" height="62" fill="#d55e00"/><rect x="118" y="96" width="14" height="54" fill="#d55e00"/>
+                <rect x="136" y="102" width="14" height="48" fill="#d55e00"/>
+                <text x="35" y="172" text-anchor="middle" font-size="11">2025</text><text x="143" y="172" text-anchor="middle" font-size="11">Oct 26</text>
+              </g>
+              <!-- Panel 5: Rest of core services -->
+              <g transform="translate(736,0)">
+                <text x="86" y="14" text-anchor="middle" font-weight="600" fill="#16191d">Rest of core services</text>
+                <line x1="20" y1="150" x2="164" y2="150" stroke="#16191d" stroke-width="1"/>
+                <line x1="20" y1="60" x2="164" y2="60" stroke="#e3ecec" stroke-width="1"/>
+                <line x1="20" y1="105" x2="164" y2="105" stroke="#e3ecec" stroke-width="1"/>
+                <rect x="28" y="86" width="14" height="64" fill="#2f7eb2"/><rect x="46" y="92" width="14" height="58" fill="#2f7eb2"/>
+                <rect x="64" y="80" width="14" height="70" fill="#2f7eb2"/><rect x="82" y="104" width="14" height="46" fill="#2f7eb2"/>
+                <rect x="100" y="98" width="14" height="52" fill="#2f7eb2"/><rect x="118" y="110" width="14" height="40" fill="#2f7eb2"/>
+                <rect x="136" y="112" width="14" height="38" fill="#2f7eb2"/>
+                <text x="35" y="172" text-anchor="middle" font-size="11">2025</text><text x="143" y="172" text-anchor="middle" font-size="11">Oct 26</text>
+              </g>
+            </g>
+          </svg>
+          <div class="fig-tools">
+            <button class="on">Default</button><button>Since Dec 2024</button>
+            <button class="dl">Download PNG</button><button>CSV</button>
+          </div>
+          <div class="fig-cap">Source: Bureau of Labor Statistics, Consumer Price Index. Author's calculations.</div>
+        </figure>
+
+        <div class="opt-a-narrow prose-col">
+          <h2>Underlying momentum is back near target</h2>
+          <p>Looking through single-month volatility, both the 3-month and 6-month annualized core CPI rates have converged. That convergence matters because it reduces the risk that a single noisy component is masking a broader re-acceleration.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION B -->
+  <section class="panel" id="opt-b">
+    <div class="intro-note">
+      <h2>Option B: Two-Track Research Brief (Hamilton Project / NYT Upshot style)</h2>
+      <p><strong>How it differs from Option A:</strong> Left-aligns prose on a 1080px grid with a quiet sticky right rail for edition controls, related briefings, and section jumps — while charts span the full 1016px width across both tracks. Great for long Living Questions with multiple sections and related briefings; slightly busier on short monthly releases.</p>
+    </div>
+
+    <div class="canvas">
+      <div class="site-header">
+        <a class="site-brand" href="#"><img src="../public/site/mike-workbench.png" alt=""><span>Working Questions</span></a>
+        <div class="site-nav">
+          <a href="#" class="on">Questions</a><a href="#">Releases</a><a href="#">Calendar</a><a href="#">About</a>
+        </div>
+      </div>
+
+      <div class="opt-b-body">
+        <div class="opt-b-head">
+          <p class="kicker">Living Question · Updated November 22, 2026</p>
+          <h1 class="article-h1">How healthy is the labor market?</h1>
+          <p class="deck">Hiring has slowed to a low-churn equilibrium: layoffs remain muted, prime-age participation is near cycle highs, and job gains have concentrated in health care.</p>
+        </div>
+
+        <div class="opt-b-grid">
+          <div class="prose-col">
+            <p>A year ago, the main debate was whether cooling payrolls signaled an imminent recession or a normalization after the 2021–2023 boom. Today's data point to a third regime: unusually low hiring paired with unusually low layoffs.</p>
+            <p>Prime-age workers (ages 25–54) remain the clearest benchmark because they filter out demographic retirement trends. Both labor force participation and the employment-population ratio have held steady near multi-decade highs.</p>
+          </div>
+
+          <aside class="opt-b-rail">
+            <h3>Edition</h3>
+            <p style="margin:0 0 18px"><select style="width:100%;padding:6px 8px;border:1px solid var(--accent);border-radius:3px;font:500 13px var(--body)"><option>November 22, 2026</option><option>October 18, 2026</option></select></p>
+            <h3>Related briefings</h3>
+            <ul>
+              <li><a href="#">October Jobs Report</a></li>
+              <li><a href="#">September JOLTS</a></li>
+              <li><a href="#">Labor Flows Interactive</a></li>
+            </ul>
+            <h3>In this question</h3>
+            <ul>
+              <li><a href="#">Prime-age participation</a></li>
+              <li><a href="#">Hiring vs. layoffs</a></li>
+              <li><a href="#">Health care concentration</a></li>
+            </ul>
+          </aside>
+
+          <!-- Full-span 2-track figure -->
+          <figure class="opt-b-figure">
+            <div class="fig-title">Prime-age rates hold steady</div>
+            <div class="fig-sub">Participation and employment-population ratio, ages 25–54, percent</div>
+            <div class="fig-legend">
+              <span><i style="background:var(--c2)"></i>Labor force participation rate</span>
+              <span><i style="background:var(--c1)"></i>Employment-population ratio</span>
+            </div>
+            <svg viewBox="0 0 960 190" width="100%" height="auto" aria-label="Prime age EPOP LFPR mockup">
+              <g font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">
+                <line x1="40" y1="30" x2="930" y2="30" stroke="#e6eeee"/><text x="32" y="34" text-anchor="end">84%</text>
+                <line x1="40" y1="80" x2="930" y2="80" stroke="#e6eeee"/><text x="32" y="84" text-anchor="end">82%</text>
+                <line x1="40" y1="130" x2="930" y2="130" stroke="#e6eeee"/><text x="32" y="134" text-anchor="end">80%</text>
+                <path d="M 50 68 C 180 62, 300 48, 440 44 S 720 40, 910 38" fill="none" stroke="#d55e00" stroke-width="2.8"/>
+                <circle cx="910" cy="38" r="4.5" fill="#d55e00"/>
+                <text x="918" y="42" fill="#d55e00" font-weight="600">83.6%</text>
+                <path d="M 50 124 C 180 116, 300 100, 440 94 S 720 96, 910 92" fill="none" stroke="#0f5c66" stroke-width="2.8"/>
+                <circle cx="910" cy="92" r="4.5" fill="#0f5c66"/>
+                <text x="918" y="96" fill="#0f5c66" font-weight="600">80.7%</text>
+                <text x="50" y="168">2022</text><text x="270" y="168">2023</text><text x="490" y="168">2024</text><text x="710" y="168">2025</text><text x="895" y="168">Oct 2026</text>
+              </g>
+            </svg>
+            <div class="fig-tools">
+              <button class="on">Default</button><button>Since Dec 2024</button>
+              <button class="dl">Download PNG</button><button>CSV</button>
+            </div>
+            <div class="fig-cap">Source: Bureau of Labor Statistics, Current Population Survey. Seasonally adjusted.</div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION C -->
+  <section class="panel" id="opt-c">
+    <div class="intro-note">
+      <h2>Option C: Framed Plate (Economist / Federal Reserve Bulletin style)</h2>
+      <p><strong>How it differs:</strong> Places every chart on a crisp <strong>960px</strong> soft-wash plate (`#f2f6f6`) with a <strong>3px Deep Teal top bar</strong> and an inner white plot frame. Makes every chart feel like a finished, self-contained exhibit — very strong when scanning a long release, though slightly heavier visually than Option A's open white-paper rules.</p>
+    </div>
+
+    <div class="canvas">
+      <div class="site-header">
+        <a class="site-brand" href="#"><img src="../public/site/mike-workbench.png" alt=""><span>Working Questions</span></a>
+        <div class="site-nav">
+          <a href="#">Questions</a><a href="#" class="on">Releases</a><a href="#">Calendar</a><a href="#">About</a>
+        </div>
+      </div>
+
+      <div class="opt-c-body">
+        <div class="opt-c-narrow">
+          <p class="kicker">Monthly Data Release · Jobs Report</p>
+          <h1 class="article-h1">Payroll gains revised up while unemployment edges down</h1>
+          <p class="deck">October added 168,000 jobs and prior two-month revisions were positive for the first time since spring.</p>
+          <div class="meta-bar">
+            <span>Updated November 6, 2026 · BLS Employment Situation</span>
+            <select aria-label="Edition"><option>October 2026 (Latest)</option></select>
+          </div>
+          <div class="prose-col">
+            <p>Revisions have been one of the most misunderstood features of this cycle. Looking at first, second, and third payroll prints side by side shows whether initial survey responses are systematically under- or over-stating underlying hiring.</p>
+          </div>
+        </div>
+
+        <figure class="opt-c-plate">
+          <div class="fig-title">Payroll gains revised up</div>
+          <div class="fig-sub">Monthly change in total nonfarm payrolls by print, thousands, seasonally adjusted</div>
+          <div class="fig-legend">
+            <span><i style="background:var(--c1)"></i>1st estimate</span>
+            <span><i style="background:var(--c3)"></i>2nd estimate</span>
+            <span><i style="background:var(--c2)"></i>3rd estimate</span>
+          </div>
+          <div class="chart-inner">
+            <svg viewBox="0 0 860 175" width="100%" height="auto" aria-label="Payroll revisions grouped column mockup">
+              <g font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">
+                <line x1="36" y1="140" x2="840" y2="140" stroke="#16191d" stroke-width="1"/>
+                <line x1="36" y1="85" x2="840" y2="85" stroke="#edf2f2"/>
+                <line x1="36" y1="30" x2="840" y2="30" stroke="#edf2f2"/>
+                <text x="30" y="34" text-anchor="end">250k</text><text x="30" y="89" text-anchor="end">125k</text><text x="30" y="144" text-anchor="end">0</text>
+                <!-- Grouped bars -->
+                <g transform="translate(70,0)"><rect x="0" y="72" width="22" height="68" fill="#0f5c66"/><rect x="25" y="62" width="22" height="78" fill="#e0a81e"/><rect x="50" y="54" width="22" height="86" fill="#d55e00"/><text x="36" y="162" text-anchor="middle">May</text></g>
+                <g transform="translate(195,0)"><rect x="0" y="84" width="22" height="56" fill="#0f5c66"/><rect x="25" y="78" width="22" height="62" fill="#e0a81e"/><rect x="50" y="70" width="22" height="70" fill="#d55e00"/><text x="36" y="162" text-anchor="middle">Jun</text></g>
+                <g transform="translate(320,0)"><rect x="0" y="92" width="22" height="48" fill="#0f5c66"/><rect x="25" y="86" width="22" height="54" fill="#e0a81e"/><rect x="50" y="76" width="22" height="64" fill="#d55e00"/><text x="36" y="162" text-anchor="middle">Jul</text></g>
+                <g transform="translate(445,0)"><rect x="0" y="66" width="22" height="74" fill="#0f5c66"/><rect x="25" y="58" width="22" height="82" fill="#e0a81e"/><rect x="50" y="50" width="22" height="90" fill="#d55e00"/><text x="36" y="162" text-anchor="middle">Aug</text></g>
+                <g transform="translate(570,0)"><rect x="0" y="76" width="22" height="64" fill="#0f5c66"/><rect x="25" y="64" width="22" height="76" fill="#e0a81e"/><text x="24" y="162" text-anchor="middle">Sep</text></g>
+                <g transform="translate(695,0)"><rect x="0" y="60" width="22" height="80" fill="#0f5c66"/><text x="11" y="162" text-anchor="middle">Oct</text></g>
+              </g>
+            </svg>
+          </div>
+          <div class="fig-tools">
+            <button class="on">Default</button><button>Since Dec 2024</button>
+            <button class="dl">Download PNG</button><button>CSV</button>
+          </div>
+          <div class="fig-cap">Source: Bureau of Labor Statistics, Current Employment Statistics.</div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: Homepage Refinements -->
+  <section class="panel" id="home-ref">
+    <div class="intro-note">
+      <h2>Homepage Refinements: 3D Stacked Wall Calendar &amp; Questions Grid</h2>
+      <p><strong>Calendar depth:</strong> Bringing back the layered tear-off paper edge (`5px` + `10px` stacked sheets) is a great idea — it feels tactile and editorial rather than gimmicky. <strong>Questions grid:</strong> Compare the current full-width lead question vs. a balanced 2-column grid below.</p>
+    </div>
+
+    <div class="home-compare">
+      <div class="comp-card">
+        <h3>Calendar A: Crisp Stacked Paper (Recommended)</h3>
+        <p class="note">Your original stacked tear-off sheet shadow restored, tuned to Ink `#16191d` and Deep Teal `#0f5c66`.</p>
+        <div class="cal-stage">
+          <div class="cal-sheet depth-stacked">
+            <div class="cal-head">November 2026</div>
+            <table class="cal-grid">
+              <thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr></thead>
+              <tbody>
+                <tr><td>2</td><td>3</td><td>4</td><td>5</td><td class="posted">6<small>Jobs</small></td></tr>
+                <tr><td>9</td><td>10</td><td>11</td><td>12</td><td class="posted">13<small>CPI</small></td></tr>
+                <tr><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr>
+                <tr><td>23</td><td>24</td><td>25</td><td class="today">26</td><td>27</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <h3>Calendar B: Soft Teal Lift + Sheet Stack</h3>
+        <p class="note">Lighter 4px/8px teal-bordered paper stack with a subtle ambient shadow beneath.</p>
+        <div class="cal-stage">
+          <div class="cal-sheet depth-soft">
+            <div class="cal-head" style="background:var(--accent)">November 2026</div>
+            <table class="cal-grid">
+              <thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr></thead>
+              <tbody>
+                <tr><td>2</td><td>3</td><td>4</td><td>5</td><td class="posted">6<small>Jobs</small></td></tr>
+                <tr><td>9</td><td>10</td><td>11</td><td>12</td><td class="posted">13<small>CPI</small></td></tr>
+                <tr><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr>
+                <tr><td>23</td><td>24</td><td>25</td><td class="today">26</td><td>27</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-compare">
+      <div class="comp-card">
+        <h3>Questions A: Balanced 2-Column Grid (Recommended Default)</h3>
+        <p class="note">Every question gets equal weight, clean scannable line length, and zero half-empty top row when the list changes.</p>
+        <div class="q-demo">
+          <div class="q-item"><h4>How healthy is the labor market?</h4><p>Low-hire, low-fire equilibrium with prime-age participation near highs.</p></div>
+          <div class="q-item"><h4>Is inflation under control?</h4><p>Core momentum has cooled as shelter eases, though food remains sticky.</p></div>
+          <div class="q-item"><h4>Why are people still stressed about affordability?</h4><p>Price levels remain well above 2019 even as wage growth catches up.</p></div>
+          <div class="q-item"><h4>Is AI showing up in the macro data yet?</h4><p>Capex is visible in IP investment; broad productivity gains remain early.</p></div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <h3>Questions B: Full-Width Lead Question (Optional Spotlight)</h3>
+        <p class="note">Works best only when you have a deliberate flagship question (or odd count like 5) that you want to anchor the top.</p>
+        <div class="q-demo">
+          <div class="q-item lead"><h4>How healthy is the labor market?</h4><p>Low-hire, low-fire equilibrium with prime-age participation near cycle highs and payroll gains concentrated in health care.</p></div>
+          <div class="q-item"><h4>Is inflation under control?</h4><p>Core momentum has cooled as shelter eases.</p></div>
+          <div class="q-item"><h4>Why are people still stressed about affordability?</h4><p>Price levels remain well above 2019.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  document.querySelectorAll(".deck-tabs button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".deck-tabs button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+</script>
+</body>
+</html>

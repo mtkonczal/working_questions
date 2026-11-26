@@ -186,8 +186,8 @@ window.LM = JSON.parse(document.getElementById('flows-data').textContent);
 (function(){
 "use strict";
 const S = Hub.snapshot(), F = Hub.fmt, D = Hub.data, L = Hub.latest, M = Hub.months, H = S.headline, R = H.revisions;
-const COL = {E:'#2747D9', U:'#FF6B57', N:'#12A39A'};
-const INK = '#1A1F36', SUB = '#474E69', GRID = '#E3E6EF';
+const COL = {E:'#0f5c66', U:'#d55e00', N:'#2f7eb2'};
+const INK = '#16191d', SUB = '#4e5c5e', GRID = '#d2dfe0';
 const NAME = {E:'Employed', U:'Unemployed', N:'Not in labor force'};
 const LOWER = {E:'employed', U:'unemployed', N:'not in the labor force'};
 const MONTH = S.monthLabel, PREV = Hub.monthLabel(M[L-1]);
@@ -267,10 +267,10 @@ function drawScene(){
   // Ground plane with a 50-unit isometric grid
   const P0 = -170, P1 = DIST + 170;
   const plane = svg.append('g').attr('aria-hidden', 'true');
-  plane.append('path').attr('d', 'M' + [iso(P0, P0), iso(P1, P0), iso(P1, P1), iso(P0, P1)].join('L') + 'Z').attr('fill', '#D9DDEA');
+  plane.append('path').attr('d', 'M' + [iso(P0, P0), iso(P1, P0), iso(P1, P1), iso(P0, P1)].join('L') + 'Z').attr('fill', '#e8f0f0');
   for (let v = P0 + 50; v < P1; v += 50){
-    plane.append('path').attr('d', 'M' + iso(v, P0) + 'L' + iso(v, P1)).attr('stroke', '#CBD0E0').attr('stroke-width', 1);
-    plane.append('path').attr('d', 'M' + iso(P0, v) + 'L' + iso(P1, v)).attr('stroke', '#CBD0E0').attr('stroke-width', 1);
+    plane.append('path').attr('d', 'M' + iso(v, P0) + 'L' + iso(v, P1)).attr('stroke', '#cddada').attr('stroke-width', 1);
+    plane.append('path').attr('d', 'M' + iso(P0, v) + 'L' + iso(P1, v)).attr('stroke', '#cddada').attr('stroke-width', 1);
   }
 
   // Draw order by depth: U (back), the pipes, then E and N (front).
@@ -305,7 +305,7 @@ function drawTank(k, sc){
   g.append('ellipse').attr('class', 'focus').attr('cx', bx).attr('cy', by).attr('rx', rx + 14).attr('ry', ry + 9).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 3).attr('stroke-dasharray', '6 4');
   const shell = g.append('g').attr('class', 'shell');
   // Shadow on the plane
-  shell.append('ellipse').attr('cx', bx + 6).attr('cy', by + 4).attr('rx', rx + 4).attr('ry', ry + 2).attr('fill', '#C5CADB');
+  shell.append('ellipse').attr('cx', bx + 6).attr('cy', by + 4).attr('rx', rx + 4).attr('ry', ry + 2).attr('fill', '#d2dfe0');
   // Side: left half in the base color, right half one step darker (light from the left)
   shell.append('path').attr('d', `M${bx - rx},${ty}L${bx - rx},${by}A${rx},${ry} 0 0 0 ${bx},${by + ry}L${bx},${ty + ry}A${rx},${ry} 0 0 1 ${bx - rx},${ty}Z`).attr('fill', COL[k]);
   shell.append('path').attr('d', `M${bx},${ty + ry}L${bx},${by + ry}A${rx},${ry} 0 0 0 ${bx + rx},${by}L${bx + rx},${ty}A${rx},${ry} 0 0 1 ${bx},${ty + ry}Z`).attr('fill', mix(COL[k], INK, 0.22));
@@ -424,7 +424,7 @@ window.addEventListener('wall-layout',sceneState);
 (function(){
 "use strict";
 const S = Hub.snapshot(), L = Hub.latest, D = Hub.data, M = Hub.months, F = Hub.fmt, H = S.headline;
-const C = { text: "#1A1F36", muted: "#474E69", accent: "#2747D9", comp: "#087b75", grid: "#DADEE9", page: "#E6E9F2" };
+const C = { text: "#16191d", muted: "#4e5c5e", accent: "#0f5c66", comp: "#d55e00", grid: "#d2dfe0", page: "#f2f6f6" };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FROM = "2019-01";
 const prevMonth = Hub.monthLabel(M[L - 1]).split(" ")[0];

@@ -84,8 +84,8 @@ for(const [id,label] of Object.entries({financial:'Financial corporations',nonfi
 accounts.proprietors.children=['farm','nonfarm'];
 accounts.privcfc.children=['corporatecfc','noncorporatecfc','householdcfc'];
 const detailedRivers=['goods','services','g','nx','pay','surplus','private','profit','proprietors','privcfc'];
-const streamColors={c:'#517ba5',i:'#65a297',g:'#ad9c6d',nx:'#ad6450',
-  pay:'#448381',surplus:'#65769c',taxes:'#ab8357',cfc:'#718e62'};
+const streamColors={c:'#0f5c66',i:'#2f7eb2',g:'#e0a81e',nx:'#7c4d8b',
+  pay:'#d55e00',surplus:'#e0a81e',taxes:'#8b95a0',cfc:'#2f7eb2'};
 const compactRiver=matchMedia('(max-width: 760px)');
 // Expanded spending streams use a local width scale so even smaller components are legible.
 function riverDiagram(key){
@@ -214,39 +214,36 @@ const line=(d,color,width=2,more='')=>'<path d="'+d+'" fill="none" stroke="'+col
 const txt=(x,y,str,cl='',anchor='middle')=>'<text x="'+x+'" y="'+y+'" class="'+cl+'" text-anchor="'+anchor+'">'+str+'</text>';
 function links(id,x,y,r,side){
  const c=side==='a'?'var(--a)':'var(--b)',bg=side==='a'?'var(--wash)':'var(--second)';
- const oval=(rx,ry,yy=y,fill=bg)=>'<ellipse class="target" cx="'+x+'" cy="'+yy+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+c+'" stroke-width="2"/>';
- const shape='<path d="M'+(x-r)+' '+(y-31)+'v74a'+r+' 34 0 0 0 '+(2*r)+' 0v-74" fill="'+bg+'" stroke="'+c+'" stroke-width="2"/>'+oval(r,34,y-31);
+ const shape='<circle class="target" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ffffff" stroke="'+c+'" stroke-width="3"/>'
+   +'<circle cx="'+x+'" cy="'+y+'" r="'+(r-7)+'" fill="none" stroke="'+bg+'" stroke-width="5" pointer-events="none"/>';
  const label=accounts[id].label;
  const words=label.length>17?label.split(/ (?=[^ ]+$)/):[label];
- const size=words[0].length>5?Math.min(28,Math.floor(r*3/Math.max(...words.map(w=>w.length)))):44;
- const name=words.map((w,i)=>'<text x="'+x+'" y="'+(y-6+i*22-(words.length-1)*10)+'" class="name" text-anchor="middle" style="font-size:'+size+'px">'+w+'</text>').join('');
- return '<g class="hub" data-k="'+id+'" role="button" tabindex="0" aria-label="'+(id===trail.at(-1)?backLabel():'Explore '+label)+'">'+shape+name+txt(x,y+34+(words.length-1)*10,money(val(id)),'amt')+'</g>'
+ const size=words[0].length>5?Math.min(26,Math.floor(r*2.6/Math.max(...words.map(w=>w.length)))):38;
+ const name=words.map((w,i)=>'<text x="'+x+'" y="'+(y-4+i*22-(words.length-1)*10)+'" class="name" text-anchor="middle" style="font-size:'+size+'px">'+w+'</text>').join('');
+ const sub=id==='gdp'?'Total spending':id==='gdi'?'Total income':'';
+ const subTxt=sub?'<text x="'+x+'" y="'+(y+46)+'" text-anchor="middle" style="font:400 12.5px var(--body);fill:#4e5c5e">'+sub+'</text>':'';
+ return '<g class="hub" data-k="'+id+'" role="button" tabindex="0" aria-label="'+(id===trail.at(-1)?backLabel():'Explore '+label)+'">'+shape+name+'<text x="'+x+'" y="'+(y+26+(words.length-1)*10)+'" class="amt" text-anchor="middle" style="fill:'+c+'">'+money(val(id))+'</text>'+subTxt+'</g>'
 }
-// Income branches extend right from their hub in both views.
+// Income branches extend right from their hub in both views, with animated flow running right-to-left into GDI.
 function accountStreams(account,center,expanded){
  const keys=accounts[account].children;
  const mirrored=account==='gdi';
  const viewWidth=expanded?940:1070;
- const scale=100/keys.reduce((sum,key)=>sum+Math.abs(val(key)),0);
- const start=expanded?135:24, end=center-25;
+ const scale=96/keys.reduce((sum,key)=>sum+Math.abs(val(key)),0);
+ const start=expanded?135:24, end=center-18;
  const sourceY=[95,190,266,345];
 
- let laneTop=160;
+ let laneTop=162;
  return keys.map((key,i)=>{
    const value=val(key), width=Math.abs(value)*scale, y=sourceY[i], target=laneTop+width/2;
    laneTop+=width;
-   const bend=start+(end-start)*.68, join=end-72;
-   const midline=(offset)=>`M${start} ${y+offset} C${bend} ${y+offset} ${bend-50} ${target+offset} ${join} ${target+offset} H${end}`;
-   const ribbon=midline(-width/2)+`v${width} H${join} C${bend-50} ${target+width/2} ${bend} ${y+width/2} ${start} ${y+width/2}Z`;
+   const bend=start+(end-start)*.66, join=end-56;
+   const midline=(offset)=>`M${start} ${y+offset} C${bend} ${y+offset} ${bend-46} ${target+offset} ${join} ${target+offset} H${end}`;
+   const ribbon=midline(-width/2)+`v${width} H${join} C${bend-46} ${target+width/2} ${bend} ${y+width/2} ${start} ${y+width/2}Z`;
    const label=accounts[key].label+'  '+money(value);
    const negative=value<0;
-   // Extrude the underside toward the viewer; the top face retains its dollar-scaled width.
-   const depth=Math.min(8,2+width*.35), inset=depth*.55;
-   const lip=`
-     <path class="stream-lip" fill="${streamColors[key]}" d="${midline(width/2)} l${-inset} ${depth} H${join-inset} C${bend-50-inset} ${target+width/2+depth} ${bend-inset} ${y+width/2+depth} ${start-inset} ${y+width/2+depth}Z"/>
-     <path class="stream-end" fill="${streamColors[key]}" d="M${start} ${y-width/2} v${width} l${-inset} ${depth} v${-width}Z"/>`;
    return `<g class="stream" role="button" tabindex="0" data-k="${key}" data-parent="${account}" aria-label="Explore ${accounts[key].label}, ${money(value)}">
-     <g ${mirrored?`transform="translate(${viewWidth} 0) scale(-1 1)"`:''}>${lip}<path class="target" d="${ribbon}" fill="${streamColors[key]}"/>
+     <g ${mirrored?`transform="translate(${viewWidth} 0) scale(-1 1)"`:''}><path class="target" d="${ribbon}" fill="${streamColors[key]}"/>
      <path d="${midline(0)}" class="current${negative?' subtract':''}"/>
      <path d="${midline(0)}" fill="none" stroke="transparent" stroke-width="${Math.max(20,width)}"/>
      </g>${txt(mirrored?viewWidth-start:start,y-width/2-7,label,'stream-label',mirrored?'end':'start')}
@@ -256,26 +253,27 @@ function accountStreams(account,center,expanded){
 function draw(){
  const k=trail.at(-1),svg=$('#drawing'), a='var(--a)',b='var(--b)';
  const upstream=accounts.gdp.children.includes(trail[1]) || accounts.gdi.children.includes(trail[1]);
- const x1=335,x2=605,y=210,r=80;
+ const x1=335,x2=605,y=210,r=78;
  let art='<defs>'+['a','b'].map(s=>'<marker id="tip-'+s+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--'+s+')" stroke-width="1.4"/></marker>').join('')+'</defs>';
  if(!k){
- const routes=['M344 146C386 52 547 31 586 119','M596 286C547 375 397 395 356 313'];
+ const routes=['M335 124C335 44 605 44 605 114','M605 296C605 376 335 376 335 306'];
  art+='<g transform="translate(65 0)">';
  routes.forEach((p,i)=>{
      const c=i?b:a;
      const arrow='ribbon-tip-'+i;
-     art+=`<defs><marker id="${arrow}" markerUnits="userSpaceOnUse" orient="auto" viewBox="0 0 32 42" markerWidth="32" markerHeight="42" refX="2" refY="21"><path d="M0 0L32 21L0 42Z" fill="${c}"/></marker></defs>`;
-     art+=line(p,i?'var(--second)':'var(--wash)',18,`marker-end="url(#${arrow})"`);
-     art+=line(p,c,2,'class="loop-current"');
+     art+=`<defs><marker id="${arrow}" orient="auto" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="7" refY="5"><path d="M1 1.5L8.5 5L1 8.5Z" fill="${c}"/></marker></defs>`;
+     art+=line(p,i?'var(--second)':'var(--wash)',18,'stroke-linecap="round"');
+     art+=line(p,c,3,`marker-end="url(#${arrow})"`);
+     art+=line(p,c,2,'class="loop-current" opacity="0.45"');
  });
-   art+=txt(470,39,'Spending creates incomes','loop-caption');
-   art+=txt(470,389,'Incomes create spending','loop-caption');
+   art+='<text x="470" y="34" class="loop-caption" text-anchor="middle" style="fill:var(--a)">Spending creates incomes →</text>';
+   art+='<text x="470" y="394" class="loop-caption" text-anchor="middle" style="fill:var(--b)">← Incomes create spending</text>';
  art+='</g>'+accountStreams('gdp',x1+65,false)+accountStreams('gdi',x1+65,false)+links('gdp',x1+65,y,r,'a')+links('gdi',x2+65,y,r,'b');
  }else if(upstream){
    art+=riverDiagram(k);
  }else{
  const side=trail[0]==='gdi'?'b':'a';
- art+=['gdp','gdi'].includes(k)?accountStreams(k,640,true)+links(k,k==='gdi'?300:640,210,108,side):links(k,365,210,108,side);
+ art+=['gdp','gdi'].includes(k)?accountStreams(k,640,true)+links(k,k==='gdi'?300:640,210,104,side):links(k,365,210,104,side);
  }
  svg.classList.toggle('zoomed',Boolean(k));
  svg.classList.toggle('income-detail',trail[0]==='gdi');
@@ -328,7 +326,7 @@ function chartElement(tag,cl,text){
   if(text!==undefined)el.textContent=text;
   return el;
 }
-const chartColors=['#245c64','#93452d','#595478'];
+const chartColors=['#0f5c66','#d55e00','#2f7eb2'];
 // Related cards keep their existing account navigation. The inspector consumes the
 // displayed series and units, including year-over-year changes computed before slicing.
 const viewer = $('#account-chart'), periodMenu = $('#quarter-menu');

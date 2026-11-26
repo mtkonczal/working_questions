@@ -1,7 +1,7 @@
 
 :root{
-  --page:#E6E9F2; --ink:#1A1F36; --sub:#474E69; --plane:#D9DDEA; --gridline:#CBD0E0; --sheet:#FFFFFF; --rule:#DADEE9;
-  --E:#2747D9; --U:#FF6B57; --N:#12A39A;
+  --page:#f2f6f6; --ink:#16191d; --sub:#4e5c5e; --plane:#e8f0f0; --gridline:#cddada; --sheet:#FFFFFF; --rule:#d2dfe0;
+  --E:#0f5c66; --U:#d55e00; --N:#2f7eb2;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -80,7 +80,7 @@ table.t .plain { color: var(--muted); font-size: 12px; white-space: normal; }
 .foot { padding: 8px 16px 14px; color: var(--muted); font-size: 12.5px; max-width: 120ch; }
 .foot b { color: var(--text); font-weight: 600; }
 
-:root { --tile:white; --text:var(--ink); --muted:var(--sub); --accent:var(--E); --comp:#087b75; --grid:var(--rule); --cond:'Jost',system-ui,sans-serif; --body:var(--cond); }
+:root { --tile:white; --text:var(--ink); --muted:var(--sub); --accent:var(--E); --comp:#d55e00; --grid:var(--rule); --cond:'Jost',system-ui,sans-serif; --body:var(--cond); }
 .wall {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:8px;}
 .wall {grid-template-areas:"t0 stage stage t5" "t1 stage stage t6" "t2 t3 t4 t7";grid-template-rows:repeat(3,minmax(285px,33vh))}
 .stage {grid-area:stage}
@@ -114,9 +114,10 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
 }
 @media(prefers-reduced-motion:reduce){.tile.swap::before,.tile.swap .inner{animation:none}}
 
-.lab-nav{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;padding:10px 16px;font:500 16px var(--body)}
-.lab-nav a{color:var(--ink);text-underline-offset:3px}
-.lab-nav h1{font-size:20px}
+.lab-nav{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;padding:12px 18px;background:#ffffff;border-bottom:3px solid var(--E);font:500 15px var(--body)}
+.lab-nav a{color:var(--sub);text-decoration:none}
+.lab-nav a:hover{color:var(--E);text-decoration:underline;text-underline-offset:3px}
+.lab-nav h1{font:600 22px/1.15 var(--display, 'Newsreader', Georgia, serif);margin-left:auto;color:var(--ink)}
 
 .tile[hidden] { display:none }
 .employed .tile[data-slot="2"] { height:auto }
@@ -149,7 +150,7 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
 .matrix th { font-size:clamp(10px,.83vw,13px); font-weight:500; color:var(--sub); overflow-wrap:anywhere }
 .matrix th:first-child { text-align:left }
 .matrix td { padding:0 }
-.matrix button { width:100%; padding:7px 0; border:2px solid transparent; background:#e2f1ef; color:#115b57; font-weight:600; font-size:14px }
+.matrix button { width:100%; padding:7px 0; border:2px solid transparent; background:#e3f0f1; color:#0f5c66; font-weight:600; font-size:14px }
 .matrix button.stayer { background:var(--page); color:var(--ink) }
 .matrix button.selected { border-color:var(--accent) }
 .matrix button:hover { text-decoration:underline }
