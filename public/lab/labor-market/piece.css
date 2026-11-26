@@ -32,12 +32,16 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
 .camera.instant{transition:none}
 #scene{display:block;width:100%;height:100%}
 #scene text{font-family:'Jost',sans-serif;paint-order:stroke;stroke:var(--page);stroke-linejoin:round}
-.tank,.pipe{cursor:pointer;outline:none}
-.tank .focus,.pipe .focus{opacity:0}
-.tank:focus-visible .focus,.pipe:focus-visible .focus{opacity:1}
-.tank:hover .shell,.pipe:hover .lanes{filter:brightness(1.06)}
-.tank,.pipe{transition:opacity .4s}
+.tank,.pipe{cursor:pointer;outline:none;transition:opacity .25s ease,transform .22s ease,filter .22s ease}
+.tank .focus,.pipe .focus{opacity:0;transition:opacity .2s ease}
+.tank:focus-visible .focus,.pipe:focus-visible .focus,.tank:hover .focus,.pipe:hover .focus{opacity:1}
+.tank .shell,.pipe .lanes{transition:transform .2s cubic-bezier(.22,.8,.18,1),filter .2s ease}
+.tank:hover .shell{transform:translateY(-5px);filter:brightness(1.16) saturate(1.12) drop-shadow(0 8px 14px rgba(15,92,102,.24))}
+.pipe:hover .lanes{filter:brightness(1.18) saturate(1.14) drop-shadow(0 4px 10px rgba(22,25,29,.22))}
+#scene:has(.tank:hover) .tank:not(:hover),#scene:has(.tank:hover) .pipe{opacity:.48}
+#scene:has(.pipe:hover) .pipe:not(:hover),#scene:has(.pipe:hover) .tank{opacity:.62}
 .scene-dim .tank:not(.on),.scene-dim .pipe:not(.on){opacity:.28}
+body:not(.sel) .stage-tools strong::after{content:" · Click any tank or flow to inspect";font-weight:400;font-size:13.5px;color:var(--sub)}
 .hint{position:absolute;right:22px;bottom:16px;font-size:13px;color:var(--sub);margin:0}
 
 .tile { background: var(--tile); position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 12px 14px 10px; min-width: 0; }

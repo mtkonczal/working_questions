@@ -83,21 +83,21 @@
 <text class="loop-lbl" x="540" y="34" fill="#0f5c66">Spending creates incomes →</text>
 <text class="loop-lbl" x="540" y="396" fill="#d55e00">← Incomes create spending</text>
 
-<!-- Circular GDP Hub -->
+<!-- Circular GDP Hub (full-color Deep Teal) -->
 <g aria-hidden="true">
-  <circle cx="405" cy="210" r="78" fill="#ffffff" stroke="#0f5c66" stroke-width="3"/>
-  <circle cx="405" cy="210" r="71" fill="none" stroke="#e3f0f1" stroke-width="5"/>
+  <circle cx="405" cy="210" r="78" fill="#0f5c66" stroke="#16191d" stroke-width="1.5"/>
+  <circle cx="405" cy="210" r="72" fill="none" stroke="#4f99a3" stroke-width="2" opacity=".7"/>
 </g>
-<text class="hub-title" x="405" y="206">GDP</text>
-<text class="hub-val" x="405" y="234" fill="#0f5c66">$32.6T</text>
-<text class="hub-sub" x="405" y="254">Total spending</text>
+<text class="hub-title" x="405" y="206" fill="#ffffff">GDP</text>
+<text class="hub-val" x="405" y="234" fill="#ffffff">$32.6T</text>
+<text class="hub-sub" x="405" y="254" fill="#e3f0f1">Total spending</text>
 
-<!-- Circular GDI Hub -->
+<!-- Circular GDI Hub (full-color Burnt Amber) -->
 <g aria-hidden="true">
-  <circle cx="675" cy="210" r="78" fill="#ffffff" stroke="#d55e00" stroke-width="3"/>
-  <circle cx="675" cy="210" r="71" fill="none" stroke="#fbe9dc" stroke-width="5"/>
+  <circle cx="675" cy="210" r="78" fill="#d55e00" stroke="#16191d" stroke-width="1.5"/>
+  <circle cx="675" cy="210" r="72" fill="none" stroke="#f0995c" stroke-width="2" opacity=".7"/>
 </g>
-<text class="hub-title" x="675" y="206">GDI</text>
-<text class="hub-val" x="675" y="234" fill="#d55e00">$32.8T</text>
-<text class="hub-sub" x="675" y="254">Total income</text>
+<text class="hub-title" x="675" y="206" fill="#ffffff">GDI</text>
+<text class="hub-val" x="675" y="234" fill="#ffffff">$32.8T</text>
+<text class="hub-sub" x="675" y="254" fill="#fbe9dc">Total income</text>
 </svg>

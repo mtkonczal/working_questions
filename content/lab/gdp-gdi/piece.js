@@ -213,16 +213,16 @@ function select(k){if(trail.at(-1)===k)return go(backPath());go(['gdp','gdi','ga
 const line=(d,color,width=2,more='')=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+more+'/>';
 const txt=(x,y,str,cl='',anchor='middle')=>'<text x="'+x+'" y="'+y+'" class="'+cl+'" text-anchor="'+anchor+'">'+str+'</text>';
 function links(id,x,y,r,side){
- const c=side==='a'?'var(--a)':'var(--b)',bg=side==='a'?'var(--wash)':'var(--second)';
- const shape='<circle class="target" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ffffff" stroke="'+c+'" stroke-width="3"/>'
-   +'<circle cx="'+x+'" cy="'+y+'" r="'+(r-7)+'" fill="none" stroke="'+bg+'" stroke-width="5" pointer-events="none"/>';
+ const c=side==='a'?'var(--a)':'var(--b)',ring=side==='a'?'#4f99a3':'#f0995c';
+ const shape='<circle class="target" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#16191d" stroke-width="1.5"/>'
+   +'<circle cx="'+x+'" cy="'+y+'" r="'+(r-6)+'" fill="none" stroke="'+ring+'" stroke-width="2" opacity="0.7" pointer-events="none"/>';
  const label=accounts[id].label;
  const words=label.length>17?label.split(/ (?=[^ ]+$)/):[label];
- const size=words[0].length>5?Math.min(26,Math.floor(r*2.6/Math.max(...words.map(w=>w.length)))):38;
- const name=words.map((w,i)=>'<text x="'+x+'" y="'+(y-4+i*22-(words.length-1)*10)+'" class="name" text-anchor="middle" style="font-size:'+size+'px">'+w+'</text>').join('');
- const sub=id==='gdp'?'Total spending':id==='gdi'?'Total income':'';
- const subTxt=sub?'<text x="'+x+'" y="'+(y+46)+'" text-anchor="middle" style="font:400 12.5px var(--body);fill:#4e5c5e">'+sub+'</text>':'';
- return '<g class="hub" data-k="'+id+'" role="button" tabindex="0" aria-label="'+(id===trail.at(-1)?backLabel():'Explore '+label)+'">'+shape+name+'<text x="'+x+'" y="'+(y+26+(words.length-1)*10)+'" class="amt" text-anchor="middle" style="fill:'+c+'">'+money(val(id))+'</text>'+subTxt+'</g>'
+ const size=words[0].length>5?Math.min(24,Math.floor(r*2.4/Math.max(...words.map(w=>w.length)))):38;
+ const name=words.map((w,i)=>'<text x="'+x+'" y="'+(y-6+i*22-(words.length-1)*10)+'" class="name" text-anchor="middle" style="font-size:'+size+'px;fill:#ffffff">'+w+'</text>').join('');
+ const sub=id===trail.at(-1)?'← Back':'Explore →';
+ const subTxt='<text x="'+x+'" y="'+(y+46)+'" class="click-cue" text-anchor="middle" style="font:500 12.5px var(--body);fill:#ffffff">'+sub+'</text>';
+ return '<g class="hub" data-k="'+id+'" role="button" tabindex="0" aria-label="'+(id===trail.at(-1)?backLabel():'Explore '+label)+'">'+shape+name+'<text x="'+x+'" y="'+(y+24+(words.length-1)*10)+'" class="amt" text-anchor="middle" style="fill:#ffffff">'+money(val(id))+'</text>'+subTxt+'</g>'
 }
 // Income branches extend right from their hub in both views, with animated flow running right-to-left into GDI.
 function accountStreams(account,center,expanded){
