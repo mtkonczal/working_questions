@@ -144,39 +144,76 @@ var WQ = (function () {
   host.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType || 'mouse'; }, true);
   document.addEventListener('pointerdown', function (e) { if (pinned && !pop.contains(e.target) && !pinned.contains(e.target)) hide(true); });
   window.addEventListener('scroll', function () { hide(true); }, { passive: true });
-  document.getElementById('mini-prev').addEventListener('click', function () { m--; if (m < 1) { m = 12; y--; } render(); });
-  document.getElementById('mini-next').addEventListener('click', function () { m++; if (m > 12) { m = 1; y++; } render(); });
-  if (todayBtn) todayBtn.addEventListener('click', function () { y = now.y; m = now.m; render(); });
+  document.getElementById('mini-prev').addEventListener('click', function () { m--; if (m < 1) { m = 12; y--; } render(); renderList(true); });
+  document.getElementById('mini-next').addEventListener('click', function () { m++; if (m > 12) { m = 1; y++; } render(); renderList(true); });
+  if (todayBtn) todayBtn.addEventListener('click', function () { y = now.y; m = now.m; render(); renderList(true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(true); });
   render();
   releasesIndex.then(function (loaded) {
     if (!loaded || !loaded.collections) return;
     idx = loaded;
     render();
+    renderList();
   });
 
-  // List view: the next releases from today, flipped with the month view. Month view is the default.
+  // List view: paginated releases for the selected month, sharing the month navigation with Calendar view.
   var calV = document.getElementById('cal-view'), listV = document.getElementById('list-view'), bc = document.getElementById('view-cal'), bl = document.getElementById('view-list');
-  function renderList() {
-    var todayIso = now.y + '-' + pad(now.m) + '-' + pad(now.d);
-    var upcoming = data.events.filter(function (e) { return e.release_date && e.release_date >= todayIso; })
-      .sort(function (a, b) { return (a.release_date + (a.release_time || '99')).localeCompare(b.release_date + (b.release_time || '99')); }).slice(0, 8);
+  var listLabel = document.getElementById('list-label'), listRange = document.getElementById('list-range'), listPager = document.getElementById('list-pager');
+  var PAGE_SIZE = 6, listPage = 1;
+  function renderList(resetPage) {
+    if (resetPage) listPage = 1;
+    var prefix = y + '-' + pad(m) + '-';
+    var monthEvents = data.events.filter(function (e) { return e.release_date && e.release_date.indexOf(prefix) === 0; })
+      .sort(function (a, b) { return (a.release_date + (a.release_time || '99')).localeCompare(b.release_date + (b.release_time || '99')); });
+    var total = monthEvents.length, totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (listPage > totalPages) listPage = totalPages;
+    if (listPage < 1) listPage = 1;
+    if (listLabel) listLabel.textContent = MONTHS[m - 1] + ' ' + y;
+    var start = (listPage - 1) * PAGE_SIZE, end = Math.min(start + PAGE_SIZE, total);
+    if (listRange) listRange.textContent = total ? (start + 1) + '–' + end + ' of ' + total : '';
     var ag = document.getElementById('home-agenda'); ag.replaceChildren();
-    if (!upcoming.length) ag.appendChild(el('li', 'meta', 'No upcoming releases in the saved calendar.'));
-    upcoming.forEach(function (e) {
-      var p = e.release_date.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(), li = el('li');
-      var a = el('a', 'when', DAYS[dow].slice(0, 3) + ', ' + MONTHS[+p[1] - 1].slice(0, 3) + ' ' + (+p[2])); a.href = 'calendar/index.html#' + e.release_date;
-      li.appendChild(a);
-      li.appendChild(el('span', 'what', e.official_title + (e.reference_period && e.official_title.indexOf(e.reference_period) < 0 ? ' · ' + e.reference_period : '')));
-      var meta = el('span', 'meta', clock(e.release_time) + ' · ' + e.agency); li.appendChild(meta);
-      if (e.covered) { li.appendChild(document.createTextNode(' ')); li.appendChild(el('span', 'tag', 'Covered here')); }
-      ag.appendChild(li);
-    });
+    if (!total) {
+      ag.appendChild(el('li', 'meta', 'No releases in the saved calendar for this month.'));
+    } else {
+      monthEvents.slice(start, end).forEach(function (e) {
+        var p = e.release_date.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(), li = el('li');
+        var href = e.covered && idx && WQ.briefingFor(e, idx);
+        var a = el('a', 'when', DAYS[dow].slice(0, 3) + ', ' + MONTHS[+p[1] - 1].slice(0, 3) + ' ' + (+p[2]));
+        a.href = href || ('calendar/index.html#' + e.release_date);
+        li.appendChild(a);
+        li.appendChild(el('span', 'what', e.official_title + (e.reference_period && e.official_title.indexOf(e.reference_period) < 0 ? ' · ' + e.reference_period : '')));
+        var meta = el('span', 'meta', clock(e.release_time) + ' · ' + e.agency); li.appendChild(meta);
+        if (e.covered) { li.appendChild(document.createTextNode(' ')); li.appendChild(el('span', 'tag', href ? 'Briefing posted' : 'Covered here')); }
+        ag.appendChild(li);
+      });
+    }
+    if (listPager) {
+      listPager.replaceChildren();
+      listPager.hidden = totalPages <= 1;
+      if (totalPages > 1) {
+        var prevBtn = el('button', 'pager-step', 'Previous'); prevBtn.type = 'button'; prevBtn.disabled = listPage <= 1; prevBtn.setAttribute('aria-label', 'Previous page');
+        prevBtn.addEventListener('click', function () { if (listPage > 1) { listPage--; renderList(); } });
+        listPager.appendChild(prevBtn);
+        var nums = el('div', 'pager-pages');
+        for (var pIdx = 1; pIdx <= totalPages; pIdx++) {
+          (function (n) {
+            var btn = el('button', 'pager-num', String(n)); btn.type = 'button'; btn.setAttribute('aria-label', 'Page ' + n);
+            if (n === listPage) btn.setAttribute('aria-current', 'page');
+            btn.addEventListener('click', function () { if (listPage !== n) { listPage = n; renderList(); } });
+            nums.appendChild(btn);
+          })(pIdx);
+        }
+        listPager.appendChild(nums);
+        var nextBtn = el('button', 'pager-step', 'Next'); nextBtn.type = 'button'; nextBtn.disabled = listPage >= totalPages; nextBtn.setAttribute('aria-label', 'Next page');
+        nextBtn.addEventListener('click', function () { if (listPage < totalPages) { listPage++; renderList(); } });
+        listPager.appendChild(nextBtn);
+      }
+    }
   }
-  renderList();
+  renderList(true);
   releaseCalendarDate.onChange(function (current, previous) {
     if (y === previous.y && m === previous.m) { y = current.y; m = current.m; }
-    now = current; render(); renderList();
+    now = current; render(); renderList(true);
   });
   function setView(list) {
     calV.hidden = list; listV.hidden = !list; hide(true);

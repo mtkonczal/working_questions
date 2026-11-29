@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Working Questions</title>
 <link rel="stylesheet" href="site/theme.css?v=4">
-<link rel="stylesheet" href="site/home.css?v=6">
+<link rel="stylesheet" href="site/home.css?v=7">
 </head>
 <body>
 <main id="main" class="home">
@@ -16,7 +16,7 @@
         <img class="masthead-art" src="site/mike-workbench.png?v=2" width="230" height="154" alt="Mike Konczal sketching the three-equation New Keynesian model at his drafting desk in front of a mid-century macro chart board and analog dials">
         <div>
           <h1>Working Questions</h1>
-          <p>Mike Konczal’s current economic investigations and monthly BLS and BEA release analysis.</p>
+          <p>Where Mike Konczal reviews monthly data, keeps up with the economics debates, and monitors the situation.</p>
         </div>
       </div>
       <nav class="top-links" aria-label="Site"><a href="about/index.html">About this page</a></nav>
@@ -86,12 +86,12 @@
 
       <section class="tool-box calendar" aria-labelledby="t-calendar">
         <h2 id="t-calendar">Calendar</h2>
+        <div class="mini-nav">
+          <button type="button" id="mini-prev" aria-label="Previous month">Previous</button>
+          <button type="button" id="mini-today">Today</button>
+          <button type="button" id="mini-next" aria-label="Next month">Next</button>
+        </div>
         <div id="cal-view">
-          <div class="mini-nav">
-            <button type="button" id="mini-prev" aria-label="Previous month">Previous</button>
-            <button type="button" id="mini-today">Today</button>
-            <button type="button" id="mini-next" aria-label="Next month">Next</button>
-          </div>
           <div class="calendar-sheet">
           <h3 id="mini-label" aria-live="polite"></h3>
           <table class="mini" id="mini" aria-label="Days with BLS and BEA releases">
@@ -107,7 +107,14 @@
           <p class="agenda-note" id="home-agenda-note" role="status" hidden></p>
         </div>
         <div id="list-view" hidden>
-          <ul class="agenda" id="home-agenda"></ul>
+          <div class="list-sheet">
+            <div class="list-head">
+              <h3 id="list-label" aria-live="polite"></h3>
+              <span class="list-range" id="list-range"></span>
+            </div>
+            <ul class="agenda" id="home-agenda"></ul>
+            <nav class="list-pager" id="list-pager" aria-label="Release list pages" hidden></nav>
+          </div>
         </div>
         <div class="mini-pop" id="mini-pop" role="tooltip" hidden></div>
         <div class="cal-foot">
@@ -151,6 +158,6 @@
 <script src="site/calendar-date.js"></script>
 <script src="questions/index.js"></script>
 <script src="releases/index.js"></script>
-<script src="site/home.js"></script>
+<script src="site/home.js?v=2"></script>
 </body>
 </html>
