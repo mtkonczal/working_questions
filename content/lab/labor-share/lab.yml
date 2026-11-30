@@ -1,14 +1,15 @@
 # One Data Visualization Lab piece. Edit by hand; publish with:  python3 -m editor lab publish labor-share
 # Data: Rscript content/lab/labor-share/scripts/refresh.R, then build.R --run-id RUN (README.md).
-title: What Is Happening to Labor’s Share of Income?
-description: Choose how to measure workers’ share of income and compare how it changed over time.
+title: Labor’s Share of Income
+description: Compare the quarterly BLS nonfarm business and BEA nonfinancial corporate (net) measures, or explore how different accounting choices reshape workers’ share of income.
 status: published
-listed: false
+listed: true
 versions: single
 thumbnail: thumb.png
 data:
   mode: static
   files:
     - components.json
+    - quarterly.json
     - metadata.json
     - bls-share.json

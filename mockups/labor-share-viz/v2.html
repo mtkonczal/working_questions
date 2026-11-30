@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labor’s Share of Income — Working Questions</title>
+<link rel="stylesheet" href="../../public/site/theme.css">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../public/index.html">
+      <img class="brand-mark" src="../../public/site/mike-workbench.png" width="76" height="51" alt="">
+      <span class="brand-name">Working Questions</span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../public/questions/index.html">Questions</a>
+      <a href="../../public/index.html#t-monthly">Releases</a>
+      <a href="../../public/calendar/index.html">Calendar</a>
+      <a href="../../public/about/index.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-shell">
+
+  <div class="viz-header">
+    <div>
+      <h1>Labor’s Share of Income</h1>
+      <p class="viz-sub">Start with the two core benchmarks—BLS nonfarm business and BEA corporate—then build your own definition to test the accounting choices behind them.</p>
+    </div>
+    <div class="header-controls">
+      <div class="window-toggle" role="group" aria-label="Time window">
+        <button type="button" data-start="1980" aria-pressed="true">Since 1980</button>
+        <button type="button" data-start="1948" aria-pressed="false">Since 1948</button>
+      </div>
+      <button type="button" class="btn-ghost" id="btn-replay">Replay unfold</button>
+    </div>
+  </div>
+
+  <div class="chart-toolbar">
+    <div class="series-toggles" role="group" aria-label="Toggle series">
+      <label class="series-check"><input type="checkbox" id="chk-bls" checked><span class="swatch" style="background:var(--chart-1)"></span>BLS nonfarm business</label>
+      <label class="series-check"><input type="checkbox" id="chk-corp" checked><span class="swatch" style="background:var(--chart-2)"></span>BEA corporate</label>
+      <label class="series-check"><input type="checkbox" id="chk-own"><span class="swatch swatch-bold" style="background:var(--ink)"></span>Your measure</label>
+    </div>
+    <span class="chart-year-live" id="chart-year-live" aria-live="off">1980–2026</span>
+  </div>
+
+  <div class="chart-stage">
+    <svg id="main-chart" class="chart-svg" role="img" aria-label="Labor share of income across BLS nonfarm business and BEA corporate measures"></svg>
+    <p id="main-readout" class="chart-readout" aria-live="polite"></p>
+  </div>
+
+  <div class="bench-row">
+    <div class="bench-item">
+      <div class="bench-top">
+        <span class="bench-name">BLS nonfarm business</span>
+        <span class="bench-stat"><span id="stat-bls">53.0%</span> <span class="bench-delta" id="delta-bls"></span></span>
+      </div>
+      <p class="bench-desc">The headline quarterly series. Imputes self-employed workers’ pay using average payroll wages.</p>
+    </div>
+    <div class="bench-item is-corp">
+      <div class="bench-top">
+        <span class="bench-name">BEA corporate sector</span>
+        <span class="bench-stat"><span id="stat-corp">58.3%</span> <span class="bench-delta" id="delta-corp"></span></span>
+      </div>
+      <p class="bench-desc">Looks only at corporate value added, avoiding self-employment guesses and imputed housing rent.</p>
+    </div>
+  </div>
+
+  <section class="builder-bar" aria-label="Design your own labor share">
+    <div class="builder-bar-copy">
+      <h2>Design your own labor share measure</h2>
+      <p>Every labor share line rests on accounting calls. Walk through the debate one question at a time, or open all options at once.</p>
+    </div>
+    <div class="builder-bar-actions">
+      <button type="button" class="mode-btn" id="btn-qa" aria-expanded="false" aria-controls="qa-panel">Walk through the choices (Q&amp;A)</button>
+      <button type="button" class="mode-btn" id="btn-expert" aria-expanded="false" aria-controls="expert-panel">Quick builder (all options)</button>
+    </div>
+  </section>
+
+  <section id="qa-panel" class="qa-panel" aria-label="Guided labor share walkthrough" hidden></section>
+
+  <section id="expert-panel" class="expert-panel" aria-label="Quick builder options" hidden>
+    <div class="expert-head">
+      <h3>Quick builder</h3>
+      <span class="expert-delta" id="expert-delta"></span>
+    </div>
+    <div id="expert-grid" class="expert-grid"></div>
+    <div class="expert-foot">
+      <button type="button" class="btn-ghost" id="expert-reset">Reset to Karabarbounis defaults</button>
+      <button type="button" class="btn-ghost" id="expert-unfold">Unfold my measure left to right</button>
+    </div>
+  </section>
+
+  <p class="chart-source">Source: Bureau of Labor Statistics (Major Sector Productivity and Costs, quarterly through 2026 Q3) and Bureau of Economic Analysis NIPA tables (annual through 2025). Accounting framework follows Karabarbounis (2024).</p>
+
+  <section class="home-preview-tray" aria-label="Homepage preview">
+    <div class="home-preview-head">
+      <h2>Homepage card preview (left-to-right unfold)</h2>
+      <button type="button" class="btn-ghost" id="home-replay">Replay card motion</button>
+    </div>
+    <div class="home-card-sim">
+      <svg id="home-preview-svg" role="img" aria-label="Animated preview of BLS nonfarm business and BEA corporate labor share falling from 1980 to 2026"></svg>
+      <span class="home-card-title">Labor’s Share of Income</span>
+      <span class="home-card-desc">Compare the BLS and BEA corporate measures, or design your own definition.</span>
+    </div>
+  </section>
+
+</main>
+
+<script src="data.js"></script>
+<script src="v2.js"></script>
+</body>
+</html>

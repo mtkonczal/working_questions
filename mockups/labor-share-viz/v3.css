@@ -1,0 +1,173 @@
+/* Labor Share v3 Mockup — Quarterly Data, Start-Year Dropdown & 3 Invitation Concepts */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Top switcher bar for the 3 invitation concepts */
+.mock-bar{background:var(--wash);border-bottom:1px solid var(--rule);padding:11px 24px}
+.mock-bar-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mock-label{font:600 13.5px/1.3 var(--body);color:var(--ink)}
+.mock-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.mock-tab{padding:6px 13px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);font:500 13px/1.2 var(--body);color:var(--ink);transition:background .15s,border-color .15s,color .15s}
+.mock-tab:hover{background:var(--tint);border-color:var(--accent)}
+.mock-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+
+.page-shell{max-width:1120px;margin:0 auto;padding:24px 24px 80px}
+
+/* Title & top controls row */
+.viz-header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+.viz-header h1{font:600 clamp(28px,3.6vw,40px)/1.12 var(--display);font-optical-sizing:auto}
+.viz-sub{margin-top:5px;font:400 16px/1.48 var(--prose);color:var(--muted);max-width:58ch}
+
+.header-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.year-control{display:inline-flex;align-items:center;gap:8px;font:500 13.5px/1.2 var(--body);color:var(--muted)}
+.year-control select{padding:6px 10px;background:var(--surface);border:1px solid var(--ink);border-radius:var(--radius);font:600 13.5px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}
+
+.btn-ghost{padding:6px 13px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);font:500 13.5px/1.2 var(--body);color:var(--ink);transition:background .15s,border-color .15s}
+.btn-ghost:hover{background:var(--tint);border-color:var(--accent)}
+.btn-primary{padding:9px 17px;background:var(--accent);border:1px solid var(--accent);border-radius:var(--radius);font:500 14.5px/1.2 var(--body);color:var(--surface);transition:background .15s,border-color .15s}
+.btn-primary:hover{background:var(--ink);border-color:var(--ink)}
+.btn-link{padding:4px 2px;background:transparent;border:0;color:var(--accent);font:500 14px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px}
+.btn-link:hover{color:var(--ink)}
+
+/* =========================================================
+   INVITE A: Live Provocation Strip Above the Chart
+   ========================================================= */
+.invite-a{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:14px 20px;margin-bottom:18px;background:var(--wash);border-left:4px solid var(--accent);border-radius:var(--radius)}
+.invite-a[hidden]{display:none}
+.invite-a-text strong{display:block;font:600 18px/1.25 var(--display);color:var(--ink)}
+.invite-a-text span{display:block;margin-top:2px;font:400 14.5px/1.45 var(--prose);color:var(--muted)}
+.invite-a-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* =========================================================
+   Stage layout (switches to 2-col for Invite C)
+   ========================================================= */
+.stage-wrap{display:block}
+.stage-wrap.is-split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.78fr);gap:32px;align-items:start}
+
+/* Chart toolbar */
+.chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.series-toggles{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.series-check{display:inline-flex;align-items:center;gap:7px;font:500 14px/1.2 var(--body);cursor:pointer}
+.series-check input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.swatch{display:inline-block;width:15px;height:3px;border-radius:1px}
+.swatch-bold{height:4.5px}
+.chart-year-live{font:600 13.5px/1.2 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+
+.chart-svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-readout{min-height:22px;margin-top:6px;font:400 14px/1.4 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.chart-readout strong{color:var(--ink);font-weight:600}
+
+/* =========================================================
+   INVITE C: Split-Stage Right Dock ("What if...?" Doors)
+   ========================================================= */
+.invite-c{padding-top:4px}
+.invite-c[hidden]{display:none}
+.invite-c h2{font:600 20px/1.22 var(--display);color:var(--ink)}
+.invite-c-sub{margin-top:4px;font:400 14px/1.48 var(--prose);color:var(--muted);margin-bottom:14px}
+.whatif-list{display:grid;gap:8px;margin-bottom:14px}
+.whatif-btn{text-align:left;width:100%;padding:11px 13px;background:var(--wash);border:1px solid transparent;border-left:3px solid var(--accent);border-radius:var(--radius);transition:background .15s,border-color .15s}
+.whatif-btn:hover{background:var(--tint);border-color:var(--accent)}
+.whatif-btn[aria-pressed="true"]{background:var(--tint);border-color:var(--ink);border-left-color:var(--ink)}
+.whatif-q{display:block;font:600 14px/1.3 var(--body);color:var(--ink)}
+.whatif-a{display:block;margin-top:3px;font:400 13px/1.35 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.invite-c-foot{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:10px;border-top:1px solid var(--rule)}
+
+/* =========================================================
+   INVITE B: Instant Question 1 Hook Right Under the Chart
+   ========================================================= */
+.invite-b{margin-top:14px;padding:18px 22px 20px;background:var(--wash);border-top:3px solid var(--accent);border-radius:var(--radius)}
+.invite-b[hidden]{display:none}
+.invite-b-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.invite-b-kicker{font:600 13.5px/1.2 var(--body);color:var(--accent)}
+.invite-b-q{font:600 21px/1.25 var(--display);color:var(--ink)}
+.invite-b-sub{margin-top:4px;font:400 14.5px/1.48 var(--prose);color:var(--muted);max-width:74ch}
+.invite-b-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.invite-b-chip{padding:8px 13px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);font:500 14px/1.2 var(--body);color:var(--ink);transition:border-color .15s,background .15s}
+.invite-b-chip:hover{border-color:var(--accent);background:var(--tint)}
+.invite-b-chip span{color:var(--muted);font-weight:400;margin-left:6px;font-variant-numeric:tabular-nums}
+
+/* =========================================================
+   Full-width Q&A Panel (opens directly underneath chart)
+   ========================================================= */
+.qa-panel{margin-top:16px;padding:24px 28px 28px;background:var(--wash);border-top:3px solid var(--ink);border-radius:var(--radius)}
+.qa-panel[hidden]{display:none}
+.qa-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.qa-step-label{font:600 13.5px/1.2 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.qa-live-stat{font:600 15px/1.2 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}
+.qa-live-stat span{font-weight:400;color:var(--muted);margin-left:6px}
+.qa-progress{display:flex;gap:5px;margin-bottom:20px}
+.qa-progress span{height:3px;flex:1;background:var(--rule)}
+.qa-progress span.done{background:var(--accent)}
+.qa-progress span.now{background:var(--ink)}
+
+.qa-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr);gap:34px;align-items:start}
+.qa-q{font:600 23px/1.22 var(--display);font-optical-sizing:auto;color:var(--ink)}
+.qa-debate{margin-top:8px;font:400 15px/1.55 var(--prose);color:var(--ink)}
+.qa-options{display:grid;gap:7px;margin-top:16px}
+.qa-opt{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;text-align:left;padding:10px 13px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);transition:border-color .15s,background .15s}
+.qa-opt:hover:not(:disabled){border-color:var(--accent);background:var(--tint)}
+.qa-opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--ink);background:var(--surface)}
+.qa-opt:disabled{opacity:.5;cursor:not-allowed}
+.qa-opt-main{font:500 14.5px/1.3 var(--body);color:var(--ink)}
+.qa-opt-who{display:block;font:400 12.5px/1.3 var(--body);color:var(--muted);margin-top:2px}
+.qa-opt-shift{font:600 13px/1.2 var(--body);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.qa-procon{background:var(--surface);padding:20px 22px;border-radius:var(--radius);border-top:3px solid var(--ink)}
+.qa-procon-head{font:600 15.5px/1.3 var(--body);color:var(--ink);margin-bottom:12px}
+.qa-pc-block + .qa-pc-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.qa-pc-label{display:block;font:600 13px/1.2 var(--body);margin-bottom:4px}
+.qa-pc-label.is-pro{color:var(--accent)}
+.qa-pc-label.is-con{color:var(--chart-2)}
+.qa-pc-text{font:400 14.5px/1.55 var(--prose);color:var(--ink)}
+
+.qa-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--rule);flex-wrap:wrap}
+.qa-nav-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qa-summary-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.qa-summary-big{font:600 32px/1.1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink);margin:6px 0 8px}
+.qa-summary-list{display:grid;gap:7px;font:400 14px/1.45 var(--body);color:var(--muted)}
+.qa-summary-list strong{color:var(--ink);font-weight:500}
+
+/* =========================================================
+   Expert Quick Builder Panel
+   ========================================================= */
+.expert-panel{margin-top:16px;padding:22px 26px 24px;background:var(--surface);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.expert-panel[hidden]{display:none}
+.expert-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.expert-head h3{font:600 20px/1.2 var(--display)}
+.expert-delta{font:500 14.5px/1.3 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}
+.expert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 34px}
+.expert-group{padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.expert-q{display:block;font:600 14px/1.35 var(--body);color:var(--ink);margin-bottom:7px}
+.expert-radios{display:flex;flex-wrap:wrap;gap:6px}
+.expert-radio{padding:5px 10px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);font:400 13px/1.25 var(--body);color:var(--ink)}
+.expert-radio:hover:not(:disabled){border-color:var(--accent);background:var(--tint)}
+.expert-radio[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.expert-radio:disabled{opacity:.45;cursor:not-allowed}
+.expert-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+
+/* Quiet benchmark definitions moved BELOW the interactive action */
+.bench-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:28px;padding-top:18px;border-top:1px solid var(--rule)}
+.bench-item{padding-top:8px;border-top:3px solid var(--chart-1)}
+.bench-item.is-corp{border-top-color:var(--chart-2)}
+.bench-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bench-name{font:600 15px/1.3 var(--body);color:var(--ink)}
+.bench-stat{font:600 15.5px/1.3 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}
+.bench-delta{font:400 13.5px/1.3 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.bench-desc{margin-top:4px;font:400 14px/1.48 var(--prose);color:var(--muted)}
+
+.chart-source{margin-top:18px;font:400 13px/1.45 var(--body);color:var(--muted)}
+
+.fade-end{transition:opacity .28s ease}
+@media(prefers-reduced-motion:reduce){
+  .fade-end,.mock-tab,.btn-ghost,.btn-primary,.qa-opt,.whatif-btn,.invite-b-chip{transition:none !important}
+}
+
+@media(max-width:900px){
+  .stage-wrap.is-split,.qa-grid,.qa-summary-grid,.expert-grid,.bench-foot{grid-template-columns:1fr;gap:20px}
+  .page-shell{padding:18px 16px 60px}
+}

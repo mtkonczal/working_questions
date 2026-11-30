@@ -116,6 +116,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .list-range{font:500 13px/1.2 var(--body);font-variant-numeric:tabular-nums;color:var(--rule);white-space:nowrap}
 .agenda{display:grid;gap:0;margin:0;padding:4px 16px}
 .agenda li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.agenda li.is-today{padding-left:10px;margin-left:-10px;box-shadow:inset 3px 0 0 var(--gold)}
 .agenda li:last-child{border-bottom:0}
 .agenda .when{display:block;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .agenda .what{display:block;font-size:14px}
@@ -146,6 +147,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .viz-item{display:block;margin:0 -12px;padding:14px 12px;border-radius:var(--radius);text-decoration:none;transition:background .18s,box-shadow .18s}
 .viz-item:hover,.viz-item:focus-visible{background:var(--wash)}
 .viz-item img{display:block;width:100%;height:210px;object-fit:contain;margin:0 0 12px}
+.viz-item.viz-wide{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.85fr);gap:36px;align-items:center;padding-top:26px;border-top:1px solid var(--rule)}
+.viz-item.viz-wide img{height:230px;margin:0}
+.viz-wide-copy{display:block}
 .viz-title{display:block;font:600 21px/1.28 var(--display);font-optical-sizing:auto;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
 .viz-item:hover .viz-title,.viz-item:focus-visible .viz-title{color:var(--accent)}
 .viz-desc{display:block;margin-top:4px;font:400 15px/1.45 var(--body);color:var(--muted)}
@@ -155,7 +159,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .band-top{padding-top:20px;padding-bottom:40px}
   .masthead-brand{gap:16px}
   .masthead-art{width:130px}
-  .question-list,.band-inner,.viz-stack{grid-template-columns:1fr;gap:28px}
+  .question-list,.band-inner,.viz-stack,.viz-item.viz-wide{grid-template-columns:1fr;gap:28px}
+  .viz-item.viz-wide img{height:auto;max-height:220px}
   .question-list li:first-child .t{font-size:23px}
   .desk-band{padding:36px 0 40px}
   .band-viz{padding-top:40px;padding-bottom:56px}

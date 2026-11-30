@@ -1,5 +1,6 @@
-/* Make your own labor share. Part 1: the engine (mirrors R/measures.R; tests/measures.test.cjs checks every allowed combination against
-   the R fixtures). Part 2: the page. Works as a browser global (window.LaborShare) and as a CommonJS module (node tests). */
+/* Labor's Share of Income — Working Questions Data Visualization Lab.
+   Part 1: UMD engine (tested against R/measures.R via tests/measures.test.cjs).
+   Part 2: Quarterly interactive visualization with Concept A explore strip, Pro/Con Q&A, and Quick Builder. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.LaborShare = factory();
@@ -8,37 +9,102 @@
 
   const DEFAULTS = { scope: 'total', props: 'share', taxes: 'split', housing: 'in', govt: 'in', dep: 'gross', ipp: 'capitalized', income: 'gdp' };
 
-  // Every choice, its options, and the plain-language text the interfaces use. `who` names who argues for it.
   const CHOICES = [
-    { id: 'scope', q: 'Whose income are we splitting?', options: [
-      { v: 'total', label: 'The whole economy', who: 'Karabarbounis preferred' },
-      { v: 'corporate', label: 'Corporations only', who: 'Karabarbounis preferred' },
-      { v: 'nonfin', label: 'Nonfinancial corporations only', who: 'Common in macro work' }] },
-    { id: 'props', q: 'A plumber owns her van. How much of her income is pay?', totalOnly: true, options: [
-      { v: 'share', label: 'Same split as everyone else', who: 'Karabarbounis preferred' },
-      { v: 'wage', label: 'She earns what employees earn', who: 'BLS method' },
-      { v: 'capital', label: 'None of it: it is all profit', who: 'Lower bound' },
-      { v: 'half', label: 'Half of it', who: 'Rule of thumb' },
-      { v: 'most', label: 'Three-quarters of it', who: 'Smith, Yagan, Zidar and Zwick (2019)' },
-      { v: 'labor', label: 'All of it: it is all pay', who: 'Upper bound' }] },
-    { id: 'taxes', q: 'Sales and property taxes come off the top. Who pays?', options: [
-      { v: 'split', label: 'Split them like everything else', who: 'Karabarbounis' },
-      { v: 'capital', label: 'Count them on capital’s side', who: 'Plain GDP denominator' }] },
-    { id: 'housing', q: 'Homeowners rent their houses to themselves. Count it?', totalOnly: true, options: [
-      { v: 'in', label: 'Yes, housing is capital income', who: 'Karabarbounis' },
-      { v: 'out', label: 'No, take housing out', who: 'Rognlie (2015)' }] },
-    { id: 'govt', q: 'Government makes no profit. Keep it in?', totalOnly: true, options: [
-      { v: 'in', label: 'Keep government in', who: 'Karabarbounis' },
-      { v: 'out', label: 'Private economy only', who: 'Production-function view' }] },
-    { id: 'dep', q: 'Machines wear out. Is that income?', options: [
-      { v: 'gross', label: 'Yes, count depreciation (gross)', who: 'Karabarbounis' },
-      { v: 'net', label: 'No, take it out (net)', who: 'Piketty; Rognlie' }] },
-    { id: 'ipp', q: 'Is software and R&D an investment or a cost?', totalOnly: true, options: [
-      { v: 'capitalized', label: 'Investment (BEA since 1999)', who: 'BEA' },
-      { v: 'expensed', label: 'A cost (pre-1999 rules)', who: 'Koh, Santaeulàlia-Llopis and Zheng (2020)' }] },
-    { id: 'income', q: 'Measure the economy by what it buys or what it earns?', totalOnly: true, options: [
-      { v: 'gdp', label: 'Spending (GDP)', who: 'Karabarbounis' },
-      { v: 'gdi', label: 'Incomes (GDI)', who: 'Income-side purists' }] }
+    { id: 'scope', q: 'Whose income are we splitting?',
+      debate: 'Measure the whole economy, or focus only on corporations. Looking at corporations avoids guesses about self-employed owners and home equity, but leaves out roughly two-fifths of GDP.',
+      options: [
+        { v: 'total', label: 'The whole economy', who: 'Karabarbounis preferred',
+          pro: 'Counts everyone who works, so it answers the economy-wide distribution question directly.',
+          con: 'Forces judgment calls on self-employed pay, housing, and government.' },
+        { v: 'corporate', label: 'Corporations only', who: 'BEA corporate value added',
+          pro: 'No self-employed income to split and no imputed rent for homeowners. Every dollar is cleanly recorded as payroll or corporate return.',
+          con: 'Covers only half to three-fifths of GDP, and that share grew over time, so shifts in business form can move the line.' },
+        { v: 'nonfin', label: 'Nonfinancial corporations only', who: 'Common in macro work',
+          pro: 'Drops banks and insurers, whose output is mostly interest margins and fees that are hard to measure.',
+          con: 'Covers an even smaller slice of the economy and drops a sector where a lot of very high pay goes.' }
+      ] },
+    { id: 'props', q: 'A self-employed plumber owns her van. How much of her income is pay?', totalOnly: true,
+      debate: 'Proprietors’ income blends an owner’s work with the return on their tools or business. Counting more of it as pay raises labor’s share today, but raises the 1940s and 1950s even more, when family farms and small shops were far more common.',
+      options: [
+        { v: 'share', label: 'Same split as everyone else', who: 'Karabarbounis preferred',
+          pro: 'Assumes self-employed businesses split income between labor and capital just like the rest of the economy, so nobody has to guess a wage.',
+          con: 'Because proprietors drop out of the ratio, the long-run decline of family farms and independent shops cannot move the line.' },
+        { v: 'wage', label: 'Same wage as payroll workers (annual)', who: 'BLS method',
+          pro: 'Credits each self-employed worker with the average wage of a payroll employee, matching the headline BLS approach.',
+          con: 'Values 1948 farm hours at factory pay, pushing early labor share very high. Uses annual CPS counts through 2025.' },
+        { v: 'most', label: 'Three-quarters is pay', who: 'Smith, Yagan, Zidar & Zwick (2019)',
+          pro: 'Tax-return research finds about three-quarters of pass-through business profit reflects the owner’s own work and skill.',
+          con: 'That estimate comes from modern high-earning pass-through owners (doctors, lawyers, consultants), not 1948 farmers.' },
+        { v: 'half', label: 'Half is pay, half is profit', who: 'Rule of thumb',
+          pro: 'A transparent middle ground that avoids extreme assumptions in either direction.',
+          con: 'Arbitrary: the true split is very different for a family farm than for a solo consulting practice.' },
+        { v: 'capital', label: 'None: count it all as profit', who: 'Lower bound',
+          pro: 'The strictest accounting rule: only formal paychecks and benefits count as labor income.',
+          con: 'A plumber’s income is mostly her work, not her van. Counting none of it as pay understates labor’s share.' },
+        { v: 'labor', label: 'All of it: count it all as pay', who: 'Upper bound',
+          pro: 'Treats self-employment as work, which most of it is.',
+          con: 'Ignores the van, the farm, and the shop entirely, treating all sole-proprietor capital as wages.' }
+      ] },
+    { id: 'housing', q: 'Homeowners effectively rent their houses to themselves. Count it?', totalOnly: true,
+      debate: 'National accounts count imputed homeowner rent as capital income. Matthew Rognlie (2015) argued that rising housing values drove most of the long-run rise in capital’s share. Critics counter that housing is real wealth earning a real return.',
+      options: [
+        { v: 'in', label: 'Yes, include housing', who: 'Karabarbounis',
+          pro: 'A house is capital earning a return, and owning a home is owning capital. Rising home equity is part of how capital’s slice grew.',
+          con: 'Most of it is imputed rent that no one writes a check for, making it sensitive to BEA rent estimates.' },
+        { v: 'out', label: 'No, exclude housing (annual)', who: 'Rognlie (2015)',
+          pro: 'Strips out home prices and land scarcity so you can see what is happening inside the business economy. Uses annual BEA Table 7.4.5 through 2025.',
+          con: 'Leaves out a huge share of household wealth and real housing costs that families face.' }
+      ] },
+    { id: 'dep', q: 'Machines and software wear out. Count depreciation as income?',
+      debate: 'Modern economies rely more on computers and software that wear out quickly than on factories that last decades. Subtracting depreciation (“net” income) shrinks the pie and raises labor’s share, because nobody can spend worn-out equipment.',
+      options: [
+        { v: 'gross', label: 'Gross (keep depreciation in)', who: 'Karabarbounis',
+          pro: 'Worn-out equipment uses real resources, and firms decide on gross output. It also avoids estimating depreciation.',
+          con: 'Fast-depreciating computers and software inflate capital’s gross slice without making owners richer.' },
+        { v: 'net', label: 'Net (subtract depreciation)', who: 'Piketty; Rognlie; Bridgman',
+          pro: 'Nobody can consume depreciation; net income is the pie that workers and owners actually divide.',
+          con: 'Depreciation is modeled rather than directly observed, so net measures carry more estimation error.' }
+      ] },
+    { id: 'ipp', q: 'Is software and R&D an investment or a business cost?', totalOnly: true,
+      debate: 'Before 1999, BEA treated software and R&D as routine business expenses. Today it counts them as capital investment, adding them to GDP and capital income. Koh, Santaeulàlia-Llopis, and Zheng (2020) showed that this accounting change explains a large share of the post-1980 drop.',
+      options: [
+        { v: 'capitalized', label: 'Investment (BEA rules since 1999)', who: 'BEA; Karabarbounis',
+          pro: 'Software, patents, and research generate revenue for years just like physical machines, so they belong in capital.',
+          con: 'Much of software and R&D is produced by salaried workers; capitalizing it turns a labor cost into recorded capital income.' },
+        { v: 'expensed', label: 'A cost (pre-1999 accounting)', who: 'Koh, Santaeulàlia-Llopis & Zheng (2020)',
+          pro: 'Shows how much of the measured drop came from an accounting revision rather than a change in paychecks.',
+          con: 'Treating durable software platforms like office supplies hides real capital that companies built and profit from.' }
+      ] },
+    { id: 'taxes', q: 'Sales and property taxes come off the top. Who bears them?',
+      debate: 'Taxes on production sit between what buyers pay at the register and what workers and owners divide. Leaving them in the denominator treats them as if they went to capital.',
+      options: [
+        { v: 'split', label: 'Take them off the top (split proportionally)', who: 'Karabarbounis',
+          pro: 'Sales and property taxes go to neither workers nor owners, so removing them leaves the true pie being split.',
+          con: 'Assumes labor and capital bear indirect taxes in exact proportion to their income shares.' },
+        { v: 'capital', label: 'Leave them in the denominator', who: 'Plain GDP denominator',
+          pro: 'Simplest possible formula: workers’ pay divided by everything the economy produces.',
+          con: 'A state sales-tax hike shows up as a fall in labor’s share even if wages and profits did not budge.' }
+      ] },
+    { id: 'govt', q: 'Government makes no profit. Keep it in the economy-wide measure?', totalOnly: true,
+      debate: 'National accounts value government output at cost—mostly payroll plus depreciation—so it books zero profit by definition. Keeping it in reflects all workers; removing it isolates private business.',
+      options: [
+        { v: 'in', label: 'Keep government in', who: 'Karabarbounis',
+          pro: 'Government is a major employer; teachers, nurses, and public workers are part of how national income is divided.',
+          con: 'Because government books no profit by accounting convention, changes in public-sector size mechanically tilt the ratio.' },
+        { v: 'out', label: 'Private economy only', who: 'Private production view',
+          pro: 'Focuses strictly on market businesses where wages and profits actually compete.',
+          con: 'Government’s share of GDP swung sharply in the 1940s and 1950s, reshaping early baselines.' }
+      ] },
+    { id: 'income', q: 'Measure total output by spending (GDP) or by incomes earned (GDI)?', totalOnly: true,
+      debate: 'In theory, total spending (GDP) equals total income (GDI). In practice they differ by a small statistical discrepancy, which nudges the ratio slightly in individual quarters.',
+      options: [
+        { v: 'gdp', label: 'Spending side (GDP)', who: 'Karabarbounis',
+          pro: 'The standard denominator everyone recognizes and cites.',
+          con: 'Pairs income-side wages on top with spending-side output on the bottom, so the statistical discrepancy creeps in.' },
+        { v: 'gdi', label: 'Income side (GDI)', who: 'Income-side purists',
+          pro: 'Takes both numerator and denominator from the exact same income accounts.',
+          con: 'In practice it barely moves the long-run trend.' }
+      ] }
   ];
 
   function blocked(ch) {
@@ -47,7 +113,6 @@
     return null;
   }
 
-  // Which choices are live for this scope (corporate scopes ignore the total-economy-only ones).
   function active(ch) { return CHOICES.filter(c => !(c.totalOnly && ch.scope !== 'total')).map(c => c.id); }
 
   function compute(data, choices) {
@@ -81,7 +146,6 @@
     return out;
   }
 
-  // --- trends: same three Karabarbounis reports (raw endpoints, linear, HP lambda = 100) ---------------------------------------
   function window_(years, vals, from, to) {
     const xs = [], ys = [];
     years.forEach((y, i) => { if (y >= from && y <= to && vals[i] !== null) { xs.push(y); ys.push(vals[i]); } });
@@ -92,7 +156,6 @@
     let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
     const b = sxy / sxx; return { slope: b, intercept: my - b * mx, fit: xs.map(x => my + b * (x - mx)) };
   }
-  // Hodrick-Prescott trend: solve (I + lambda K'K) tau = y with a dense banded solve (n < 120, so plain Gaussian elimination is fine).
   function hp(ys, lambda) {
     const n = ys.length; if (n < 4) return ys.slice();
     const A = Array.from({ length: n }, () => new Float64Array(n));
@@ -106,7 +169,6 @@
     for (let r = n - 1; r >= 0; r--) { let s = y[r]; for (let k = r + 1; k < Math.min(n, r + 3); k++) s -= A[r][k] * x[k]; x[r] = s / A[r][r]; }
     return Array.from(x);
   }
-  // Change from `from` to `to`, in percentage points, by method: raw | linear | hp.
   function change(years, vals, from, to, method) {
     const { xs, ys } = window_(years, vals, from, to);
     if (xs.length < 2) return null;
@@ -115,424 +177,600 @@
     return (ys[ys.length - 1] - ys[0]) * 100;
   }
 
+  /* =========================================================
+     Part 2: Browser Page (only runs when DOM is present)
+     ========================================================= */
+  if (typeof document !== 'undefined' && document.getElementById('ls-app')) {
+    const COMP_A = JSON.parse(document.getElementById('components-data').textContent);
+    const COMP_Q = JSON.parse(document.getElementById('quarterly-data').textContent);
+    const META = JSON.parse(document.getElementById('metadata-data').textContent);
+    const BLS = JSON.parse(document.getElementById('bls-data').textContent);
+
+    const parseQuarter = qStr => {
+      const y = +qStr.slice(0, 4), q = +qStr.slice(5);
+      return { x: y + (q - 1) * 0.25, label: y + ' Q' + q };
+    };
+
+    const needsAnnual = ch => ch.scope === 'total' && (ch.housing === 'out' || ch.props === 'wage');
+
+    function computeSeries(choices) {
+      const ch = Object.assign({}, DEFAULTS, choices || {});
+      if (blocked(ch)) ch.ipp = 'capitalized';
+
+      if (!needsAnnual(ch)) {
+        const S = COMP_Q.series, qs = COMP_Q.quarters, pts = [];
+        for (let i = 0; i < qs.length; i++) {
+          const v = k => { const x = S[k][i]; return x === null || x === undefined ? NaN : x; };
+          let r;
+          if (ch.scope === 'corporate' || ch.scope === 'nonfin') {
+            const p = ch.scope === 'corporate' ? 'c_' : 'nfc_';
+            let Y = v(p + 'gva');
+            const CE = v(p + 'comp'), Tx = v(p + 'tax'), CFC = v(p + 'cfc');
+            if (ch.dep === 'net') Y -= CFC;
+            const D = ch.taxes === 'split' ? Y - Tx : Y;
+            r = CE / D;
+          } else {
+            let Y = ch.income === 'gdp' ? v('gdp') : v('gdi');
+            let CE = v('comp'), Tx = v('tax') - v('sub'), PI = v('prop'), CFC = v('cfc');
+            if (ch.govt === 'out') { Y -= v('g_gva'); CE -= v('g_comp'); CFC -= v('g_gva') - v('g_comp'); }
+            if (ch.ipp === 'expensed') Y -= v('ipp_priv');
+            if (ch.dep === 'net') Y -= CFC;
+            const D = ch.taxes === 'split' ? Y - Tx : Y;
+            r = ch.props === 'share' ? CE / (D - PI)
+              : ch.props === 'capital' ? CE / D
+              : ch.props === 'half' ? (CE + 0.5 * PI) / D
+              : ch.props === 'most' ? (CE + 0.75 * PI) / D
+              : (CE + PI) / D;
+          }
+          if (Number.isFinite(r)) {
+            const pq = parseQuarter(qs[i]);
+            pts.push({ x: pq.x, y: r * 100, label: pq.label });
+          }
+        }
+        return { pts, freq: 'quarterly' };
+      }
+
+      const vals = compute(COMP_A, ch);
+      const pts = [];
+      COMP_A.years.forEach((yr, i) => {
+        if (vals[i] !== null) pts.push({ x: yr + 0.5, y: vals[i] * 100, label: String(yr) });
+      });
+      return { pts, freq: 'annual' };
+    }
+
+    const SERIES_BLS = BLS.quarterly.map(d => ({ x: d[0] + (d[1] - 1) * 0.25, y: d[2], label: d[0] + ' Q' + d[1] }));
+    // BEA nonfinancial corporate net labor share (net of depreciation only: nfc_comp / (nfc_gva - nfc_cfc))
+    const SERIES_NFC_NET = computeSeries({ scope: 'nonfin', dep: 'net', taxes: 'capital' }).pts;
+
+    const changeOver = (pts, startYear) => {
+      const f = pts.filter(p => p.x >= startYear);
+      if (f.length < 2) return null;
+      return { first: f[0], last: f[f.length - 1], diff: f[f.length - 1].y - f[0].y };
+    };
+    const fmtSigned = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(1) + ' pp';
+    const activeQs = ch => CHOICES.filter(q => !(q.totalOnly && ch.scope !== 'total'));
+
+    const activeAnims = new WeakMap();
+
+    function drawChart(svgEl, opts) {
+      if (activeAnims.has(svgEl)) {
+        cancelAnimationFrame(activeAnims.get(svgEl));
+        activeAnims.delete(svgEl);
+      }
+
+      const W = 960, H = 370;
+      const pad = { top: 20, right: 175, bottom: 32, left: 44 };
+      const startYear = opts.startYear || 1980;
+      const endYear = 2026.75;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const visible = opts.series.filter(s => s.show !== false);
+      const allPts = [];
+      visible.forEach(s => s.pts.forEach(p => { if (p.x >= startYear) allPts.push(p.y); }));
+
+      let yMin = allPts.length ? Math.floor((Math.min(...allPts) - 2.5) / 5) * 5 : 50;
+      let yMax = allPts.length ? Math.ceil((Math.max(...allPts) + 2.5) / 5) * 5 : 75;
+      if (yMax - yMin < 15) { yMin -= 2; yMax += 3; }
+
+      const sx = x => pad.left + ((x - startYear) / (endYear - startYear)) * plotW;
+      const sy = y => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      const NS = svgEl.namespaceURI;
+      const el = (tag, attrs, text) => {
+        const n = document.createElementNS(NS, tag);
+        if (attrs) Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
+        if (text !== undefined) n.textContent = text;
+        return n;
+      };
+
+      svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svgEl.replaceChildren();
+
+      const clipId = 'clip-ls-main';
+      const defs = el('defs');
+      const clip = el('clipPath', { id: clipId });
+      const clipRect = el('rect', {
+        x: pad.left, y: pad.top - 8,
+        width: opts.animate ? 0 : plotW + 10,
+        height: plotH + 16
+      });
+      clip.appendChild(clipRect);
+      defs.appendChild(clip);
+      svgEl.appendChild(defs);
+
+      const step = (yMax - yMin) > 30 ? 10 : 5;
+      for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) {
+        const py = sy(y);
+        svgEl.appendChild(el('line', { x1: pad.left, y1: py, x2: W - pad.right, y2: py, stroke: '#e6eeee', 'stroke-width': 1 }));
+        svgEl.appendChild(el('text', { x: pad.left - 8, y: py + 4, 'text-anchor': 'end', fill: '#4e5c5e', 'font-size': 12.5, 'font-family': 'Jost, Arial, sans-serif' }, y + '%'));
+      }
+
+      const span = 2026 - startYear;
+      const xStep = span > 20 ? 10 : 5;
+      const firstTick = Math.ceil(startYear / xStep) * xStep;
+      for (let yr = firstTick; yr <= 2025; yr += xStep) {
+        const px = sx(yr);
+        svgEl.appendChild(el('line', { x1: px, y1: H - pad.bottom, x2: px, y2: H - pad.bottom + 5, stroke: '#4e5c5e', 'stroke-width': 1 }));
+        svgEl.appendChild(el('text', { x: px, y: H - pad.bottom + 20, 'text-anchor': 'middle', fill: '#4e5c5e', 'font-size': 12.5, 'font-family': 'Jost, Arial, sans-serif' }, String(yr)));
+      }
+      svgEl.appendChild(el('line', { x1: pad.left, y1: H - pad.bottom, x2: W - pad.right, y2: H - pad.bottom, stroke: '#16191d', 'stroke-width': 1.2 }));
+
+      // Two-step plateau averages: {startYear}–00 (startYear..end) and 06–19 (2006..end),
+      // both extending to the right edge with compact right-margin labels so the plot area stays completely clear.
+      const avgFrom = startYear < 2000 ? startYear : 1980;
+      const shortYr = y => String(y).slice(-2);
+      const rightItems = [];
+      const addPlateau = (s, xStart, sampleFrom, sampleTo, labelText, dash, opacity) => {
+        const sample = s.pts.filter(p => p.x >= sampleFrom && p.x < sampleTo + 1);
+        if (sample.length < 2) return;
+        const avg = sample.reduce((acc, p) => acc + p.y, 0) / sample.length;
+        const py = sy(avg);
+        if (py < pad.top || py > H - pad.bottom) return;
+        const x1 = sx(Math.max(startYear, xStart));
+        const x2 = W - pad.right;
+        if (x2 <= x1 + 8) return;
+        svgEl.appendChild(el('line', {
+          x1, y1: py, x2, y2: py,
+          stroke: s.color, 'stroke-width': 2.0, 'stroke-dasharray': dash, 'stroke-opacity': opacity
+        }));
+        rightItems.push({
+          kind: 'avg',
+          rawY: py,
+          y: py,
+          halfTop: 8,
+          halfBot: 8,
+          x: W - pad.right + 12,
+          color: s.color,
+          text: `${labelText}: ${avg.toFixed(1)}%`
+        });
+      };
+
+      visible.forEach(s => {
+        if (!s.showAvg) return;
+        if (startYear < 2000) {
+          addPlateau(s, startYear, avgFrom, 2000, `${shortYr(avgFrom)}–00`, '3 4', 0.72);
+        } else {
+          addPlateau(s, startYear, 1980, 2000, '80–00', '3 4', 0.72);
+        }
+        if (startYear <= 2018) {
+          addPlateau(s, Math.max(startYear, 2006), 2006, 2019, '06–19', '6 4', 0.78);
+        }
+      });
+
+      const lineGroup = el('g', { 'clip-path': `url(#${clipId})` });
+      svgEl.appendChild(lineGroup);
+
+      const labels = [];
+      visible.forEach(s => {
+        const pts = s.pts.filter(p => p.x >= startYear);
+        if (!pts.length) return;
+        const d = pts.map((p, i) => (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ',' + sy(p.y).toFixed(1)).join(' ');
+        lineGroup.appendChild(el('path', {
+          d, fill: 'none', stroke: s.color,
+          'stroke-width': s.bold ? 4.2 : (s.muted ? 2.0 : 2.8),
+          'stroke-opacity': s.muted ? 0.4 : 1,
+          'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+        }));
+
+        const last = pts[pts.length - 1];
+        const endX = sx(last.x);
+        const endDot = el('circle', {
+          cx: endX, cy: sy(last.y), r: s.bold ? 5 : (s.muted ? 3 : 4),
+          fill: s.color, 'fill-opacity': s.muted ? 0.5 : 1,
+          opacity: opts.animate ? 0 : 1
+        });
+        if (opts.animate) endDot.classList.add('fade-end');
+        svgEl.appendChild(endDot);
+
+        const item = {
+          kind: 'series',
+          rawY: sy(last.y),
+          y: sy(last.y),
+          halfTop: 15,
+          halfBot: 17,
+          x: W - pad.right + 12,
+          endX,
+          name: s.label,
+          val: last.y.toFixed(1) + '%',
+          color: s.color,
+          bold: !!s.bold,
+          muted: !!s.muted,
+          endDot,
+          shown: !opts.animate
+        };
+        labels.push(item);
+        rightItems.push(item);
+      });
+
+      // Unified collision resolution across all right-margin labels (series endpoints + plateau averages)
+      rightItems.sort((a, b) => a.rawY - b.rawY);
+      const padGap = 4;
+      for (let i = 1; i < rightItems.length; i++) {
+        const prev = rightItems[i - 1], cur = rightItems[i];
+        const minSep = prev.halfBot + cur.halfTop + padGap;
+        if (cur.y - prev.y < minSep) cur.y = prev.y + minSep;
+      }
+      const maxRightY = H - pad.bottom - 10;
+      if (rightItems.length && rightItems[rightItems.length - 1].y + rightItems[rightItems.length - 1].halfBot > maxRightY) {
+        rightItems[rightItems.length - 1].y = maxRightY - rightItems[rightItems.length - 1].halfBot;
+        for (let i = rightItems.length - 2; i >= 0; i--) {
+          const cur = rightItems[i], next = rightItems[i + 1];
+          const minSep = cur.halfBot + next.halfTop + padGap;
+          if (next.y - cur.y < minSep) cur.y = next.y - minSep;
+        }
+      }
+
+      rightItems.forEach(item => {
+        if (item.kind === 'avg') {
+          if (Math.abs(item.y - item.rawY) > 5) {
+            svgEl.appendChild(el('path', {
+              d: `M${W - pad.right + 1},${item.rawY.toFixed(1)} L${W - pad.right + 9},${item.y.toFixed(1)}`,
+              fill: 'none', stroke: item.color, 'stroke-width': 1, 'stroke-opacity': 0.55
+            }));
+          }
+          svgEl.appendChild(el('text', {
+            x: item.x, y: item.y + 4, fill: item.color,
+            'font-size': 11.5, 'font-weight': 500, 'fill-opacity': 0.88,
+            'font-family': 'Jost, Arial, sans-serif'
+          }, item.text));
+        } else {
+          const targetOpacity = item.muted ? 0.55 : 1;
+          const g = el('g', { opacity: opts.animate ? 0 : targetOpacity });
+          if (opts.animate) g.classList.add('fade-end');
+          g.appendChild(el('text', {
+            x: item.x, y: item.y - 1, fill: item.color,
+            'font-size': item.bold ? 13.5 : 12.5, 'font-weight': item.bold ? 700 : 600,
+            'font-family': 'Jost, Arial, sans-serif'
+          }, item.name));
+          g.appendChild(el('text', {
+            x: item.x, y: item.y + 14, fill: item.bold ? '#16191d' : '#4e5c5e',
+            'font-size': item.bold ? 13 : 12, 'font-weight': item.bold ? 600 : 400,
+            'font-family': 'Jost, Arial, sans-serif'
+          }, item.val));
+          svgEl.appendChild(g);
+          item.labelGroup = g;
+          item.targetOpacity = targetOpacity;
+        }
+      });
+
+      if (opts.animate) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const finishAll = () => {
+          clipRect.setAttribute('width', plotW + 10);
+          labels.forEach(lb => {
+            lb.endDot.setAttribute('opacity', '1');
+            lb.labelGroup.setAttribute('opacity', String(lb.targetOpacity));
+            lb.shown = true;
+          });
+          if (opts.yearLiveEl) opts.yearLiveEl.textContent = `${startYear} Q1 – 2026 Q3`;
+        };
+        if (reduced) {
+          finishAll();
+        } else {
+          const duration = 950;
+          const startTime = performance.now();
+          const tick = now => {
+            const raw = Math.max(0, Math.min(1, (now - startTime) / duration));
+            const eased = 1 - Math.pow(1 - raw, 2.0);
+            const curW = Math.max(0, eased * (plotW + 10));
+            clipRect.setAttribute('width', curW.toFixed(1));
+            const curX = pad.left + curW;
+            const curYr = Math.min(2026, Math.round(startYear + eased * (2026 - startYear)));
+            if (opts.yearLiveEl) opts.yearLiveEl.textContent = raw < 1 ? String(curYr) : `${startYear} Q1 – 2026 Q3`;
+            labels.forEach(lb => {
+              if (!lb.shown && curX >= lb.endX - 2) {
+                lb.endDot.setAttribute('opacity', '1');
+                lb.labelGroup.setAttribute('opacity', String(lb.targetOpacity));
+                lb.shown = true;
+              }
+            });
+            if (raw < 1) activeAnims.set(svgEl, requestAnimationFrame(tick));
+            else { finishAll(); activeAnims.delete(svgEl); }
+          };
+          activeAnims.set(svgEl, requestAnimationFrame(tick));
+        }
+      } else if (opts.yearLiveEl) {
+        opts.yearLiveEl.textContent = `${startYear} Q1 – 2026 Q3`;
+      }
+
+      if (opts.readoutEl) {
+        const guide = el('line', { x1: 0, y1: pad.top, x2: 0, y2: H - pad.bottom, stroke: '#16191d', 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' });
+        svgEl.appendChild(guide);
+        const hit = el('rect', { x: pad.left, y: pad.top, width: plotW, height: plotH, fill: 'transparent', style: 'cursor:crosshair' });
+        svgEl.appendChild(hit);
+        hit.addEventListener('mousemove', ev => {
+          const rect = svgEl.getBoundingClientRect();
+          const mx = ((ev.clientX - rect.left) / rect.width) * W;
+          const rawX = startYear + ((mx - pad.left) / plotW) * (endYear - startYear);
+          const snappedQ = Math.round(rawX * 4) / 4;
+          const clamped = Math.max(startYear, Math.min(2026.5, snappedQ));
+          const px = sx(clamped);
+          guide.setAttribute('x1', px); guide.setAttribute('x2', px); guide.setAttribute('visibility', 'visible');
+          const yr = Math.floor(clamped), qNum = Math.round((clamped - yr) * 4) + 1;
+          const parts = [];
+          visible.forEach(s => {
+            let best = null, bestDist = 999;
+            for (let i = 0; i < s.pts.length; i++) {
+              const dist = Math.abs(s.pts[i].x - clamped);
+              if (dist < bestDist) { bestDist = dist; best = s.pts[i]; }
+            }
+            if (best && bestDist <= 0.6) parts.push(`${s.label}: <strong>${best.y.toFixed(1)}%</strong>`);
+          });
+          opts.readoutEl.innerHTML = parts.length ? `<strong>${yr} Q${qNum}</strong> &nbsp; ${parts.join(' &nbsp; ')}` : '';
+        });
+        hit.addEventListener('mouseleave', () => {
+          guide.setAttribute('visibility', 'hidden');
+          opts.readoutEl.textContent = 'Hover across the chart to inspect quarterly values.';
+        });
+        opts.readoutEl.textContent = 'Hover across the chart to inspect quarterly values.';
+      }
+    }
+
+    const state = {
+      startYear: 1980,
+      show: { bls: true, corp: true, own: false },
+      panel: 'none',
+      qaStep: 0,
+      qaDone: false,
+      choices: Object.assign({}, DEFAULTS)
+    };
+
+    const sel = document.getElementById('start-year');
+    [1947, 1948, 1950, 1960, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020].forEach(y => {
+      const opt = document.createElement('option');
+      opt.value = String(y); opt.textContent = String(y);
+      if (y === 1980) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    function renderChart(animate) {
+      const ownRes = computeSeries(state.choices);
+      const ownActive = state.show.own;
+      const ownLabel = ownRes.freq === 'annual' ? 'Your measure (annual)' : 'Your measure';
+      drawChart(document.getElementById('main-chart'), {
+        series: [
+          { id: 'bls', label: 'BLS nonfarm business', color: '#0f5c66', pts: SERIES_BLS, show: state.show.bls, muted: ownActive, showAvg: !ownActive },
+          { id: 'corp', label: 'BEA nonfin. corporate (net)', color: '#d55e00', pts: SERIES_NFC_NET, show: state.show.corp, muted: ownActive, showAvg: !ownActive },
+          { id: 'own', label: ownLabel, color: '#16191d', pts: ownRes.pts, show: ownActive, bold: true, showAvg: ownActive }
+        ],
+        startYear: state.startYear,
+        animate: !!animate,
+        readoutEl: document.getElementById('main-readout'),
+        yearLiveEl: document.getElementById('chart-year-live')
+      });
+
+      const bBls = changeOver(SERIES_BLS, state.startYear);
+      const bCorp = changeOver(SERIES_NFC_NET, state.startYear);
+      document.getElementById('stat-bls').textContent = `${bBls.last.y.toFixed(1)}%`;
+      document.getElementById('delta-bls').textContent = `${fmtSigned(bBls.diff)} since ${bBls.first.label}`;
+      document.getElementById('stat-corp').textContent = `${bCorp.last.y.toFixed(1)}%`;
+      document.getElementById('delta-corp').textContent = `${fmtSigned(bCorp.diff)} since ${bCorp.first.label}`;
+    }
+
+    function renderPanels() {
+      const qaBtn = document.getElementById('btn-qa');
+      const expBtn = document.getElementById('btn-expert');
+      const qaPanel = document.getElementById('qa-panel');
+      const expPanel = document.getElementById('expert-panel');
+      qaBtn.setAttribute('aria-expanded', String(state.panel === 'qa'));
+      expBtn.setAttribute('aria-expanded', String(state.panel === 'expert'));
+      qaPanel.hidden = state.panel !== 'qa';
+      expPanel.hidden = state.panel !== 'expert';
+      if (state.panel === 'qa') renderQA();
+      if (state.panel === 'expert') renderExpert();
+    }
+
+    function renderQA() {
+      const panel = document.getElementById('qa-panel');
+      const qs = activeQs(state.choices);
+      if (state.qaStep >= qs.length) state.qaStep = qs.length - 1;
+      const ownRes = computeSeries(state.choices);
+      const ownChg = changeOver(ownRes.pts, state.startYear);
+      const periodNote = ownRes.freq === 'annual' ? 'in 2025 (annual)' : 'in 2026 Q3';
+
+      if (state.qaDone) {
+        const bBls = changeOver(SERIES_BLS, state.startYear);
+        const bCorp = changeOver(SERIES_NFC_NET, state.startYear);
+        const listHtml = qs.map(q => {
+          const chosen = q.options.find(o => o.v === state.choices[q.id]);
+          return `<li><strong>${q.q.split('?')[0]}:</strong> ${chosen ? chosen.label : ''}</li>`;
+        }).join('');
+        panel.innerHTML = `
+          <div class="qa-top">
+            <span class="qa-step-label">Walkthrough complete</span>
+            <span class="qa-live-stat">Your measure: ${ownChg.last.y.toFixed(1)}% ${periodNote} <span>(${fmtSigned(ownChg.diff)} since ${state.startYear})</span></span>
+          </div>
+          <div class="qa-summary-grid">
+            <div>
+              <h2 class="qa-q">Where your definition lands</h2>
+              <div class="qa-summary-big">${fmtSigned(ownChg.diff)}</div>
+              <p class="qa-debate">Under your choices, labor’s share moved from ${ownChg.first.y.toFixed(1)}% to ${ownChg.last.y.toFixed(1)}%. Over the same span, BLS nonfarm business moved ${fmtSigned(bBls.diff)} and BEA nonfinancial corporate (net) moved ${fmtSigned(bCorp.diff)}.</p>
+            </div>
+            <div class="qa-procon">
+              <div class="qa-procon-head">Your accounting choices</div>
+              <ul class="qa-summary-list">${listHtml}</ul>
+            </div>
+          </div>
+          <div class="qa-nav">
+            <button type="button" class="btn-ghost" id="qa-edit">Edit answers</button>
+            <div class="qa-nav-right">
+              <button type="button" class="btn-ghost" id="qa-unfold">Unfold my measure</button>
+              <button type="button" class="btn-link" id="qa-to-expert">Switch to quick builder</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('qa-edit').onclick = () => { state.qaDone = false; state.qaStep = 0; renderQA(); };
+        document.getElementById('qa-unfold').onclick = () => renderChart(true);
+        document.getElementById('qa-to-expert').onclick = () => { state.panel = 'expert'; renderPanels(); };
+        return;
+      }
+
+      const q = qs[state.qaStep];
+      const currentOpt = q.options.find(o => o.v === state.choices[q.id]) || q.options[0];
+      const baseDiff = ownChg.diff;
+      const prog = qs.map((_, i) => `<span class="${i < state.qaStep ? 'done' : i === state.qaStep ? 'now' : ''}"></span>`).join('');
+      const optsHtml = q.options.map(o => {
+        const testCh = Object.assign({}, state.choices, { [q.id]: o.v });
+        const isBlocked = !!blocked(testCh);
+        const testPts = computeSeries(testCh).pts;
+        const shift = changeOver(testPts, state.startYear).diff - baseDiff;
+        const shiftLabel = isBlocked ? 'Unavailable with net'
+          : Math.abs(shift) < 0.05 ? 'Selected'
+          : (shift > 0 ? '+' : '−') + Math.abs(shift).toFixed(1) + ' pp';
+        return `<button type="button" class="qa-opt" data-val="${o.v}" aria-pressed="${state.choices[q.id] === o.v}" ${isBlocked ? 'disabled' : ''}>
+          <span><span class="qa-opt-main">${o.label}</span><span class="qa-opt-who">${o.who}</span></span>
+          <span class="qa-opt-shift">${shiftLabel}</span>
+        </button>`;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="qa-top">
+          <span class="qa-step-label">Question ${state.qaStep + 1} of ${qs.length}</span>
+          <span class="qa-live-stat">Your measure: ${ownChg.last.y.toFixed(1)}% ${periodNote} <span>(${fmtSigned(ownChg.diff)} since ${state.startYear})</span></span>
+        </div>
+        <div class="qa-progress" aria-hidden="true">${prog}</div>
+        <div class="qa-grid">
+          <div>
+            <h2 class="qa-q">${q.q}</h2>
+            <p class="qa-debate">${q.debate}</p>
+            <div class="qa-options">${optsHtml}</div>
+          </div>
+          <div class="qa-procon" aria-live="polite">
+            <div class="qa-procon-head">${currentOpt.label}</div>
+            <div class="qa-pc-block">
+              <span class="qa-pc-label is-pro">The case for</span>
+              <p class="qa-pc-text">${currentOpt.pro}</p>
+            </div>
+            <div class="qa-pc-block">
+              <span class="qa-pc-label is-con">The case against</span>
+              <p class="qa-pc-text">${currentOpt.con}</p>
+            </div>
+          </div>
+        </div>
+        <div class="qa-nav">
+          <button type="button" class="btn-ghost" id="qa-prev">${state.qaStep === 0 ? 'Close' : 'Previous question'}</button>
+          <div class="qa-nav-right">
+            <button type="button" class="btn-link" id="qa-to-expert">Switch to quick builder</button>
+            <button type="button" class="btn-primary" id="qa-next">${state.qaStep === qs.length - 1 ? 'See your result' : 'Next question'}</button>
+          </div>
+        </div>
+      `;
+
+      panel.querySelectorAll('.qa-opt').forEach(btn => {
+        btn.onclick = () => {
+          state.choices[q.id] = btn.dataset.val;
+          if (blocked(state.choices)) state.choices.ipp = 'capitalized';
+          state.show.own = true;
+          document.getElementById('chk-own').checked = true;
+          renderChart(false);
+          renderQA();
+        };
+      });
+      document.getElementById('qa-prev').onclick = () => {
+        if (state.qaStep === 0) { state.panel = 'none'; renderPanels(); }
+        else { state.qaStep--; renderQA(); }
+      };
+      document.getElementById('qa-next').onclick = () => {
+        if (state.qaStep === qs.length - 1) state.qaDone = true;
+        else state.qaStep++;
+        renderQA();
+      };
+      document.getElementById('qa-to-expert').onclick = () => { state.panel = 'expert'; renderPanels(); };
+    }
+
+    function renderExpert() {
+      const ownRes = computeSeries(state.choices);
+      const ownChg = changeOver(ownRes.pts, state.startYear);
+      const periodNote = ownRes.freq === 'annual' ? 'in 2025 (annual)' : 'in 2026 Q3';
+      document.getElementById('expert-delta').textContent =
+        `Your measure: ${ownChg.last.y.toFixed(1)}% ${periodNote} (${fmtSigned(ownChg.diff)} since ${state.startYear})`;
+
+      const grid = document.getElementById('expert-grid');
+      grid.replaceChildren();
+      activeQs(state.choices).forEach(q => {
+        const grp = document.createElement('div');
+        grp.className = 'expert-group';
+        const lbl = document.createElement('span');
+        lbl.className = 'expert-q'; lbl.textContent = q.q;
+        grp.appendChild(lbl);
+        const wrap = document.createElement('div');
+        wrap.className = 'expert-radios';
+        q.options.forEach(o => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'expert-radio'; b.textContent = o.label;
+          b.setAttribute('aria-pressed', String(state.choices[q.id] === o.v));
+          const testCh = Object.assign({}, state.choices, { [q.id]: o.v });
+          if (blocked(testCh)) b.disabled = true;
+          b.onclick = () => {
+            state.choices[q.id] = o.v;
+            state.show.own = true;
+            document.getElementById('chk-own').checked = true;
+            renderChart(false);
+            renderExpert();
+          };
+          wrap.appendChild(b);
+        });
+        grp.appendChild(wrap);
+        grid.appendChild(grp);
+      });
+    }
+
+    sel.onchange = ev => { state.startYear = Number(ev.target.value); renderChart(true); renderPanels(); };
+    ['bls', 'corp', 'own'].forEach(k => {
+      document.getElementById('chk-' + k).onchange = ev => { state.show[k] = ev.target.checked; renderChart(false); };
+    });
+    document.getElementById('btn-replay').onclick = () => renderChart(true);
+    document.getElementById('btn-qa').onclick = () => {
+      state.panel = state.panel === 'qa' ? 'none' : 'qa';
+      if (state.panel === 'qa') {
+        state.qaDone = false;
+        state.show.own = true;
+        document.getElementById('chk-own').checked = true;
+        renderChart(false);
+      }
+      renderPanels();
+    };
+    document.getElementById('btn-expert').onclick = () => {
+      state.panel = state.panel === 'expert' ? 'none' : 'expert';
+      if (state.panel === 'expert') {
+        state.show.own = true;
+        document.getElementById('chk-own').checked = true;
+        renderChart(false);
+      }
+      renderPanels();
+    };
+    document.getElementById('expert-unfold').onclick = () => renderChart(true);
+    document.getElementById('expert-reset').onclick = () => { state.choices = Object.assign({}, DEFAULTS); renderChart(false); renderExpert(); };
+    document.getElementById('expert-to-qa').onclick = () => { state.panel = 'qa'; state.qaDone = false; renderPanels(); };
+
+    const vintageEl = document.getElementById('vintage');
+    if (vintageEl && META) {
+      vintageEl.textContent = `BLS Major Sector Productivity release: ${BLS.release}. BEA NIPA quarterly data through 2026 Q3; annual components run ${META.run_id || ''}.`;
+    }
+
+    renderChart(true);
+  }
+
   return { DEFAULTS, CHOICES, blocked, active, compute, change, hp, linear };
 });
-
-/* ================================================================================================================================
-   Page: "Make your own labor share". Runs only on the Lab page (needs #ls-app); in node and on mockup pages only the engine above loads.
-   Every number comes from the inlined data through the engine. Nothing is typed into the HTML.
-   ================================================================================================================================ */
-(function () {
-  'use strict';
-  if (typeof document === 'undefined' || !document.getElementById('ls-app')) return;
-  const LS = window.LaborShare;
-  const D = JSON.parse(document.getElementById('components-data').textContent);
-  const META = JSON.parse(document.getElementById('metadata-data').textContent);
-  const BLS = JSON.parse(document.getElementById('bls-data').textContent);
-  const YEARS = D.years, FIRST = YEARS[0], LAST = YEARS[YEARS.length - 1], DEFAULT_FROM = 1980;
-  const quarterIndex = (year, quarter) => year * 4 + quarter - 1;
-  const quarterly = new Map(BLS.quarterly.map(([year, quarter, value]) => [quarterIndex(year, quarter), value / 100]));
-  const annual = new Map(BLS.annual.map(([year, value]) => [year, value / 100]));
-  const firstQuarter = quarterIndex(...BLS.quarterly[0]), lastQuarter = quarterIndex(...BLS.quarterly.at(-1));
-  const periodBounds = mode => mode === 'bls' ? [Math.floor(firstQuarter / 4), Math.floor(lastQuarter / 4)] : [FIRST, LAST];
-  const quarterLabel = index => `${Math.floor(index / 4)} Q${index % 4 + 1}`;
-  const $ = id => document.getElementById(id);
-
-  // ---- the case for and against every option (one sentence each; attributed where a paper makes the claim) --------------------
-  const SHORT = { scope: 'Whose income', props: 'Self-employed income', taxes: 'Sales and property taxes', housing: 'Housing', govt: 'Government',
-    dep: 'Depreciation', ipp: 'Software and R&D', income: 'Measure of the economy' };
-  const ARGS = {
-    scope: {
-      total: ['Counts everyone who works, so it answers the distribution question directly.', 'Forces every choice below: the self-employed, housing, government.'],
-      corporate: ['No self-employed income to split and no imputed rent; Karabarbounis’s other preferred measure.', 'Covers only half to three-fifths of GDP, and that slice grew, so composition moves the line.'],
-      nonfin: ['Drops banks, whose output is mostly margins and fees and hard to measure. A standard measure in macro work.', 'Smaller still, and it drops a sector where a lot of very high pay goes.'] },
-    props: {
-      share: ['Assumes the self-employed use labor like everyone else, so nobody has to guess their wage. Karabarbounis’s pick.', 'Proprietors drop out entirely, so the shrinking of family farms and shops cannot move the line.'],
-      wage: ['The BLS method: credit each self-employed worker with the average employee’s pay.', 'Values 1948 farm hours at factory pay, which pushes the early level very high and makes the fall look steepest.'],
-      capital: ['The old, simple convention: only paychecks count as labor.', 'A plumber’s income is mostly her work, not her van. It also makes the 1940s look low.'],
-      half: ['Splits the difference. A common rule of thumb in quick estimates.', 'Arbitrary: the right split surely differs between a farm and a law partnership.'],
-      most: ['Smith, Yagan, Zidar and Zwick (2019) find about three-quarters of top pass-through profit is a return to the owner’s own skill.', 'Their estimate is for top earners in recent tax data, not 1948 farmers.'],
-      labor: ['Treats self-employment as work, which most of it is.', 'Ignores the van, the farm and the shop entirely. An upper bound.'] },
-    taxes: {
-      split: ['Sales and property taxes go to neither workers nor owners, so leave them out of the pie.', 'Someone ends up bearing the tax; splitting it evenly is a convenient guess.'],
-      capital: ['Simplest: labor’s share of everything produced.', 'A sales-tax hike would show up as a fall in labor’s share.'] },
-    housing: {
-      in: ['A house is capital earning a return; owning a home is owning capital. Karabarbounis keeps it.', 'Most of it is rent homeowners pay themselves, imputed and measured with error.'],
-      out: ['Rognlie (2015) finds housing drives most of the long rise in the net capital share. Take it out to see business.', 'Rising home values are part of how capital’s slice really grew.'] },
-    govt: {
-      in: ['Government is the largest employer; its payroll is part of how income is divided.', 'By convention government books no profit, so its labor share is set by accounting rules.'],
-      out: ['To study business decisions and technology, look only at the private sector.', 'Government’s size swung hugely in the 1940s, so taking it out reshapes the early years.'] },
-    dep: {
-      gross: ['Worn-out machines use real resources, and firms decide on gross output. Karabarbounis prefers gross.', 'Fast-wearing computers and software inflate capital’s gross slice without making owners richer.'],
-      net: ['Nobody can spend depreciation; net income is what is actually divided (Rognlie 2015; Bridgman 2018).', 'Depreciation is estimated, not observed, so the net share carries more measurement error.'] },
-    ipp: {
-      capitalized: ['Software and R&D are used for years, like machines. BEA has counted them as investment since 1999 and 2013.', 'Much of it is employees’ own work; capitalizing it turns a labor cost into capital income.'],
-      expensed: ['Koh, Santaeulàlia-Llopis and Zheng (2020) attribute much of the long-run decline to capitalizing intellectual property.', 'Treating software like paper clips hides capital the economy really built.'] },
-    income: {
-      gdp: ['The standard denominator, measured from spending.', 'The wages on top come from the income side, so the statistical discrepancy creeps in.'],
-      gdi: ['Numerator and denominator from the same income accounts.', 'In practice it barely matters here: the two differ only by the statistical discrepancy.'] }
-  };
-  // ---- computation ---------------------------------------------------------------------------------------------------------
-  const norm = ch => { const c = Object.assign({}, LS.DEFAULTS, ch); if (c.scope !== 'total') LS.CHOICES.forEach(x => { if (x.totalOnly) c[x.id] = LS.DEFAULTS[x.id]; }); return c; };
-  const key = c => LS.CHOICES.map(x => c[x.id]).join('|');
-  const memo = new Map();
-  function series(ch) { const c = norm(ch), k = key(c); if (LS.blocked(c)) return null; if (!memo.has(k)) memo.set(k, LS.compute(D, c)); return memo.get(k); }
-  const ALL = (() => { const out = [], seen = new Set();
-    (function rec(i, ch) { if (i === LS.CHOICES.length) { const c = norm(ch), k = key(c); if (!seen.has(k) && !LS.blocked(c)) { seen.add(k); out.push(c); } return; }
-      LS.CHOICES[i].options.forEach(o => rec(i + 1, Object.assign({}, ch, { [LS.CHOICES[i].id]: o.v }))); })(0, {});
-    return out; })();
-  const at = (v, y) => v[y - FIRST];
-  function result(ch, { from, to }) {
-    const vals = series(ch);
-    if (!vals) return null;
-    let y0 = from, y1 = to;
-    while (y0 <= to && at(vals, y0) === null) y0++;
-    while (y1 >= y0 && at(vals, y1) === null) y1--;
-    const start = y0 <= y1 ? at(vals, y0) : null, end = y0 <= y1 ? at(vals, y1) : null;
-    return { vals, y0, y1, start, end, pp: y0 < y1 ? (end - start) * 100 : null };
-  }
-  const ENV = YEARS.map((y, i) => { let lo = Infinity, hi = -Infinity; ALL.forEach(c => { const v = series(c)[i]; if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); return [lo, hi]; });
-
-  // ---- formatting ----------------------------------------------------------------------------------------------------------
-  const pct = x => (x * 100).toFixed(1) + '%';
-  const pts = x => Math.abs(x).toFixed(1);
-  const signed = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '±') + Math.abs(x).toFixed(1);
-  const effShort = d => d === null ? 'not available' : Math.abs(d) < 0.05 ? 'no change' : `${d < 0 ? '−' : '+'}${pts(d)} pts`;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-  // ---- state in the URL hash -----------------------------------------------------------------------------------------------
-  function readHash() {
-    const p = new URLSearchParams(location.hash.slice(1)), ch = {};
-    LS.CHOICES.forEach(c => { const v = p.get(c.id); if (v && c.options.some(o => o.v === v)) ch[c.id] = v; });
-    const f = +p.get('from'), t = +p.get('to'), choices = { ...LS.DEFAULTS, ...ch };
-    const requested = p.get('series'), mode = ['bls', 'both'].includes(requested) ? requested : 'own';
-    const [first, last] = periodBounds(mode), gap = mode === 'bls' ? 0 : 1;
-    const to = Number.isInteger(t) && t >= first + gap && t <= last ? t : last;
-    const from = Number.isInteger(f) && f >= first && f <= to - gap ? f : Math.min(DEFAULT_FROM, to - gap);
-    return { choices: LS.blocked(norm(choices)) ? { ...LS.DEFAULTS } : choices, from, to, mode };
-  }
-  function writeHash() {
-    const p = new URLSearchParams();
-    LS.CHOICES.forEach(c => { if (S.choices[c.id] !== LS.DEFAULTS[c.id]) p.set(c.id, S.choices[c.id]); });
-    if (S.from !== DEFAULT_FROM) p.set('from', S.from);
-    if (S.to !== periodBounds(S.mode)[1]) p.set('to', S.to);
-    if (S.mode !== 'own') p.set('series', S.mode);
-    history.replaceState(null, '', p.toString() ? '#' + p : location.pathname + location.search);
-  }
-  let S = readHash();
-  let previous = null;
-
-  function drawChart(r, compare) {
-    const container = $('chart'), w = container.clientWidth, h = w < 600 ? 240 : 300;
-    const m = { t: 15, r: 61, b: 30, l: 35 };
-    const { mode } = S, blsOnly = mode === 'bls', both = mode === 'both';
-    const from = blsOnly ? quarterIndex(S.from, 1) : S.from;
-    const to = blsOnly ? Math.min(quarterIndex(S.to, 4), lastQuarter) : S.to;
-    const periods = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-    const primary = blsOnly ? p => quarterly.get(p) ?? null : y => at(r.vals, y);
-    const secondary = both ? y => annual.get(y) ?? null : null;
-    const extent = compare ? periods.flatMap(y => at(ENV, y)) : periods.map(primary).filter(v => v !== null);
-    if (secondary) extent.push(...periods.map(secondary).filter(v => v !== null));
-    const min = (extent.length ? Math.min(...extent) * 100 : 0) - 0.5;
-    const max = (extent.length ? Math.max(...extent) * 100 : 3) + 0.5;
-    const step = [1, 2, 5, 10, 20, 25, 50].find(n => n >= (max - min) / 5);
-    const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
-    const right = w - m.r, bottom = h - m.b;
-    const X = y => m.l + (y - from) / (to - from || 1) * (right - m.l);
-    const Y = v => m.t + (hi - v * 100) / (hi - lo) * (bottom - m.t);
-    const last = periods.findLast(p => primary(p) !== null);
-    const lastBls = secondary ? periods.findLast(p => secondary(p) !== null) : undefined;
-    const periodLabel = blsOnly ? quarterLabel : String;
-    const summary = last === undefined ? 'Your measure has no observations in the selected years.'
-      : `${blsOnly ? 'BLS nonfarm business labor share' : 'Your labor share'} in ${periodLabel(last)} was ${pct(primary(last))}.`;
-    const title = both ? 'Annual labor share, your measure and BLS nonfarm business.' : blsOnly ? 'Quarterly labor share.' : 'Annual labor share.';
-    const blsSummary = lastBls === undefined ? '' : ` BLS labor share in ${lastBls} was ${pct(secondary(lastBls))}.`;
-    let svg = `<svg viewBox="0 0 ${w} ${h}" role="img" tabindex="0" aria-label="${title} ${summary}${blsSummary}" aria-describedby="chart-instructions">`;
-    for (let tick = lo; tick <= hi; tick += step) {
-      const y = Y(tick / 100);
-      svg += `<line class="g" x1="${m.l}" x2="${right}" y1="${y}" y2="${y}"/><text class="t" x="${m.l - 6}" y="${y + 4}" text-anchor="end">${tick}%</text>`;
-    }
-    const labelGap = Math.max(38, (right - m.l) / 10);
-    const yearStep = [1, 2, 5, 10, 20, 50].find(n => n * (right - m.l) / (S.to - S.from || 1) >= labelGap) || 50;
-    const tickLabel = blsOnly && S.to - S.from <= 2 ? quarterLabel : p => String(blsOnly ? Math.floor(p / 4) : p);
-    let lastLabel = X(from);
-    periods.forEach(y => {
-      const x = X(y);
-      const interval = blsOnly && S.to - S.from <= 2 ? 1 : yearStep * (blsOnly ? 4 : 1);
-      const gap = blsOnly && S.to - S.from <= 2 ? 56 : 38;
-      if (y !== from && y !== to && (y % interval !== 0 || x - lastLabel < gap || right - x < gap || tickLabel(y) === tickLabel(to))) return;
-      svg += `<text class="t" x="${x}" y="${h - 10}" text-anchor="middle">${tickLabel(y)}</text>`;
-      lastLabel = x;
-    });
-    const path = getValue => {
-      let d = '', pen = false;
-      for (const period of periods) {
-        const value = getValue(period);
-        if (value === null) { pen = false; continue; }
-        d += (pen ? 'L' : 'M') + X(period).toFixed(1) + ' ' + Y(value).toFixed(1);
-        pen = true;
-      }
-      return d;
-    };
-    svg += `<line class="axis" x1="${m.l}" x2="${right}" y1="${bottom}" y2="${bottom}"/>`;
-    if (compare) ALL.forEach(c => {
-      const vals = series(c);
-      if (vals === r.vals) return;
-      const line = path(y => at(vals, y));
-      if (line) svg += `<path class="alternative" d="${line}"/>`;
-    });
-    const endpoints = [];
-    function drawSeries(getValue, end, bls) {
-      if (end === undefined) return;
-      const value = getValue(end), x = X(end), y = Y(value);
-      svg += `<path class="${bls ? 'bls' : 'you'}" d="${path(getValue)}"/><circle class="${bls ? 'bls-dot' : 'dot'}" cx="${x}" cy="${y}" r="4"/>`;
-      endpoints.push({ value, x, y, labelY: y, bls });
-    }
-    drawSeries(secondary, lastBls, true);
-    drawSeries(primary, last, blsOnly);
-    endpoints.sort((a, b) => a.y - b.y);
-    const [upper, lower] = endpoints, gap = 23;
-    if (lower && Math.abs(upper.x - lower.x) < 50 && lower.y - upper.y < gap) {
-      const middle = Math.max(m.t + gap / 2, Math.min(bottom - gap / 2, (upper.y + lower.y) / 2));
-      upper.labelY = middle - gap / 2;
-      lower.labelY = middle + gap / 2;
-    }
-    for (const { value, x, y, labelY, bls } of endpoints) {
-      const type = bls ? 'endpoint-bls' : 'endpoint-own';
-      if (labelY !== y) svg += `<line class="endpoint-leader ${type}" x1="${x + 4}" y1="${y}" x2="${x + 10}" y2="${labelY}"/>`;
-      svg += `<text class="dl ${type}" x="${x + 12}" y="${labelY + 5}">${pct(value)}</text>`;
-    }
-    svg += `<g class="inspect" visibility="hidden" aria-hidden="true"><line class="year-guide" y1="${m.t}" y2="${bottom}"/><circle class="${blsOnly ? 'bls-dot' : 'dot'}" r="4"/><circle class="bls-dot" r="4"/></g></svg>`;
-    container.innerHTML = svg;
-    bindYearTooltip(container.firstElementChild, { primary, secondary, last, periodLabel },
-      { w, h, X, Y, from, to, left: m.l, right, top: m.t, bottom });
-  }
-
-  function bindYearTooltip(svg, data, plot) {
-    const tip = $('year-tooltip'), readable = $('year-value');
-    const guide = svg.querySelector('.inspect'), line = guide.querySelector('line'), dots = guide.querySelectorAll('circle');
-    let year = data.last ?? plot.to;
-    function hide() {
-      tip.hidden = true;
-      guide.setAttribute('visibility', 'hidden');
-      readable.textContent = '';
-    }
-    function show(value, announce = false) {
-      year = Math.min(plot.to, Math.max(plot.from, value));
-      const share = data.primary(year), blsShare = data.secondary?.(year) ?? null;
-      const anchor = share ?? blsShare;
-      const x = plot.X(year), y = anchor === null ? plot.top + 20 : plot.Y(anchor);
-      line.setAttribute('x1', x);
-      line.setAttribute('x2', x);
-      [share, blsShare].forEach((value, i) => {
-        dots[i].style.display = value === null ? 'none' : '';
-        dots[i].setAttribute('cx', x);
-        dots[i].setAttribute('cy', value === null ? 0 : plot.Y(value));
-      });
-      guide.setAttribute('visibility', 'visible');
-      const format = v => v === null ? 'No observation' : pct(v);
-      const valueText = data.secondary ? `Your measure: ${format(share)} · BLS: ${format(blsShare)}` : format(share);
-      const label = data.periodLabel(year);
-      tip.textContent = `${label} · ${valueText}`;
-      tip.hidden = false;
-      const tipLeft = x > plot.w / 2 ? x - tip.offsetWidth - 10 : x + 10;
-      tip.style.left = Math.max(0, Math.min(plot.w - tip.offsetWidth, tipLeft)) + 'px';
-      tip.style.top = Math.min(plot.h - tip.offsetHeight, Math.max(0, y - tip.offsetHeight - 7)) + 'px';
-      if (announce) readable.textContent = `${label}, ${valueText}`;
-    }
-    function inspectPointer(event) {
-      const rect = svg.getBoundingClientRect();
-      const x = (event.clientX - rect.left) * plot.w / rect.width;
-      const y = (event.clientY - rect.top) * plot.h / rect.height;
-      if (x < plot.left || x > plot.right || y < plot.top || y > plot.bottom) return hide();
-      show(Math.round(plot.from + (x - plot.left) / (plot.right - plot.left) * (plot.to - plot.from)));
-    }
-    hide();
-    svg.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') inspectPointer(e); });
-    svg.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
-    svg.addEventListener('click', inspectPointer);
-    svg.addEventListener('focus', () => show(year, true));
-    svg.addEventListener('blur', hide);
-    svg.addEventListener('keydown', event => {
-      const next = { ArrowLeft: year - 1, ArrowRight: year + 1, Home: plot.from, End: plot.to }[event.key];
-      if (event.key === 'Escape') hide();
-      else if (next !== undefined) { event.preventDefault(); show(next, true); }
-    });
-  }
-
-  function distribution(benchmark) {
-    const measures = ALL.map(c => result(c, S)).filter(r => r.pp !== null);
-    const step = 2, values = measures.map(r => r.pp);
-    const extent = benchmark === null ? values : [...values, benchmark];
-    const lo = Math.min(0, Math.floor(Math.min(...extent) / step) * step);
-    const hi = Math.max(step, (Math.floor(Math.max(...extent) / step) + 1) * step);
-    const bins = Array.from({ length: (hi - lo) / step }, () => 0);
-    values.forEach(value => { bins[Math.floor(value / step) - lo / step]++; });
-    return { lo, hi, step, bins, count: measures.length, laterStarts: measures.some(r => r.y0 !== S.from) };
-  }
-
-  function histogram(r, d, prior, benchmark) {
-    const w = $('histogram').clientWidth, left = 39, right = w - 18, top = 14, bottom = 116;
-    const X = v => left + (v - d.lo) / (d.hi - d.lo) * (right - left);
-    const maxCount = Math.ceil(Math.max(...d.bins) / 10) * 10;
-    const Y = n => bottom - n / maxCount * (bottom - top);
-    const startLabel = prior ? ` Previously ${signed(prior.pp)} points.` : '';
-    const yourChange = r.pp === null ? 'Your measure has no change estimate for these years.' : `Your measure is ${signed(r.pp)} points.`;
-    const benchmarkLabel = benchmark === null ? '' : ` BLS nonfarm business: ${signed(benchmark)} points.`;
-    let s = `<svg viewBox="0 0 ${w} 146" role="img" aria-label="Number of measures by change in labor share, in percentage points. ${yourChange}${startLabel}${benchmarkLabel}">`;
-    [0, maxCount / 2, maxCount].forEach(n => {
-      s += `<line class="g" x1="${left}" x2="${right}" y1="${Y(n)}" y2="${Y(n)}"/><text class="t" x="${left - 7}" y="${Y(n) + 4}" text-anchor="end">${n}</text>`;
-    });
-    const barWidth = X(d.lo + d.step) - left;
-    d.bins.forEach((count, i) => {
-      if (!count) return;
-      const start = d.lo + i * d.step;
-      s += `<rect class="bin" x="${X(start) + 0.75}" y="${Y(count)}" width="${barWidth - 1.5}" height="${bottom - Y(count)}"><title>${start} to ${start + d.step} points: ${count} measures</title></rect>`;
-    });
-    s += `<line class="zero" x1="${X(0)}" x2="${X(0)}" y1="${top}" y2="${bottom}"/><line class="axis" x1="${left}" x2="${right}" y1="${bottom}" y2="${bottom}"/>`;
-    for (let tick = d.lo; tick <= d.hi; tick += d.step) {
-      if (tick !== 0 && (tick < 0 ? -tick : tick) * barWidth / d.step < 29) continue;
-      if (tick !== 0 && tick % (d.step * Math.ceil(34 / barWidth)) !== 0) continue;
-      const label = tick < 0 ? `−${-tick}` : tick > 0 ? `+${tick}` : '0';
-      s += `<text class="t" x="${X(tick)}" y="137" text-anchor="middle">${label}</text>`;
-    }
-    if (prior) s += `<line class="prior" x1="${X(prior.pp)}" x2="${X(prior.pp)}" y1="${top + 5}" y2="${bottom}"/>`;
-    if (r.pp !== null) s += `<line class="current" x1="${X(r.pp)}" x2="${X(r.pp)}" y1="${top + 5}" y2="${bottom}"/><circle class="dot" cx="${X(r.pp)}" cy="${top + 5}" r="4"/>`;
-    if (benchmark !== null) s += `<line class="bls" x1="${X(benchmark)}" x2="${X(benchmark)}" y1="${top + 5}" y2="${bottom}"/><circle class="bls-dot" cx="${X(benchmark)}" cy="${top + 5}" r="4"/>`;
-    return s + '</svg>';
-  }
-
-  // ---- page --------------------------------------------------------------------------------------------------------------
-  function changeSelection(next, decision) {
-    const before = S.mode === 'bls' ? null : result(S.choices, S);
-    previous = before && next.from === S.from && next.to === S.to && before.pp !== null && series(next.choices) !== before.vals
-      ? { ...before, decision } : null;
-    S = next;
-    render();
-  }
-
-  function set(id, v) {
-    const next = { ...S, choices: { ...S.choices, [id]: v } };
-    if (S.choices[id] === v || LS.blocked(norm(next.choices))) return;
-    changeSelection(next, SHORT[id]);
-  }
-
-  function setPeriod(from, to) {
-    const [first, last] = periodBounds(S.mode), gap = S.mode === 'bls' ? 0 : 1;
-    if (!Number.isInteger(from) || !Number.isInteger(to) || from < first || to > last || to - from < gap ||
-        (from === S.from && to === S.to)) return;
-    changeSelection({ ...S, from, to });
-  }
-
-  function setMode(mode) {
-    const [oldFirst, oldLast] = periodBounds(S.mode), [first, last] = periodBounds(mode);
-    const to = S.to === oldLast ? last : Math.min(S.to, last);
-    const from = S.from === oldFirst && S.to === oldLast ? first : Math.max(first, S.from);
-    const gap = mode === 'bls' ? 0 : 1;
-    const end = Math.max(first + gap, to);
-    changeSelection({ ...S, mode, from: Math.min(from, end - gap), to: end });
-  }
-
-  function drawPlots() {
-    const blsOnly = S.mode === 'bls', both = S.mode === 'both';
-    const r = blsOnly ? null : result(S.choices, S), compare = !blsOnly && $('compare').checked;
-    $('comparison').hidden = !compare;
-    $('line-key').hidden = !compare && !both;
-    $('line-key').querySelector('.k-bls').hidden = !both;
-    $('line-key').querySelector('.k-all').hidden = !compare;
-    drawChart(r, compare);
-    if (!compare) {
-      $('histogram').replaceChildren();
-      $('movement').textContent = '';
-      return;
-    }
-    const benchmark = both && annual.has(S.from) && annual.has(S.to)
-      ? (annual.get(S.to) - annual.get(S.from)) * 100 : null;
-    const d = distribution(benchmark);
-    $('distribution-period').textContent = `${d.count} measures by change in percentage points, ${S.from}–${S.to}.`;
-    $('coverage').hidden = !d.laterStarts && d.count === ALL.length;
-    $('coverage').textContent = d.count < ALL.length
-      ? 'Measures need at least two annual observations in the selected period. Employee-wage estimates for the self-employed begin in 1948.'
-      : 'Employee-wage estimates for the self-employed use 1948 as their first observation.';
-    $('histogram').innerHTML = histogram(r, d, previous, benchmark);
-    const before = previous ? `<span><i class="marker prior-key"></i>Previous: ${signed(previous.pp)} pp</span>` : '';
-    const movement = previous && r.pp !== null ? `<span>${previous.decision}: ${effShort(r.pp - previous.pp)}</span>` : '';
-    const current = r.pp === null ? 'Your measure needs two observations for a change estimate.'
-      : `<span><i class="marker"></i>Your measure: ${signed(r.pp)} pp</span>`;
-    const bls = benchmark === null ? '' : `<span><i class="marker k-bls"></i>BLS: ${signed(benchmark)} pp</span>`;
-    $('movement').innerHTML = current + before + movement + bls;
-  }
-
-  function drawPeriod() {
-    const [first, last] = periodBounds(S.mode), gap = S.mode === 'bls' ? 0 : 1;
-    for (const id of ['from', 'to']) {
-      const select = $(id), span = `${first}-${last}`;
-      if (select.dataset.span === span) continue;
-      select.innerHTML = Array.from({ length: last - first + 1 }, (_, i) => `<option value="${first + i}">${first + i}</option>`).join('');
-      select.dataset.span = span;
-    }
-    $('from').value = S.from;
-    $('to').value = S.to;
-    for (const option of $('from').options) option.disabled = Number(option.value) > S.to - gap;
-    for (const option of $('to').options) option.disabled = Number(option.value) < S.from + gap;
-    $('since-1980').setAttribute('aria-pressed', S.from === DEFAULT_FROM && S.to === last);
-    $('all-time').setAttribute('aria-pressed', S.from === first && S.to === last);
-  }
-
-  function render() {
-    const blsOnly = S.mode === 'bls', both = S.mode === 'both';
-    $('series').value = S.mode;
-    $('compare-control').hidden = document.querySelector('.switchboard').hidden = blsOnly;
-    $('chart-title').textContent = blsOnly ? 'Nonfarm business labor share, quarterly'
-      : both ? 'Labor share, annual measures' : 'Labor’s share of income';
-    $('chart-instructions').textContent = `Use the left and right arrow keys to inspect ${blsOnly ? 'quarterly' : 'annual'} values.`;
-    $('chart-source').textContent = blsOnly ? `BLS Productivity and Costs, ${BLS.release}. Mike Konczal.`
-      : both ? `BEA national accounts and BLS Productivity and Costs, ${BLS.release}. Mike Konczal.`
-      : 'BEA national accounts and BLS household survey. Mike Konczal.';
-    drawPeriod();
-    drawPlots();
-    writeHash();
-    if (blsOnly) {
-      const last = Math.min(quarterIndex(S.to, 4), lastQuarter);
-      $('result').innerHTML = `Workers received <strong>${pct(quarterly.get(last))}</strong> of nonfarm business output in ${quarterLabel(last)}.`;
-      return;
-    }
-    const r = result(S.choices, S);
-    const change = r.pp === null ? '.' : Math.abs(r.pp) < 0.05 ? `, essentially unchanged from ${r.y0}.`
-      : `, ${r.pp < 0 ? 'down' : 'up'} <strong>${pts(r.pp)} points</strong> from ${pct(r.start)} in ${r.y0}.`;
-    $('result').innerHTML = r.end === null ? 'This measure has no observations in the selected years.'
-      : `Workers got <strong>${pct(r.end)}</strong> of income in ${r.y1}${change}`;
-    const active = LS.active(norm(S.choices));
-    $('choices').innerHTML = LS.CHOICES.map(({ id, options }) => {
-      if (!active.includes(id)) return `<fieldset class="choice inactive"><legend>${SHORT[id]}</legend><p class="arg">Applies to the whole economy only.</p></fieldset>`;
-      const cur = S.choices[id], a = ARGS[id][cur];
-      let blocked = false;
-      const buttons = options.map(o => {
-        const selected = o.v === cur, alternative = result({ ...S.choices, [id]: o.v }, S);
-        blocked ||= alternative === null;
-        const effect = alternative?.pp == null || r.pp === null ? null : alternative.pp - r.pp;
-        return `<label class="option"><input type="radio" name="${id}" id="c-${id}-${o.v}" value="${o.v}"${selected ? ' checked' : ''}${alternative === null ? ' disabled' : ''}><span class="option-body"><span>${esc(o.label)}</span><span class="effect">${selected ? 'Selected' : effShort(effect)}</span></span></label>`;
-      }).join('');
-      const unavailable = blocked
-        ? '<p class="arg">The published data cannot combine net income with expensing software and R&amp;D.</p>' : '';
-      return `<fieldset class="choice"><legend>${SHORT[id]}</legend><div class="options">${buttons}</div>${unavailable}<div class="arguments" id="a-${id}"><p class="arg"><b>For</b> ${a[0]}</p><p class="arg"><b>Against</b> ${a[1]}</p></div></fieldset>`;
-    }).join('');
-  }
-  $('choices').addEventListener('change', e => {
-    const input = e.target;
-    if (!input.matches('input[type="radio"]')) return;
-    set(input.name, input.value);
-    $(input.id).focus({ preventScroll: true });
-  });
-  $('compare').addEventListener('change', drawPlots);
-  $('reset').addEventListener('click', () => changeSelection({ ...S, choices: { ...LS.DEFAULTS } }, 'Reset'));
-  $('series').addEventListener('change', e => setMode(e.target.value));
-  $('from').addEventListener('change', e => setPeriod(Number(e.target.value), S.to));
-  $('to').addEventListener('change', e => setPeriod(S.from, Number(e.target.value)));
-  $('since-1980').addEventListener('click', () => setPeriod(DEFAULT_FROM, periodBounds(S.mode)[1]));
-  $('all-time').addEventListener('click', () => setPeriod(...periodBounds(S.mode)));
-
-  $('vintage').textContent = `BEA national accounts (annual, through ${META.bea_last_year}) and BLS data, retrieved ${META.retrieved_utc.slice(0, 10)}; run ${META.run_id}.`;
-  render();
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawPlots, 120); });
-})();

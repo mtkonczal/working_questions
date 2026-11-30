@@ -4,6 +4,7 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { syntaxHighlighting, defaultHighlightStyle } from "@codemirror/language";
 import { scanBlocks, insertChart, removeBlock, moveBlock, directiveText } from "./blocks.js";
+import { initChanges } from "./changes.js";
 
 const PAGE = location.pathname.split("/").filter(Boolean)[1];
 const $ = (s) => document.querySelector(s);
@@ -149,7 +150,7 @@ function save() {
     const text = view.state.doc.toString(); dirty = false; setSave("saving", "Saving...");
     try {
       const r = await api("/api/page/" + PAGE + "/story", jsonOpt("PUT", { text, base_revision: revision }));
-      if (r.ok) { revision = r.body.revision; if (!dirty) setSave("saved", "Saved " + r.body.saved_at); else setSave("unsaved", "Unsaved changes"); }
+      if (r.ok) { revision = r.body.revision; if (!dirty) setSave("saved", "Saved " + r.body.saved_at); else setSave("unsaved", "Unsaved changes"); document.dispatchEvent(new Event("story-saved")); }
       else if (r.status === 409) { dirty = true; showConflict(r.body); }
       else { dirty = true; setSave("failed", "Save failed: " + (r.body.error || r.status)); }
     } catch (e) { dirty = true; setSave("failed", "Save failed (service unreachable). Your text is still in the editor."); }
@@ -345,6 +346,13 @@ async function preview() {
     const nd = r.body.newer_data || [];
     if (nd.length) { gb.title = "Newer data: " + nd.map((x) => x.collection + " " + x.snapshot_reference_month + " -> " + x.latest_reference_month).join("; ") + ". The text is not changed."; gb.dataset.stale = "1"; }
   }
+  initChanges({
+    page: PAGE, editorRevision: () => revision, isDirty: () => dirty || conflict,
+    loadDisk: (text, rev) => {      // an agent saved the file: show that text in the editor (only offered when nothing is unsaved)
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+      clearTimeout(saveTimer); dirty = false; revision = rev; setSave("saved", "Loaded saved version"); refreshInfo();
+    },
+  });
   window.__published = r.body.published; setPub(r.body.published, ""); showChange(r.body.notice); checkNewer(); setInterval(checkNewer, 30000);
   window.addEventListener("beforeunload", (e) => { if (dirty || conflict) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", () => { if (document.hidden && dirty && !conflict) save(); });

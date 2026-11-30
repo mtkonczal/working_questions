@@ -160,12 +160,21 @@ var WQ = (function () {
   var calV = document.getElementById('cal-view'), listV = document.getElementById('list-view'), bc = document.getElementById('view-cal'), bl = document.getElementById('view-list');
   var listLabel = document.getElementById('list-label'), listRange = document.getElementById('list-range'), listPager = document.getElementById('list-pager');
   var PAGE_SIZE = 6, listPage = 1;
+  function defaultListPage(monthEvents, totalPages) {
+    if (y !== now.y || m !== now.m || !monthEvents.length) return 1;
+    var todayIso = now.y + '-' + pad(now.m) + '-' + pad(now.d);
+    for (var i = 0; i < monthEvents.length; i++) {
+      if (monthEvents[i].release_date >= todayIso) return Math.floor(i / PAGE_SIZE) + 1;
+    }
+    return totalPages;
+  }
   function renderList(resetPage) {
-    if (resetPage) listPage = 1;
     var prefix = y + '-' + pad(m) + '-';
+    var todayIso = now.y + '-' + pad(now.m) + '-' + pad(now.d);
     var monthEvents = data.events.filter(function (e) { return e.release_date && e.release_date.indexOf(prefix) === 0; })
       .sort(function (a, b) { return (a.release_date + (a.release_time || '99')).localeCompare(b.release_date + (b.release_time || '99')); });
     var total = monthEvents.length, totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (resetPage) listPage = defaultListPage(monthEvents, totalPages);
     if (listPage > totalPages) listPage = totalPages;
     if (listPage < 1) listPage = 1;
     if (listLabel) listLabel.textContent = MONTHS[m - 1] + ' ' + y;
@@ -176,9 +185,10 @@ var WQ = (function () {
       ag.appendChild(el('li', 'meta', 'No releases in the saved calendar for this month.'));
     } else {
       monthEvents.slice(start, end).forEach(function (e) {
-        var p = e.release_date.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(), li = el('li');
+        var p = e.release_date.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+        var li = el('li', e.release_date === todayIso ? 'is-today' : '');
         var href = e.covered && idx && WQ.briefingFor(e, idx);
-        var a = el('a', 'when', DAYS[dow].slice(0, 3) + ', ' + MONTHS[+p[1] - 1].slice(0, 3) + ' ' + (+p[2]));
+        var a = el('a', 'when', DAYS[dow].slice(0, 3) + ', ' + MONTHS[+p[1] - 1].slice(0, 3) + ' ' + (+p[2]) + (e.release_date === todayIso ? ' (Today)' : ''));
         a.href = href || ('calendar/index.html#' + e.release_date);
         li.appendChild(a);
         li.appendChild(el('span', 'what', e.official_title + (e.reference_period && e.official_title.indexOf(e.reference_period) < 0 ? ' · ' + e.reference_period : '')));
@@ -216,6 +226,7 @@ var WQ = (function () {
     now = current; render(); renderList(true);
   });
   function setView(list) {
+    if (list) renderList(true);
     calV.hidden = list; listV.hidden = !list; hide(true);
     bc.setAttribute('aria-pressed', String(!list)); bl.setAttribute('aria-pressed', String(list));
   }

@@ -36,6 +36,7 @@ Malformed directives stay in the text and are reported.
 - `assemble.py`: reader page shell (Python owns prose, mounts keyed by occurrence, draft vs published wording)
 - `editions.py`: frozen editions (`content/releases/<slug>/<YYYY-MM>/`), `public/releases/index.json`, the latest edition re-homed at each release's slug folder and asset pruning
 - `thumbs.py`, `web/worker.html`: headless Chrome renders each effective spec with `public/site/renderer.js` and caches a PNG
+- `history.py` and `src/changes.js`: the **Changes** panel (header toggle, off by default, remembered per browser). It compares the saved draft on disk with a published edition (default: the newest) or any commit that touched the file (`git log --follow`), using real `git diff --no-index --word-diff=porcelain`; views are Word diff and Earlier text. It polls every 4 s while open, so an agent's save shows up, and offers to load that save into the editor when nothing is unsaved. Read only.
 - `server.py`: loopback service with Host/Origin checks. Previews live in `.editor-work/` (ignored).
 
 ## Data, refresh and publish

@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import assemble, editions, questions, registry, service, thumbs as thumbs_mod
+from . import assemble, editions, history, questions, registry, service, thumbs as thumbs_mod
 from .adapters.base import BuildError
 from .story import parse
 
@@ -337,6 +337,10 @@ class Handler(BaseHTTPRequestHandler):
                 slug = editions.question_slug(page)
                 cur = next((e for e in questions.load() if e["slug"] == slug), None) if slug else None
                 return self._send(200, {"applies": bool(slug), "registered": cur is not None, "answer": (cur or {}).get("answer") or "", "max": questions.ANSWER_MAX})
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/history", p)
+            if m: return self._get_history(m.group(1))
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/diff", p)
+            if m: return self._get_diff(m.group(1), (parse_qs(u.query).get("source") or [""])[0])
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)", p)
             if m: return self._get_page(m.group(1))
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)/latest", p)
@@ -488,6 +492,22 @@ class Handler(BaseHTTPRequestHandler):
                          "info": info, "chrome": bool(thumbs_mod.chrome_path()),
                          "newer_data": service.question_staleness(page) if editions.is_question(page) else [],
                          "pin_errors": list(self.st.pin_errors.get(page.id, {}).values())})   # "newer data available" for a question page
+
+    def _get_history(self, pid):
+        page = self._page(pid)
+        if not page: return
+        srcs = history.sources(page); d = history.default_source(srcs)
+        self._send(200, {"sources": [{"id": s["id"], "kind": s["kind"], "label": s["label"]} for s in srcs], "default": d and d["id"]})
+
+    def _get_diff(self, pid, sid):
+        page = self._page(pid)
+        if not page: return
+        src = next((s for s in history.sources(page) if s["id"] == sid), None)    # the id is only matched, never used as a path
+        if not src: return self._send(404, {"error": "unknown comparison point"})
+        segments, counts = history.word_diff(page, src)
+        text, rev = self.st.read(page)                  # the saved draft, so the panel can offer to load an agent's save into the editor
+        self._send(200, {"source": {"id": src["id"], "label": src["label"]}, "segments": segments, "counts": counts,
+                         "old_text": history.old_text(page, src), "text": text, "revision": rev})
 
     def _get_library(self, pid):
         page = self._page(pid)
