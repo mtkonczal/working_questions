@@ -1001,11 +1001,157 @@
           return td; }))));
     });
     var table = el("table", { class: "chart-table" + (spec.banded ? " banded" : ""), "aria-label": spec.title }, [el("thead", {}, [head]), body]);
-    var fig = [el("div", { class: "chart-figure table-wrap" }, [table])];
+    var fig = [el("div", { class: "chart-figure table-wrap" }, [table])], lift = null;
+    if (spec.history) { lift = liftTable(spec, bar, fig[0], table); fig.push(lift.hint); }
     if (spec.heat && spec.heat.key_label) fig.push(el("div", { class: "table-key" }, [el("i", { style: "background:linear-gradient(90deg,#fff," + heatFor(spec, { key: "" }, {}, spec.heat.max).bg + ")" }), el("span", { text: spec.heat.key_label })]));
     container.replaceChildren.apply(container, [bar].concat(fig));
-    choosePngTitle(dl, spec, function (exportSpec) { toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(spec, 900), spec.id + ".png", container); });
-    return { redraw: function () {}, destroy: function () {} };
+    choosePngTitle(dl, spec, function (exportSpec) {
+      var shown = lift ? lift.visible() : null, out = shown ? Object.assign({}, spec, { rows: (spec.rows || []).filter(function (r) { return shown.indexOf(r[rowKey]) >= 0; }) }) : spec;
+      toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(out, 900), spec.id + ".png", container); });
+    return lift ? { redraw: lift.close, destroy: lift.destroy } : { redraw: function () {}, destroy: function () {} };
+  }
+
+  // Interactive table (additive, opt-in): a table spec that carries `history` makes every row clickable.
+  //   spec.columns[].window: the window (months) the column shows; the chart for a clicked cell draws that window's history.
+  //   spec.history: {dates:["YYYY-MM-DD"], windows:[1,3,6,12], series:{<row label>:{"<window>":[numbers or null]}}}. A window with no values
+  //   for a row (all null) shows "n/a" in the table and its button is disabled in the chart.
+  //   Click a row: the other rows fade, the chosen row slides to the top, and its monthly history grows beneath it against the 2% line.
+  //   Click anywhere (or press Escape) to put the table back. A "Measures" menu shows or hides rows. The static table stays the accessible source.
+  //   Optional: row.show === false starts a row hidden (it is in the menu, unchecked); history.ref {<row>: value} draws a dashed reference line only for the rows listed
+  //   (the 2% line is the Fed's PCE goal, so not every row gets it); history.bridge [<row>] joins the points of a sparse (quarterly) series; history.notes {<row>: text} prints a
+  //   one-line note under the chart title.
+  function liftTable(spec, bar, wrap, table) {
+    var NS = "http://www.w3.org/2000/svg", H = spec.history, cols = spec.columns || [], rowKey = spec.row_key || "industry";
+    var body = table.tBodies[0], trs = Array.prototype.slice.call(body.rows), sel = null, win = 12, listeners = [], openH = null;
+    var pane = el("div", { class: "lift-pane" }), hint = el("p", { class: "lift-hint", text: "Click a measure or a number to see its history." });
+    wrap.classList.add("lift"); wrap.appendChild(pane);
+    function on(target, type, fn) { target.addEventListener(type, fn); listeners.push([target, type, fn]); }
+    function wins(name) { var s = H.series[name] || {}; return (H.windows || []).filter(function (w) { return (s[w] || []).some(function (v) { return v != null; }); }); }
+    function monthLabel(d) { return new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); }
+    function f2(v) { return v.toFixed(2); }
+
+    // Rows: keyboard-reachable buttons; empty windows read "n/a" and do nothing.
+    trs.forEach(function (tr) {
+      var name = tr.cells[0].textContent; tr.dataset.name = name; tr.tabIndex = 0; tr.setAttribute("role", "button");
+      if ((spec.rows || []).some(function (r) { return r[rowKey] === name && r.show === false; })) tr.hidden = true;
+      tr.setAttribute("aria-label", "Show the history of " + name);
+      Array.prototype.forEach.call(tr.cells, function (td, j) {
+        if (j === 0) return;
+        var w = cols[j - 1].window;
+        if (!td.textContent) { td.textContent = "n/a"; td.classList.add("na"); td.title = "No " + w + "-month series for this measure."; }
+        else td.dataset.win = w;
+      });
+    });
+
+    function drawChart(host, name, w) {
+      host.replaceChildren();
+      var ser = ((H.series[name] || {})[w]) || [], dates = H.dates, vals = ser.filter(function (v) { return v != null; });
+      if (!vals.length) { host.appendChild(el("p", { class: "lift-msg", text: "No " + w + "-month series for " + name + "." })); return; }
+      var W = 680, Ht = 300, m = { l: 38, r: 56, t: 14, b: 26 }, ref = H.ref && H.ref[name] != null ? H.ref[name] : null, lo = Math.min.apply(null, vals.concat(0, ref == null ? [] : [ref])), hi = Math.max.apply(null, vals.concat(ref == null ? [] : [ref]));
+      var step = [1, 2, 5, 10].filter(function (k) { return (hi - lo) / k <= 6; })[0] || 10, ticks = [];
+      lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+      for (var t = lo; t <= hi + 1e-9; t += step) ticks.push(t);
+      function X(i) { return m.l + (W - m.l - m.r) * i / (dates.length - 1); }
+      function Y(v) { return m.t + (Ht - m.t - m.b) * (1 - (v - lo) / (hi - lo)); }
+      var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + Ht); svg.setAttribute("class", "lift-chart"); svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", name + ", " + w + "-month change, annualized percent, " + monthLabel(dates[0]) + " to " + monthLabel(dates[dates.length - 1]) + ". Latest " + f2(vals[vals.length - 1]) + " percent.");
+      function add(tag, attrs, txt) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (txt != null) n.textContent = txt; svg.appendChild(n); return n; }
+      ticks.forEach(function (v) { add("line", { class: "grid", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }); add("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, v + "%"); });
+      dates.forEach(function (d, i) { if (d.slice(5, 7) === "01" && +d.slice(0, 4) % 2 === 1) add("text", { x: X(i), y: Ht - 6, "text-anchor": "middle" }, d.slice(0, 4)); });
+      if (ref != null) {
+        add("line", { class: "ref", x1: m.l, x2: W - m.r, y1: Y(ref), y2: Y(ref) });
+        add("text", { class: "reflab", x: W - m.r + 6, y: Y(ref) + 4 }, ref + "%");
+      }
+      var d = "", pen = false, li = -1, bridge = (H.bridge || []).indexOf(name) >= 0;
+      ser.forEach(function (v, i) { if (v == null) { if (!bridge) pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; li = i; });
+      add("path", { class: "ln", d: d });
+      add("circle", { class: "pt", cx: X(li), cy: Y(ser[li]), r: 3.5 });
+      add("text", { class: "endlab", x: W - m.r + 6, y: Y(ser[li]) + (ref != null && Math.abs(Y(ser[li]) - Y(ref)) < 14 ? -8 : 4) }, f2(ser[li]));
+      var xh = add("line", { class: "xh", y1: m.t, y2: Ht - m.b, opacity: 0 }), dot = add("circle", { class: "pt", r: 4, opacity: 0 }), tip = add("text", { class: "tip", "text-anchor": "middle", y: m.t + 2, opacity: 0 });
+      var hit = add("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, fill: "transparent" });
+      function hide() { [xh, dot, tip].forEach(function (n) { n.setAttribute("opacity", 0); }); }
+      hit.addEventListener("pointermove", function (e) {
+        var r = svg.getBoundingClientRect(), i = Math.round(((e.clientX - r.left) * W / r.width - m.l) / (W - m.l - m.r) * (dates.length - 1));
+        i = Math.max(0, Math.min(dates.length - 1, i));
+        if (ser[i] == null) { hide(); return; }
+        xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("opacity", 0.35);
+        dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(ser[i])); dot.setAttribute("opacity", 1);
+        tip.textContent = monthLabel(dates[i]) + ": " + f2(ser[i]) + "%"; tip.setAttribute("x", Math.min(W - m.r - 60, Math.max(m.l + 60, X(i)))); tip.setAttribute("opacity", 1);
+      });
+      hit.addEventListener("pointerleave", hide);
+      host.appendChild(svg);
+    }
+    function fillPane() {
+      var avail = wins(sel), group = el("div", { class: "lift-seg", role: "group", "aria-label": "Change window" });
+      (H.windows || []).forEach(function (w) {
+        var b = el("button", { type: "button", text: w + " mo", "aria-pressed": String(w === win) });
+        b.disabled = avail.indexOf(w) < 0;
+        b.addEventListener("click", function (e) { e.stopPropagation(); win = w; fillPane(); });
+        group.appendChild(b);
+      });
+      var chart = el("div", {});
+      var note = H.notes && H.notes[sel];
+      pane.replaceChildren.apply(pane, [el("div", { class: "lift-head" }, [el("h4", { text: sel }), group])].concat(note ? [el("p", { class: "lift-note", text: note })] : [],
+        [chart, el("p", { class: "lift-hint", text: "Click anywhere to return to the table." })]));
+      drawChart(chart, sel, win);
+      trs.forEach(function (tr) { Array.prototype.forEach.call(tr.cells, function (td) { td.classList.toggle("on", tr.dataset.name === sel && td.dataset.win === String(win)); }); });
+    }
+    function visibleRows() { return trs.filter(function (tr) { return !tr.hidden; }); }
+    function open(tr, w) {
+      if (sel) return;
+      sel = tr.dataset.name; win = wins(sel).indexOf(w) >= 0 ? w : 12; fillPane();
+      var th = table.tHead.offsetHeight, rowH = tr.offsetHeight;
+      wrap.style.height = wrap.offsetHeight + "px";
+      var dy = tr.offsetTop - th;
+      wrap.classList.add("open"); tr.classList.add("sel"); tr.style.transform = "translateY(" + (-dy) + "px)";
+      pane.style.top = (th + rowH) + "px";
+      openH = function () { return th + rowH + pane.offsetHeight + 4; };
+      requestAnimationFrame(function () { wrap.style.height = openH() + "px"; });
+      hint.style.visibility = "hidden";
+    }
+    function close() {
+      if (!sel) return;
+      var tr = trs.filter(function (r) { return r.dataset.name === sel; })[0];
+      sel = null; wrap.classList.remove("open"); tr.classList.remove("sel"); tr.style.transform = "";
+      trs.forEach(function (r) { Array.prototype.forEach.call(r.cells, function (td) { td.classList.remove("on"); }); });
+      wrap.style.height = table.offsetHeight + "px"; hint.style.visibility = "";
+      setTimeout(function () { if (!sel) wrap.style.height = ""; }, 520);
+      if (tr && document.activeElement === document.body) tr.focus();
+    }
+    trs.forEach(function (tr) {
+      on(tr, "click", function (e) {
+        if (sel) return;                                   // while open, the click bubbles to wrap and closes
+        var td = e.target.closest("td");
+        if (td && td.classList.contains("na")) return;
+        e.stopPropagation(); open(tr, td && td.dataset.win ? +td.dataset.win : 12);
+      });
+      on(tr, "keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !sel) { e.preventDefault(); open(tr, 12); } });
+    });
+    // Fonts or a resize can change the pane's height after it opens; keep the frame matched to it.
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { if (sel && openH) wrap.style.height = openH() + "px"; }) : null;
+    if (ro) ro.observe(pane);
+    on(wrap, "click", close);
+    on(document, "click", function (e) { if (sel && !wrap.contains(e.target) && !e.target.closest(".lift-dd")) close(); });
+    on(document, "keydown", function (e) { if (e.key === "Escape") close(); });
+
+    // "Measures" menu: show or hide rows (always at least one).
+    var count = el("button", { type: "button", "aria-expanded": "false", "aria-haspopup": "true" }), menu = el("div", { class: "lift-menu", hidden: "" });
+    var dd = el("div", { class: "lift-dd" }, [count, menu]);
+    function refresh() { count.textContent = "Measures (" + visibleRows().length + ")"; }
+    trs.forEach(function (tr) {
+      var cb = el("input", { type: "checkbox" }); cb.checked = !tr.hidden;
+      cb.addEventListener("change", function () {
+        if (!cb.checked && visibleRows().length === 1) { cb.checked = true; return; }
+        if (sel === tr.dataset.name) close();
+        tr.hidden = !cb.checked; refresh();
+      });
+      menu.appendChild(el("label", {}, [cb, el("span", { text: tr.dataset.name })]));
+    });
+    on(count, "click", function (e) { e.stopPropagation(); close(); menu.hidden = !menu.hidden; count.setAttribute("aria-expanded", String(!menu.hidden)); });
+    on(menu, "click", function (e) { e.stopPropagation(); });
+    on(document, "click", function (e) { if (!dd.contains(e.target)) { menu.hidden = true; count.setAttribute("aria-expanded", "false"); } });
+    refresh(); bar.insertBefore(dd, bar.firstChild);
+    return { hint: hint, close: close, visible: function () { return visibleRows().map(function (tr) { return tr.dataset.name; }); }, destroy: function () { if (ro) ro.disconnect(); listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2]); }); } };
   }
 
   function renderWagePriceTiming(container, spec) {

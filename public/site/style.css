@@ -134,3 +134,44 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
    Below 352px let the chart bleed through the gutters so its measured width is the full screen. */
 @media(max-width:351px){.chart-figure{width:calc(100% + 32px);margin-inline:-16px}}
 @media (max-width:400px){.chart-table th,.chart-table td{padding:6px 5px;font-size:13px}.chart-table thead th{font-size:12.5px}}
+
+/* Interactive table (renderer.js liftTable): the chosen row lifts and its history opens beneath it. */
+.table-wrap.lift{position:relative;overflow:hidden;transition:height .5s cubic-bezier(.2,.7,.2,1)}
+.lift tbody tr{cursor:pointer;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s,background-color .15s}
+.lift tbody tr[hidden]{display:none}
+.lift tbody tr:hover{background:var(--tint)}
+.lift tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lift td.na{color:var(--muted);cursor:default}
+.lift td:not(.na):hover{box-shadow:inset 0 -2px 0 var(--accent)}
+.lift.open{cursor:pointer}
+.lift.open tbody tr:not(.sel){opacity:0;pointer-events:none}
+.lift.open tbody tr.sel{background:var(--tint)}
+.lift.open tbody tr.sel td.on{font-weight:700}
+.lift-pane{position:absolute;left:0;right:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .35s .15s,transform .45s .15s cubic-bezier(.2,.7,.2,1)}
+.lift.open .lift-pane{opacity:1;transform:none;pointer-events:auto}
+.lift-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 10px 4px}
+.lift-head h4{font:400 19px/1.2 var(--display);margin:0;color:var(--ink)}
+.lift-seg{display:inline-flex;border:1px solid var(--ink)}
+.lift-seg button{font:500 13px var(--body);background:var(--surface);color:var(--ink);border:0;border-right:1px solid var(--ink);padding:5px 10px;cursor:pointer}
+.lift-seg button:last-child{border-right:0}
+.lift-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lift-seg button:disabled{color:var(--muted);background:var(--wash);cursor:not-allowed}
+.lift-chart{display:block;width:100%;height:auto;overflow:visible}
+.lift-chart text{font:400 12px var(--body);fill:var(--muted)}
+.lift-chart .grid{stroke:var(--rule);stroke-width:1}
+.lift-chart .ref{stroke:var(--chart-2);stroke-width:1.25;stroke-dasharray:4 4}
+.lift-chart .ln{fill:none;stroke:var(--chart-1);stroke-width:2.2;stroke-linejoin:round}
+.lift-chart .pt{fill:var(--chart-1);stroke:#fff;stroke-width:1.5}
+.lift-chart text.reflab{fill:var(--chart-2);font-weight:500}
+.lift-chart text.endlab{fill:var(--chart-1);font-weight:600;font-size:13px}
+.lift-chart .xh{stroke:var(--ink);stroke-width:1}
+.lift-chart text.tip{fill:var(--ink);font-weight:500;font-size:13px}
+.lift-note{margin:0 10px 4px;font:400 13px/1.4 var(--body);color:var(--muted)}
+.lift-hint{margin:6px 10px 0;font:400 13px/1.4 var(--body);color:var(--muted)}
+.lift-msg{padding:40px 0;text-align:center;font-size:14px;color:var(--muted)}
+.lift-dd{position:relative}
+.lift-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;min-width:250px;background:var(--surface);border:1px solid var(--ink);padding:8px 14px;box-shadow:0 6px 20px rgb(0 0 0/.12)}
+.lift-menu[hidden]{display:none}
+.lift-menu label{display:flex;gap:8px;align-items:center;font:400 14px var(--body);padding:4px 0;cursor:pointer}
+.lift-menu input{accent-color:var(--accent);width:15px;height:15px}
+@media (prefers-reduced-motion:reduce){.table-wrap.lift,.lift tbody tr,.lift-pane{transition:none}}

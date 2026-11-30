@@ -1,6 +1,6 @@
 ---
-title: Are We Losing Control of Inflation?
-answer: Inflation is worrying at 3.65%, but a measure that sets aside the largest price moves is near 2.3% and bond markets price in about 2.2%, so this is not yet a loss of control.
+title: How Bad Is the Inflation Situation?
+answer: Inflation is closer to 3% than 2% on key metrics and is broader than what is consistent with specific supply shocks.
 ---
 The September 2026 inflation numbers worry me. Prices rose 3.65% over the past year on the Fed’s preferred PCE measure. What keeps me from calling this a loss of control is how much the answer changes when you look past the largest price moves.
 

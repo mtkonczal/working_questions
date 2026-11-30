@@ -69,9 +69,67 @@ measures <- m |> left_join(cle,by="date") |> transmute(date,
  'Headline CPI'=pct(CPIAUCSL,12),'Core CPI'=pct(CPILFESL,12),
  'Cleveland median CPI'=annual(MEDCPIM158SFRBCLE),'Cleveland trimmed-mean CPI'=annual(TRMMEANCPIM158SFRBCLE)) |>
  drop_na() |> slice_tail(n=1)
-tab <- measures |> select(-date) |> pivot_longer(everything(),names_to="Measure",values_to="rate")
-table_chart("measures",tab,measures$date,format(measures$date,"%b %Y"),"Change over the same twelve months, percent.",
- "BEA, BLS and the Dallas and Cleveland Feds via FRED. Mike Konczal.")
+# Interactive table: 1, 3, 6 and 12-month changes, each annualized (the 12-month is the plain 12-month change), plus the monthly history
+# that the chart behind each row draws. Index levels compound as (x_t / x_{t-k})^(12/k) - 1. The Cleveland and Atlanta Feds publish one-month
+# annualized rates, so k of them are geometrically averaged. Six measures come from the thirteen in "Cherry-picking the wrong inflation"
+# (Datawrapper aLaNO): the seven above plus the GDP deflator, non-housing core PCE services, SF Fed cyclical core PCE, NY Fed MCT and the two
+# Atlanta Fed sticky-price CPIs. The Dallas, SF Fed and NY Fed series are published as one rate each, so only the 12-month column is filled.
+ref_date <- measures$date
+windows <- c(1,3,6,12)
+from_level <- function(x,k) 100*((x/lag(x,k))^(12/k)-1)
+from_rates <- function(r,k) 100*expm1(zoo::rollapplyr(log1p(r/100),k,mean,fill=NA))
+# The refresh script saves each download under a new dated name; use the newest file of each kind.
+newest_input <- function(pattern) { f <- sort(list.files(inputs,pattern=pattern)); stopifnot(length(f)>0); tail(f,1) }
+fred_extra <- function(id) read_input(newest_input(paste0("^fred-extra-[0-9]{8}-",id,"\\.csv$"))) |> rename(date=observation_date)
+# GDP deflator is quarterly: place each quarter at its last month and annualize over 1, 2 and 4 quarters (the 3, 6 and 12-month columns).
+gdp <- fred_extra("GDPDEF") |> transmute(date=date %m+% months(2),
+  q3=100*((GDPDEF/lag(GDPDEF,1))^4-1), q6=100*((GDPDEF/lag(GDPDEF,2))^2-1), q12=100*(GDPDEF/lag(GDPDEF,4)-1))
+# SF Fed publishes the cyclical component's 12-month rate ("2026m9"); NY Fed MCT is the point estimate (4th column of the sheet, the middle of its 68% band).
+sf <- read_input(newest_input("^sffed-cyclical-core-pce-[0-9]{8}\\.csv$")) |>
+  transmute(date=as.Date(paste0(sub("m.*","",trimws(`Year-month`)),"-",sprintf("%02d",as.integer(sub(".*m","",`Year-month`))),"-01")),sf=`Cyclical inflation`)
+mct <- read_csv(file.path(inputs,newest_input("^nyfed-mct-[0-9]{8}\\.csv$")),skip=4,col_names=FALSE,show_col_types=FALSE) |>
+  transmute(date=as.Date(X2),mct=as.numeric(X4)) |> drop_na()
+mc <- m |> left_join(cle,by="date") |> filter(date<=ref_date) |>
+  left_join(gdp,by="date") |> left_join(sf,by="date") |> left_join(mct,by="date") |>
+  left_join(fred_extra("IA001260M"),by="date") |> left_join(fred_extra("STICKCPIM159SFRBATL"),by="date") |> left_join(fred_extra("CORESTICKM159SFRBATL"),by="date")
+only12 <- function(x) function(k) if(k==12) x else rep(NA_real_,nrow(mc))
+hist_src <- list(
+ 'Headline PCE'=function(k) from_level(mc$PCEPI,k), 'Core PCE'=function(k) from_level(mc$PCEPILFE,k),
+ 'Headline CPI'=function(k) from_level(mc$CPIAUCSL,k), 'Core CPI'=function(k) from_level(mc$CPILFESL,k),
+ 'Non-housing core PCE services'=function(k) from_level(mc$IA001260M,k),
+ 'Cleveland median CPI'=function(k) from_rates(mc$MEDCPIM158SFRBCLE,k),
+ 'Dallas trimmed-mean PCE'=only12(mc$PCETRIM12M159SFRBDAL),
+ 'Cleveland trimmed-mean CPI'=function(k) from_rates(mc$TRMMEANCPIM158SFRBCLE,k),
+ 'Implicit GDP price deflator'=function(k) switch(as.character(k),"1"=rep(NA_real_,nrow(mc)),"3"=mc$q3,"6"=mc$q6,"12"=mc$q12),
+ 'SF Fed cyclical core PCE'=only12(mc$sf),
+ 'NY Fed multivariate core trend PCE'=only12(mc$mct),
+ 'Atlanta sticky-price CPI'=function(k) from_rates(mc$STICKCPIM159SFRBATL,k),
+ 'Atlanta core sticky-price CPI'=function(k) from_rates(mc$CORESTICKM159SFRBATL,k))
+# Rows on when the table loads; the rest sit in the Measures menu (Mike, 2026-11-30).
+shown <- c('Headline PCE','Core PCE','Headline CPI','Core CPI','Non-housing core PCE services','Cleveland median CPI','Dallas trimmed-mean PCE')
+stopifnot(setequal(names(hist_src)[names(hist_src) %in% names(measures)],setdiff(names(measures),"date")), all(shown %in% names(hist_src)))
+since <- mc$date>=as.Date("2015-01-01")
+# The 2% line is the Fed's PCE inflation goal. It stays on the three PCE rows the table started with and is not drawn for any added measure (Mike, 2026-11-30).
+pce_based <- c('Headline PCE','Core PCE','Dallas trimmed-mean PCE')
+history <- list(dates=format(mc$date[since]),windows=windows,
+  series=map(hist_src,function(f) setNames(map(windows,function(k) round(f(k)[since],3)),windows)),
+  ref=setNames(as.list(rep(2,length(pce_based))),pce_based),
+  bridge=list('Implicit GDP price deflator'),    # quarterly: draw a line between quarter-end points
+  notes=list(
+   'Dallas trimmed-mean PCE'="The Dallas Fed publishes the 12-month rate only.",
+   'SF Fed cyclical core PCE'="The SF Fed publishes the 12-month rate only.",
+   'NY Fed multivariate core trend PCE'="The NY Fed publishes one trend estimate, shown in the 12-month column.",
+   'Implicit GDP price deflator'="Quarterly, so there is no 1-month column. The 3 and 6-month columns annualize one and two quarters."))
+tab <- imap_dfr(hist_src,function(f,nm) {
+  v <- map_dbl(windows,~f(.x)[mc$date==ref_date]); names(v) <- paste0("m",windows); as_tibble_row(c(Measure=nm,as.list(v))) }) |>
+  mutate(across(-Measure,as.numeric),show=Measure %in% shown)
+orig <- intersect(names(hist_src),names(measures))
+stopifnot(abs(tab$m12[match(orig,tab$Measure)]-unlist(measures[1,orig]))<1e-9)
+emit("measures","table","Percent change over the past 1, 3, 6 and 12 months, annualized.",
+ "BEA, BLS and the Federal Reserve Banks of Atlanta, Cleveland, Dallas, New York and San Francisco. Mike Konczal.",tab,ref_date,
+ list(row_key="Measure",row_header="Measure",
+      columns=map(windows,~list(key=paste0("m",.x),label=paste(.x,if(.x==1)"month" else "months"),decimals=2,window=.x)),
+      rows=tab,history=history))
 dist <- read_input("distribution-202605.csv")
 stopifnot(nrow(dist)==177,abs(sum(dist$weight)-1)<1e-8)
 emit("distribution","source_figure","One-month PCE component price changes, annualized percent. Point area reflects expenditure weight.",
