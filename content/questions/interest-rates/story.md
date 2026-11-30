@@ -1,3 +1,7 @@
+---
+title: What Is Going on with Interest Rates?
+answer: The 10-year Treasury yield barely moved over the past month, but underneath it real rates rose while inflation compensation fell.
+---
 *Where on the Treasury curve are rates moving, what accounts for the move, and how much of it reaches homebuyers?*
 
 ## What we’re watching

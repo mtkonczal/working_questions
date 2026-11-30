@@ -18,6 +18,8 @@ from pathlib import Path
 
 import yaml
 
+from . import frontmatter
+
 ROOT = Path(__file__).resolve().parent.parent
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -42,8 +44,25 @@ def registry_path(content_root: Path | None = None) -> Path:
     return (content_root or ROOT / "content") / "questions" / "questions.yml"
 
 
+def story_path(slug: str, content_root: Path | None = None) -> Path:
+    return (content_root or ROOT / "content") / "questions" / slug / "story.md"
+
+
+def story_meta(slug: str, content_root: Path | None = None) -> dict:
+    """Title and answer from the question's story front matter ({} when the story has none). These win over questions.yml."""
+    return {k: v for k, v in frontmatter.read(story_path(slug, content_root)).items() if k in frontmatter.KEYS and str(v).strip()}
+
+
+def set_story_meta(slug: str, content_root: Path | None = None, **changes) -> None:
+    """Write title/answer into the story front matter, leaving the body untouched."""
+    p = story_path(slug, content_root)
+    meta, body = frontmatter.split(p.read_text() if p.is_file() else "")
+    meta.update(changes)
+    _atomic(p, frontmatter.join(meta, body))
+
+
 def load(content_root: Path | None = None) -> list:
-    """Validated entries, in file order. A missing file is an empty registry."""
+    """Validated entries, in file order. A missing file is an empty registry. Title and answer come from the story front matter when it has them."""
     p = registry_path(content_root)
     cfg = yaml.safe_load(p.read_text()) if p.is_file() else None
     entries, seen = [], set()
@@ -52,6 +71,7 @@ def load(content_root: Path | None = None) -> list:
         if not SLUG_RE.match(str(slug)): raise QuestionsError(f"bad question slug {slug!r}")
         if slug in seen: raise QuestionsError(f"duplicate question slug {slug!r}")
         seen.add(slug)
+        e = {**e, **story_meta(slug, content_root)}
         if e.get("status") not in STATUSES: raise QuestionsError(f"{slug}: status must be one of {', '.join(STATUSES)}, not {e.get('status')!r}")
         if not str(e.get("title") or "").strip(): raise QuestionsError(f"{slug}: title is required")
         if not DATE_RE.match(str(e.get("first_published") or "")): raise QuestionsError(f"{slug}: first_published must be YYYY-MM-DD")
@@ -64,7 +84,8 @@ def load(content_root: Path | None = None) -> list:
 
 def save(entries: list, content_root: Path | None = None) -> None:
     p = registry_path(content_root); p.parent.mkdir(parents=True, exist_ok=True)
-    rows = [{k: v for k, v in e.items() if v is not None} for e in entries]
+    # Title and answer that live in a story's front matter are not copied back into questions.yml (one source of truth per question).
+    rows = [{k: v for k, v in e.items() if v is not None and k not in story_meta(e["slug"], content_root)} for e in entries]
     tmp = p.with_name(f".{p.name}.tmp")
     tmp.write_text(HEADER + yaml.safe_dump({"questions": rows}, sort_keys=False, allow_unicode=True, width=120)); os.replace(tmp, p)
 
@@ -114,8 +135,9 @@ def set_answer(slug: str, text, content_root: Path | None = None) -> list:
     e = next((x for x in entries if x["slug"] == slug), None)
     if e is None: raise QuestionsError(f"unknown question {slug!r}; registered: {', '.join(x['slug'] for x in entries) or 'none'}")
     e["answer"] = clean_answer(text)
+    if story_path(slug, content_root).is_file(): set_story_meta(slug, content_root, answer=e["answer"] or "")
     save(entries, content_root)
-    return entries
+    return load(content_root)
 
 
 def archive(slug: str, content_root: Path | None = None) -> list:

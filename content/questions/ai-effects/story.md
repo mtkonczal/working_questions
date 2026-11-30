@@ -1,3 +1,7 @@
+---
+title: Can We See the Effects of AI?
+answer: Young college graduates are having a harder time than before the pandemic, but through September 2026 I don’t see a distinct AI effect in the data.
+---
 If AI is making it harder to get a first job, young college graduates are one of the first places I’d look. They’re having a harder time than graduates did before the pandemic. Through September 2026, I don’t see a distinct AI effect in these numbers.
 
 ## Is the entry-level market getting worse?

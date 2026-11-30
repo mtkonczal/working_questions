@@ -12,7 +12,8 @@ export function initChanges({ page, editorRevision, isDirty, loadDisk }) {
   const $ = (s) => document.querySelector(s);
   const btn = $("#changes-btn"), panel = $("#changes"), grid = $(".ed-grid");
   const sel = $("#changes-source"), body = $("#changes-body"), meta = $("#changes-meta"), stale = $("#changes-stale");
-  const viewBtns = [...panel.querySelectorAll("[data-view]")];
+  const viewBtns = [...panel.querySelectorAll("[data-view]")], chartsBtn = $("#charts-btn");
+  const PICKER_KEY = "wq-changes-charts";
   let open = false, view = store.get(VIEW_KEY) === "old" ? "old" : "diff", last = null, timer = null, loaded = false;
 
   function setView(v) {
@@ -55,7 +56,7 @@ export function initChanges({ page, editorRevision, isDirty, loadDisk }) {
     stale.append(p);
     if (!isDirty()) {
       const b = document.createElement("button"); b.type = "button"; b.textContent = "Load it into the editor";
-      b.onclick = () => { if (last && !isDirty()) { loadDisk(last.text, last.revision); showStale(last.revision); } }; stale.append(b);
+      b.onclick = () => { if (last && !isDirty()) { loadDisk(last.text, last.meta, last.revision); showStale(last.revision); } }; stale.append(b);
     }
   }
 
@@ -74,6 +75,10 @@ export function initChanges({ page, editorRevision, isDirty, loadDisk }) {
     body.append(frag);
   }
 
+  function setCharts(v) {     // with Changes open, the chart list is a third column only on request
+    store.set(PICKER_KEY, v ? "1" : "0"); chartsBtn.setAttribute("aria-pressed", String(v)); grid.classList.toggle("with-picker", v);
+  }
+
   async function setOpen(v) {
     open = v; store.set(OPEN_KEY, v ? "1" : "0");
     btn.setAttribute("aria-pressed", String(v)); panel.hidden = !v; grid.classList.toggle("with-changes", v);
@@ -90,5 +95,8 @@ export function initChanges({ page, editorRevision, isDirty, loadDisk }) {
   viewBtns.forEach((b) => (b.onclick = () => setView(b.dataset.view)));
   setView(view);
   document.addEventListener("story-saved", () => refresh(false));
+  document.addEventListener("story-committed", async () => { loaded = false; const cur = sel.value; if (open && await loadSources()) { if ([...sel.options].some((o) => o.value === cur)) sel.value = cur; refresh(true); } });
+  chartsBtn.onclick = () => setCharts(chartsBtn.getAttribute("aria-pressed") !== "true");
+  setCharts(store.get(PICKER_KEY) === "1");
   if (store.get(OPEN_KEY) === "1") setOpen(true);
 }

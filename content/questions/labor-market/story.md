@@ -1,3 +1,7 @@
+---
+title: How Is the Labor Market Doing?
+answer: Employment is holding up, but hiring is slow and job searches are lasting longer, which makes this a hard market for anyone trying to change jobs.
+---
 Employers added 165,000 jobs in October 2026. If you’re trying to change jobs, the more useful questions are who’s hiring and how long it takes to find work.
 
 ## How many people are working?

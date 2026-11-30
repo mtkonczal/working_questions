@@ -1,15 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Edit story</title><link rel="stylesheet" href="/static/reader/theme.css"><link rel="stylesheet" href="/static/editor/editor.css"></head>
 <body>
-<header class="ed-head"><div class="ed-title"><a href="/">Pages</a><a href="/#homepage">Homepage questions</a><h1 id="page-title">Loading...</h1></div>
-<div class="ed-actions"><span id="save-state" role="status" aria-live="polite" class="saved">Saved</span><button id="changes-btn" type="button" aria-pressed="false" aria-controls="changes" hidden title="Compare the saved draft with a published edition or an earlier commit">Changes</button><button id="preview-btn" disabled type="button">Preview</button><button id="publish-btn" disabled type="button">Publish</button><button id="graphics-btn" hidden type="button" title="Update this question's graphics to the newest data. The text is not changed.">Update graphics</button></div></header>
-<p id="pub-state" class="ed-data" role="status"></p>
-<p id="data-line" class="ed-data" role="note"></p>
-<section id="answer-box" class="answer-box" aria-labelledby="answer-title" hidden>
-<h2 id="answer-title">Homepage answer</h2>
-<p class="answer-hint">One sentence, shown under this question when a reader hovers it on the homepage. Saving updates the homepage right away; it does not publish the story.</p>
-<textarea id="answer-text" rows="2" aria-labelledby="answer-title" spellcheck="true"></textarea>
-<div class="answer-row"><button id="answer-save" type="button" disabled>Save answer</button><span id="answer-count"></span><span id="answer-status" role="status" aria-live="polite"></span></div>
+<header class="ed-head"><nav class="ed-nav" aria-label="Editor"><a href="/">Pages</a><a href="/#homepage">Homepage questions</a></nav>
+<div class="ed-actions"><span id="save-state" role="status" aria-live="polite" class="saved">Saved</span><button id="save-btn" type="button" title="Save now (it also saves on its own a moment after you stop typing)">Save</button><button id="changes-btn" type="button" aria-pressed="false" aria-controls="changes" hidden title="Compare the saved draft with a published edition or an earlier commit">Changes</button><button id="commit-btn" type="button" title="Commit this page's files to git (not pushed)">Commit</button><button id="preview-btn" disabled type="button">Preview</button><button id="publish-btn" disabled type="button">Publish</button><button id="graphics-btn" hidden type="button" title="Update this question's graphics to the newest data. The text is not changed.">Update graphics</button></div></header>
+<section class="ed-titlebar">
+<h1 id="page-title">Loading...</h1>
+<div id="meta-fields" class="meta-fields" hidden>
+<label class="meta-label" for="title-input">Question</label><input id="title-input" class="title-input" type="text" autocomplete="off" spellcheck="true">
+<label class="meta-label" for="answer-input">Answer <span id="answer-count" class="answer-count"></span></label><textarea id="answer-input" class="answer-input" rows="2" spellcheck="true" aria-describedby="answer-hint"></textarea>
+<p id="answer-hint" class="meta-hint">Shown under the question on its page and on the homepage. Saved with the story; the homepage list updates on save.</p>
+</div>
+<p id="pub-extra" class="ed-data pub-extra" role="status" hidden></p>
+<details class="ed-details"><summary>Details</summary><p id="pub-state" class="ed-data"></p><p id="data-line" class="ed-data" role="note"></p></details>
 </section>
 <p id="chrome-warn" class="err" hidden>Chrome was not found, so chart thumbnails cannot be generated. Set CHROME_BIN. You can still write and insert charts.</p>
 <div id="conflict" class="conflict" role="alert" hidden></div>
@@ -20,6 +22,7 @@
 <aside id="changes" class="changes" aria-label="Changes" hidden>
 <div class="changes-head"><h2>Changes</h2>
 <label>Compared with <select id="changes-source"></select></label>
+<button id="charts-btn" class="charts-toggle" type="button" aria-pressed="false" title="Show the chart list as a third column">Charts</button>
 <span class="changes-views" role="group" aria-label="Show"><button type="button" data-view="diff" aria-pressed="true">Word diff</button><button type="button" data-view="old" aria-pressed="false">Earlier text</button></span></div>
 <p id="changes-meta" class="changes-meta" role="status" aria-live="polite"></p>
 <p id="changes-stale" class="changes-stale" role="status" hidden></p>
@@ -29,5 +32,11 @@
 <input id="picker-search" type="search" placeholder="Search by title or ID" aria-label="Search charts by title or ID" autocomplete="off">
 <div id="picker-list" class="picker-list" role="list"></div></aside></main>
 <div id="publish-feedback" role="status" aria-live="polite" aria-atomic="true" hidden><span id="publish-message"></span> <a id="published-link" target="_blank" rel="noopener" hidden>View published page</a></div>
+<dialog id="commit-dialog" class="title-dialog commit-dialog"><form method="dialog"><h2>Commit this page</h2>
+<p class="meta-hint">Commits only this page's own folders (draft, editions, published pages). Shared files such as the homepage are left for a normal commit. Nothing is pushed.</p>
+<ul id="commit-files" class="commit-files"></ul>
+<label for="commit-message">Message</label><input id="commit-message" type="text" autocomplete="off">
+<p id="commit-status" class="err" role="status"></p>
+<div class="dialog-buttons"><button value="cancel" type="submit">Cancel</button><button id="commit-go" type="button">Commit</button></div></form></dialog>
 <dialog id="publish-confirm" class="title-dialog"><form method="dialog"><h2>Review before publishing</h2><p id="publish-confirm-details"></p><button value="cancel" autofocus>Keep editing</button><button value="publish">Publish anyway</button></form></dialog>
-<script src="/static/editor/png-title.js"></script><script src="/static/editor/answer-box.js"></script><script src="/static/editor/app.js"></script></body></html>
+<script src="/static/editor/png-title.js"></script><script src="/static/editor/app.js"></script></body></html>

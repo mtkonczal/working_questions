@@ -114,3 +114,31 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 .changes-body ins{background:#d8f3dc;color:#14532d;text-decoration:none;border-radius:2px}
 .changes-body del{background:#fde2e1;color:#7f1d1d;text-decoration:line-through;border-radius:2px}
 .changes-body .nl{font-size:11px;padding:0 2px}
+/* Header: nav and actions on one row; the title (and a question's answer) on its own row below */
+.ed-nav{display:flex;gap:14px;font-size:13px}
+.ed-titlebar{padding:10px 16px 8px;border-bottom:1px solid var(--rule)}
+.ed-titlebar h1{margin:0;font:500 24px/1.25 var(--display)}
+.ed-titlebar .ed-data{padding:4px 0;border-bottom:0}
+.meta-fields{display:grid;gap:4px;max-width:52em}.meta-fields[hidden]{display:none}
+.meta-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+.title-input,.answer-input{width:100%;padding:6px 9px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg);color:var(--ink)}
+.title-input{font:500 22px/1.3 var(--display)}.answer-input{font:16px/1.5 var(--body);resize:vertical}
+.answer-count{font-weight:400;text-transform:none;letter-spacing:0}.answer-count.over{color:#9b1c1c;font-weight:700}
+.meta-hint{margin:0;font-size:12px;color:var(--muted)}
+.pub-extra{color:var(--ink)!important;font-weight:600}
+.ed-details{margin-top:6px}.ed-details summary{cursor:pointer;font-size:12.5px;color:var(--muted);width:max-content}
+/* Changes open: the chart list folds away; the Charts button brings it back as a third column */
+.ed-grid.with-changes.with-picker{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px}.ed-grid.with-changes.with-picker .picker{display:flex}
+@media (max-width:1100px){.ed-grid.with-changes.with-picker{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ed-grid.with-changes.with-picker .picker{grid-column:1/-1;position:static;max-height:none}}
+@media (max-width:900px){.ed-grid.with-changes.with-picker{grid-template-columns:1fr}}
+.charts-toggle{border:1px solid var(--accent);background:transparent;color:var(--ink);border-radius:var(--radius);padding:4px 10px;cursor:pointer;font-size:12.5px;font-weight:600}
+.charts-toggle[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.commit-dialog{max-width:560px;width:calc(100% - 32px);border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink);padding:16px 18px}
+.commit-dialog h2{margin:0 0 6px;font:600 18px var(--display)}
+.commit-files{margin:10px 0;padding:0;list-style:none;max-height:220px;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+.commit-files .st{display:inline-block;width:2.2em;color:var(--muted)}
+.commit-dialog label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.commit-dialog input{width:100%;padding:6px 9px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg);color:var(--ink)}
+.dialog-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.dialog-buttons button{border:1px solid var(--accent);background:transparent;color:var(--ink);border-radius:var(--radius);padding:5px 12px;cursor:pointer;font-weight:600}
+.dialog-buttons #commit-go{background:var(--accent);color:var(--surface)}

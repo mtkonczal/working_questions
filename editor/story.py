@@ -10,6 +10,8 @@ directive but is malformed stays in the prose as literal text and is reported (n
 import re
 from dataclasses import dataclass, field
 
+from .frontmatter import blank_out
+
 DIRECTIVE = re.compile(r"^\{\{chart\s+([a-z0-9][a-z0-9_-]*)/([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s+window=([A-Za-z0-9_-]+))?(\s+show-title)?\s*\}\}\s*$")
 EMBED_DIRECTIVE = re.compile(r"^\{\{embed\s+lab/([a-z0-9][a-z0-9-]*)\s*\}\}\s*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
@@ -52,7 +54,7 @@ def directive_text(collection: str, chart_id: str, window: str | None = None, sh
 
 
 def parse(text: str) -> Parsed:
-    lines = text.split("\n")
+    lines = blank_out(text).split("\n")          # a question's title/answer front matter is not story text
     out, buf, buf_start = Parsed(), [], 1
     fence = None  # (char, length) while inside a fenced block
 

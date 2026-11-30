@@ -1,3 +1,7 @@
+---
+title: Are Industries with the Most Non-Citizen Workers Driving the Job Slowdown and Rebound?
+answer: The 2025 jobs slowdown was concentrated in industries with the largest shares of non-citizen workers, and the rebound since then has been more uneven.
+---
 The 2025 jobs slowdown was concentrated in industries with the largest shares of non-citizen workers. Through September 2026, the rebound looks more uneven.
 
 ## Where did job growth fall most?

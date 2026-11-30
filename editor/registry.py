@@ -5,6 +5,8 @@ from pathlib import Path
 
 import yaml
 
+from . import frontmatter
+
 ROOT = Path(__file__).resolve().parent.parent
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 FREQUENCIES = ("monthly", "quarterly")
@@ -56,5 +58,9 @@ def load(path: Path | None = None, root: Path = ROOT):
         frequency = p.get("frequency", "monthly")
         if frequency not in FREQUENCIES: raise ValueError(f"page {pid}: frequency must be one of {', '.join(FREQUENCIES)}, not {frequency!r}")
         ids.add(pid); routes.add(route)
-        pages[pid] = Page(pid, p["title"], p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"), frequency=frequency, heading=p.get("heading"))
+        title = p.get("title")
+        if p["kind"] == "question":              # a question's title lives in its story front matter (pages.yml title is only a fallback)
+            title = frontmatter.read(story).get("title") or title
+        if not str(title or "").strip(): raise ValueError(f"page {pid}: no title (pages.yml title, or title: in the story front matter)")
+        pages[pid] = Page(pid, str(title).strip(), p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"), frequency=frequency, heading=p.get("heading"))
     return pages, collections

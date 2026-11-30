@@ -1,3 +1,7 @@
+---
+title: Why Is Everyone Discontented about the Economy and Affordability?
+answer: Higher prices are what people name most, and the median hourly wage of native-born workers bought 1.7% less than a year earlier.
+---
 ## How bad do people feel about the economy?
 
 {{chart affordability/sentiment-headline}}

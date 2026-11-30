@@ -137,6 +137,24 @@ function insertFromPicker(c) {
 
 // ---------- saving: Saving / Saved / Save failed, debounce, revision token
 let saveTimer, resolveTimer, saving = Promise.resolve(), dirty = false;
+// A question's title and answer: edited in the fields above the story, saved as front matter in the same story.md. null on release pages.
+let meta = null;
+const payload = () => ({ text: view.state.doc.toString(), meta, base_revision: revision });
+const ANSWER_MAX = 240;
+function showMeta(m) {
+  meta = m; $("#meta-fields").hidden = !m; $("#page-title").hidden = !!m;
+  if (!m) return;
+  $("#title-input").value = m.title; $("#answer-input").value = m.answer; countAnswer();
+}
+function countAnswer() {
+  const n = $("#answer-input").value.split(/\s+/).filter(Boolean).join(" ").length, c = $("#answer-count");
+  c.textContent = n + " / " + ANSWER_MAX; c.classList.toggle("over", n > ANSWER_MAX);
+}
+function loadText(text, m) {   // replace the editor contents with a saved version (no save is triggered)
+  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+  if (m) showMeta(m);
+  clearTimeout(saveTimer); dirty = false;
+}
 const setSave = (cls, text) => { const s = $("#save-state"); s.className = cls; s.textContent = text; };
 function schedule() {
   dirty = true; setSave("unsaved", "Unsaved changes");
@@ -147,10 +165,10 @@ function save() {
   if (conflict) return saving;
   saving = saving.then(async () => {
     if (!dirty) return;
-    const text = view.state.doc.toString(); dirty = false; setSave("saving", "Saving...");
+    const body = payload(); dirty = false; setSave("saving", "Saving...");
     try {
-      const r = await api("/api/page/" + PAGE + "/story", jsonOpt("PUT", { text, base_revision: revision }));
-      if (r.ok) { revision = r.body.revision; if (!dirty) setSave("saved", "Saved " + r.body.saved_at); else setSave("unsaved", "Unsaved changes"); document.dispatchEvent(new Event("story-saved")); }
+      const r = await api("/api/page/" + PAGE + "/story", jsonOpt("PUT", body));
+      if (r.ok) { revision = r.body.revision; if (r.body.title) document.title = "Edit: " + r.body.title; if (!dirty) setSave("saved", "Saved " + r.body.saved_at); else setSave("unsaved", "Unsaved changes"); document.dispatchEvent(new Event("story-saved")); }
       else if (r.status === 409) { dirty = true; showConflict(r.body); }
       else { dirty = true; setSave("failed", "Save failed: " + (r.body.error || r.status)); }
     } catch (e) { dirty = true; setSave("failed", "Save failed (service unreachable). Your text is still in the editor."); }
@@ -163,7 +181,7 @@ function showConflict(b) {
   box.innerHTML = "<p><strong>This story changed on disk</strong> (another tab or an external edit). Your unsaved text is still here and a copy was written to <code></code>.</p>";
   box.querySelector("code").textContent = b.recovery;
   const mk = (t, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = t; x.onclick = fn; box.append(x); };
-  mk("Load the disk version", () => { conflict = false; box.hidden = true; revision = b.revision; dirty = false; view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: b.text } }); dirty = false; setSave("saved", "Loaded disk version"); refreshInfo(); });
+  mk("Load the disk version", () => { conflict = false; box.hidden = true; revision = b.revision; dirty = false; loadText(b.text, b.meta); setSave("saved", "Loaded disk version"); refreshInfo(); });
   mk("Keep mine and overwrite", () => { conflict = false; box.hidden = true; revision = b.revision; dirty = true; save(); });
 }
 async function refreshInfo() {
@@ -218,7 +236,8 @@ function setPub(published, extra) {
   const line = !published ? "Not published yet, or showing the draft only. "
     : published.sources ? "Published: today's snapshot " + (published.snapshot_date || "") + ", graphics " + when(published.graphics_updated_at || published.published_at) + ", text " + when(published.text_updated_at || published.published_at) + " (" + published.sources.map((x) => x.collection + " " + x.reference_month).join(", ") + "). "
     : "Published: " + published.reference_month + " data, " + when(published.published_at) + " (build " + published.build_id + "). ";
-  e.textContent = line + (extra || "");
+  e.textContent = line;
+  const x = $("#pub-extra"); x.textContent = extra || ""; x.hidden = !extra;      // the one-off message stays visible; the record line sits under Details
 }
 let publishing = false, readerRoute = "";
 function publishFeedback(message, state, record = null) {
@@ -243,7 +262,7 @@ async function publish() {
   // One click: save, build the exact draft server-side (no preview window), and publish that build.
   clearTimeout(saveTimer); await save();
   if (dirty || conflict) { publishFeedback("Not published. Resolve the save problem, then try Publish again.", "error"); return; }
-  const pv = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", { text: view.state.doc.toString(), base_revision: revision }));
+  const pv = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", payload()));
   if (!pv.ok) { if (pv.status === 409) showConflict(pv.body); publishFeedback("Not published. " + (pv.body.error || "Could not prepare the page. Try again."), "error"); return; }
   revision = pv.body.revision; lastPreview = { token: pv.body.url.split("/").filter(Boolean)[2], revision: pv.body.revision, build_id: pv.body.meta.build_id };
   await refreshInfo();
@@ -301,10 +320,35 @@ async function checkNewer() {
     }]]);
 }
 
+// ---------- commit: this page's own folders only, after a save; never pushes
+function initCommit() {
+  const dlg = $("#commit-dialog"), list = $("#commit-files"), msg = $("#commit-message"), status = $("#commit-status"), go = $("#commit-go");
+  $("#commit-btn").onclick = async () => {
+    clearTimeout(saveTimer); await save();
+    if (dirty || conflict) { setSave("failed", "Save first: resolve the save problem, then commit."); return; }
+    const r = await api("/api/page/" + PAGE + "/commit");
+    list.replaceChildren(); status.textContent = "";
+    const files = (r.body && r.body.files) || [];
+    files.forEach((f) => { const li = document.createElement("li"); const st = document.createElement("span"); st.className = "st"; st.textContent = f.status; li.append(st, f.path); list.append(li); });
+    if (!files.length) { const li = document.createElement("li"); li.textContent = "Nothing to commit: this page matches the last commit."; list.append(li); }
+    msg.value = (r.body && r.body.message) || ""; go.disabled = !files.length;
+    dlg.showModal(); if (files.length) msg.select();
+  };
+  const commit = async () => {
+    go.disabled = true; status.textContent = "Committing…";
+    const r = await api("/api/page/" + PAGE + "/commit", jsonOpt("POST", { message: msg.value }));
+    if (!r.ok) { status.textContent = r.body.error || "Commit failed."; go.disabled = false; return; }
+    dlg.close(); setSave("saved", "Committed " + r.body.commit.split(" ")[0]);
+    document.dispatchEvent(new Event("story-committed"));
+  };
+  go.onclick = commit;
+  msg.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!go.disabled) commit(); } });
+}
+
 // ---------- preview
 async function preview() {
   const w = window.open("", "_blank"); clearTimeout(saveTimer); await save();
-  const r = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", { text: view.state.doc.toString(), base_revision: revision }));
+  const r = await api("/api/page/" + PAGE + "/preview", jsonOpt("POST", payload()));
   if (r.ok) {
     revision = r.body.revision; lastPreview = { token: r.body.url.split("/").filter(Boolean)[2], revision: r.body.revision, build_id: r.body.meta.build_id };
     if (w) w.location = r.body.url; else location.href = r.body.url; setPub(null, "Preview ready. Review it, then click Publish.");
@@ -316,6 +360,7 @@ async function preview() {
   const r = await api("/api/page/" + PAGE);
   if (!r.ok) { document.body.textContent = "Unknown page."; return; }
   revision = r.body.revision; info = r.body.info; $("#page-title").textContent = r.body.page.title; document.title = "Edit: " + r.body.page.title;
+  showMeta(r.body.meta);
   readerRoute = r.body.page.route;
   $("#chrome-warn").hidden = r.body.chrome;
   view = new EditorView({
@@ -329,6 +374,12 @@ async function preview() {
     }),
   });
   window.__view = view;   // exposed for local verification only
+  if (meta) {
+    $("#title-input").addEventListener("input", (e) => { meta.title = e.target.value; schedule(); });
+    $("#answer-input").addEventListener("input", (e) => { meta.answer = e.target.value; countAnswer(); schedule(); });
+  }
+  $("#save-btn").onclick = () => { clearTimeout(saveTimer); if (!dirty && !conflict) { setSave("saved", "Saved (no changes)"); return; } save(); };
+  initCommit();
   $("#add-paragraph").onclick = () => {
     const doc = view.state.doc, end = doc.length;
     const insert = end === 0 || doc.line(doc.lines).length === 0 ? "" : "\n\n";
@@ -348,9 +399,8 @@ async function preview() {
   }
   initChanges({
     page: PAGE, editorRevision: () => revision, isDirty: () => dirty || conflict,
-    loadDisk: (text, rev) => {      // an agent saved the file: show that text in the editor (only offered when nothing is unsaved)
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
-      clearTimeout(saveTimer); dirty = false; revision = rev; setSave("saved", "Loaded saved version"); refreshInfo();
+    loadDisk: (text, m, rev) => {      // an agent saved the file: show that text in the editor (only offered when nothing is unsaved)
+      loadText(text, m); revision = rev; setSave("saved", "Loaded saved version"); refreshInfo();
     },
   });
   window.__published = r.body.published; setPub(r.body.published, ""); showChange(r.body.notice); checkNewer(); setInterval(checkNewer, 30000);

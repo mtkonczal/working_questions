@@ -7,7 +7,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import assemble, editions, questions, registry
+from . import frontmatter, assemble, editions, questions, registry
 from .adapters.base import BuildError, CollectionAdapter
 from .story import Chart, directive_text, parse
 
@@ -139,8 +139,9 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
         read_csv = getattr(ADAPTERS.get(placement.collection), "chart_csv", None)
         if read_csv and chart.get("status") == "built":
             chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
-    answer = next((e.get("answer") for e in questions.load(content_root) if e["slug"] == page.route.split("/")[-1]), None) if question else None   # the homepage's one-sentence answer, shown as the italic deck under the title
-    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], answer=answer, mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
+    fm = frontmatter.split(text)[0] if question else {}       # the title and answer this text carries (a frozen edition carries its own)
+    answer = (fm.get("answer") or None) if "answer" in fm else (next((e.get("answer") for e in questions.load(content_root) if e["slug"] == page.route.split("/")[-1]), None) if question else None)   # the homepage's one-sentence answer, shown as the italic deck under the title
+    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], answer=answer, page_title=fm.get("title") or None, mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
                                     asset_href=asset_href, vendor_href=vendor_href, editions=ed_info and {**ed_info, "kind": "index.html"})
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point
@@ -356,6 +357,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
         editions.place_frozen(frozen, editions.editions_dir(page, content_root) / key)
         if question:
             questions.write_index(public_root, content_root, titles={slug: page.title})
+            questions.sync_homepage(public_root, content_root)      # the title/answer in the published text reach the homepage list
         else:
             editions.refresh_indexes(public_root, {slug: page.title}, {slug: page.frequency})
         return record

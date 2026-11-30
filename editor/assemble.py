@@ -280,7 +280,7 @@ def question_dateline(meta) -> str:
 
 
 def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
-                   asset_href=None, vendor_href=None, editions=None, answer=None) -> str:
+                   asset_href=None, vendor_href=None, editions=None, answer=None, page_title=None) -> str:
     """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
     parts, specs = [], {}
     md = _md()
@@ -303,7 +303,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
                 specs[b.occurrence] = {**r["spec"], "png_title": title}
     kicker = '<p class="page-kicker">Working question, updated as new data arrives</p>' if page.kind == "question" else ""
     related = _related_briefings(page, home_href)
-    body = (f'<article class="briefing">{kicker}<h1>{esc(page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + related + "\n".join(parts)
+    body = (f'<article class="briefing">{kicker}<h1>{esc(page_title or page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + related + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
         body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'
@@ -320,7 +320,7 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
         footer = data + (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at") else "")
     else:
         footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
-    return _shell(title=page_heading(page, meta), body=body, ver=ver, mode=mode, home_href=home_href,
+    return _shell(title=page_title or page_heading(page, meta), body=body, ver=ver, mode=mode, home_href=home_href,
                   footer=footer, scripts=MOUNT_JS, rehearsal=bool(meta.get("rehearsal")), asset_href=asset_href, vendor_href=vendor_href, editions=editions)
 
 

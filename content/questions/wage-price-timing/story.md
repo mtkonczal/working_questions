@@ -1,3 +1,7 @@
+---
+title: Are Wages Leading or Lagging Prices?
+answer: Since 2001, headline inflation has tended to lead wage growth by about two quarters, while for core inflation the same-quarter link is nearly as strong.
+---
 When inflation picks up, do wages tend to move first or follow? The chart compares quarterly growth in private-industry wages and salaries, measured by the Employment Cost Index, with quarterly inflation. Bars on the left pair prices with wages in a later quarter. Bars on the right pair wages with prices in a later quarter. The middle bar compares the same quarter. A taller positive bar means the two growth rates moved together more closely over the selected period.
 
 {{chart wageprices/wage-price-timing}}

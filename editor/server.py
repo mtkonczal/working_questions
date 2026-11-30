@@ -3,7 +3,9 @@
 Safety: Host and Origin are checked (DNS rebinding / cross-site writes); page ids are looked up in the registry; file paths
 and subprocess arguments are built server-side from validated ids, never from request text.
 """
+import dataclasses
 import datetime
+import subprocess
 import hashlib
 import json
 import mimetypes
@@ -17,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import assemble, editions, history, questions, registry, service, thumbs as thumbs_mod
+from . import assemble, editions, frontmatter, history, questions, registry, service, thumbs as thumbs_mod
 from .adapters.base import BuildError
 from .story import parse
 
@@ -29,6 +31,38 @@ VENDOR_ASSETS = {n for n, _ in assemble.VENDOR_FILES}
 PUBLIC = ROOT / "public"
 KEY_RE = re.compile(r"^[0-9a-f]{24}$")
 TOKEN_RE = re.compile(r"^[0-9a-f]{12}$")
+
+
+def split_for_editor(page, text: str) -> dict:
+    """What the editor shows: a question's title and answer as fields, the rest as the story body."""
+    if not editions.is_question(page): return {"text": text, "meta": None}
+    meta, body = frontmatter.split(text)
+    return {"text": body, "meta": {"title": meta.get("title") or page.title, "answer": meta.get("answer") or ""}}
+
+
+def compose(page, d: dict) -> str:
+    """The full story file from an editor payload: {"text": body, "meta": {"title","answer"}} for a question, {"text": file} otherwise."""
+    m = d.get("meta")
+    if not (m and editions.is_question(page)): return d["text"]
+    answer = questions.clean_answer(m.get("answer") or "") or ""         # one sentence; too long is refused, not cut
+    title = " ".join(str(m.get("title") or "").split())
+    if not title: raise ValueError("The title cannot be empty.")
+    return frontmatter.join({"title": title, "answer": answer}, d["text"])
+
+
+def git(args):
+    return subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=ROOT, capture_output=True, text=True, timeout=60)
+
+
+def commit_paths(page) -> list:
+    """What a page's Commit button commits: its own content folder (draft, PNG titles, frozen editions) and its own public folder.
+    Shared files (questions.yml, the homepage, index.json files) are left for an ordinary commit, so one page never sweeps up another's work."""
+    return [page.story_path.parent.relative_to(ROOT).as_posix(), page.out_dir.relative_to(ROOT).as_posix()]
+
+
+def commit_files(page) -> list:
+    r = git(["status", "--porcelain", "--untracked-files=all", "--", *commit_paths(page)])
+    return [{"status": l[:2].strip(), "path": l[3:]} for l in r.stdout.splitlines() if l.strip()]
 
 
 def revision_of(text: str) -> str:
@@ -135,6 +169,17 @@ class State:
             tmp = page.story_path.with_name(f".{page.story_path.name}.tmp")
             tmp.write_text(text); os.replace(tmp, page.story_path)       # same-directory atomic rename
             return True, text, revision_of(text)
+
+    def after_save(self, page, old_text: str, new_text: str):
+        """A question's title or answer changed: update the registry view of the page and the homepage/archive lists right away."""
+        if not editions.is_question(page): return page
+        old, new = frontmatter.split(old_text)[0], frontmatter.split(new_text)[0]
+        if (old.get("title"), old.get("answer")) == (new.get("title"), new.get("answer")): return page
+        if new.get("title"): page = self.pages[page.id] = dataclasses.replace(page, title=new["title"])
+        slug = editions.question_slug(page)
+        if any(e["slug"] == slug for e in questions.load()):
+            questions.write_index(PUBLIC, titles={slug: page.title}); questions.sync_homepage(PUBLIC)
+        return page
 
     def recover(self, page, text: str) -> str:
         d = WORK / "recovery"; d.mkdir(parents=True, exist_ok=True)
@@ -317,7 +362,7 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
             if p.startswith("/static/editor/"):
                 n = p.rsplit("/", 1)[1]
-                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js", "answer-box.js") else self._send(404, {"error": "not found"})
+                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
                 n = p[len("/static/reader/"):]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
@@ -337,6 +382,10 @@ class Handler(BaseHTTPRequestHandler):
                 slug = editions.question_slug(page)
                 cur = next((e for e in questions.load() if e["slug"] == slug), None) if slug else None
                 return self._send(200, {"applies": bool(slug), "registered": cur is not None, "answer": (cur or {}).get("answer") or "", "max": questions.ANSWER_MAX})
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/commit", p)
+            if m:
+                page = self._page(m.group(1))
+                return self._send(200, {"files": commit_files(page), "message": f"Update {page.title}"}) if page else None
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)/history", p)
             if m: return self._get_history(m.group(1))
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)/diff", p)
@@ -425,9 +474,12 @@ class Handler(BaseHTTPRequestHandler):
         page = self._page(m.group(1))
         if not page: return
         try:
-            d = self._json(); ok, text, rev = self.st.save(page, d["text"], d["base_revision"])
-            if ok: return self._send(200, {"revision": rev, "saved_at": time.strftime("%H:%M:%S")})
-            return self._send(409, {"error": "stale", "revision": rev, "text": text, "recovery": self.st.recover(page, d["text"])})
+            d = self._json(); full = compose(page, d); before = self.st.read(page)[0]
+            ok, text, rev = self.st.save(page, full, d["base_revision"])
+            if ok:
+                self.st.after_save(page, before, text)
+                return self._send(200, {"revision": rev, "saved_at": time.strftime("%H:%M:%S"), "title": self.st.page(page.id).title})
+            return self._send(409, {"error": "stale", "revision": rev, **split_for_editor(page, text), "recovery": self.st.recover(page, full)})
         except Exception as e:
             self._send(400, {"error": str(e)})
 
@@ -435,6 +487,20 @@ class Handler(BaseHTTPRequestHandler):
         if not self._guard(True): return
         p = urlparse(self.path).path
         try:
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/commit", p)
+            if m:
+                page = self._page(m.group(1))
+                if not page: return
+                msg = str(self._json().get("message") or "").strip()
+                if not msg: return self._send(400, {"error": "Write a commit message."})
+                with self.st.lock:
+                    if not commit_files(page): return self._send(409, {"error": "Nothing to commit for this page."})
+                    paths = commit_paths(page)
+                    for args in (["add", "-A", "--", *paths], ["commit", "-q", "-m", msg, "--", *paths]):
+                        r = git(args)
+                        if r.returncode: return self._send(409, {"error": (r.stderr or r.stdout).strip() or "git " + args[0] + " failed"})
+                    sha = git(["log", "-1", "--format=%h %s"]).stdout.strip()
+                return self._send(200, {"commit": sha, "files": commit_files(page)})
             m = re.fullmatch(r"/api/page/([a-z0-9-]+)/(refresh|ack|publish|update-graphics)", p)
             if m:
                 page = self._page(m.group(1))
@@ -458,9 +524,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not page: return
                 d = self._json()
                 if m.group(2) == "resolve": return self._send(200, self.st.card_info(page, d["text"]))
-                ok, text, rev = self.st.save(page, d["text"], d["base_revision"])      # flush before preview
-                if not ok: return self._send(409, {"error": "stale", "revision": rev, "text": text, "recovery": self.st.recover(page, d["text"])})
-                token, s = self.st.preview(page, d["text"], rev)
+                full = compose(page, d); before = self.st.read(page)[0]
+                ok, text, rev = self.st.save(page, full, d["base_revision"])      # flush before preview
+                if not ok: return self._send(409, {"error": "stale", "revision": rev, **split_for_editor(page, text), "recovery": self.st.recover(page, full)})
+                page = self.st.after_save(page, before, text)
+                token, s = self.st.preview(page, full, rev)
                 return self._send(200, {"url": f"/preview/{page.id}/{token}/", "revision": rev, "meta": s["meta"], "diagnostics": s["diagnostics"]})
             m = re.fullmatch(r"/api/thumb/([0-9a-f]{12})/([0-9a-f]{24})(/error)?", p)
             if m:
@@ -481,14 +549,14 @@ class Handler(BaseHTTPRequestHandler):
         text, rev = self.st.read(page)
         refs = self.st.pin(page, refresh=True)               # opening a draft adopts the newest eligible build
         notice = self.st.change_notice(page, refs)
-        info = self.st.card_info(page, text)
+        info = self.st.card_info(page, split_for_editor(page, text)["text"])   # line numbers relative to what the editor shows
         if editions.is_question(page):                                       # a question's record is today's snapshot (keyed by date); it may not exist yet
             month = service.today_snapshot_date()
         else:
             month = next((r.reference_month for r in refs.values()), None)      # the record of the month this draft will publish
         try: published = json.loads((page.out_dir / month / "status.json").read_text()) if month else None
         except Exception: published = None
-        self._send(200, {"notice": notice, "published": published, "page": {"id": page.id, "title": page.title, "route": page.route}, "text": text, "revision": rev,
+        self._send(200, {"notice": notice, "published": published, "page": {"id": page.id, "title": page.title, "route": page.route}, **split_for_editor(page, text), "revision": rev,
                          "info": info, "chrome": bool(thumbs_mod.chrome_path()),
                          "newer_data": service.question_staleness(page) if editions.is_question(page) else [],
                          "pin_errors": list(self.st.pin_errors.get(page.id, {}).values())})   # "newer data available" for a question page
@@ -507,7 +575,7 @@ class Handler(BaseHTTPRequestHandler):
         segments, counts = history.word_diff(page, src)
         text, rev = self.st.read(page)                  # the saved draft, so the panel can offer to load an agent's save into the editor
         self._send(200, {"source": {"id": src["id"], "label": src["label"]}, "segments": segments, "counts": counts,
-                         "old_text": history.old_text(page, src), "text": text, "revision": rev})
+                         "old_text": history.old_text(page, src), **split_for_editor(page, text), "revision": rev})
 
     def _get_library(self, pid):
         page = self._page(pid)
