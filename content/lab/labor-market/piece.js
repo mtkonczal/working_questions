@@ -256,9 +256,9 @@ function prism(g, pts, z0, z1, top, side, side2){
 
 function drawScene(){
   const stage = document.getElementById('stage');
-  mobile = stage.clientWidth < 710;
+  mobile = stage.clientWidth < 520;
   svg.selectAll('*').remove();
-  const VB = mobile ? [-520, -330, 1040, 800] : [-640, -250, 1280, 840];
+  const VB = mobile ? [-520, -330, 1040, 800] : [-570, -270, 1140, 800];
   svg.attr('viewBox', VB.join(' ')).attr('preserveAspectRatio', 'xMidYMid meet');
   const scaleF = Math.min(stage.clientWidth / VB[2], stage.clientHeight / VB[3]);
   FS = Math.min(26, Math.max(15, 13 / scaleF));
@@ -411,8 +411,8 @@ function drawPipe(e, sc){
 // ---------- camera ----------
 
 function setState(type,key){ location.hash = type+'='+key; }
-function sceneState(){
-  drawScene();
+function sceneState(ev){
+  if (!svg.node().childNodes.length || (ev && ev.detail === 'resize')) drawScene();
   const selected = location.hash.slice(1).replace('=','-');
   svg.classed('scene-dim',document.body.classList.contains('sel'));
   svg.selectAll('.tank,.pipe').classed('on',function(){return (this.dataset.hubTarget || this.dataset.go) === selected;});
@@ -1379,7 +1379,7 @@ function render(animate) {
   document.body.classList.toggle("sel", !!sel);
   document.body.classList.toggle("employed", key === "nodeE");
   document.querySelector('#selection').textContent = sel ? (sel.type === 'node' ? S.nodes[sel.key].label : S.edges[sel.key].label) : S.monthLabel;
-  window.dispatchEvent(new Event('wall-layout'));
+  window.dispatchEvent(new CustomEvent('wall-layout', { detail: animate }));
   if (sel && animate === true) document.querySelector('.stage').scrollIntoView({block:'nearest'});
   if (key === current && animate !== "resize") return;
   const changed = current !== undefined && key !== current;

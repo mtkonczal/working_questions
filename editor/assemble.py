@@ -149,6 +149,7 @@ def _site_nav(home_href: str) -> str:
     return (f'<nav class="site-nav" aria-label="Site">'
             f'<a href="{esc(prefix)}questions/index.html">Questions</a>'
             f'<a href="{esc(prefix)}index.html#t-monthly">Releases</a>'
+            f'<a href="{esc(prefix)}index.html#t-lab">Data Viz</a>'
             f'<a href="{esc(prefix)}calendar/index.html">Calendar</a>'
             f'<a href="{esc(prefix)}about/index.html">About</a></nav>')
 
@@ -201,8 +202,8 @@ def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=Fals
             f'<title>{esc(title)}</title><link rel="stylesheet" href="{a}/theme.css"><link rel="stylesheet" href="{a}/style.css"></head><body>{banner}'
             f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="brand-mark" src="{a}/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Working Questions</span></a>{_site_nav(home_href)}{edition_select(editions)}'
             f'</div></header><main class="wrap">{body}</main>'
-            f'<footer class="site"><div class="wrap">{footer}</div></footer>'
-            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions else '') + f'{scripts}</body></html>')
+            + (f'<footer class="site"><div class="wrap">{footer}</div></footer>' if footer else '')
+            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions and editions.get("section") != "questions" else '') + f'{scripts}</body></html>')
 
 
 def _date(stamp):
@@ -236,7 +237,7 @@ def quarter_label(ym: str) -> str:
 def edition_attrs(ed) -> str:
     """Data attributes on <header class="site"> read by editions.js (published pages only). ed: {"slug","months" (newest first),"current","kind",
     optional "frequency"}. The frequency attribute is written only for a quarterly release, so a monthly page's markup is unchanged."""
-    if not ed:
+    if not ed or ed.get("section") == "questions":
         return ""
     freq = ' data-edition-frequency="quarterly"' if ed.get("frequency") == "quarterly" else ""
     freq += ' data-edition-section="questions"' if ed.get("section") == "questions" else ""     # dated snapshots: keys are YYYY-MM-DD, index is questions/index.json
@@ -248,7 +249,7 @@ def edition_select(ed) -> str:
     """Edition dropdown for the site header: every published month, newest first, the page's own month selected, the newest marked (latest).
     Navigates to the same kind of page (index.html or library.html) of the chosen month. None when there is nothing to choose between;
     editions.js refreshes the list from releases/index.json and re-applies that rule."""
-    if not ed or len(ed["months"]) < 2:
+    if not ed or ed.get("section") == "questions" or len(ed["months"]) < 2:
         return ""
     label = date_label if ed.get("section") == "questions" else quarter_label if ed.get("frequency") == "quarterly" else month_label
     opts = "".join(f'<option value="{esc(m)}"{" selected" if m == ed["current"] else ""}>{esc(label(m))}{" (latest)" if i == 0 else ""}</option>'
@@ -266,17 +267,12 @@ def page_heading(page, meta) -> str:
 
 
 def question_dateline(meta) -> str:
-    """Under a question page's title: when the graphics and when the text last changed (they diverge: graphics refresh with each data release, the text is a slow guide).
-    Placeholder wording, edit here: "Graphics last updated: <date> (<source> through <Month YYYY>) · Text last updated: <date> (Both may diverge.)"."""
-    g, tx = meta.get("graphics_updated_at") or meta.get("published_at"), meta.get("text_updated_at") or meta.get("published_at")
-    if not g:
+    """Under a question page's title: a clean Last updated date (most recent of graphics, text, or published)."""
+    stamps = [meta.get(k) for k in ("graphics_updated_at", "text_updated_at", "published_at") if meta.get(k)]
+    if not stamps:
         return ""
-    srcs = meta.get("sources") or []
-    parts = [source_label(x["collection"], x["reference_month"]) for x in srcs]
-    d = lambda stamp: _date(stamp)
-    gd, td = d(g), d(tx)
-    return (f'<p class="dateline">Graphics last updated: <time datetime="{gd.isoformat()}">{gd:%B} {gd.day}, {gd.year}</time>'
-            f'{" (" + esc("; ".join(parts)) + ")" if parts else ""} &middot; Text last updated: <time datetime="{td.isoformat()}">{td:%B} {td.day}, {td.year}</time> (Both may diverge.)</p>')
+    d = max(_date(s) for s in stamps)
+    return f'<p class="dateline">Last updated <time datetime="{d.isoformat()}">{d:%B} {d.day}, {d.year}</time></p>'
 
 
 def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
@@ -297,13 +293,15 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             parts.append(_embed_card(b, home_href))
         else:
             r = resolved.get(b.occurrence) or {"status": "unknown", "reason": "Not resolved."}
-            title = (png_titles or {}).get(b.chart_id) or subhead or (r.get("spec") or {}).get("title", "")
+            title = b.title or (png_titles or {}).get(b.chart_id) or subhead or (r.get("spec") or {}).get("title", "")
             parts.append(_card(b, r, title))
             if r.get("status") == "built":
-                specs[b.occurrence] = {**r["spec"], "png_title": title}
-    kicker = '<p class="page-kicker">Working question, updated as new data arrives</p>' if page.kind == "question" else ""
-    related = _related_briefings(page, home_href)
-    body = (f'<article class="briefing">{kicker}<h1>{esc(page_title or page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + related + "\n".join(parts)
+                spec_out = {**r["spec"], "png_title": title}
+                if b.title:
+                    spec_out["title"] = b.title
+                specs[b.occurrence] = spec_out
+    kicker = '<p class="page-kicker">The Big Questions</p>' if page.kind == "question" else ""
+    body = (f'<article class="briefing">{kicker}<h1>{esc(page_title or page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
         body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'
@@ -316,8 +314,8 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
     else:
         source = data_source(srcs[0]["collection"] if srcs else (page.collections[0] if page.collections else ""))
         data = f"Data: {esc(source)}. Run <code>{esc(meta['run_id'])}</code> (reference {esc(meta['reference_month'])}). Build <code>{esc(meta['build_id'])}</code>. "
-    if page.kind == "question":          # a question page has no edition or headline review: only the data and, once published, when
-        footer = data + (f"Published {esc(meta['published_at'])}." if mode == "published" and meta.get("published_at") else "")
+    if page.kind == "question":          # keep question pages clean without build-ID footer clutter
+        footer = ""
     else:
         footer = data + (f"Edition {ed}. " if mode == "published" else "") + tail
     return _shell(title=page_title or page_heading(page, meta), body=body, ver=ver, mode=mode, home_href=home_href,

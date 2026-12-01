@@ -78,16 +78,37 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 @media(max-width:640px){.lab-embed iframe{height:860px}}
 .chartbook-viewer{padding-bottom:32px;margin-bottom:40px;border-bottom:3px solid var(--ink)}
 .chartbook-viewer::after{content:"All graphics by topic";display:block;margin-top:26px;font:600 14px/1.2 var(--body);color:var(--muted)}
-.briefing-figure{margin:34px 0 38px;padding:22px 0 18px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.briefing-figure{margin:32px 0 38px;padding:0;border:0}
 @media(min-width:860px){
-  .briefing .briefing-figure{position:relative;left:50%;width:min(960px,calc(100vw - 64px));transform:translateX(-50%)}
+  .briefing .briefing-figure.wide{position:relative;left:50%;width:min(880px,calc(100vw - 64px));transform:translateX(-50%)}
 }
-.briefing-figure h2{font:600 clamp(20px,2.2vw,24px)/1.22 var(--display);font-optical-sizing:auto;margin:0 0 4px;text-wrap:balance;color:var(--ink)}
-.briefing-figure .sub{font:400 14.5px/1.4 var(--body);color:var(--muted);margin:0 0 12px}
-.briefing-figure .cap{font:400 12.5px/1.45 var(--body);color:var(--muted);margin:10px 0 0}
+.briefing .briefing-figure figcaption::before{content:"";display:block;width:28px;height:3px;background:var(--accent);margin-bottom:8px}
+.briefing-figure h2,.briefing .briefing-figure figcaption h3{font:600 21px/1.22 var(--body);margin:0 0 3px;text-wrap:balance;color:var(--ink)}
+.briefing-figure .sub{font:400 14px/1.4 var(--body);color:var(--muted);margin:0 0 12px}
+.briefing-figure .cap{font:400 12.5px/1.45 var(--body);color:var(--muted);margin:8px 0 0}
 .briefing-figure .mount{display:flex;flex-direction:column}
 .briefing-figure .chart-figure{min-height:0}
 .briefing-figure .chart-controls{order:1;margin:14px 0 4px;padding-top:8px;border-top:1px solid #eef2f3}
+.briefing .briefing-figure .chart-legend{font-size:12.5px;font-weight:500;margin:0 0 6px}
+.briefing-figure.has-drawer .chart-controls:not(label):not(.chart-primary-controls){display:none}
+.briefing-figure.has-drawer .chart-primary-controls{order:0;margin:0 0 10px;padding-top:0;border-top:0}
+.fig-footer{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:8px}
+.fig-footer .cap{margin:0;flex:1 1 320px}
+.fig-footer-tools{display:flex;align-items:center;gap:12px;flex-shrink:0;font:400 12.5px/1.4 var(--body);color:var(--muted)}
+.fig-filter-note{font:500 12px/1.3 var(--body);color:var(--accent)}
+.fig-quiet-btn{appearance:none;background:none;border:0;padding:2px 0;font:500 12.5px/1.35 var(--body);color:var(--muted);cursor:pointer;border-bottom:1px solid transparent;transition:color .12s,border-color .12s}
+.fig-quiet-btn:hover,.fig-quiet-btn[aria-expanded="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.fig-drawer{margin-top:10px;padding:10px 12px;background:var(--wash);border:1px solid var(--rule);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font:400 13px/1.3 var(--body)}
+.fig-drawer[hidden]{display:none}
+.fig-drawer-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fig-drawer-btn{font:500 12.5px/1.2 var(--body);padding:4px 9px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink);cursor:pointer}
+.fig-drawer-btn:hover{border-color:var(--accent);color:var(--accent)}
+.fig-drawer-btn.on{background:var(--accent);border-color:var(--accent);color:#ffffff}
+.fig-drawer-select{font:400 12.5px/1.2 var(--body);padding:4px 8px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.fig-drawer-dl{font:500 12.5px/1.2 var(--body);color:var(--accent);background:none;border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fig-drawer-dl:hover{color:var(--ink)}
+.fig-drawer .lift-dd>button{font:500 12.5px/1.2 var(--body);padding:4px 9px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.fig-drawer .lift-dd>button:hover{border-color:var(--accent);color:var(--accent)}
 .briefing .prose{font:17px/1.7 var(--prose);max-width:680px;margin:0 0 22px}
 .briefing-figure + .briefing-figure{margin-top:42px}
 
@@ -134,3 +155,44 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
    Below 352px let the chart bleed through the gutters so its measured width is the full screen. */
 @media(max-width:351px){.chart-figure{width:calc(100% + 32px);margin-inline:-16px}}
 @media (max-width:400px){.chart-table th,.chart-table td{padding:6px 5px;font-size:13px}.chart-table thead th{font-size:12.5px}}
+
+/* Interactive table (renderer.js liftTable): the chosen row lifts and its history opens beneath it. */
+.table-wrap.lift{position:relative;overflow:hidden;transition:height .5s cubic-bezier(.2,.7,.2,1)}
+.lift tbody tr{cursor:pointer;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s,background-color .15s}
+.lift tbody tr[hidden]{display:none}
+.lift tbody tr:hover{background:var(--tint)}
+.lift tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lift td.na{color:var(--muted);cursor:default}
+.lift td:not(.na):hover{box-shadow:inset 0 -2px 0 var(--accent)}
+.lift.open{cursor:pointer}
+.lift.open tbody tr:not(.sel){opacity:0;pointer-events:none}
+.lift.open tbody tr.sel{background:var(--tint)}
+.lift.open tbody tr.sel td.on{font-weight:700}
+.lift-pane{position:absolute;left:0;right:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .35s .15s,transform .45s .15s cubic-bezier(.2,.7,.2,1)}
+.lift.open .lift-pane{opacity:1;transform:none;pointer-events:auto}
+.lift-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 10px 4px}
+.lift-head h4{font:400 19px/1.2 var(--display);margin:0;color:var(--ink)}
+.lift-seg{display:inline-flex;border:1px solid var(--ink)}
+.lift-seg button{font:500 13px var(--body);background:var(--surface);color:var(--ink);border:0;border-right:1px solid var(--ink);padding:5px 10px;cursor:pointer}
+.lift-seg button:last-child{border-right:0}
+.lift-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lift-seg button:disabled{color:var(--muted);background:var(--wash);cursor:not-allowed}
+.lift-chart{display:block;width:100%;height:auto;overflow:visible}
+.lift-chart text{font:400 12px var(--body);fill:var(--muted)}
+.lift-chart .grid{stroke:var(--rule);stroke-width:1}
+.lift-chart .ref{stroke:var(--chart-2);stroke-width:1.25;stroke-dasharray:4 4}
+.lift-chart .ln{fill:none;stroke:var(--chart-1);stroke-width:2.2;stroke-linejoin:round}
+.lift-chart .pt{fill:var(--chart-1);stroke:#fff;stroke-width:1.5}
+.lift-chart text.reflab{fill:var(--chart-2);font-weight:500}
+.lift-chart text.endlab{fill:var(--chart-1);font-weight:600;font-size:13px}
+.lift-chart .xh{stroke:var(--ink);stroke-width:1}
+.lift-chart text.tip{fill:var(--ink);font-weight:500;font-size:13px}
+.lift-note{margin:0 10px 4px;font:400 13px/1.4 var(--body);color:var(--muted)}
+.lift-hint{margin:6px 10px 0;font:400 13px/1.4 var(--body);color:var(--muted)}
+.lift-msg{padding:40px 0;text-align:center;font-size:14px;color:var(--muted)}
+.lift-dd{position:relative}
+.lift-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;min-width:250px;background:var(--surface);border:1px solid var(--ink);padding:8px 14px;box-shadow:0 6px 20px rgb(0 0 0/.12)}
+.lift-menu[hidden]{display:none}
+.lift-menu label{display:flex;gap:8px;align-items:center;font:400 14px var(--body);padding:4px 0;cursor:pointer}
+.lift-menu input{accent-color:var(--accent);width:15px;height:15px}
+@media (prefers-reduced-motion:reduce){.table-wrap.lift,.lift tbody tr,.lift-pane{transition:none}}

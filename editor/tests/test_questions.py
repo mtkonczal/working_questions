@@ -363,13 +363,11 @@ class SourceLabelTests(unittest.TestCase):
         for c in ("jobs", "cpi", "pce", "jolts", "gdp", "eci", "immigration"):
             lab = assemble.source_label(c, "2026-09"); self.assertNotIn("(", lab); self.assertNotIn(")", lab); self.assertIn("through", lab)
 
-    def test_header_for_a_quarterly_and_a_monthly_collection_is_one_parenthesis(self):
+    def test_question_dateline_shows_single_latest_date(self):
         meta = {"graphics_updated_at": "2026-11-12T15:00:00Z", "text_updated_at": "2026-11-11T15:00:00Z", "published_at": "2026-11-12T15:00:00Z",
                 "sources": [{"collection": "gdp", "reference_month": "2026-09"}, {"collection": "immigration", "reference_month": "2026-09"}]}
         h = assemble.question_dateline(meta)
-        self.assertIn("(BEA GDP through 2026 Q3; BLS CES through September 2026; Census ACS 2024 shares)", h)
-        self.assertIn("Text last updated: <time datetime=\"2026-11-11\">November 11, 2026</time> (Both may diverge.)", h)
-        self.assertNotRegex(h.split("Graphics last updated:")[1].split("&middot;")[0], r"\([^)]*\(")                  # no nested parentheses
+        self.assertEqual(h, '<p class="dateline">Last updated <time datetime="2026-11-12">November 12, 2026</time></p>')
 
 
 class RefreshCliTests(unittest.TestCase):

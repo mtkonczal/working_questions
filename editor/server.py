@@ -340,7 +340,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._file(ROOT / "public" / p[1:])
             # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
             # the shared asset directory and the vendor libraries.
-            if p in {"/lab/index.html", "/site/lab.css", "/site/labor-flows-preview.svg"} or re.fullmatch(
+            if p in {"/lab/index.html", "/site/lab.css",
+                     "/site/labor-flows-preview.svg", "/site/labor-flows-preview-static.svg",
+                     "/site/gdp-gdi-preview.svg", "/site/gdp-gdi-preview-static.svg",
+                     "/site/labor-share-preview.svg", "/site/labor-share-preview-static.svg"} or re.fullmatch(
                     r"/lab/[a-z0-9-]+/(?:\d{4}-\d{2}-\d{2}/)?(?:index\.html|piece\.css|piece\.js|thumb\.png)", p):
                 return self._file(PUBLIC / p[1:])
             if p in {"/questions/index.json", "/questions/index.js", "/questions/index.html", "/site/questions.css", "/site/questions.js"} or re.fullmatch(

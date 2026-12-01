@@ -495,18 +495,20 @@
     return fontCssPromise;
   }
 
-  // Social-ready PNG (1200px wide at 2x retina): generous margins, crisp header/legend, live SVG, and caption + Working Questions mark.
+  // Social-ready PNG (1200px wide at 2x retina, 16:9-friendly Twitter/X margins):
+  // matches Style B (short Deep Teal accent tick + bold Jost sans title + clean white canvas + Working Questions mark).
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var article = container.closest(".briefing");
-    var PAD = 36, TOP = 28, BOT = 22;
-    var w = exportPlot ? 1200 : Math.max(1000, (+svgNode.getAttribute("width") || 900) + PAD * 2);
+    var PAD = 56, TOP = 44, BOT = 34;
+    var TICK_W = 38, TICK_H = 4, TICK_GAP = 14;
+    var w = exportPlot ? 1200 : Math.max(1080, (+svgNode.getAttribute("width") || 900) + PAD * 2);
     var plotW = w - PAD * 2;
-    var titleFont = article ? "500 34px " + tok("--display", "Georgia, serif") : "600 28px " + FONT;
-    var titleStep = article ? 42 : 34;
+    var titleFont = "600 32px " + FONT;
+    var titleStep = 40;
     var subFont = "400 17px " + FONT;
-    var legFont = "600 14.5px " + FONT;
+    var legFont = "500 15px " + FONT;
     var capFont = "400 13.5px " + FONT;
-    var brandFont = "600 12.5px " + FONT;
+    var brandFont = "600 14px " + FONT;
     var S = 2, wrap = function (g, text, max) {
       var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], cur = "";
       words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = wd; } else cur = t; });
@@ -514,19 +516,20 @@
     var probe = document.createElement("canvas").getContext("2d");
     probe.font = titleFont; var titleLines = wrap(probe, spec.title, plotW);
     probe.font = subFont; var subLines = wrap(probe, spec.subtitle || "", plotW);
-    probe.font = brandFont; var brandText = "WORKING QUESTIONS"; var brandW = probe.measureText(brandText).width + 24;
+    probe.font = brandFont; var brandText = "Working Questions"; var brandW = probe.measureText(brandText).width + 28;
     probe.font = capFont; var capLines = wrap(probe, spec.caption, Math.max(260, plotW - brandW));
     // [G5 additive] legend entries wrap onto extra rows instead of running off the canvas.
     var legendItems = (spec.series || []).concat(spec.overlay_lines || []).filter(function (q) { return !(q.opacity != null && q.opacity < 1); });
     probe.font = legFont;
     var legendRows = legendItems.length ? 1 : 0, lx = PAD;
     legendItems.forEach(function (q) { var ww = 22 + probe.measureText(q.label).width + 24; if (lx + ww > w - PAD && lx > PAD) { legendRows++; lx = PAD; } lx += ww; });
-    var headH = TOP + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 23 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 8;
-    var footH = 18 + Math.max(1, capLines.length) * 19 + BOT;
+    var tickBlock = titleLines.length ? (TICK_H + TICK_GAP) : 0;
+    var headH = TOP + tickBlock + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 24 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 10;
+    var footH = 22 + Math.max(1, capLines.length) * 19 + BOT;
     var h = +svgNode.getAttribute("height") || 420;
     var svgW = +svgNode.getAttribute("width") || plotW;
     if (exportPlot) {
-      h = Math.max(360, Math.round(700 - headH - footH));
+      h = Math.max(360, Math.round(675 - headH - footH));
       svgNode = exportPlot(plotW, h);
       svgW = plotW;
     }
@@ -543,28 +546,38 @@
       var c = document.createElement("canvas"); c.width = w * S; c.height = totalH * S;
       var g = c.getContext("2d"); g.scale(S, S);
       g.fillStyle = article ? tok("--bg", CREAM) : CREAM; g.fillRect(0, 0, w, totalH);
-      var y0 = TOP; g.fillStyle = NAVY; g.font = titleFont;
-      titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 8); });
+      var y0 = TOP;
+      if (titleLines.length) {
+        g.fillStyle = tok("--accent", C1);
+        g.fillRect(PAD, y0, TICK_W, TICK_H);
+        y0 += TICK_H + TICK_GAP;
+        g.fillStyle = NAVY; g.font = titleFont;
+        titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 8); });
+      }
       if (subLines.length) {
-        y0 += 4; g.fillStyle = tok("--muted", "#425b6b"); g.font = subFont;
-        subLines.forEach(function (ln) { y0 += 23; g.fillText(ln, PAD, y0 - 5); });
+        y0 += 4; g.fillStyle = tok("--muted", "#4e5c5e"); g.font = subFont;
+        subLines.forEach(function (ln) { y0 += 24; g.fillText(ln, PAD, y0 - 6); });
       }
       if (legendItems.length) {
         var x = PAD; g.font = legFont; y0 += 26;
         legendItems.forEach(function (s) {
           var ww = 22 + g.measureText(s.label).width + 24;
           if (x + ww > w - PAD && x > PAD) { x = PAD; y0 += 22; }
-          g.fillStyle = s.color; g.fillRect(x, y0 - 10, 15, 4);
+          g.save();
+          g.fillStyle = s.color;
+          if (s.mark === "bar") g.globalAlpha = 0.35;
+          g.fillRect(x, y0 - 10, 15, 4);
+          g.restore();
           g.fillStyle = NAVY; g.fillText(s.label, x + 22, y0 - 3); x += ww;
         });
       }
       g.drawImage(img, drawX, headH, drawW, drawH);
-      g.strokeStyle = tok("--rule", "#c3d3e3"); g.lineWidth = 1;
-      g.beginPath(); g.moveTo(PAD, headH + drawH + 8); g.lineTo(w - PAD, headH + drawH + 8); g.stroke();
-      g.fillStyle = tok("--muted", "#425b6b"); g.font = capFont;
-      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + drawH + 28 + i * 19); });
-      g.fillStyle = tok("--accent", "#215c8a"); g.font = brandFont; g.textAlign = "right";
-      g.fillText(brandText, w - PAD, headH + drawH + 28);
+      g.strokeStyle = "#e6eeee"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD, headH + drawH + 10); g.lineTo(w - PAD, headH + drawH + 10); g.stroke();
+      g.fillStyle = tok("--muted", "#4e5c5e"); g.font = capFont;
+      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + drawH + 31 + i * 19); });
+      g.fillStyle = tok("--accent", C1); g.font = brandFont; g.textAlign = "right";
+      g.fillText(brandText, w - PAD, headH + drawH + 31);
       g.textAlign = "left";
       c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b);
         a.download = filename; document.body.appendChild(a); a.click(); a.remove();
@@ -1001,11 +1014,157 @@
           return td; }))));
     });
     var table = el("table", { class: "chart-table" + (spec.banded ? " banded" : ""), "aria-label": spec.title }, [el("thead", {}, [head]), body]);
-    var fig = [el("div", { class: "chart-figure table-wrap" }, [table])];
+    var fig = [el("div", { class: "chart-figure table-wrap" }, [table])], lift = null;
+    if (spec.history) { lift = liftTable(spec, bar, fig[0], table); fig.push(lift.hint); }
     if (spec.heat && spec.heat.key_label) fig.push(el("div", { class: "table-key" }, [el("i", { style: "background:linear-gradient(90deg,#fff," + heatFor(spec, { key: "" }, {}, spec.heat.max).bg + ")" }), el("span", { text: spec.heat.key_label })]));
     container.replaceChildren.apply(container, [bar].concat(fig));
-    choosePngTitle(dl, spec, function (exportSpec) { toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(spec, 900), spec.id + ".png", container); });
-    return { redraw: function () {}, destroy: function () {} };
+    choosePngTitle(dl, spec, function (exportSpec) {
+      var shown = lift ? lift.visible() : null, out = shown ? Object.assign({}, spec, { rows: (spec.rows || []).filter(function (r) { return shown.indexOf(r[rowKey]) >= 0; }) }) : spec;
+      toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(out, 900), spec.id + ".png", container); });
+    return lift ? { redraw: lift.close, destroy: lift.destroy } : { redraw: function () {}, destroy: function () {} };
+  }
+
+  // Interactive table (additive, opt-in): a table spec that carries `history` makes every row clickable.
+  //   spec.columns[].window: the window (months) the column shows; the chart for a clicked cell draws that window's history.
+  //   spec.history: {dates:["YYYY-MM-DD"], windows:[1,3,6,12], series:{<row label>:{"<window>":[numbers or null]}}}. A window with no values
+  //   for a row (all null) shows "n/a" in the table and its button is disabled in the chart.
+  //   Click a row: the other rows fade, the chosen row slides to the top, and its monthly history grows beneath it against the 2% line.
+  //   Click anywhere (or press Escape) to put the table back. A "Measures" menu shows or hides rows. The static table stays the accessible source.
+  //   Optional: row.show === false starts a row hidden (it is in the menu, unchecked); history.ref {<row>: value} draws a dashed reference line only for the rows listed
+  //   (the 2% line is the Fed's PCE goal, so not every row gets it); history.bridge [<row>] joins the points of a sparse (quarterly) series; history.notes {<row>: text} prints a
+  //   one-line note under the chart title.
+  function liftTable(spec, bar, wrap, table) {
+    var NS = "http://www.w3.org/2000/svg", H = spec.history, cols = spec.columns || [], rowKey = spec.row_key || "industry";
+    var body = table.tBodies[0], trs = Array.prototype.slice.call(body.rows), sel = null, win = 12, listeners = [], openH = null;
+    var pane = el("div", { class: "lift-pane" }), hint = el("p", { class: "lift-hint", text: "Click a measure or a number to see its history." });
+    wrap.classList.add("lift"); wrap.appendChild(pane);
+    function on(target, type, fn) { target.addEventListener(type, fn); listeners.push([target, type, fn]); }
+    function wins(name) { var s = H.series[name] || {}; return (H.windows || []).filter(function (w) { return (s[w] || []).some(function (v) { return v != null; }); }); }
+    function monthLabel(d) { return new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); }
+    function f2(v) { return v.toFixed(2); }
+
+    // Rows: keyboard-reachable buttons; empty windows read "n/a" and do nothing.
+    trs.forEach(function (tr) {
+      var name = tr.cells[0].textContent; tr.dataset.name = name; tr.tabIndex = 0; tr.setAttribute("role", "button");
+      if ((spec.rows || []).some(function (r) { return r[rowKey] === name && r.show === false; })) tr.hidden = true;
+      tr.setAttribute("aria-label", "Show the history of " + name);
+      Array.prototype.forEach.call(tr.cells, function (td, j) {
+        if (j === 0) return;
+        var w = cols[j - 1].window;
+        if (!td.textContent) { td.textContent = "n/a"; td.classList.add("na"); td.title = "No " + w + "-month series for this measure."; }
+        else td.dataset.win = w;
+      });
+    });
+
+    function drawChart(host, name, w) {
+      host.replaceChildren();
+      var ser = ((H.series[name] || {})[w]) || [], dates = H.dates, vals = ser.filter(function (v) { return v != null; });
+      if (!vals.length) { host.appendChild(el("p", { class: "lift-msg", text: "No " + w + "-month series for " + name + "." })); return; }
+      var W = 680, Ht = 300, m = { l: 38, r: 56, t: 14, b: 26 }, ref = H.ref && H.ref[name] != null ? H.ref[name] : null, lo = Math.min.apply(null, vals.concat(0, ref == null ? [] : [ref])), hi = Math.max.apply(null, vals.concat(ref == null ? [] : [ref]));
+      var step = [1, 2, 5, 10].filter(function (k) { return (hi - lo) / k <= 6; })[0] || 10, ticks = [];
+      lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+      for (var t = lo; t <= hi + 1e-9; t += step) ticks.push(t);
+      function X(i) { return m.l + (W - m.l - m.r) * i / (dates.length - 1); }
+      function Y(v) { return m.t + (Ht - m.t - m.b) * (1 - (v - lo) / (hi - lo)); }
+      var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + Ht); svg.setAttribute("class", "lift-chart"); svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", name + ", " + w + "-month change, annualized percent, " + monthLabel(dates[0]) + " to " + monthLabel(dates[dates.length - 1]) + ". Latest " + f2(vals[vals.length - 1]) + " percent.");
+      function add(tag, attrs, txt) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (txt != null) n.textContent = txt; svg.appendChild(n); return n; }
+      ticks.forEach(function (v) { add("line", { class: "grid", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }); add("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, v + "%"); });
+      dates.forEach(function (d, i) { if (d.slice(5, 7) === "01" && +d.slice(0, 4) % 2 === 1) add("text", { x: X(i), y: Ht - 6, "text-anchor": "middle" }, d.slice(0, 4)); });
+      if (ref != null) {
+        add("line", { class: "ref", x1: m.l, x2: W - m.r, y1: Y(ref), y2: Y(ref) });
+        add("text", { class: "reflab", x: W - m.r + 6, y: Y(ref) + 4 }, ref + "%");
+      }
+      var d = "", pen = false, li = -1, bridge = (H.bridge || []).indexOf(name) >= 0;
+      ser.forEach(function (v, i) { if (v == null) { if (!bridge) pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; li = i; });
+      add("path", { class: "ln", d: d });
+      add("circle", { class: "pt", cx: X(li), cy: Y(ser[li]), r: 3.5 });
+      add("text", { class: "endlab", x: W - m.r + 6, y: Y(ser[li]) + (ref != null && Math.abs(Y(ser[li]) - Y(ref)) < 14 ? -8 : 4) }, f2(ser[li]));
+      var xh = add("line", { class: "xh", y1: m.t, y2: Ht - m.b, opacity: 0 }), dot = add("circle", { class: "pt", r: 4, opacity: 0 }), tip = add("text", { class: "tip", "text-anchor": "middle", y: m.t + 2, opacity: 0 });
+      var hit = add("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, fill: "transparent" });
+      function hide() { [xh, dot, tip].forEach(function (n) { n.setAttribute("opacity", 0); }); }
+      hit.addEventListener("pointermove", function (e) {
+        var r = svg.getBoundingClientRect(), i = Math.round(((e.clientX - r.left) * W / r.width - m.l) / (W - m.l - m.r) * (dates.length - 1));
+        i = Math.max(0, Math.min(dates.length - 1, i));
+        if (ser[i] == null) { hide(); return; }
+        xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("opacity", 0.35);
+        dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(ser[i])); dot.setAttribute("opacity", 1);
+        tip.textContent = monthLabel(dates[i]) + ": " + f2(ser[i]) + "%"; tip.setAttribute("x", Math.min(W - m.r - 60, Math.max(m.l + 60, X(i)))); tip.setAttribute("opacity", 1);
+      });
+      hit.addEventListener("pointerleave", hide);
+      host.appendChild(svg);
+    }
+    function fillPane() {
+      var avail = wins(sel), group = el("div", { class: "lift-seg", role: "group", "aria-label": "Change window" });
+      (H.windows || []).forEach(function (w) {
+        var b = el("button", { type: "button", text: w + " mo", "aria-pressed": String(w === win) });
+        b.disabled = avail.indexOf(w) < 0;
+        b.addEventListener("click", function (e) { e.stopPropagation(); win = w; fillPane(); });
+        group.appendChild(b);
+      });
+      var chart = el("div", {});
+      var note = H.notes && H.notes[sel];
+      pane.replaceChildren.apply(pane, [el("div", { class: "lift-head" }, [el("h4", { text: sel }), group])].concat(note ? [el("p", { class: "lift-note", text: note })] : [],
+        [chart, el("p", { class: "lift-hint", text: "Click anywhere to return to the table." })]));
+      drawChart(chart, sel, win);
+      trs.forEach(function (tr) { Array.prototype.forEach.call(tr.cells, function (td) { td.classList.toggle("on", tr.dataset.name === sel && td.dataset.win === String(win)); }); });
+    }
+    function visibleRows() { return trs.filter(function (tr) { return !tr.hidden; }); }
+    function open(tr, w) {
+      if (sel) return;
+      sel = tr.dataset.name; win = wins(sel).indexOf(w) >= 0 ? w : 12; fillPane();
+      var th = table.tHead.offsetHeight, rowH = tr.offsetHeight;
+      wrap.style.height = wrap.offsetHeight + "px";
+      var dy = tr.offsetTop - th;
+      wrap.classList.add("open"); tr.classList.add("sel"); tr.style.transform = "translateY(" + (-dy) + "px)";
+      pane.style.top = (th + rowH) + "px";
+      openH = function () { return th + rowH + pane.offsetHeight + 4; };
+      requestAnimationFrame(function () { wrap.style.height = openH() + "px"; });
+      hint.style.visibility = "hidden";
+    }
+    function close() {
+      if (!sel) return;
+      var tr = trs.filter(function (r) { return r.dataset.name === sel; })[0];
+      sel = null; wrap.classList.remove("open"); tr.classList.remove("sel"); tr.style.transform = "";
+      trs.forEach(function (r) { Array.prototype.forEach.call(r.cells, function (td) { td.classList.remove("on"); }); });
+      wrap.style.height = table.offsetHeight + "px"; hint.style.visibility = "";
+      setTimeout(function () { if (!sel) wrap.style.height = ""; }, 520);
+      if (tr && document.activeElement === document.body) tr.focus();
+    }
+    trs.forEach(function (tr) {
+      on(tr, "click", function (e) {
+        if (sel) return;                                   // while open, the click bubbles to wrap and closes
+        var td = e.target.closest("td");
+        if (td && td.classList.contains("na")) return;
+        e.stopPropagation(); open(tr, td && td.dataset.win ? +td.dataset.win : 12);
+      });
+      on(tr, "keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !sel) { e.preventDefault(); open(tr, 12); } });
+    });
+    // Fonts or a resize can change the pane's height after it opens; keep the frame matched to it.
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { if (sel && openH) wrap.style.height = openH() + "px"; }) : null;
+    if (ro) ro.observe(pane);
+    on(wrap, "click", close);
+    on(document, "click", function (e) { if (sel && !wrap.contains(e.target) && !e.target.closest(".lift-dd")) close(); });
+    on(document, "keydown", function (e) { if (e.key === "Escape") close(); });
+
+    // "Measures" menu: show or hide rows (always at least one).
+    var count = el("button", { type: "button", "aria-expanded": "false", "aria-haspopup": "true" }), menu = el("div", { class: "lift-menu", hidden: "" });
+    var dd = el("div", { class: "lift-dd" }, [count, menu]);
+    function refresh() { count.textContent = "Measures (" + visibleRows().length + ")"; }
+    trs.forEach(function (tr) {
+      var cb = el("input", { type: "checkbox" }); cb.checked = !tr.hidden;
+      cb.addEventListener("change", function () {
+        if (!cb.checked && visibleRows().length === 1) { cb.checked = true; return; }
+        if (sel === tr.dataset.name) close();
+        tr.hidden = !cb.checked; refresh();
+      });
+      menu.appendChild(el("label", {}, [cb, el("span", { text: tr.dataset.name })]));
+    });
+    on(count, "click", function (e) { e.stopPropagation(); close(); menu.hidden = !menu.hidden; count.setAttribute("aria-expanded", String(!menu.hidden)); });
+    on(menu, "click", function (e) { e.stopPropagation(); });
+    on(document, "click", function (e) { if (!dd.contains(e.target)) { menu.hidden = true; count.setAttribute("aria-expanded", "false"); } });
+    refresh(); bar.insertBefore(dd, bar.firstChild);
+    return { hint: hint, close: close, visible: function () { return visibleRows().map(function (tr) { return tr.dataset.name; }); }, destroy: function () { if (ro) ro.disconnect(); listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2]); }); } };
   }
 
   function renderWagePriceTiming(container, spec) {
@@ -1273,7 +1432,7 @@
       ["core_cpi","Core CPI"],["headline_cpi","Headline CPI"]]);
     var summary = el("p", {"aria-live":"polite"});
     var chart = el("div", {});
-    container.replaceChildren(el("div", {class:"chart-controls"}, [rule, measure]), summary, chart);
+    container.replaceChildren(el("div", {class:"chart-controls chart-primary-controls"}, [rule, measure]), summary, chart);
     var handle;
     function update() {
       if (handle) handle.destroy();
@@ -1286,9 +1445,10 @@
       summary.textContent = last.date.slice(0,4) + " Q" + quarter + " · Rule " + last.implied.toFixed(2) +
         "% · Actual " + last.actual.toFixed(2) + "% · Gap " + d3.format("+.2f")(last.difference) + " pp";
       var label = rule.selectedOptions[0].text + ", " + measure.selectedOptions[0].text;
-      handle = renderChart(chart, Object.assign({}, spec, {_harmonized:false, type:"line", data:data, csv:d3.csvFormat(data),
+      handle = renderChartCore(chart, Object.assign({}, spec, {_harmonized:false, type:"line", data:data, csv:d3.csvFormat(data),
         subtitle:label + ". Quarterly rates, percent.", y:{decimals:2,suffix:"%"},
         series:[{key:"implied",label:label,color:C1},{key:"actual",label:"Effective funds rate",color:C2}]}));
+      enhanceBriefingFigure(container, spec);
     }
     rule.onchange = measure.onchange = update;
     update();
@@ -1306,7 +1466,158 @@
     return {redraw:function () {}, destroy:function () {}};
   }
 
+  // Style B + Caption Toggle enhancement for briefing figures (applies cleanly to both new and frozen pages).
+  function enhanceBriefingFigure(container, spec) {
+    if (!container || !container.classList || !container.classList.contains("mount")) return;
+    var fig = container.closest(".briefing-figure");
+    if (!fig || !fig.closest(".briefing")) return;
+
+    // 1. Ensure a figure title exists inside <figcaption> (frozen pages previously omitted it).
+    var fc = fig.querySelector("figcaption");
+    if (fc && !fc.querySelector("h2, h3") && spec && spec.title) {
+      var h3 = el("h3", { class: "fig-title", text: spec.title });
+      fc.insertBefore(h3, fc.firstChild);
+    }
+
+    // 2. Wire Caption Toggle drawer to the native .chart-controls bar (skipping <label> view switchers & primary interactive controls).
+    var bars = Array.prototype.slice.call(container.querySelectorAll(".chart-controls"))
+      .filter(function (n) { return n.tagName !== "LABEL" && !n.classList.contains("chart-primary-controls"); });
+    var bar = bars.length ? bars[bars.length - 1] : null;
+    if (!bar) return;
+
+    var presets = Array.prototype.slice.call(bar.querySelectorAll("button[data-w]"));
+    var yearSel = bar.querySelector("select");
+    var liftDd = bar.querySelector(".lift-dd");
+    var csvLink = bar.querySelector(".chart-downloads a");
+    var pngBtn = bar.querySelector("button.dl");
+    if (!presets.length && !yearSel && !liftDd && !csvLink && !pngBtn) return;
+
+    // Clean up any previous drawer/tools (e.g. if views switcher re-rendered).
+    var oldTools = fig.querySelector(".fig-footer-tools");
+    if (oldTools) oldTools.remove();
+    var oldDrawer = fig.querySelector(".fig-drawer");
+    if (oldDrawer) oldDrawer.remove();
+
+    var footer = fig.querySelector(".fig-footer");
+    if (!footer) {
+      var caps = Array.prototype.slice.call(fig.children).filter(function (c) {
+        return c.tagName === "P" && c.classList.contains("cap") && !c.classList.contains("warn");
+      });
+      var cap = caps.length ? caps[caps.length - 1] : null;
+      footer = el("div", { class: "fig-footer" });
+      if (cap) {
+        fig.insertBefore(footer, cap);
+        footer.appendChild(cap);
+      } else {
+        fig.appendChild(footer);
+      }
+    }
+
+    var filterNote = el("span", { class: "fig-filter-note" });
+    filterNote.hidden = true;
+    var resetLink = el("button", { type: "button", class: "fig-quiet-btn", text: "Reset" });
+    resetLink.hidden = true;
+    var toggle = el("button", { type: "button", class: "fig-quiet-btn", text: "Adjust & download", "aria-expanded": "false" });
+    var tools = el("div", { class: "fig-footer-tools" }, [filterNote, resetLink, toggle]);
+    footer.appendChild(tools);
+
+    var drawer = el("div", { class: "fig-drawer" });
+    drawer.hidden = true;
+    footer.insertAdjacentElement("afterend", drawer);
+
+    toggle.addEventListener("click", function () {
+      var open = drawer.hidden;
+      drawer.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Hide options" : "Adjust & download";
+    });
+
+    var leftGroup = el("div", { class: "fig-drawer-group" });
+    var defaultBtn = presets.find(function (b) { return b.classList.contains("on"); }) || presets[0] || null;
+    var drawerBtns = [];
+    var ySel = null;
+
+    function syncFilterState(customLabel) {
+      if (customLabel) {
+        filterNote.textContent = customLabel;
+        filterNote.hidden = false;
+        resetLink.hidden = false;
+      } else {
+        filterNote.hidden = true;
+        resetLink.hidden = true;
+      }
+    }
+
+    if (liftDd) leftGroup.appendChild(liftDd);
+
+    presets.forEach(function (b) {
+      var db = el("button", { type: "button", class: "fig-drawer-btn" + (b.classList.contains("on") ? " on" : ""), text: b.textContent });
+      db.addEventListener("click", function () {
+        b.click();
+        drawerBtns.forEach(function (x) { x.classList.remove("on"); });
+        db.classList.add("on");
+        if (ySel) ySel.value = "";
+        syncFilterState(b === defaultBtn ? "" : b.textContent);
+      });
+      drawerBtns.push(db);
+      leftGroup.appendChild(db);
+    });
+
+    if (yearSel) {
+      ySel = el("select", { class: "fig-drawer-select", "aria-label": yearSel.getAttribute("aria-label") || "Start year" });
+      Array.prototype.slice.call(yearSel.options).forEach(function (opt) {
+        var o = el("option", { value: opt.value, text: opt.value ? "Since " + opt.value : "Start year…" });
+        if (opt.value && yearSel.value === opt.value) o.selected = true;
+        ySel.appendChild(o);
+      });
+      ySel.addEventListener("change", function () {
+        yearSel.value = ySel.value;
+        yearSel.dispatchEvent(new Event("change", { bubbles: true }));
+        drawerBtns.forEach(function (x) { x.classList.remove("on"); });
+        if (!ySel.value && defaultBtn) {
+          var idx = presets.indexOf(defaultBtn);
+          if (idx >= 0) drawerBtns[idx].classList.add("on");
+          syncFilterState("");
+        } else {
+          syncFilterState("Since " + ySel.value);
+        }
+      });
+      leftGroup.appendChild(ySel);
+    }
+
+    resetLink.addEventListener("click", function () {
+      if (defaultBtn) {
+        defaultBtn.click();
+        drawerBtns.forEach(function (x, i) { x.classList.toggle("on", presets[i] === defaultBtn); });
+      }
+      if (ySel) ySel.value = "";
+      syncFilterState("");
+    });
+
+    var rightGroup = el("div", { class: "fig-drawer-group" });
+    if (csvLink) {
+      var cBtn = el("button", { type: "button", class: "fig-drawer-dl", text: "Download CSV" });
+      cBtn.addEventListener("click", function () { csvLink.click(); });
+      rightGroup.appendChild(cBtn);
+    }
+    if (pngBtn) {
+      var pBtn = el("button", { type: "button", class: "fig-drawer-dl", text: "Download PNG" });
+      pBtn.addEventListener("click", function () { pngBtn.click(); });
+      rightGroup.appendChild(pBtn);
+    }
+
+    if (leftGroup.childNodes.length) drawer.appendChild(leftGroup);
+    if (rightGroup.childNodes.length) drawer.appendChild(rightGroup);
+    fig.classList.add("has-drawer");
+  }
+
   function renderChart(container, spec, options) {
+    var handle = renderChartCore(container, spec, options);
+    enhanceBriefingFigure(container, spec);
+    return handle;
+  }
+
+  function renderChartCore(container, spec, options) {
     options = options || {};
     spec = harmonizeSpec(spec);
     if (spec.views) {
@@ -1320,8 +1631,9 @@
         const view = spec.views[selector.selectedIndex];
         const rows = spec.data.map(row => Object.fromEntries(["date", ...view.series.map(s => s.key)]
           .map(key => [key, row[key]])));
-        handle = renderChart(chart, {...spec, _harmonized: false, views: undefined, title: spec.title + " · " + view.label,
+        handle = renderChartCore(chart, {...spec, _harmonized: false, views: undefined, title: spec.title + " · " + view.label,
           data: rows, csv: d3.csvFormat(rows), series: view.series}, options);
+        enhanceBriefingFigure(container, spec);
       }
       selector.onchange = update;
       update();

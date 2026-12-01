@@ -1,0 +1,103 @@
+<svg role="group" aria-label="Spending streams flow into GDP, which connects to GDI and its income streams across the national accounts." viewBox="0 0 1080 420" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="fade-left" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+    <stop offset="24%" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="100%" stop-color="#fff" stop-opacity="1"/>
+  </linearGradient>
+  <linearGradient id="fade-right" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="76%" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="mask-left"><rect x="0" y="0" width="420" height="420" fill="url(#fade-left)"/></mask>
+  <mask id="mask-right"><rect x="660" y="0" width="420" height="420" fill="url(#fade-right)"/></mask>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#0f5c66"/>
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#d55e00"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:Jost,Arial,sans-serif;fill:#16191d}
+  .lbl{font-size:15.5px;font-weight:600}
+  .lbl-r{font-size:15.5px;font-weight:600;text-anchor:end}
+  .loop-lbl{font-size:17px;font-weight:600;text-anchor:middle}
+  .hub-title{font-family:Newsreader,Georgia,serif;font-size:40px;font-weight:600;text-anchor:middle;fill:#16191d}
+  .hub-val{font-size:19px;font-weight:600;text-anchor:middle}
+  .hub-sub{font-size:12.5px;font-weight:400;text-anchor:middle;fill:#4e5c5e}
+  .dash-in{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:6 18;animation:none}
+  .dash-in-dark{fill:none;stroke:#16191d;stroke-width:1.8;opacity:.45;stroke-linecap:round;stroke-dasharray:6 18;animation:none}
+  .dash-loop{fill:none;stroke-width:2.2;opacity:.45;stroke-linecap:round;stroke-dasharray:7 22;animation:none}
+  @keyframes flowForward{from{stroke-dashoffset:0}to{stroke-dashoffset:-48}}
+</style>
+
+<!-- Left spending streams flowing left-to-right INTO GDP -->
+<g aria-hidden="true" mask="url(#mask-left)">
+  <path d="M16,66 C155,66 215,158 340,158 L340,214 C215,214 155,122 16,122 Z" fill="#0f5c66" opacity=".92"/>
+  <path class="dash-in" d="M22,94 C155,94 215,186 334,186"/>
+
+  <path d="M16,184 C150,184 215,216 340,216 L340,235 C215,235 150,203 16,203 Z" fill="#2f7eb2" opacity=".92"/>
+  <path class="dash-in" d="M22,193.5 C150,193.5 215,225.5 334,225.5"/>
+
+  <path d="M16,256 C150,256 215,237 340,237 L340,254 C215,254 150,273 16,273 Z" fill="#e0a81e" opacity=".92"/>
+  <path class="dash-in-dark" d="M22,264.5 C150,264.5 215,245.5 334,245.5"/>
+
+  <path d="M16,336 C160,336 225,256 340,256 L340,262 C225,262 160,342 16,342 Z" fill="#7c4d8b" opacity=".92"/>
+</g>
+<text class="lbl" x="24" y="56">Consumption</text>
+<text class="lbl" x="24" y="176">Investment</text>
+<text class="lbl" x="24" y="248">Government</text>
+<text class="lbl" x="24" y="326">Net exports</text>
+
+<!-- Right income streams flowing right-to-left INTO GDI -->
+<g aria-hidden="true" mask="url(#mask-right)">
+  <path d="M1064,68 C925,68 865,158 740,158 L740,210 C865,210 925,120 1064,120 Z" fill="#d55e00" opacity=".90"/>
+  <path class="dash-in" d="M1058,94 C925,94 865,184 746,184"/>
+
+  <path d="M1064,178 C925,178 865,212 740,212 L740,234 C865,234 925,200 1064,200 Z" fill="#e0a81e" opacity=".92"/>
+  <path class="dash-in-dark" d="M1058,189 C925,189 865,223 746,223"/>
+
+  <path d="M1064,252 C925,252 865,236 740,236 L740,252 C865,252 925,268 1064,268 Z" fill="#2f7eb2" opacity=".92"/>
+  <path class="dash-in" d="M1058,260 C925,260 865,244 746,244"/>
+
+  <path d="M1064,324 C925,324 865,254 740,254 L740,264 C865,264 925,334 1064,334 Z" fill="#8b95a0" opacity=".88"/>
+  <path class="dash-in" d="M1058,329 C925,329 865,259 746,259"/>
+</g>
+<text class="lbl-r" x="1056" y="58">Compensation</text>
+<text class="lbl-r" x="1056" y="170">Operating surplus</text>
+<text class="lbl-r" x="1056" y="244">Depreciation</text>
+<text class="lbl-r" x="1056" y="316">Taxes &amp; other</text>
+
+<!-- Clean circular flow arcs (exact 12 o'clock and 6 o'clock ports, zero overlap) -->
+<g aria-hidden="true">
+  <path d="M405,124 C405,44 675,44 675,114" fill="none" stroke="#e3f0f1" stroke-width="18" stroke-linecap="round"/>
+  <path d="M405,124 C405,44 675,44 675,114" fill="none" stroke="#0f5c66" stroke-width="3" marker-end="url(#arr-teal)"/>
+  <path class="dash-loop" d="M405,124 C405,44 675,44 675,110" stroke="#0f5c66"/>
+
+  <path d="M675,296 C675,376 405,376 405,306" fill="none" stroke="#fbe9dc" stroke-width="18" stroke-linecap="round"/>
+  <path d="M675,296 C675,376 405,376 405,306" fill="none" stroke="#d55e00" stroke-width="3" marker-end="url(#arr-amber)"/>
+  <path class="dash-loop" d="M675,296 C675,376 405,376 405,310" stroke="#d55e00"/>
+</g>
+<text class="loop-lbl" x="540" y="34" fill="#0f5c66">Spending creates incomes →</text>
+<text class="loop-lbl" x="540" y="396" fill="#d55e00">← Incomes create spending</text>
+
+<!-- Circular GDP Hub (full-color Deep Teal) -->
+<g aria-hidden="true">
+  <circle cx="405" cy="210" r="78" fill="#0f5c66" stroke="#16191d" stroke-width="1.5"/>
+  <circle cx="405" cy="210" r="72" fill="none" stroke="#4f99a3" stroke-width="2" opacity=".7"/>
+</g>
+<text class="hub-title" x="405" y="206" fill="#ffffff">GDP</text>
+<text class="hub-val" x="405" y="234" fill="#ffffff">$32.6T</text>
+<text class="hub-sub" x="405" y="254" fill="#e3f0f1">Total spending</text>
+
+<!-- Circular GDI Hub (full-color Burnt Amber) -->
+<g aria-hidden="true">
+  <circle cx="675" cy="210" r="78" fill="#d55e00" stroke="#16191d" stroke-width="1.5"/>
+  <circle cx="675" cy="210" r="72" fill="none" stroke="#f0995c" stroke-width="2" opacity=".7"/>
+</g>
+<text class="hub-title" x="675" y="206" fill="#ffffff">GDI</text>
+<text class="hub-val" x="675" y="234" fill="#ffffff">$32.8T</text>
+<text class="hub-sub" x="675" y="254" fill="#fbe9dc">Total income</text>
+</svg>

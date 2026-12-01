@@ -4,6 +4,7 @@
   --E:#0f5c66; --U:#d55e00; --N:#2f7eb2;
 }
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 html,body{margin:0;height:100%}
 body{background:var(--page);color:var(--ink);font:400 15px/1.45 'Jost',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,dl,dd,ul{margin:0}

@@ -10,17 +10,15 @@ button{cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 .band-top,.band-inner,.band-viz{max-width:1240px;margin:0 auto;padding:0 44px}
-.band-top{padding-top:26px;padding-bottom:54px}
+.band-top{padding-top:24px;padding-bottom:54px}
 
-/* Masthead */
-.masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:20px;border-bottom:4px solid var(--accent)}
-.masthead-brand{display:flex;align-items:center;gap:26px}
+/* Masthead: single row with just "About" in the top-right corner so "Working Questions" stays on one line */
+.masthead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:20px;border-bottom:4px solid var(--accent)}
+.masthead-brand{display:flex;align-items:center;gap:26px;flex:1 1 0;min-width:0}
 .masthead-art{width:230px;height:auto;flex-shrink:0;display:block;mix-blend-mode:multiply}
-.masthead h1{font:500 clamp(40px,5.2vw,64px)/1.05 var(--display);font-optical-sizing:auto}
+.masthead h1{font:500 clamp(36px,5vw,64px)/1.05 var(--display);font-optical-sizing:auto;white-space:nowrap}
 .masthead p{margin-top:8px;font:400 17.5px/1.5 var(--prose);color:var(--muted)}
-.top-links{font:500 14.5px/1.3 var(--body)}
-.top-links a{color:var(--muted)}
-.top-links a:hover{color:var(--accent)}
+.masthead .site-nav{flex-shrink:0;margin-left:auto;padding-top:8px}
 
 /* Release desk dateline */
 .desk{margin:0 0 42px;border-bottom:1px solid var(--rule)}
@@ -50,6 +48,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .question-list li:hover a,.question-list li:focus-within a{color:var(--accent)}
 .question-list li:hover .t,.question-list li:focus-within .t{background-size:100% 3px}
 .question-list .ans{margin-top:6px;font:400 16px/1.55 var(--prose);color:var(--muted);max-width:66ch}
+.question-list li:first-child .ans,.question-list li.featured .ans{max-width:none}
 .past-questions{margin-top:26px;font:500 15px/1.4 var(--body)}
 .past-questions a{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.question-list li,.question-list a,.question-list .t{transition:none}}
@@ -59,7 +58,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .band-inner{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.25fr);gap:56px;align-items:start}
 
 /* Releases list */
-.monthly h2{margin-bottom:20px}
+.monthly h2{margin-bottom:4px}
+.section-deck{margin:0 0 20px;font:400 15px/1.45 var(--prose);color:var(--muted)}
 .releases{display:grid;gap:16px}
 .releases li{display:flex;justify-content:space-between;align-items:baseline;gap:15px;flex-wrap:wrap}
 .releases .live{flex-direction:column;align-items:flex-start;gap:2px}
@@ -156,9 +156,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 
 @media(max-width:860px){
   .band-top,.band-inner,.band-viz{padding-left:20px;padding-right:20px}
-  .band-top{padding-top:20px;padding-bottom:40px}
+  .band-top{padding-top:18px;padding-bottom:40px}
+  .masthead{flex-wrap:wrap;gap:12px}
+  .masthead .site-nav{margin-left:auto;padding-top:4px}
   .masthead-brand{gap:16px}
   .masthead-art{width:130px}
+  .masthead h1{white-space:normal;font-size:clamp(32px,8vw,44px)}
   .question-list,.band-inner,.viz-stack,.viz-item.viz-wide{grid-template-columns:1fr;gap:28px}
   .viz-item.viz-wide img{height:auto;max-height:220px}
   .question-list li:first-child .t{font-size:23px}

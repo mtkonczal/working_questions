@@ -495,18 +495,20 @@
     return fontCssPromise;
   }
 
-  // Social-ready PNG (1200px wide at 2x retina): generous margins, crisp header/legend, live SVG, and caption + Working Questions mark.
+  // Social-ready PNG (1200px wide at 2x retina, 16:9-friendly Twitter/X margins):
+  // matches Style B (short Deep Teal accent tick + bold Jost sans title + clean white canvas + Working Questions mark).
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var article = container.closest(".briefing");
-    var PAD = 36, TOP = 28, BOT = 22;
-    var w = exportPlot ? 1200 : Math.max(1000, (+svgNode.getAttribute("width") || 900) + PAD * 2);
+    var PAD = 56, TOP = 44, BOT = 34;
+    var TICK_W = 38, TICK_H = 4, TICK_GAP = 14;
+    var w = exportPlot ? 1200 : Math.max(1080, (+svgNode.getAttribute("width") || 900) + PAD * 2);
     var plotW = w - PAD * 2;
-    var titleFont = article ? "500 34px " + tok("--display", "Georgia, serif") : "600 28px " + FONT;
-    var titleStep = article ? 42 : 34;
+    var titleFont = "600 32px " + FONT;
+    var titleStep = 40;
     var subFont = "400 17px " + FONT;
-    var legFont = "600 14.5px " + FONT;
+    var legFont = "500 15px " + FONT;
     var capFont = "400 13.5px " + FONT;
-    var brandFont = "600 12.5px " + FONT;
+    var brandFont = "600 14px " + FONT;
     var S = 2, wrap = function (g, text, max) {
       var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], cur = "";
       words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = wd; } else cur = t; });
@@ -514,19 +516,20 @@
     var probe = document.createElement("canvas").getContext("2d");
     probe.font = titleFont; var titleLines = wrap(probe, spec.title, plotW);
     probe.font = subFont; var subLines = wrap(probe, spec.subtitle || "", plotW);
-    probe.font = brandFont; var brandText = "WORKING QUESTIONS"; var brandW = probe.measureText(brandText).width + 24;
+    probe.font = brandFont; var brandText = "Working Questions"; var brandW = probe.measureText(brandText).width + 28;
     probe.font = capFont; var capLines = wrap(probe, spec.caption, Math.max(260, plotW - brandW));
     // [G5 additive] legend entries wrap onto extra rows instead of running off the canvas.
     var legendItems = (spec.series || []).concat(spec.overlay_lines || []).filter(function (q) { return !(q.opacity != null && q.opacity < 1); });
     probe.font = legFont;
     var legendRows = legendItems.length ? 1 : 0, lx = PAD;
     legendItems.forEach(function (q) { var ww = 22 + probe.measureText(q.label).width + 24; if (lx + ww > w - PAD && lx > PAD) { legendRows++; lx = PAD; } lx += ww; });
-    var headH = TOP + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 23 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 8;
-    var footH = 18 + Math.max(1, capLines.length) * 19 + BOT;
+    var tickBlock = titleLines.length ? (TICK_H + TICK_GAP) : 0;
+    var headH = TOP + tickBlock + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 24 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 10;
+    var footH = 22 + Math.max(1, capLines.length) * 19 + BOT;
     var h = +svgNode.getAttribute("height") || 420;
     var svgW = +svgNode.getAttribute("width") || plotW;
     if (exportPlot) {
-      h = Math.max(360, Math.round(700 - headH - footH));
+      h = Math.max(360, Math.round(675 - headH - footH));
       svgNode = exportPlot(plotW, h);
       svgW = plotW;
     }
@@ -543,28 +546,38 @@
       var c = document.createElement("canvas"); c.width = w * S; c.height = totalH * S;
       var g = c.getContext("2d"); g.scale(S, S);
       g.fillStyle = article ? tok("--bg", CREAM) : CREAM; g.fillRect(0, 0, w, totalH);
-      var y0 = TOP; g.fillStyle = NAVY; g.font = titleFont;
-      titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 8); });
+      var y0 = TOP;
+      if (titleLines.length) {
+        g.fillStyle = tok("--accent", C1);
+        g.fillRect(PAD, y0, TICK_W, TICK_H);
+        y0 += TICK_H + TICK_GAP;
+        g.fillStyle = NAVY; g.font = titleFont;
+        titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 8); });
+      }
       if (subLines.length) {
-        y0 += 4; g.fillStyle = tok("--muted", "#425b6b"); g.font = subFont;
-        subLines.forEach(function (ln) { y0 += 23; g.fillText(ln, PAD, y0 - 5); });
+        y0 += 4; g.fillStyle = tok("--muted", "#4e5c5e"); g.font = subFont;
+        subLines.forEach(function (ln) { y0 += 24; g.fillText(ln, PAD, y0 - 6); });
       }
       if (legendItems.length) {
         var x = PAD; g.font = legFont; y0 += 26;
         legendItems.forEach(function (s) {
           var ww = 22 + g.measureText(s.label).width + 24;
           if (x + ww > w - PAD && x > PAD) { x = PAD; y0 += 22; }
-          g.fillStyle = s.color; g.fillRect(x, y0 - 10, 15, 4);
+          g.save();
+          g.fillStyle = s.color;
+          if (s.mark === "bar") g.globalAlpha = 0.35;
+          g.fillRect(x, y0 - 10, 15, 4);
+          g.restore();
           g.fillStyle = NAVY; g.fillText(s.label, x + 22, y0 - 3); x += ww;
         });
       }
       g.drawImage(img, drawX, headH, drawW, drawH);
-      g.strokeStyle = tok("--rule", "#c3d3e3"); g.lineWidth = 1;
-      g.beginPath(); g.moveTo(PAD, headH + drawH + 8); g.lineTo(w - PAD, headH + drawH + 8); g.stroke();
-      g.fillStyle = tok("--muted", "#425b6b"); g.font = capFont;
-      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + drawH + 28 + i * 19); });
-      g.fillStyle = tok("--accent", "#215c8a"); g.font = brandFont; g.textAlign = "right";
-      g.fillText(brandText, w - PAD, headH + drawH + 28);
+      g.strokeStyle = "#e6eeee"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD, headH + drawH + 10); g.lineTo(w - PAD, headH + drawH + 10); g.stroke();
+      g.fillStyle = tok("--muted", "#4e5c5e"); g.font = capFont;
+      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + drawH + 31 + i * 19); });
+      g.fillStyle = tok("--accent", C1); g.font = brandFont; g.textAlign = "right";
+      g.fillText(brandText, w - PAD, headH + drawH + 31);
       g.textAlign = "left";
       c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b);
         a.download = filename; document.body.appendChild(a); a.click(); a.remove();
@@ -1419,7 +1432,7 @@
       ["core_cpi","Core CPI"],["headline_cpi","Headline CPI"]]);
     var summary = el("p", {"aria-live":"polite"});
     var chart = el("div", {});
-    container.replaceChildren(el("div", {class:"chart-controls"}, [rule, measure]), summary, chart);
+    container.replaceChildren(el("div", {class:"chart-controls chart-primary-controls"}, [rule, measure]), summary, chart);
     var handle;
     function update() {
       if (handle) handle.destroy();
@@ -1432,9 +1445,10 @@
       summary.textContent = last.date.slice(0,4) + " Q" + quarter + " · Rule " + last.implied.toFixed(2) +
         "% · Actual " + last.actual.toFixed(2) + "% · Gap " + d3.format("+.2f")(last.difference) + " pp";
       var label = rule.selectedOptions[0].text + ", " + measure.selectedOptions[0].text;
-      handle = renderChart(chart, Object.assign({}, spec, {_harmonized:false, type:"line", data:data, csv:d3.csvFormat(data),
+      handle = renderChartCore(chart, Object.assign({}, spec, {_harmonized:false, type:"line", data:data, csv:d3.csvFormat(data),
         subtitle:label + ". Quarterly rates, percent.", y:{decimals:2,suffix:"%"},
         series:[{key:"implied",label:label,color:C1},{key:"actual",label:"Effective funds rate",color:C2}]}));
+      enhanceBriefingFigure(container, spec);
     }
     rule.onchange = measure.onchange = update;
     update();
@@ -1452,7 +1466,158 @@
     return {redraw:function () {}, destroy:function () {}};
   }
 
+  // Style B + Caption Toggle enhancement for briefing figures (applies cleanly to both new and frozen pages).
+  function enhanceBriefingFigure(container, spec) {
+    if (!container || !container.classList || !container.classList.contains("mount")) return;
+    var fig = container.closest(".briefing-figure");
+    if (!fig || !fig.closest(".briefing")) return;
+
+    // 1. Ensure a figure title exists inside <figcaption> (frozen pages previously omitted it).
+    var fc = fig.querySelector("figcaption");
+    if (fc && !fc.querySelector("h2, h3") && spec && spec.title) {
+      var h3 = el("h3", { class: "fig-title", text: spec.title });
+      fc.insertBefore(h3, fc.firstChild);
+    }
+
+    // 2. Wire Caption Toggle drawer to the native .chart-controls bar (skipping <label> view switchers & primary interactive controls).
+    var bars = Array.prototype.slice.call(container.querySelectorAll(".chart-controls"))
+      .filter(function (n) { return n.tagName !== "LABEL" && !n.classList.contains("chart-primary-controls"); });
+    var bar = bars.length ? bars[bars.length - 1] : null;
+    if (!bar) return;
+
+    var presets = Array.prototype.slice.call(bar.querySelectorAll("button[data-w]"));
+    var yearSel = bar.querySelector("select");
+    var liftDd = bar.querySelector(".lift-dd");
+    var csvLink = bar.querySelector(".chart-downloads a");
+    var pngBtn = bar.querySelector("button.dl");
+    if (!presets.length && !yearSel && !liftDd && !csvLink && !pngBtn) return;
+
+    // Clean up any previous drawer/tools (e.g. if views switcher re-rendered).
+    var oldTools = fig.querySelector(".fig-footer-tools");
+    if (oldTools) oldTools.remove();
+    var oldDrawer = fig.querySelector(".fig-drawer");
+    if (oldDrawer) oldDrawer.remove();
+
+    var footer = fig.querySelector(".fig-footer");
+    if (!footer) {
+      var caps = Array.prototype.slice.call(fig.children).filter(function (c) {
+        return c.tagName === "P" && c.classList.contains("cap") && !c.classList.contains("warn");
+      });
+      var cap = caps.length ? caps[caps.length - 1] : null;
+      footer = el("div", { class: "fig-footer" });
+      if (cap) {
+        fig.insertBefore(footer, cap);
+        footer.appendChild(cap);
+      } else {
+        fig.appendChild(footer);
+      }
+    }
+
+    var filterNote = el("span", { class: "fig-filter-note" });
+    filterNote.hidden = true;
+    var resetLink = el("button", { type: "button", class: "fig-quiet-btn", text: "Reset" });
+    resetLink.hidden = true;
+    var toggle = el("button", { type: "button", class: "fig-quiet-btn", text: "Adjust & download", "aria-expanded": "false" });
+    var tools = el("div", { class: "fig-footer-tools" }, [filterNote, resetLink, toggle]);
+    footer.appendChild(tools);
+
+    var drawer = el("div", { class: "fig-drawer" });
+    drawer.hidden = true;
+    footer.insertAdjacentElement("afterend", drawer);
+
+    toggle.addEventListener("click", function () {
+      var open = drawer.hidden;
+      drawer.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Hide options" : "Adjust & download";
+    });
+
+    var leftGroup = el("div", { class: "fig-drawer-group" });
+    var defaultBtn = presets.find(function (b) { return b.classList.contains("on"); }) || presets[0] || null;
+    var drawerBtns = [];
+    var ySel = null;
+
+    function syncFilterState(customLabel) {
+      if (customLabel) {
+        filterNote.textContent = customLabel;
+        filterNote.hidden = false;
+        resetLink.hidden = false;
+      } else {
+        filterNote.hidden = true;
+        resetLink.hidden = true;
+      }
+    }
+
+    if (liftDd) leftGroup.appendChild(liftDd);
+
+    presets.forEach(function (b) {
+      var db = el("button", { type: "button", class: "fig-drawer-btn" + (b.classList.contains("on") ? " on" : ""), text: b.textContent });
+      db.addEventListener("click", function () {
+        b.click();
+        drawerBtns.forEach(function (x) { x.classList.remove("on"); });
+        db.classList.add("on");
+        if (ySel) ySel.value = "";
+        syncFilterState(b === defaultBtn ? "" : b.textContent);
+      });
+      drawerBtns.push(db);
+      leftGroup.appendChild(db);
+    });
+
+    if (yearSel) {
+      ySel = el("select", { class: "fig-drawer-select", "aria-label": yearSel.getAttribute("aria-label") || "Start year" });
+      Array.prototype.slice.call(yearSel.options).forEach(function (opt) {
+        var o = el("option", { value: opt.value, text: opt.value ? "Since " + opt.value : "Start year…" });
+        if (opt.value && yearSel.value === opt.value) o.selected = true;
+        ySel.appendChild(o);
+      });
+      ySel.addEventListener("change", function () {
+        yearSel.value = ySel.value;
+        yearSel.dispatchEvent(new Event("change", { bubbles: true }));
+        drawerBtns.forEach(function (x) { x.classList.remove("on"); });
+        if (!ySel.value && defaultBtn) {
+          var idx = presets.indexOf(defaultBtn);
+          if (idx >= 0) drawerBtns[idx].classList.add("on");
+          syncFilterState("");
+        } else {
+          syncFilterState("Since " + ySel.value);
+        }
+      });
+      leftGroup.appendChild(ySel);
+    }
+
+    resetLink.addEventListener("click", function () {
+      if (defaultBtn) {
+        defaultBtn.click();
+        drawerBtns.forEach(function (x, i) { x.classList.toggle("on", presets[i] === defaultBtn); });
+      }
+      if (ySel) ySel.value = "";
+      syncFilterState("");
+    });
+
+    var rightGroup = el("div", { class: "fig-drawer-group" });
+    if (csvLink) {
+      var cBtn = el("button", { type: "button", class: "fig-drawer-dl", text: "Download CSV" });
+      cBtn.addEventListener("click", function () { csvLink.click(); });
+      rightGroup.appendChild(cBtn);
+    }
+    if (pngBtn) {
+      var pBtn = el("button", { type: "button", class: "fig-drawer-dl", text: "Download PNG" });
+      pBtn.addEventListener("click", function () { pngBtn.click(); });
+      rightGroup.appendChild(pBtn);
+    }
+
+    if (leftGroup.childNodes.length) drawer.appendChild(leftGroup);
+    if (rightGroup.childNodes.length) drawer.appendChild(rightGroup);
+    fig.classList.add("has-drawer");
+  }
+
   function renderChart(container, spec, options) {
+    var handle = renderChartCore(container, spec, options);
+    enhanceBriefingFigure(container, spec);
+    return handle;
+  }
+
+  function renderChartCore(container, spec, options) {
     options = options || {};
     spec = harmonizeSpec(spec);
     if (spec.views) {
@@ -1466,8 +1631,9 @@
         const view = spec.views[selector.selectedIndex];
         const rows = spec.data.map(row => Object.fromEntries(["date", ...view.series.map(s => s.key)]
           .map(key => [key, row[key]])));
-        handle = renderChart(chart, {...spec, _harmonized: false, views: undefined, title: spec.title + " · " + view.label,
+        handle = renderChartCore(chart, {...spec, _harmonized: false, views: undefined, title: spec.title + " · " + view.label,
           data: rows, csv: d3.csvFormat(rows), series: view.series}, options);
+        enhanceBriefingFigure(container, spec);
       }
       selector.onchange = update;
       update();

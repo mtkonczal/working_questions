@@ -44,6 +44,34 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(page_html.count("<figcaption><h3>"), 1)
         self.assertIn("<h3>Second section</h3>", page_html)
 
+    def test_inline_title_override_in_directive(self):
+        import json, re
+        page = registry.load()[0]["jobs"]
+        text = (
+            '## Inflation check\n\n'
+            '{{chart jobs/a title="Core CPI is running well above target"}}\n\n'
+            '{{chart jobs/b window=3y title=\'Share of items rising quickly\'}}\n\n'
+            '{{chart jobs/c title=""}}'
+        )
+        parsed = parse(text)
+        self.assertEqual(len(parsed.charts), 2)
+        self.assertEqual(parsed.charts[0].title, "Core CPI is running well above target")
+        self.assertIsNone(parsed.charts[0].window)
+        self.assertEqual(parsed.charts[1].window, "3y")
+        self.assertEqual(parsed.charts[1].title, "Share of items rising quickly")
+        self.assertEqual(len(parsed.diagnostics), 1)
+        self.assertEqual(
+            directive_text("jobs", "a", window="3y", title="Core CPI is running well above target"),
+            '{{chart jobs/a window=3y title="Core CPI is running well above target"}}',
+        )
+        resolved = {c.occurrence: {"status": "built", "spec": {"title": "Neutral default"}} for c in parsed.charts}
+        page_html = assemble.build_briefing(page, parsed, {"reference_month": "2026-10", "run_id": "r", "build_id": "b"},
+                                            resolved, mode="draft", home_href="/", ver="test")
+        specs = json.loads(re.search(r'<script id="specs" type="application/json">(.*?)</script>', page_html)[1])
+        self.assertEqual(specs["o1"]["title"], "Core CPI is running well above target")
+        self.assertEqual(specs["o1"]["png_title"], "Core CPI is running well above target")
+        self.assertEqual(specs["o2"]["title"], "Share of items rising quickly")
+
     def test_prose_html_escaped_and_images_off(self):
         h = assemble.render_prose("<script>x</script> ![i](http://a/b.png) [l](javascript:alert(1))")
         self.assertNotIn("<script>", h); self.assertNotIn("<img", h); self.assertNotIn('href="javascript', h)

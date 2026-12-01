@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Working Questions</title>
 <link rel="stylesheet" href="site/theme.css?v=4">
-<link rel="stylesheet" href="site/home.css?v=8">
+<link rel="stylesheet" href="site/home.css?v=11">
 </head>
 <body>
 <main id="main" class="home">
@@ -19,7 +19,7 @@
           <p>Where Mike Konczal reviews monthly data, keeps up with the economics debates, and monitors the situation.</p>
         </div>
       </div>
-      <nav class="top-links" aria-label="Site"><a href="about/index.html">About this page</a></nav>
+      <nav class="site-nav" aria-label="Site"><a href="about/index.html">About</a></nav>
     </header>
 
     <section class="desk" id="desk" aria-label="Release status" hidden>
@@ -35,7 +35,7 @@
           <h2 id="t-questions">The Big Questions</h2>
           <p class="question-deck">Click to dive into the debates that matter right now.</p>
         </div>
-        <button id="browse" type="button" aria-haspopup="dialog" aria-controls="archive" hidden><i aria-hidden="true"></i>Search for more</button>
+        <button id="browse" type="button" aria-haspopup="dialog" aria-controls="archive" hidden><i aria-hidden="true"></i>Search more questions</button>
       </div>
       <ul class="question-list">
         <li class="q"><a href="questions/labor-market/index.html"><span class="t">How Is the Labor Market Doing?</span></a><p class="ans"><span>Employment is holding up, but hiring is slow and job searches are lasting longer, which makes this a hard market for anyone trying to change jobs.</span></p></li>
@@ -52,6 +52,7 @@
     <div class="band-inner">
       <section class="tool-box monthly" aria-labelledby="t-monthly">
         <h2 id="t-monthly">Data Release Analysis</h2>
+        <p class="section-deck">Click for the latest data release analysis, updated as new numbers arrive.</p>
         <ul class="releases">
           <li class="live">
             <a href="releases/jobs/index.html">Employment Situation</a>
@@ -131,25 +132,25 @@
   <div class="band-viz">
     <section class="tool-box lab" aria-labelledby="t-lab">
       <div class="lab-head">
-        <h2 id="t-lab">Interactive Visualizations</h2>
+        <h2 id="t-lab">Interactive Data Visualizations</h2>
         <button id="viz-motion" type="button" hidden>Pause motion</button>
       </div>
       <div class="viz-stack">
         <a class="viz-item" href="lab/labor-market/index.html">
-          <img class="viz-preview" src="lab/labor-market/thumb.png" data-animated-src="site/labor-flows-preview.svg" width="1110" height="610" alt="Three tanks connected by flows between employment, unemployment, and being outside the labor force.">
+          <img class="viz-preview" src="site/labor-flows-preview-static.svg" data-animated-src="site/labor-flows-preview.svg" width="1110" height="610" alt="Three tanks connected by flows between employment, unemployment, and being outside the labor force.">
           <span class="viz-title">The Labor Market</span>
           <span class="viz-desc">Follow workers between employment, unemployment, and the sidelines.</span>
         </a>
         <a class="viz-item" href="lab/gdp-gdi/index.html">
-          <img class="viz-preview" src="lab/gdp-gdi/thumb.png" data-animated-src="site/gdp-gdi-preview.svg" width="1080" height="420" alt="Spending streams flowing into GDP and circulating with GDI across the national accounts.">
+          <img class="viz-preview" src="site/gdp-gdi-preview-static.svg" data-animated-src="site/gdp-gdi-preview.svg" width="1080" height="420" alt="Spending streams flowing into GDP and circulating with GDI across the national accounts.">
           <span class="viz-title">GDP and GDI</span>
           <span class="viz-desc">Trace spending and income through the national accounts.</span>
         </a>
         <a class="viz-item viz-wide" href="lab/labor-share/index.html">
-          <img class="viz-preview" src="lab/labor-share/thumb.png" data-animated-src="site/labor-share-preview.svg" width="760" height="260" alt="Quarterly labor share of income unfolding left to right from 1980 to 2026 across BLS nonfarm business and BEA nonfinancial corporate net measures.">
+          <img class="viz-preview" src="site/labor-share-preview-static.svg" data-animated-src="site/labor-share-preview.svg" width="760" height="260" alt="Quarterly labor share of income unfolding left to right from 1980 to 2026 across BLS nonfarm business and BEA nonfinancial corporate net measures.">
           <span class="viz-wide-copy">
-            <span class="viz-title">Labor’s Share of Income</span>
-            <span class="viz-desc">Compare the quarterly BLS nonfarm business and BEA nonfinancial corporate (net) measures, then explore how housing, depreciation, self-employment, and R&amp;D reshape workers’ share of income.</span>
+            <span class="viz-title">Labor’s Falling Share of Income</span>
+            <span class="viz-desc">Understand the ways to measure the labor share and see how it’s falling.</span>
           </span>
         </a>
       </div>
