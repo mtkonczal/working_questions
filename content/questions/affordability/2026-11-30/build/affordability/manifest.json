@@ -1,0 +1,34 @@
+{
+  "build_id": "build-20261201T034720Z-c548",
+  "run_id": "run-20261201T034720Z-80e6",
+  "reference_month": "2026-11",
+  "built_at": "2026-12-01T03:47:20Z",
+  "retrieved_utc": "2026-11-25T16:10:59Z",
+  "run_status": "complete",
+  "results": {
+    "sentiment-headline": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11-01"
+      }
+    },
+    "sentiment-groups": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-10-01"
+      }
+    },
+    "sentiment-mode": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-05-01"
+      }
+    },
+    "sentiment-reasons": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-10-01"
+      }
+    }
+  }
+}

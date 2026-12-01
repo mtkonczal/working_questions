@@ -56,9 +56,10 @@
       "summary": "Consumer sentiment by party and age, the shift to web interviews, and the bills households face.",
       "answer": "Higher prices are what people name most, and the median hourly wage of native-born workers bought 1.7% less than a year earlier.",
       "href": null,
-      "latest": "2026-11-22",
-      "last_published_at": "2026-11-23T01:59:04Z",
+      "latest": "2026-11-30",
+      "last_published_at": "2026-12-01T03:50:17Z",
       "snapshots": [
+        "2026-11-30",
         "2026-11-22"
       ]
     },

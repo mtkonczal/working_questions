@@ -289,6 +289,15 @@
             Plot.text([r0], { x: "date", y: s.key, text: function (d) { return fmtValue(d[s.key], y); },
               dy: -12, fill: s.color, fontWeight: 700, fontSize: 12 })); });
       });
+      // Optional standalone benchmark points: [{date:"YYYY-MM-DD", value, label, color, dy?}]
+      (spec.annotations || []).forEach(function (an) {
+        var d0 = new Date(an.date + "T00:00:00Z");
+        if (!view.length || d0 < view[0].date || d0 > view[view.length - 1].date) return;
+        var pt = [{ date: d0, val: an.value }], col = an.color || C2;
+        marks.push(Plot.dot(pt, { x: "date", y: "val", fill: col, stroke: "#ffffff", strokeWidth: 1.5, r: 5 }));
+        if (an.label) marks.push(Plot.text(pt, { x: "date", y: "val", text: function () { return an.label; },
+          dy: an.dy != null ? an.dy : 16, fill: col, stroke: containerBg(spec), strokeWidth: 3.5, paintOrder: "stroke", fontWeight: 700, fontSize: 12 }));
+      });
       if (spec.point_labels) (function (pl) {
         var s = series.filter(function (q) { return q.key === pl.series; })[0] || series[0];
         var pts = view.filter(function (r) { return r.date >= new Date(pl.from + "T00:00:00Z") && r[s.key] != null; });
@@ -1621,23 +1630,59 @@
     options = options || {};
     spec = harmonizeSpec(spec);
     if (spec.views) {
-      const selector = el("select", {"aria-label": "Compare sentiment"});
-      for (const view of spec.views) selector.add(new Option(view.label));
-      const chart = el("div", {});
-      container.replaceChildren(el("label", {class: "chart-controls", text: "Compare "}, [selector]), chart);
-      let handle;
+      var barEl = el("div", { class: "view-segmented", role: "group", "aria-label": "Choose breakdown" });
+      var chart = el("div", {});
+      var activeIdx = 0;
+      var viewBtns = spec.views.map(function (view, idx) {
+        var b = el("button", { type: "button", text: view.label, "aria-pressed": String(idx === 0) });
+        b.addEventListener("click", function () {
+          if (activeIdx === idx) return;
+          activeIdx = idx;
+          viewBtns.forEach(function (btn, j) { btn.setAttribute("aria-pressed", String(j === idx)); });
+          update();
+        });
+        barEl.appendChild(b);
+        return b;
+      });
+      container.replaceChildren(barEl, chart);
+      var handle;
       function update() {
         if (handle) handle.destroy();
-        const view = spec.views[selector.selectedIndex];
-        const rows = spec.data.map(row => Object.fromEntries(["date", ...view.series.map(s => s.key)]
-          .map(key => [key, row[key]])));
-        handle = renderChartCore(chart, {...spec, _harmonized: false, views: undefined, title: spec.title + " · " + view.label,
-          data: rows, csv: d3.csvFormat(rows), series: view.series}, options);
+        var view = spec.views[activeIdx];
+        var keys = view.series.map(function (s) { return s.key; });
+        var rows = spec.data.map(function (row) {
+          var o = { date: row.date }, hasVal = false;
+          keys.forEach(function (k) {
+            if (row[k] != null) { o[k] = row[k]; hasVal = true; }
+            else o[k] = null;
+          });
+          return hasVal ? o : null;
+        }).filter(Boolean);
+        var figEl = container.closest(".briefing-figure");
+        var subEl = figEl && figEl.querySelector("figcaption .sub");
+        if (subEl && view.subtitle) subEl.textContent = view.subtitle;
+        var childSpec = Object.assign({}, spec, {
+          _harmonized: false,
+          views: undefined,
+          interactive_legend: view.interactive_legend !== false,
+          title: spec.title + " (" + view.label.toLowerCase() + ")",
+          subtitle: view.subtitle || spec.subtitle,
+          windows: view.windows || spec.windows,
+          default_window: view.default_window || spec.default_window,
+          bands: view.bands !== undefined ? view.bands : spec.bands,
+          vlines: view.vlines !== undefined ? view.vlines : spec.vlines,
+          ref_lines: view.ref_lines !== undefined ? view.ref_lines : spec.ref_lines,
+          mark_dates: view.mark_dates !== undefined ? view.mark_dates : spec.mark_dates,
+          annotations: view.annotations !== undefined ? view.annotations : spec.annotations,
+          data: rows,
+          csv: d3.csvFormat(rows),
+          series: view.series
+        });
+        handle = renderChartCore(chart, childSpec, options);
         enhanceBriefingFigure(container, spec);
       }
-      selector.onchange = update;
       update();
-      return {redraw: () => handle.redraw(), destroy: () => handle.destroy()};
+      return { redraw: function () { if (handle) handle.redraw(); }, destroy: function () { if (handle) handle.destroy(); } };
     }
     if (spec.type === "taylor_rule") return renderTaylorRule(container, spec);
     if (spec.type === "source_figure") return renderSourceFigure(container, spec);
@@ -1685,20 +1730,74 @@
     bar.appendChild(sel);
     var dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
     addDownloads(bar, dl, spec, function () { return windowStart(spec, rows, current); });
-    var legend = el("div", { class: "chart-legend" }, spec.series.length > 1 || spec.type === "stacked_column" || spec.overlay_lines ?
-      spec.series.concat(spec.overlay_lines || []).filter(function (s) { return !(s.opacity != null && s.opacity < 1); }).map(function (s) { var i = el("i"); i.style.background = s.color; if (s.mark === "bar") i.style.opacity = "0.35"; return el("span", {}, [i, document.createTextNode(s.label)]); }) : []);
+    var legendSeries = spec.series.length > 1 || spec.type === "stacked_column" || spec.overlay_lines ?
+      spec.series.concat(spec.overlay_lines || []).filter(function (s) { return !(s.opacity != null && s.opacity < 1); }) : [];
+    var selectedKeys = null;   // null = all series shown; otherwise array of selected series keys
+    var legendBtns = [];
+    var resetLegendBtn = null;
+    function syncLegendUI() {
+      legendBtns.forEach(function (pair) {
+        var isSubset = selectedKeys !== null;
+        var on = isSubset && selectedKeys.indexOf(pair.key) >= 0;
+        pair.btn.setAttribute("aria-pressed", String(on));
+        pair.btn.classList.toggle("focused", on);
+        pair.btn.classList.toggle("dim", Boolean(isSubset && !on));
+      });
+      if (resetLegendBtn) resetLegendBtn.hidden = selectedKeys === null;
+    }
+    var legendChildren = legendSeries.map(function (s) {
+      var i = el("i"); i.style.background = s.color; if (s.mark === "bar") i.style.opacity = "0.35";
+      if (spec.interactive_legend && legendSeries.length > 1) {
+        var lb = el("button", { type: "button", title: "Click to select " + s.label + " (click multiple to compare)", "aria-pressed": "false" }, [i, document.createTextNode(s.label)]);
+        lb.addEventListener("click", function () {
+          if (selectedKeys === null) {
+            selectedKeys = [s.key];
+          } else if (selectedKeys.indexOf(s.key) >= 0) {
+            selectedKeys = selectedKeys.filter(function (k) { return k !== s.key; });
+            if (!selectedKeys.length) selectedKeys = null;
+          } else {
+            selectedKeys = selectedKeys.concat([s.key]);
+            if (selectedKeys.length >= spec.series.length) selectedKeys = null;
+          }
+          syncLegendUI();
+          draw();
+        });
+        legendBtns.push({ key: s.key, btn: lb });
+        return lb;
+      }
+      return el("span", {}, [i, document.createTextNode(s.label)]);
+    });
+    if (spec.interactive_legend && legendSeries.length > 1) {
+      legendChildren.unshift(el("span", { class: "legend-hint", text: "Click to select:" }));
+      resetLegendBtn = el("button", { type: "button", class: "legend-reset", text: "Show all" });
+      resetLegendBtn.hidden = true;
+      resetLegendBtn.addEventListener("click", function () {
+        selectedKeys = null;
+        syncLegendUI();
+        draw();
+      });
+      legendChildren.push(resetLegendBtn);
+    }
+    var legend = el("div", { class: "chart-legend" + (spec.interactive_legend && legendSeries.length > 1 ? " interactive" : "") }, legendChildren);
     container.replaceChildren(bar, legend, fig);
     var svg;
+    function activeSpec() {
+      if (!selectedKeys) return spec;
+      var filtered = spec.series.filter(function (s) { return selectedKeys.indexOf(s.key) >= 0; });
+      return filtered.length ? Object.assign({}, spec, { series: filtered }) : spec;
+    }
     function draw() {
       var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 900));
-      svg = buildPlot(spec, rows, windowStart(spec, rows, current), width, { height: container.closest(".briefing") ? 323 : undefined });
+      svg = buildPlot(activeSpec(), rows, windowStart(spec, rows, current), width, { height: container.closest(".briefing") ? 323 : undefined });
       fig.replaceChildren(svg);
       btns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-w") === current.id); b.setAttribute("aria-pressed", b.getAttribute("data-w") === current.id); });
       if (current.id.indexOf("y") === 0 && current.id.length === 5) sel.value = current.id.slice(1);
     }
-    choosePngTitle(dl, spec, function (exportSpec) { toPng(exportSpec, svg, spec.id + "_" + current.id + ".png", container,
+    choosePngTitle(dl, spec, function (exportSpec) {
+      var exp = activeSpec();
+      toPng(Object.assign({}, exportSpec, { series: exp.series }), svg, spec.id + "_" + current.id + ".png", container,
         container.closest(".briefing") ? function (width, height) {
-          return buildPlot(spec, rows, windowStart(spec, rows, current), width, {height: height});
+          return buildPlot(exp, rows, windowStart(spec, rows, current), width, {height: height});
         } : null); });
     return responsiveChart(draw);
   }

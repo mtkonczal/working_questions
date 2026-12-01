@@ -362,10 +362,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._file(PUBLIC / "site/vendor" / m.group(1))
             if p.startswith("/p/") and re.fullmatch(r"/p/[a-z0-9-]+", p):
                 return self._file(WEB / "editor.html", "text/html") if p[3:] in self.st.pages else self._send(404, {"error": "unknown page"})
+            if p == "/about": return self._file(WEB / "about.html", "text/html")
+            if p == "/api/about":
+                from . import about
+                return self._send(200, {"text": about.source_path().read_text(encoding="utf-8") if about.source_path().is_file() else ""})
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
             if p.startswith("/static/editor/"):
                 n = p.rsplit("/", 1)[1]
-                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js") else self._send(404, {"error": "not found"})
+                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js", "about.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
                 n = p[len("/static/reader/"):]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
@@ -418,6 +422,22 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         if not self._guard(True): return
+        if urlparse(self.path).path == "/api/about":
+            try:
+                from . import about
+                data = self._json(); src = about.source_path()
+                with self.st.lock:
+                    cur = src.read_text(encoding="utf-8") if src.is_file() else ""
+                    if cur != data.get("previous", ""):
+                        return self._send(409, {"error": "The About text changed on disk. Reload to review it.", "text": cur})
+                    text = data["text"]
+                    if not text.strip(): return self._send(400, {"error": "Refusing to publish a blank About page."})
+                    src.parent.mkdir(parents=True, exist_ok=True)
+                    src.write_text(text, encoding="utf-8")
+                    about.publish()
+                return self._send(200, {"text": text})
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
         if urlparse(self.path).path == "/api/homepage-questions":
             try:
                 data = self._json()

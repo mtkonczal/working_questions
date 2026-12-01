@@ -32,27 +32,52 @@ emit <- function(key, type, subtitle, caption, rows, latest, fields) {
   write_json_pretty(list(id = chart, latest_observation = latest), file.path(dir, "metadata.json"))
   results[[chart]] <<- list(status = "built", summary = list(latest_observation = latest))
 }
-colors <- c("#243a50", "#24718c", "#a84b35", "#447449")
-series <- function(keys, labels) map(seq_along(keys), function(i)
-  list(key = keys[i], label = labels[i], color = colors[i]))
+colors <- c("#0f5c66", "#d55e00", "#e0a81e", "#2f7eb2")
+series <- function(keys, labels, cols = colors) map(seq_along(keys), function(i)
+  list(key = keys[i], label = labels[i], color = cols[i]))
 index_units <- list(suffix = "", decimals = 1L)
 caption <- "University of Michigan Surveys of Consumers. Official monthly readings. Mike Konczal."
 headline <- filter(indices, date >= as.Date("1978-01-01"))
 windows <- list(list(id = "recent", label = "Since 2017", start = "2017-01-01"),
                 list(id = "all", label = "Since 1978", start = "1978-01-01"))
-emit("headline", "line", "Monthly sentiment index, 1966 Q1 = 100.", caption,
-     headline, max(headline$date), list(data = headline, y = index_units, windows = windows,
-     default_window = "recent", series = series(c("ICS_ALL","ICC","ICE"),
-     c("Sentiment","Current conditions","Expectations"))))
+group_windows <- list(list(id = "recent", label = "Since 2017", start = "2017-02-01"))
+redesign_windows <- list(list(id = "recent", label = "Since 2021", start = "2021-01-01"),
+                         list(id = "2017", label = "Since 2017", start = "2017-01-01"))
 # Monthly party identification starts in February 2017. Compare on common dates.
 wide <- groups |> filter(date >= as.Date("2017-02-01")) |>
   select(date, group, ICS_ALL) |> pivot_wider(names_from = group, values_from = ICS_ALL) |>
   inner_join(select(indices, date, national = ICS_ALL), by = "date") |> arrange(date)
 stopifnot(!anyNA(wide), !anyDuplicated(wide$date))
-party <- series(c("national","DEM","REP","IND"), c("U.S.","Democrats","Republicans","Independents"))
-age <- series(c("national","18-34","35-54","55+"), c("U.S.","18–34","35–54","55+"))
+overall_s <- series(c("ICS_ALL","ICC","ICE"), c("Sentiment","Current conditions","Expectations"),
+                    c("#0f5c66", "#d55e00", "#2f7eb2"))
+party <- series(c("national","REP","IND","DEM"), c("U.S.","Republicans","Independents","Democrats"),
+                c("#8b95a0", "#d55e00", "#e0a81e", "#0f5c66"))
+age <- series(c("national","18-34","35-54","55+"), c("U.S.","Ages 18–34","Ages 35–54","Ages 55+"),
+              c("#8b95a0", "#d55e00", "#0f5c66", "#2f7eb2"))
+redesign_s <- series(c("ICS_ALL"), c("Official sentiment"), c("#0f5c66"))
+unified <- left_join(headline, wide, by = "date") |> arrange(date)
+emit("headline", "line", "Overall sentiment, current conditions, and expectations. Monthly index, 1966 Q1 = 100.",
+     "University of Michigan Surveys of Consumers; July 2026 special report for June 2022 web benchmark. Mike Konczal.",
+     unified, max(headline$date), list(data = unified, y = index_units, show_latest = TRUE,
+     windows = windows, default_window = "recent", series = overall_s,
+     views = list(
+       list(label = "Overall", subtitle = "Overall sentiment, current conditions, and expectations. Monthly index, 1966 Q1 = 100.",
+            windows = windows, default_window = "recent", series = overall_s),
+       list(label = "By party", subtitle = "Consumer sentiment by political party identification. Monthly index, 1966 Q1 = 100.",
+            windows = group_windows, default_window = "recent", series = party),
+       list(label = "By age", subtitle = "Consumer sentiment by age group. Monthly index, 1966 Q1 = 100.",
+            windows = group_windows, default_window = "recent", series = age),
+       list(label = "Survey redesign",
+            subtitle = "Official sentiment vs. June 2022 web-only benchmark (46.3). Monthly index, 1966 Q1 = 100.",
+            windows = redesign_windows, default_window = "recent", series = redesign_s,
+            interactive_legend = FALSE,
+            bands = list(list(start = "2024-04-01", end = "2024-07-01", label = "Phone → web")),
+            mark_dates = c("2022-06-01", "2026-05-01"),
+            ref_lines = list(list(value = 46.3, label = "June 2022 web-only (46.3)", color = "#d55e00",
+                                  start = "2022-06-01", end = as.character(max(headline$date)))),
+            annotations = list(list(date = "2022-06-01", value = 46.3, label = "46.3 (web)", color = "#d55e00"))))))
 emit("groups", "line", "Monthly sentiment index by respondent group, 1966 Q1 = 100.", caption,
-     wide, max(wide$date), list(data = wide, y = index_units, series = party,
+     wide, max(wide$date), list(data = wide, y = index_units, show_latest = TRUE, series = party,
        views = list(list(label = "By party", series = party), list(label = "By age", series = age))))
 # Experimental web value from Michigan's July 10, 2026 report, page 1.
 # The remaining two readings are directly observed in the headline CSV.

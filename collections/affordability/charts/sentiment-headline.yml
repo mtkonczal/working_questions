@@ -1,5 +1,5 @@
 id: sentiment-headline
-title_neutral: How are consumers feeling about the economy?
+title_neutral: "Consumer sentiment: overall, by party, and by age"
 topics: [affordability]
 tier: core
 status: migrated

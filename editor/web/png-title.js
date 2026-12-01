@@ -3,10 +3,10 @@ window.editPngTitle = async function (page, id, chartName) {
   const url = "/api/page/" + encodeURIComponent(page) + "/png-titles";
   const dialog = document.createElement("dialog");
   dialog.className = "title-dialog";
-  dialog.setAttribute("aria-label", "Edit PNG title override");
-  dialog.innerHTML = '<form><strong></strong><label>PNG title override<input type="text"></label>' +
-    '<p>Leave blank to use the section subhead. A saved title carries into future editions.</p>' +
-    '<p role="status"></p><button type="button">Cancel</button> <button type="submit">Save title</button></form>';
+  dialog.setAttribute("aria-label", "Rewrite chart title");
+  dialog.innerHTML = '<form><strong></strong><label>Chart title<input type="text"></label>' +
+    '<p>This is the headline shown above the chart on the web page (and on the PNG). Leave blank to use the section subhead. It appears on the page after the next Preview or Publish, and only where "Show title above this chart" is checked. Saved titles carry into future editions.</p>' +
+    '<p role="status"></p><button type="button">Cancel</button> <button type="submit">Save chart title</button></form>';
   dialog.querySelector("strong").textContent = chartName;
   const field = dialog.querySelector("input");
   const submit = dialog.querySelector('[type="submit"]');

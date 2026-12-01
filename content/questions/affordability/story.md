@@ -8,19 +8,11 @@ answer: Higher prices are what people name most, and the median hourly wage of n
 
 Consumer sentiment rose from 48.0 in October to 51.5 in November 2026. Expectations improved more than people’s assessment of current conditions. I’m watching whether that brighter outlook reaches the household budget.
 
-### Is this just partisanship?
+Switch to **By party** to see how much of this is partisanship. In October, Republicans registered 83.0, Democrats 36.6 and independents 42.4. Follow the independent line across presidencies: it tracks the national swings even as Democrats and Republicans trade places. Party loyalty explains a lot about who feels better at any given moment, but it leaves open why so many independents feel worse, too.
 
-{{chart affordability/sentiment-groups}}
+Switch to **By age** (or click any group in the legend to isolate it). The youngest group, ages 18–34, registered 40.7 in October, compared with 47.8 for ages 35–54 and 51.0 for those 55 and older. One cost I’m watching for people starting out is the rent they face when they move.
 
-In October, Republicans registered 83.0, Democrats 36.6 and independents 42.4. Follow the independent line across presidencies. It tracks the national swings even as Democrats and Republicans trade places. Party loyalty explains a lot about who feels better at any given moment. It leaves open why so many independents feel worse, too.
-
-Switch to age. The youngest group, ages 18–34, registered 40.7 in October, compared with 47.8 for ages 35–54 and 51.0 for those 55 and older. One cost I’m watching for people starting out is the rent they face when they move.
-
-### Did the survey redesign make the slump look worse?
-
-{{chart affordability/sentiment-mode}}
-
-Michigan switched from phone to web interviews during April–June 2024. It had already been asking a separate web sample the same questions. Compare the June 2022 and May 2026 lows using web interviews both times and the decline shrinks from 5.2 points to 1.5. I read those as two similarly bleak moments. [Michigan’s comparison](https://www.sca.isr.umich.edu/files/partisaneconomy202607_revised.pdf)
+Switch to **Survey redesign** to see how Michigan’s switch from phone to web interviews during April–June 2024 affects the comparison. Michigan had already been asking a separate web sample the same questions. Compare the June 2022 and May 2026 lows using web interviews both times (`46.3` vs. `44.8`) and the decline shrinks from 5.2 points to 1.5. I read those as two similarly bleak moments. [Michigan’s comparison](https://www.sca.isr.umich.edu/files/partisaneconomy202607_revised.pdf)
 
 ## What do people say is hurting their finances?
 

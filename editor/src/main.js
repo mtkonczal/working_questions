@@ -71,7 +71,7 @@ class CardWidget extends WidgetType {
       if (i.window_ok === false) { const p = document.createElement("p"); p.className = "warn"; p.textContent = i.window_reason + " Choose a valid window or use the chart default."; side.append(p); }
     }
     const titleButton = document.createElement("button");
-    titleButton.type = "button"; titleButton.textContent = "Edit PNG title";
+    titleButton.type = "button"; titleButton.textContent = "Rewrite chart title";
     titleButton.onclick = () => window.editPngTitle(PAGE, b.id, i.title || b.id);
     const label = document.createElement("label");
     const show = document.createElement("input");
@@ -80,7 +80,7 @@ class CardWidget extends WidgetType {
     label.append(show, " Show title above this chart");
     if (i.png_title_override) {
       const saved = document.createElement("p");
-      saved.textContent = "PNG title: " + i.png_title_override;
+      saved.textContent = "Title on page: " + i.png_title_override;
       side.append(saved);
     }
     side.append(titleButton, label);
@@ -219,8 +219,8 @@ function renderPicker(filter) {
     row.append(th, tx); row.onclick = () => insertFromPicker(c); list.append(row);
     if (ok) {
       const edit = document.createElement("button");
-      edit.type = "button"; edit.className = "picker-title-edit"; edit.textContent = "Edit PNG title";
-      edit.setAttribute("aria-label", "Edit PNG title for " + c.title);
+      edit.type = "button"; edit.className = "picker-title-edit"; edit.textContent = "Rewrite chart title";
+      edit.setAttribute("aria-label", "Rewrite chart title for " + c.title);
       edit.onclick = () => window.editPngTitle(PAGE, c.id, c.title);
       list.append(edit);
     }

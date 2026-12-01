@@ -219,8 +219,6 @@ class CollectionAdapter:
         if staged:
             ref.notes.append(f"Rebuild for {ref.reference_month}: the curated edition was applied to build {ref.build_id}."
                              + (f" {len(needs)} headline(s) whose figures changed are marked PROPOSED and need review." if needs else " No reviewed headline's figures changed."))
-        else:
-            ref.notes.append(f"No reviewed headlines exist for {ref.reference_month}. Charts use neutral titles; earlier months' headlines are not carried forward.")
 
     def resolve_build(self, root: Path = ROOT, min_reference_month: str | None = None) -> BuildRef:
         notes: list = []

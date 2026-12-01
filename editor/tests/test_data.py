@@ -81,7 +81,7 @@ class EditionTests(unittest.TestCase):
             root = Path(t); mk_build(root, bid(1), rid(1), "2026-11")
             (root / "collections/jobs/work/editions").mkdir(parents=True)
             (root / "collections/jobs/work/editions/jobs-2026-10.yml").write_text("release_id: jobs-2026-10\nbuild_id: x\ncharts: []\n")
-            ref = jobs.resolve_build(root); self.assertIsNone(ref.edition); self.assertTrue(any("neutral" in n for n in ref.notes))
+            ref = jobs.resolve_build(root); self.assertIsNone(ref.edition)
 
 
 @unittest.skipUnless((REAL_ROOT / "collections/jobs/work/builds/build-20261106T133612Z-967a/manifest.json").exists(), "real October build not present")
