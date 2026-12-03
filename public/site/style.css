@@ -104,10 +104,11 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 .briefing-figure .wpt-controls .range-preset{margin-left:4px}
 .briefing-figure .chart-primary-controls{order:0;margin:0 0 10px;padding-top:0;border-top:0}   /* From / Through / measure pickers sit above the chart they drive */
 .briefing .briefing-figure .chart-legend{font-size:12.5px;font-weight:500;margin:0 0 6px}
-.view-segmented{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:var(--radius);background:var(--wash);padding:3px;gap:3px;margin:2px 0 14px}
-.view-segmented button{appearance:none;background:transparent;border:0;border-radius:var(--radius);padding:8px 18px;font:500 14.5px/1.2 var(--body);color:var(--muted);cursor:pointer;transition:background-color .14s,color .14s}
-.view-segmented button:hover{color:var(--ink);background:var(--tint)}
+.view-segmented{display:inline-flex;align-self:flex-start;flex-wrap:wrap;border:1px solid var(--rule);border-radius:var(--radius);background:var(--wash);padding:3px;gap:3px;margin:2px 0 14px}
+.view-segmented button{appearance:none;background:transparent;border:0;border-radius:var(--radius);padding:6px 14px;font:500 13.5px/1.2 var(--body);color:var(--muted);cursor:pointer;transition:background-color .14s,color .14s}
+.view-segmented button:hover:not(:disabled){color:var(--ink);background:var(--tint)}
 .view-segmented button[aria-pressed="true"]{background:var(--accent);color:#ffffff}
+.view-segmented button:disabled{color:var(--muted);opacity:.45;cursor:not-allowed;background:transparent}
 .rate-controls-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin:2px 0 12px}
 .breadth-controls{justify-content:flex-start;gap:8px 12px}
 .breadth-cutoff-group{display:inline-flex;align-items:center;gap:6px}
@@ -115,15 +116,14 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 .breadth-cutoff-box:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
 .breadth-cutoff-input{width:54px;border:0;background:transparent;padding:2px 0;font:500 13.5px/1.2 var(--body);font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;outline:none}
 .rate-controls-row .view-segmented{margin:0}
-.rate-controls-row .view-segmented button{padding:7px 14px;font-size:13.5px}
 .rate-date-wrap{display:inline-flex;align-items:center;gap:7px;font:500 13px/1.2 var(--body);color:var(--muted)}
 .rate-date-input{font:500 13.5px/1.2 var(--body);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:6px 9px;cursor:pointer}
 .rate-date-input:hover,.rate-date-input:focus{border-color:var(--accent);outline:none}
 .rate-date-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .rate-sync-note{font:400 13px/1.3 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
-.chart-legend.interactive{gap:4px 8px;margin:0 0 8px;align-items:center}
-.chart-legend.interactive .legend-hint{font:400 12.5px/1.25 var(--body);color:var(--muted);margin-right:4px}
-.chart-legend.interactive button{appearance:none;display:inline-flex;align-items:center;background:transparent;border:1px solid transparent;border-radius:var(--radius);padding:3px 7px;margin-left:-7px;font:500 13px/1.25 var(--body);color:var(--ink);cursor:pointer;transition:background-color .14s,border-color .14s,opacity .14s}
+.chart-legend.interactive{gap:4px 6px;margin:0 0 8px;align-items:center}
+.chart-legend.interactive .legend-hint{font:400 12.5px/1.25 var(--body);color:var(--muted);margin-right:2px}
+.chart-legend.interactive button{appearance:none;display:inline-flex;align-items:center;background:transparent;border:1px solid transparent;border-radius:var(--radius);padding:3px 7px;margin-left:0;font:500 13px/1.25 var(--body);color:var(--ink);cursor:pointer;transition:background-color .14s,border-color .14s,opacity .14s}
 .chart-legend.interactive button:hover{background:var(--tint);border-color:var(--rule)}
 .chart-legend.interactive button.focused{background:var(--tint);border-color:var(--accent);color:var(--ink);font-weight:600}
 .chart-legend.interactive button.dim{opacity:.38}
@@ -213,13 +213,10 @@ footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px
 .lift.open thead th[data-win]:hover,.lift.open thead th[data-win].on{color:var(--accent)}
 .lift-pane{position:absolute;left:0;right:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .35s .15s,transform .45s .15s cubic-bezier(.2,.7,.2,1)}
 .lift.open .lift-pane{opacity:1;transform:none;pointer-events:auto}
-.lift-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 10px 4px}
+.lift-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 10px 4px}
 .lift-head h4{font:400 19px/1.2 var(--display);margin:0;color:var(--ink)}
-.lift-seg{display:inline-flex;border:1px solid var(--ink)}
-.lift-seg button{font:500 13px var(--body);background:var(--surface);color:var(--ink);border:0;border-right:1px solid var(--ink);padding:5px 10px;cursor:pointer}
-.lift-seg button:last-child{border-right:0}
-.lift-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.lift-seg button:disabled{color:var(--muted);background:var(--wash);cursor:not-allowed}
+.lift-head .view-segmented{margin:0}
+.lift-head .view-segmented button{padding:5px 11px;font-size:13px}
 .lift-chart{display:block;width:100%;height:auto;overflow:visible}
 .lift-chart text{font:400 12px var(--body);fill:var(--muted)}
 .lift-chart .grid{stroke:var(--rule);stroke-width:1}

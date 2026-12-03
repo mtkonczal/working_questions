@@ -1134,7 +1134,7 @@
       host.appendChild(svg);
     }
     function fillPane() {
-      var avail = wins(sel), group = el("div", { class: "lift-seg", role: "group", "aria-label": "Change window" });
+      var avail = wins(sel), group = el("div", { class: "view-segmented", role: "group", "aria-label": "Change window" });
       (H.windows || []).forEach(function (w) {
         var b = el("button", { type: "button", text: w + " mo", "aria-pressed": String(w === win) });
         b.disabled = avail.indexOf(w) < 0;
@@ -1392,12 +1392,22 @@
     const dateWrap = el("label", {class: "rate-date-wrap", text: "From "}, [dateInput]);
     rowBar.append(dateWrap);
 
-    let mode = null;
+    let modeIdx = 0;
+    const modeOptions = [spec.level_label || "Yield (%)", "Change (bp)"];
     if (!spec.levels_only) {
-      mode = el("select", {"aria-label": "Measure"});
-      [spec.level_label || "Yield (%)", "Change (bp)"].forEach(v => mode.add(new Option(v, v)));
-      mode.addEventListener("change", draw);
-      rowBar.append(el("label", {class: "rate-date-wrap", text: "Measure "}, [mode]));
+      const modeSeg = el("div", {class: "view-segmented", role: "group", "aria-label": "Measure"});
+      const modeBtns = modeOptions.map((label, idx) => {
+        const b = el("button", {type: "button", text: label, "aria-pressed": String(idx === 0)});
+        b.addEventListener("click", () => {
+          if (modeIdx === idx) return;
+          modeIdx = idx;
+          modeBtns.forEach((btn, j) => btn.setAttribute("aria-pressed", String(j === idx)));
+          draw();
+        });
+        modeSeg.appendChild(b);
+        return b;
+      });
+      rowBar.append(modeSeg);
     }
 
     const downloads = el("div", {class: "chart-controls"});
@@ -1417,11 +1427,11 @@
       const values = spec.maturities.map(({key, label}) => ({
         label, from: a[key], to: b[key], change: Math.round(100 * (b[key] - a[key]))
       }));
-      const change = mode ? mode.selectedIndex === 1 : false;
+      const change = !spec.levels_only && modeIdx === 1;
       const fromLbl = fmtCalDate(fromDate), toLbl = fmtCalDate(latestDate);
       selected.series = change ? [{label: fromLbl + " to " + toLbl, color: C1}] :
         [{label: fromLbl, color: C2}, {label: toLbl, color: C1}];
-      selected.subtitle = (mode ? mode.value : (spec.level_label || "Yield (%)")) + " \u00b7 " + fromLbl + " to " + toLbl;
+      selected.subtitle = (spec.levels_only ? (spec.level_label || "Yield (%)") : modeOptions[modeIdx]) + " \u00b7 " + fromLbl + " to " + toLbl;
       selected.csv = d3.csvFormat(values.map(row => ({
         [spec.axis_key || "maturity"]: row.label, from_date: fromDate, [spec.axis_key ? "from_rate_pct" : "from_yield_pct"]: row.from,
         to_date: latestDate, [spec.axis_key ? "to_rate_pct" : "to_yield_pct"]: row.to, change_bp: row.change
@@ -1776,37 +1786,50 @@
   }
 
   function renderTaylorRule(container, spec) {
-    function selector(label, choices) {
-      return el("select", {"aria-label": label}, choices.map(function (choice) {
-        return el("option", {value: choice[0], text: choice[1]});
-      }));
+    var rules = [["1","Taylor (1993)"],["2","Balanced approach"]];
+    var measures = [["core_pce","Core PCE"],["headline_pce","Headline PCE"],
+      ["core_cpi","Core CPI"],["headline_cpi","Headline CPI"]];
+    var ruleIdx = 0, measureIdx = 0;
+    function segGroup(label, choices, getIdx, setIdx) {
+      var group = el("div", {class: "view-segmented", role: "group", "aria-label": label});
+      var btns = choices.map(function (choice, idx) {
+        var b = el("button", {type: "button", text: choice[1], "aria-pressed": String(idx === getIdx())});
+        b.addEventListener("click", function () {
+          if (getIdx() === idx) return;
+          setIdx(idx);
+          btns.forEach(function (btn, j) { btn.setAttribute("aria-pressed", String(j === idx)); });
+          update();
+        });
+        group.appendChild(b);
+        return b;
+      });
+      return group;
     }
-    var rule = selector("Policy rule", [["1","Taylor (1993)"],["2","Balanced approach"]]);
-    var measure = selector("Inflation measure", [["core_pce","Core PCE"],["headline_pce","Headline PCE"],
-      ["core_cpi","Core CPI"],["headline_cpi","Headline CPI"]]);
+    var ruleSeg = segGroup("Policy rule", rules, function () { return ruleIdx; }, function (i) { ruleIdx = i; });
+    var measureSeg = segGroup("Inflation measure", measures, function () { return measureIdx; }, function (i) { measureIdx = i; });
     var summary = el("p", {"aria-live":"polite"});
     var chart = el("div", {});
-    container.replaceChildren(el("div", {class:"chart-controls chart-primary-controls"}, [rule, measure]), summary, chart);
+    container.replaceChildren(el("div", {class:"rate-controls-row breadth-controls chart-primary-controls"}, [ruleSeg, measureSeg]), summary, chart);
     var handle;
     function update() {
       if (handle) handle.destroy();
+      var ruleVal = Number(rules[ruleIdx][0]), measureKey = measures[measureIdx][0];
       var data = spec.data.map(function (row) {
-        var pi = row[measure.value];
-        var implied = Math.max(0.125, 0.5 + pi + 0.5 * (pi - 2) + Number(rule.value) * row.gap);
+        var pi = row[measureKey];
+        var implied = Math.max(0.125, 0.5 + pi + 0.5 * (pi - 2) + ruleVal * row.gap);
         return {date:row.date, implied:implied, actual:row.actual, difference:implied-row.actual};
       });
       var last = data[data.length-1], quarter = 1 + Math.floor((Number(last.date.slice(5,7))-1)/3);
       summary.textContent = last.date.slice(0,4) + " Q" + quarter + " · Rule " + last.implied.toFixed(2) +
         "% · Actual " + last.actual.toFixed(2) + "% · Gap " + d3.format("+.2f")(last.difference) + " pp";
-      var label = rule.selectedOptions[0].text + ", " + measure.selectedOptions[0].text;
+      var label = rules[ruleIdx][1] + ", " + measures[measureIdx][1];
       handle = renderChartCore(chart, Object.assign({}, spec, {_harmonized:false, type:"line", data:data, csv:d3.csvFormat(data),
         subtitle:label + ". Quarterly rates, percent.", y:{decimals:2,suffix:"%"},
         series:[{key:"implied",label:label,color:C1},{key:"actual",label:"Effective funds rate",color:C2}]}));
       enhanceBriefingFigure(container, spec);
     }
-    rule.onchange = measure.onchange = update;
     update();
-    return {redraw:function () {handle.redraw();}, destroy:function () {handle.destroy();}};
+    return {redraw:function () { if (handle) handle.redraw(); }, destroy:function () { if (handle) handle.destroy(); }};
   }
 
   function renderInflationBreadth(container, spec, options) {
@@ -2261,7 +2284,8 @@
     addDownloads(bar, dl, spec, function () { return windowStart(spec, rows, current); });
     var legendSeries = spec.series.length > 1 || spec.type === "stacked_column" || spec.overlay_lines ?
       spec.series.concat(spec.overlay_lines || []).filter(function (s) { return !(s.opacity != null && s.opacity < 1); }) : [];
-    var selectedKeys = Array.isArray(spec.default_series) && spec.default_series.length ? spec.default_series.slice() : null;   // null = all series shown; otherwise array of selected series keys
+    var isInteractiveLegend = spec.interactive_legend !== false && spec.type === "line" && !spec.overlay_lines && legendSeries.length > 1;
+    var selectedKeys = isInteractiveLegend && Array.isArray(spec.default_series) && spec.default_series.length ? spec.default_series.slice() : null;   // null = all series shown; otherwise array of selected series keys
     var legendBtns = [];
     var resetLegendBtn = null;
     function syncLegendUI() {
@@ -2276,7 +2300,7 @@
     }
     var legendChildren = legendSeries.map(function (s) {
       var i = el("i"); i.style.background = s.color; if (s.mark === "bar") i.style.opacity = "0.35";
-      if (spec.interactive_legend && legendSeries.length > 1) {
+      if (isInteractiveLegend) {
         var lb = el("button", { type: "button", title: "Click to select " + s.label + " (click multiple to compare)", "aria-pressed": "false" }, [i, document.createTextNode(s.label)]);
         lb.addEventListener("click", function () {
           if (selectedKeys === null) {
@@ -2286,7 +2310,7 @@
             if (!selectedKeys.length) selectedKeys = null;
           } else {
             selectedKeys = selectedKeys.concat([s.key]);
-            if (selectedKeys.length >= spec.series.length) selectedKeys = null;
+            if (selectedKeys.length >= legendSeries.length) selectedKeys = null;
           }
           if (typeof spec.on_series_change === "function") spec.on_series_change(selectedKeys);
           syncLegendUI();
@@ -2297,7 +2321,7 @@
       }
       return el("span", {}, [i, document.createTextNode(s.label)]);
     });
-    if (spec.interactive_legend && legendSeries.length > 1) {
+    if (isInteractiveLegend) {
       legendChildren.unshift(el("span", { class: "legend-hint", text: "Click to select:" }));
       resetLegendBtn = el("button", { type: "button", class: "legend-reset", text: "Show all" });
       resetLegendBtn.hidden = true;
@@ -2310,7 +2334,7 @@
       legendChildren.push(resetLegendBtn);
       syncLegendUI();
     }
-    var legend = el("div", { class: "chart-legend" + (spec.interactive_legend && legendSeries.length > 1 ? " interactive" : "") }, legendChildren);
+    var legend = el("div", { class: "chart-legend" + (isInteractiveLegend ? " interactive" : "") }, legendChildren);
     container.replaceChildren(bar, legend, fig);
     var svg;
     function activeSpec() {
@@ -2327,7 +2351,8 @@
     }
     choosePngTitle(dl, spec, function (exportSpec) {
       var exp = activeSpec();
-      toPng(Object.assign({}, exportSpec, { series: exp.series }), svg, spec.id + "_" + current.id + ".png", container,
+      var pngName = [spec.id, current.id].concat(selectedKeys || []).join("_") + ".png";
+      toPng(Object.assign({}, exportSpec, { series: exp.series }), svg, pngName, container,
         container.closest(".briefing") ? function (width, height) {
           return buildPlot(exp, rows, windowStart(spec, rows, current), width, {height: height});
         } : null); });

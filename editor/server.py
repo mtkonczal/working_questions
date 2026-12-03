@@ -368,7 +368,9 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/about": return self._file(WEB / "about.html", "text/html")
             if p == "/api/about":
                 from . import about
-                return self._send(200, {"text": about.source_path().read_text(encoding="utf-8") if about.source_path().is_file() else ""})
+                raw = about.source_path().read_text(encoding="utf-8") if about.source_path().is_file() else ""
+                title, body = about.split(raw)
+                return self._send(200, {"title": title, "text": body, "raw": raw})
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
             if p.startswith("/static/editor/"):
                 n = p.rsplit("/", 1)[1]
@@ -432,13 +434,21 @@ class Handler(BaseHTTPRequestHandler):
                 with self.st.lock:
                     cur = src.read_text(encoding="utf-8") if src.is_file() else ""
                     if cur != data.get("previous", ""):
-                        return self._send(409, {"error": "The About text changed on disk. Reload to review it.", "text": cur})
-                    text = data["text"]
-                    if not text.strip(): return self._send(400, {"error": "Refusing to publish a blank About page."})
+                        cur_title, cur_body = about.split(cur)
+                        return self._send(409, {"error": "The About text changed on disk. Reload to review it.", "title": cur_title, "text": cur_body, "raw": cur})
+                    if "title" in data:
+                        title = " ".join(str(data.get("title") or "").split()) or about.TITLE
+                        body = data["text"]
+                        if not body.strip(): return self._send(400, {"error": "Refusing to publish a blank About page."})
+                        raw_out = about.join(title, body)
+                    else:
+                        raw_out = data["text"]
+                        title, body = about.split(raw_out)
+                        if not body.strip(): return self._send(400, {"error": "Refusing to publish a blank About page."})
                     src.parent.mkdir(parents=True, exist_ok=True)
-                    src.write_text(text, encoding="utf-8")
+                    src.write_text(raw_out, encoding="utf-8")
                     about.publish()
-                return self._send(200, {"text": text})
+                return self._send(200, {"title": title, "text": body, "raw": raw_out})
             except Exception as e:
                 return self._send(400, {"error": str(e)})
         if urlparse(self.path).path == "/api/homepage-questions":

@@ -4,6 +4,12 @@
 <body><header class="ed-head"><nav class="ed-nav" aria-label="Editor"><a href="/">Pages</a><a href="/#homepage">Homepage questions</a></nav>
 <div class="ed-actions"><span id="save-state" role="status" aria-live="polite" class="saved">Loaded</span><button id="save-btn" type="button">Save and publish</button><a href="/about/index.html" target="_blank" rel="noopener">View About page</a></div></header>
 <main class="pages"><section class="ed-titlebar"><h1>Edit the About page</h1>
-<p class="meta-hint">Plain Markdown: paragraphs, <code>## headings</code>, *emphasis*, links, lists, quotes. Save and publish writes the file and rebuilds the page.</p></section>
-<textarea id="about-text" rows="28" spellcheck="true" style="width:100%;font:16px/1.5 Georgia,serif;padding:12px" aria-label="About page text"></textarea></main>
+<div class="meta-fields">
+<label class="meta-label" for="about-title">Page heading</label>
+<input id="about-title" class="title-input" type="text" autocomplete="off" spellcheck="true">
+<p class="meta-hint">Shown at the top of the About page and in the browser tab. Save and publish writes the file and rebuilds the page.</p>
+</div></section>
+<div id="fmt-bar" class="fmt-bar" role="toolbar" aria-label="Text formatting"><button type="button" data-fmt="link" title="Link (⌘K)" aria-label="Link"><span aria-hidden="true">🔗</span> Link</button><button type="button" data-fmt="bold" title="Bold (⌘B)" aria-label="Bold"><b>B</b></button><button type="button" data-fmt="italic" title="Italic (⌘I)" aria-label="Italic"><i>I</i></button><button type="button" data-fmt="underline" title="Underline (⌘U)" aria-label="Underline"><u>U</u></button><span class="fmt-hint">Select text, then click or press ⌘K / ⌘B / ⌘I / ⌘U</span></div>
+<textarea id="about-text" rows="28" spellcheck="true" style="width:100%;font:16px/1.6 var(--body);padding:14px 16px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink)" aria-label="About page text"></textarea></main>
+<dialog id="link-dialog" class="title-dialog"><form method="dialog"><h2>Add link</h2><label for="link-url">Web address</label><input id="link-url" type="text" autocomplete="off" placeholder="https://"><p id="link-status" class="err" role="status"></p><div class="dialog-buttons"><button value="cancel" type="submit">Cancel</button><button id="link-remove" type="button" hidden>Remove link</button><button id="link-ok" type="submit" value="ok">Add link</button></div></form></dialog>
 <script src="/static/editor/about.js"></script></body></html>

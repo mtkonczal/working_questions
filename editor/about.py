@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import frontmatter
 from .assemble import render_prose
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,18 +28,35 @@ def source_path(root: Path = ROOT) -> Path:
     return root / SOURCE
 
 
-def render(markdown_text: str) -> str:
-    body = render_prose(markdown_text)
+def split(markdown_text: str) -> tuple[str, str]:
+    """Return (title, body) from about.md; missing or blank front-matter title falls back to TITLE."""
+    meta, body = frontmatter.split(markdown_text or "")
+    title = " ".join(str(meta.get("title") or "").split()) or TITLE
+    return title, body
+
+
+def join(title: str, body: str) -> str:
+    """Serialize (title, body) to about.md with YAML front matter when title is set."""
+    clean_title = " ".join(str(title or "").split())
+    if not clean_title:
+        return body
+    return frontmatter.join({"title": clean_title}, body)
+
+
+def render(markdown_text: str, title: str | None = None) -> str:
+    parsed_title, body_md = split(markdown_text)
+    heading = " ".join(str(title if title is not None else parsed_title).split()) or TITLE
+    body = render_prose(body_md)
     return (
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="robots" content="noindex">'
-        f'<title>{html.escape(TITLE)}</title>'
+        f'<title>{html.escape(heading)}</title>'
         '<link rel="stylesheet" href="../site/theme.css?v=5"><link rel="stylesheet" href="../site/about.css"></head>\n'
         '<body><header class="site"><div class="wrap"><a class="brand" href="../index.html"><img class="brand-mark" src="../site/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Working Questions</span></a>'
         '<nav class="site-nav" aria-label="Site"><a href="../questions/index.html">Questions</a><a href="../index.html#t-monthly">Releases</a><a href="../index.html#t-lab">Data Viz</a><a href="../calendar/index.html">Calendar</a><a href="index.html" aria-current="page">About</a></nav></div></header>'
         '<main class="about">'
-        f'<h1>{html.escape(TITLE)}</h1>'
+        f'<h1>{html.escape(heading)}</h1>'
         f'<div class="prose">{body}</div>'
         '</main></body></html>\n'
     )
@@ -49,7 +67,8 @@ def publish(root: Path = ROOT) -> Path:
     if not src.is_file():
         raise AboutError(f"{SOURCE} not found")
     text = src.read_text(encoding="utf-8")
-    if not text.strip():
+    _, body = split(text)
+    if not body.strip():
         raise AboutError(f"{SOURCE} is empty; refusing to publish a blank page")
     out = root / OUTPUT
     out.parent.mkdir(parents=True, exist_ok=True)
