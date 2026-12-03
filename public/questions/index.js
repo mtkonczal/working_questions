@@ -39,9 +39,11 @@ window.QUESTIONS_INDEX = {
       "summary": "Price breadth, wage pressure, bond markets, and an interactive Taylor rule.",
       "answer": "Inflation is closer to 3% than 2% on key metrics and is broader than what is consistent with specific supply shocks.",
       "href": null,
-      "latest": "2026-11-30",
-      "last_published_at": "2026-11-30T22:41:00Z",
+      "latest": "2026-12-03",
+      "last_published_at": "2026-12-03T10:50:04Z",
       "snapshots": [
+        "2026-12-03",
+        "2026-12-01",
         "2026-11-30",
         "2026-11-29",
         "2026-11-22"
@@ -54,11 +56,12 @@ window.QUESTIONS_INDEX = {
       "status": "current",
       "order": 4,
       "summary": "Consumer sentiment by party and age, the shift to web interviews, and the bills households face.",
-      "answer": "Higher prices are what people name most, and the median hourly wage of native-born workers bought 1.7% less than a year earlier.",
+      "answer": "Real wages have fallen over the past year, but even before that, some key elements of modern life have gotten quite unaffordable.",
       "href": null,
-      "latest": "2026-11-30",
-      "last_published_at": "2026-12-01T03:50:17Z",
+      "latest": "2026-12-01",
+      "last_published_at": "2026-12-01T14:13:52Z",
       "snapshots": [
+        "2026-12-01",
         "2026-11-30",
         "2026-11-22"
       ]
@@ -101,12 +104,14 @@ window.QUESTIONS_INDEX = {
       "first_published": "2026-11-18",
       "status": "current",
       "order": 5,
-      "summary": "Compare Treasury curves, real yields, inflation compensation and mortgage spreads.",
-      "answer": "The 10-year Treasury yield barely moved over the past month, but underneath it real rates rose while inflation compensation fell.",
+      "summary": "Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.",
+      "answer": "It looks more like an increase in real rates than inflation, which points to demand, growth, and government debt.",
       "href": null,
-      "latest": "2026-11-18",
-      "last_published_at": "2026-11-18T19:49:57Z",
+      "latest": "2026-12-03",
+      "last_published_at": "2026-12-03T10:41:37Z",
       "snapshots": [
+        "2026-12-03",
+        "2026-12-02",
         "2026-11-18"
       ]
     },
@@ -117,11 +122,12 @@ window.QUESTIONS_INDEX = {
       "status": "archived",
       "order": null,
       "summary": "Compare quarterly wage growth and inflation at leads and lags of up to two years.",
-      "answer": "Since 2001, headline inflation has tended to lead wage growth by about two quarters, while for core inflation the same-quarter link is nearly as strong.",
+      "answer": "During the inflation wave after the pandemic, prices tended to move earlier than wages.",
       "href": null,
-      "latest": "2026-11-25",
-      "last_published_at": "2026-11-25T13:50:38Z",
+      "latest": "2026-11-30",
+      "last_published_at": "2026-12-01T04:47:08Z",
       "snapshots": [
+        "2026-11-30",
         "2026-11-25",
         "2026-11-18"
       ]
@@ -133,27 +139,12 @@ window.QUESTIONS_INDEX = {
       "status": "archived",
       "order": null,
       "summary": "Explore how many items, and how much of household spending, rose by more than a chosen rate in CPI and PCE.",
-      "answer": "Choose any rate cutoff and window to see whether inflation is broad across the basket or driven by a handful of categories.",
-      "href": "lab/inflation-distribution/index.html",
-      "latest": "2026-11-26",
-      "last_published_at": "2026-11-26T10:08:53-05:00",
+      "answer": "Inflation is still broad. In the year through October 2026, 57% of PCE spending was in categories rising faster than 3%, below the 81% of August 2022 but far above the 30% average of 2015 to 2019.",
+      "href": null,
+      "latest": "2026-12-01",
+      "last_published_at": "2026-12-01T05:11:32Z",
       "snapshots": [
-        "2026-11-26"
-      ]
-    },
-    {
-      "slug": "labor-share",
-      "title": "What Is Happening to Labor’s Share of Income?",
-      "first_published": "2026-11-22",
-      "status": "archived",
-      "order": null,
-      "summary": "Interactive builder to choose how to measure workers’ share of income and compare how it changed over time.",
-      "answer": "How much labor’s share of income has fallen depends heavily on housing, depreciation, and how self-employed income is split.",
-      "href": "lab/labor-share/index.html",
-      "latest": "2026-11-29",
-      "last_published_at": "2026-11-29T07:46:38-05:00",
-      "snapshots": [
-        "2026-11-29"
+        "2026-12-01"
       ]
     },
     {
@@ -163,12 +154,12 @@ window.QUESTIONS_INDEX = {
       "status": "archived",
       "order": null,
       "summary": "Interactive comparison of children ever born to women by age, survey year, and birth cohort from the CPS Fertility Supplement.",
-      "answer": "Completed fertility at age 44 has stayed near two children in the 21st century, even as headline total fertility rates fell.",
-      "href": "lab/completed-fertility/index.html",
-      "latest": "2026-11-11",
-      "last_published_at": null,
+      "answer": "Women are having children later, not yet fewer. At 44, women averaged 2.0 children in 2024, against 1.9 in 2000, while the average at 30 fell from 1.4 to 1.0.",
+      "href": null,
+      "latest": "2026-12-01",
+      "last_published_at": "2026-12-01T05:11:33Z",
       "snapshots": [
-        "2026-11-11"
+        "2026-12-01"
       ]
     }
   ],

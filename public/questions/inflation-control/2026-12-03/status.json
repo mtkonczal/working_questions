@@ -1,0 +1,52 @@
+{
+  "page": "inflation-control",
+  "kind": "question",
+  "state": "published",
+  "snapshot_date": "2026-12-03",
+  "first_published_at": "2026-12-03T10:14:21Z",
+  "published_at": "2026-12-03T10:50:04Z",
+  "sources": [
+    {
+      "collection": "inflation",
+      "reference_month": "2026-09",
+      "run_id": "run-20261203T104955Z-c9a2",
+      "build_id": "build-20261203T104955Z-f7f1",
+      "built_at": "2026-12-03T10:49:55Z",
+      "retrieved_at": "2026-11-18T21:36:00Z",
+      "edition_id": null
+    },
+    {
+      "collection": "cpi",
+      "reference_month": "2026-10",
+      "run_id": "run-20261110T133246Z-19a4",
+      "build_id": "build-20261110T150201Z-6f9a",
+      "built_at": "2026-11-10T15:02:12Z",
+      "retrieved_at": "2026-11-10T13:32:46Z",
+      "edition_id": null
+    },
+    {
+      "collection": "pce",
+      "reference_month": "2026-10",
+      "run_id": "run-20261125T134949Z-219e",
+      "build_id": "build-20261125T191632Z-c5a8",
+      "built_at": "2026-11-25T19:16:34Z",
+      "retrieved_at": "2026-11-25T13:49:49Z",
+      "edition_id": null
+    },
+    {
+      "collection": "rates",
+      "reference_month": "2026-12",
+      "run_id": "run-20261203T095416Z-6d92",
+      "build_id": "build-20261203T095416Z-4fa5",
+      "built_at": "2026-12-03T09:54:16Z",
+      "retrieved_at": "2026-12-03T04:31:45Z",
+      "edition_id": null
+    }
+  ],
+  "story_revision": "",
+  "story_sha256": "7b40207dd82f6ab37af97f3cf878870e2c0a344aebce2f5595b558d415bf3b89",
+  "graphics_updated_at": "2026-12-03T10:50:04Z",
+  "text_updated_at": "2026-12-03T10:50:04Z",
+  "assets": "9198d8ee0d",
+  "content_hash": "f998a38543d3e26f8218f46fb9d5eaaff823e36370511732fde2c6133f8979b5"
+}

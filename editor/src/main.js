@@ -1,4 +1,4 @@
-import { EditorState, StateField, StateEffect } from "@codemirror/state";
+import { EditorState, StateField, StateEffect, EditorSelection } from "@codemirror/state";
 import { EditorView, Decoration, WidgetType, keymap, drawSelection, highlightSpecialChars } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
@@ -89,6 +89,55 @@ class CardWidget extends WidgetType {
     return el;
   }
 }
+
+// ---- formatting: bold, italic, underline, link (toolbar buttons and Cmd/Ctrl-B, I, U, K). Markdown has no underline, so it is written ++like this++.
+const MARKS = { bold: "**", italic: "*", underline: "++" };
+function toggleMark(view, kind) {
+  const m = MARKS[kind], n = m.length, doc = view.state.doc;
+  view.dispatch(view.state.changeByRange((r) => {
+    const before = doc.sliceString(Math.max(0, r.from - n), r.from), after = doc.sliceString(r.to, Math.min(doc.length, r.to + n));
+    if (before === m && after === m)   // already wrapped: unwrap
+      return { changes: [{ from: r.from - n, to: r.from }, { from: r.to, to: r.to + n }], range: EditorSelection.range(r.from - n, r.to - n) };
+    if (r.empty) return { changes: { from: r.from, insert: m + m }, range: EditorSelection.cursor(r.from + n) };
+    return { changes: [{ from: r.from, insert: m }, { from: r.to, insert: m }], range: EditorSelection.range(r.from + n, r.to + n) };
+  }));
+  view.focus();
+  return true;
+}
+function linkAt(view) {   // an existing [text](url) around the selection, if any
+  const r = view.state.selection.main, line = view.state.doc.lineAt(r.from), re = /\[([^\]]*)\]\(([^)\s]*)\)/g;
+  let m;
+  while ((m = re.exec(line.text))) { const from = line.from + m.index, to = from + m[0].length; if (r.from >= from && r.to <= to) return { from, to, text: m[1], url: m[2] }; }
+  return null;
+}
+function askLink(view) {
+  const dlg = document.getElementById("link-dialog"), url = document.getElementById("link-url"), rm = document.getElementById("link-remove"), st = document.getElementById("link-status");
+  const r = view.state.selection.main, existing = linkAt(view);
+  const picked = view.state.sliceDoc(r.from, r.to);
+  url.value = existing ? existing.url : (/^https?:\/\/\S+$/.test(picked) ? picked : "");
+  rm.hidden = !existing; st.textContent = "";
+  document.getElementById("link-ok").textContent = existing ? "Update link" : "Add link";
+  dlg.returnValue = "cancel";
+  dlg.onclose = null;
+  rm.onclick = () => { dlg.returnValue = "remove"; dlg.close("remove"); };
+  dlg.onclose = () => {
+    if (dlg.returnValue === "remove" && existing) view.dispatch({ changes: { from: existing.from, to: existing.to, insert: existing.text }, selection: { anchor: existing.from + existing.text.length } });
+    else if (dlg.returnValue === "ok") {
+      let u = url.value.trim(); if (!u) return view.focus();
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith("/") && !u.startsWith("#")) u = "https://" + u;
+      if (existing) view.dispatch({ changes: { from: existing.from, to: existing.to, insert: "[" + existing.text + "](" + u + ")" } });
+      else {
+        const text = /^https?:\/\//.test(picked) || !picked ? (picked && !r.empty ? picked : "link text") : picked;
+        const ins = "[" + text + "](" + u + ")";
+        view.dispatch({ changes: { from: r.from, to: r.to, insert: ins }, selection: picked && !/^https?:\/\//.test(picked) ? { anchor: r.from + ins.length } : { anchor: r.from + 1, head: r.from + 1 + text.length } });
+      }
+    }
+    view.focus();
+  };
+  dlg.showModal(); url.focus(); url.select();
+  return true;
+}
+function format(view, kind) { return kind === "link" ? askLink(view) : toggleMark(view, kind); }
 const labelOf = (i, id) => ((i.windows || []).find((w) => w.id === id) || {}).label || id;
 const keyOf = (b) => b.collection + "/" + b.id + "|" + (b.window || "");
 
@@ -368,12 +417,13 @@ async function preview() {
     state: EditorState.create({
       doc: r.body.text,
       extensions: [history(), drawSelection(), highlightSpecialChars(), markdown(), syntaxHighlighting(defaultHighlightStyle), EditorView.lineWrapping, cards,
-        keymap.of([{ key: "Alt-ArrowUp", run: keyMove(-1) }, { key: "Alt-ArrowDown", run: keyMove(1) }, ...defaultKeymap, ...historyKeymap]),
+        keymap.of([{ key: "Mod-k", run: (v) => format(v, "link"), preventDefault: true }, { key: "Mod-b", run: (v) => format(v, "bold"), preventDefault: true }, { key: "Mod-i", run: (v) => format(v, "italic"), preventDefault: true }, { key: "Mod-u", run: (v) => format(v, "underline"), preventDefault: true }, { key: "Alt-ArrowUp", run: keyMove(-1) }, { key: "Alt-ArrowDown", run: keyMove(1) }, ...defaultKeymap, ...historyKeymap]),
         EditorView.contentAttributes.of({ "aria-label": "Story text (Markdown)", spellcheck: "true" }),
         EditorView.updateListener.of((u) => { if (u.docChanged) schedule(); })],
     }),
   });
   window.__view = view;   // exposed for local verification only
+  document.querySelectorAll("#fmt-bar [data-fmt]").forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => format(view, b.dataset.fmt); });
   if (meta) {
     $("#title-input").addEventListener("input", (e) => { meta.title = e.target.value; schedule(); });
     $("#answer-input").addEventListener("input", (e) => { meta.answer = e.target.value; countAnswer(); schedule(); });

@@ -7,7 +7,8 @@
  *   id, type: "line" | "column" | "stacked_column", title, subtitle, caption
  *   series: [{key,label,color}], data: [{date:"YYYY-MM-DD", <key>: number|null}]
  *   y: {suffix,prefix,decimals,signed,domain,zero}   (formats ticks and tooltips)
- *   ref_lines: [{value,label,color,series?}]
+ *   ref_lines: [{value,label,color,series?,solid?}]   (solid: true draws a firm, unbroken line instead of the dotted default)
+ *   views[].y overrides y for that view (tabbed charts whose tabs have different units)
  *   show_latest: bool, windows: [{id,label,start|months|null}], default_window: id
  *   [G1 additive] type "grouped_column": side-by-side bars per month (one per series; null = no bar).
  *   [G1 additive] y.ticks: approximate y tick count.
@@ -251,7 +252,7 @@
           { x1: "from", x2: "to", y: "value", stroke: rl.color || "#777", strokeDasharray: "2,4", strokeWidth: 1.4 }));
         return;
       }
-      marks.push(Plot.ruleY([rl.value], { stroke: rl.color || "#777", strokeDasharray: "2,4", strokeWidth: 1.4 }));
+      marks.push(Plot.ruleY([rl.value], rl.solid ? { stroke: rl.color || "#222", strokeWidth: 1.8 } : { stroke: rl.color || "#777", strokeDasharray: "2,4", strokeWidth: 1.4 }));   // ref_lines[].solid: a firm line (e.g. zero)
       // Label sits just under the line, unless the line is in the bottom ~12% of the plot: then it goes above it, so it never
       // lands on the x-axis tick labels (the latest-month label now always occupies the bottom-right corner).
       var allVals = [rl.value]; view.forEach(function (r) { series.forEach(function (q) { if (r[q.key] != null) allVals.push(r[q.key]); }); });
@@ -504,20 +505,20 @@
     return fontCssPromise;
   }
 
-  // Social-ready PNG (1200px wide at 2x retina, 16:9-friendly Twitter/X margins):
-  // matches Style B (short Deep Teal accent tick + bold Jost sans title + clean white canvas + Working Questions mark).
+  // Social-ready PNG (1200px wide at 2x retina, 16:9-friendly Twitter/X margins, or natural height when png_layout === "natural"):
+  // editorial Newsreader display title + Jost subtitle/axes + clean white canvas + Working Questions mark.
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var article = container.closest(".briefing");
-    var PAD = 56, TOP = 44, BOT = 34;
-    var TICK_W = 38, TICK_H = 4, TICK_GAP = 14;
+    var PAD = 56, TOP = 42, BOT = 32;
     var w = exportPlot ? 1200 : Math.max(1080, (+svgNode.getAttribute("width") || 900) + PAD * 2);
     var plotW = w - PAD * 2;
-    var titleFont = "600 32px " + FONT;
-    var titleStep = 40;
+    var displayFont = tok("--display", "'Newsreader', Georgia, serif");
+    var titleFont = "500 38px " + displayFont;
+    var titleStep = 44;
     var subFont = "400 17px " + FONT;
     var legFont = "500 15px " + FONT;
     var capFont = "400 13.5px " + FONT;
-    var brandFont = "600 14px " + FONT;
+    var brandFont = "500 16px " + displayFont;
     var S = 2, wrap = function (g, text, max) {
       var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], cur = "";
       words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = wd; } else cur = t; });
@@ -532,15 +533,15 @@
     probe.font = legFont;
     var legendRows = legendItems.length ? 1 : 0, lx = PAD;
     legendItems.forEach(function (q) { var ww = 22 + probe.measureText(q.label).width + 24; if (lx + ww > w - PAD && lx > PAD) { legendRows++; lx = PAD; } lx += ww; });
-    var tickBlock = titleLines.length ? (TICK_H + TICK_GAP) : 0;
-    var headH = TOP + tickBlock + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 24 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 10;
+    var headH = TOP + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 24 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 12;
     var footH = 22 + Math.max(1, capLines.length) * 19 + BOT;
     var h = +svgNode.getAttribute("height") || 420;
     var svgW = +svgNode.getAttribute("width") || plotW;
     if (exportPlot) {
-      h = Math.max(360, Math.round(675 - headH - footH));
-      svgNode = exportPlot(plotW, h);
-      svgW = plotW;
+      var targetH = spec.png_layout === "natural" ? null : Math.max(360, Math.round(675 - headH - footH));
+      svgNode = exportPlot(plotW, targetH);
+      svgW = +svgNode.getAttribute("width") || plotW;
+      h = +svgNode.getAttribute("height") || targetH || 420;
     }
     var clone = svgNode.cloneNode(true);
     if (article) clone.style.fontFamily = tok("--body", FONT);
@@ -557,11 +558,8 @@
       g.fillStyle = article ? tok("--bg", CREAM) : CREAM; g.fillRect(0, 0, w, totalH);
       var y0 = TOP;
       if (titleLines.length) {
-        g.fillStyle = tok("--accent", C1);
-        g.fillRect(PAD, y0, TICK_W, TICK_H);
-        y0 += TICK_H + TICK_GAP;
         g.fillStyle = NAVY; g.font = titleFont;
-        titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 8); });
+        titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 10); });
       }
       if (subLines.length) {
         y0 += 4; g.fillStyle = tok("--muted", "#4e5c5e"); g.font = subFont;
@@ -573,15 +571,20 @@
           var ww = 22 + g.measureText(s.label).width + 24;
           if (x + ww > w - PAD && x > PAD) { x = PAD; y0 += 22; }
           g.save();
-          g.fillStyle = s.color;
-          if (s.mark === "bar") g.globalAlpha = 0.35;
-          g.fillRect(x, y0 - 10, 15, 4);
+          if (s.dash) {
+            g.strokeStyle = s.color; g.lineWidth = 3; g.setLineDash([4, 3]);
+            g.beginPath(); g.moveTo(x, y0 - 8); g.lineTo(x + 16, y0 - 8); g.stroke();
+          } else {
+            g.fillStyle = s.color;
+            if (s.mark === "bar") g.globalAlpha = 0.35;
+            g.fillRect(x, y0 - 10, 15, 4);
+          }
           g.restore();
           g.fillStyle = NAVY; g.fillText(s.label, x + 22, y0 - 3); x += ww;
         });
       }
       g.drawImage(img, drawX, headH, drawW, drawH);
-      g.strokeStyle = "#e6eeee"; g.lineWidth = 1;
+      g.strokeStyle = tok("--rule", "#d2dfe0"); g.lineWidth = 1;
       g.beginPath(); g.moveTo(PAD, headH + drawH + 10); g.lineTo(w - PAD, headH + drawH + 10); g.stroke();
       g.fillStyle = tok("--muted", "#4e5c5e"); g.font = capFont;
       capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + drawH + 31 + i * 19); });
@@ -612,11 +615,6 @@
       var input = el("input", {type: "text"});
       input.value = saved || spec.title || spec.png_title || "";
       var kids = [el("label", {text: "PNG title"}, [input])];
-      if (spec.png_title && spec.png_title !== input.value) {
-        var useSec = el("button", {type: "button", text: "Use section headline"});
-        useSec.onclick = function () { input.value = spec.png_title; input.focus(); input.select(); };
-        kids.push(el("div", {class: "title-hint"}, [el("span", {text: "Section headline available"}), useSec]));
-      }
       var cancel = el("button", {type: "button", text: "Cancel"});
       kids.push(el("div", {class: "title-actions"}, [cancel, el("button", {type: "submit", text: "Download PNG"})]));
       var form = el("form", {}, kids);
@@ -635,21 +633,27 @@
   }
 
   function addDownloads(bar, png, spec, getStart) {
-    if (!spec.csv) { bar.appendChild(png); return; }
-    var csv = el("a", { href: "#", download: "", text: "Download CSV", title: "Download data for the selected window" });
-    csv.addEventListener("click", function () {
-      var rows = d3.csvParseRows(spec.csv);
-      var header = rows.shift(), dateCol = header.indexOf("date");
-      var start = getStart ? getStart().toISOString().slice(0, 10) : "";
-      if (start && dateCol >= 0) rows = rows.filter(function (row) { return row[dateCol] >= start; });
-      var end = dateCol >= 0 && rows.length ? rows[rows.length - 1][dateCol] : "";
-      var data = d3.csvFormatRows([header].concat(rows)) + "\n";
-      var url = URL.createObjectURL(new Blob([data], {type: "text/csv;charset=utf-8"}));
-      csv.href = url;
-      csv.download = [spec.id, start, end].filter(Boolean).join("_") + ".csv";
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    });
-    bar.appendChild(el("div", {class: "chart-downloads"}, [csv, png]));
+    var items = [];
+    if (spec.csv) {
+      var csv = el("a", { href: "#", download: "", text: "Download CSV", title: "Download data for the selected window" });
+      csv.addEventListener("click", function () {
+        var rows = d3.csvParseRows(spec.csv);
+        var header = rows.shift(), dateCol = header.indexOf("date");
+        var start = getStart ? getStart().toISOString().slice(0, 10) : "";
+        if (start && dateCol >= 0) rows = rows.filter(function (row) { return row[dateCol] >= start; });
+        var end = dateCol >= 0 && rows.length ? rows[rows.length - 1][dateCol] : "";
+        var data = d3.csvFormatRows([header].concat(rows)) + "\n";
+        var url = URL.createObjectURL(new Blob([data], {type: "text/csv;charset=utf-8"}));
+        csv.href = url;
+        csv.download = [spec.id, start, end].filter(Boolean).join("_") + ".csv";
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+      items.push(csv);
+    }
+    if (spec.png_export !== false) items.push(png);
+    if (!items.length) return;
+    if (items.length === 1 && !spec.csv) { bar.appendChild(items[0]); return; }
+    bar.appendChild(el("div", {class: "chart-downloads"}, items));
   }
 
   // [G4 additive] type "category_bar": horizontal bars, one small panel per group (no time axis, no windows).
@@ -769,6 +773,7 @@
   //   spec.data: [{name, x, y, group?, label?: true, tip?: string}]   (rows with a null x or y are skipped)
   //   spec.x, spec.y: {label, decimals, prefix, suffix, signed} axis titles and number formats (fmtValue)
   //   spec.groups: [{id, label, color}] colors dots by row.group and draws a legend; without it every dot uses spec.color or navy.
+  //   spec.curves: [{x, y, group}] joined paths, one per group, in row order (Beveridge-style paths). spec.dot_r: dot radius (default 4; small for dense paths). spec.height: plot height on a briefing page.
   //   spec.fit: true adds the ordinary least-squares line over ALL plotted rows (unweighted); spec.fit_label names it in the legend.
   //   spec.fit_ci: confidence level (0 to 1, default 0 = line only) for the band around the fit. Plot's band is the standard OLS confidence interval for the mean
   //   (t quantile, df n-2), the same as ggplot's geom_smooth(method = "lm", se = TRUE) at that level.
@@ -795,10 +800,12 @@
       var yd = spec.y_domain || pad(d3.min(rows, function (r) { return r.y; }), d3.max(rows, function (r) { return r.y; }));
       var fill = function (r) { return colorOf[r.group] || spec.color || NAVY; };
       var labeled = rows.filter(function (r) { return spec.label_names || r.label; });
-      var marks = [Plot.ruleX([0], { stroke: "#999" }), Plot.ruleY([0], { stroke: "#999" })];
+      var marks = [];
+      if (xd[0] <= 0 && xd[1] >= 0) marks.push(Plot.ruleX([0], { stroke: "#999" }));   // zero lines only when 0 is inside the plotted range (a Beveridge curve never reaches it)
+      if (yd[0] <= 0 && yd[1] >= 0) marks.push(Plot.ruleY([0], { stroke: "#999" }));
       if (spec.fit) marks.push(Plot.linearRegressionY(rows, { x: "x", y: "y", stroke: NAVY, strokeWidth: 1.6, fill: NAVY, fillOpacity: 0.12, ci: spec.fit_ci > 0 && spec.fit_ci < 1 ? spec.fit_ci : 0 }));
       if (spec.curves) marks.push(Plot.line(spec.curves, { x: "x", y: "y", z: "group", stroke: fill, strokeWidth: 1.6 }));
-      marks.push(Plot.dot(rows, { x: "x", y: "y", fill: fill, fillOpacity: 0.78, r: 4, stroke: "white", strokeWidth: 0.6 }));
+      marks.push(Plot.dot(rows, { x: "x", y: "y", fill: fill, fillOpacity: spec.curves ? 0.9 : 0.78, r: spec.dot_r || 4, stroke: spec.curves ? "none" : "white", strokeWidth: 0.6 }));
       // Labels stay inside the plot: a label near the left edge starts at its dot, near the right edge ends at it, otherwise it is centered; a dot in the top
       // tenth gets its label below. A row's label_text (a shortened name) replaces its name on the plot only; the tooltip keeps the full name.
       var xspan = (xd[1] - xd[0]) || 1, yspan = (yd[1] - yd[0]) || 1, groups = {}, probe = document.createElement("canvas").getContext("2d");
@@ -827,7 +834,7 @@
     }
     function draw() {
       var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 900));
-      svg = build(width, container.closest(".briefing") ? 360 : Math.round(Math.max(320, Math.min(600, width * 0.62))));
+      svg = build(width, container.closest(".briefing") ? (spec.height || 360) : Math.round(Math.max(320, Math.min(600, width * 0.62))));
       fig.replaceChildren(svg);
     }
     // toPng draws its legend from spec.series; a scatter has groups (and a fit line), so build the legend entries here. Without this the export threw.
@@ -906,7 +913,11 @@
       if (current.id.indexOf("y") === 0 && current.id.length === 5) sel.value = current.id.slice(1);
     }
     choosePngTitle(dl, spec, function (exportSpec) {
-      toPng({ id: spec.id, title: exportSpec.title, subtitle: spec.subtitle, caption: spec.caption, series: facetLegend },
+      var cols = spec.facet_columns || Math.min(spec.facets.length, 3);
+      var nrows = Math.ceil(spec.facets.length / Math.max(1, cols));
+      // Tall facet grids (>2 rows) or specs with png_layout: "natural" export at full 1200px width with natural panel heights instead of squashing into 16:9.
+      var pngLayout = spec.png_layout || (nrows > 2 ? "natural" : undefined);
+      toPng({ id: spec.id, title: exportSpec.title, subtitle: spec.subtitle, caption: spec.caption, series: facetLegend, png_layout: pngLayout },
             outer, spec.id + "_" + current.id + ".png", container, container.closest(".briefing") ? panelPlot : null); });
     return responsiveChart(draw);
   }
@@ -919,6 +930,7 @@
   //   The page shows a real HTML table (screen readers, copy and paste); Download PNG draws the same cells as SVG text through the shared export path.
   function tableFormat(col, v) {
     if (v == null || (typeof v === "number" && isNaN(v))) return "";
+    if (col.format === "text" || typeof v === "string") return String(v);
     if (col.format === "percent1") return fmtValue(v * 100, { decimals: 1, suffix: "%" });
     return fmtValue(v, { decimals: col.decimals == null ? 0 : col.decimals, suffix: col.suffix, signed: col.signed });
   }
@@ -1010,7 +1022,7 @@
     if (!rows.length || !cols.length) { container.replaceChildren(el("p", { class: "cap warn", role: "status", text: "No data to draw for this chart." })); return { redraw: function () {}, destroy: function () {} }; }
     var bar = el("div", { class: "chart-controls" }), dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
     addDownloads(bar, dl, spec);
-    var head = el("tr", {}, [el("th", { scope: "col", class: "row-head", text: spec.row_header || "" })].concat(cols.map(function (c) { return el("th", { scope: "col", class: "num", text: c.label }); })));
+    var head = el("tr", {}, [el("th", { scope: "col", class: "row-head", text: spec.row_header || "" })].concat(cols.map(function (c) { return el("th", { scope: "col", class: c.format === "text" ? "row-head" : "num", text: c.label }); })));
     var body = el("tbody", {}), dataRow = 0;
     tableRowsByGroup(spec).forEach(function (it) {
       if (it.group != null) { body.appendChild(el("tr", { class: "group" }, [el("th", { scope: "colgroup", colspan: String(cols.length + 1), text: it.group })])); return; }
@@ -1018,7 +1030,25 @@
       if (it.row.indent) lbl.style.paddingLeft = (10 + 20 * it.row.indent) + "px";
       body.appendChild(el("tr", { class: (it.row.emphasis ? "total" : "") + (spec.banded && dataRow++ % 2 === 1 ? " alt" : "") }, [lbl]
         .concat(cols.map(function (c) {
-          var h = heatFor(spec, c, it.row, it.row[c.key]), td = el("td", { class: "num", text: tableFormat(c, it.row[c.key]) });
+          var v = it.row[c.key], isText = c.format === "text" || typeof v === "string";
+          var h = isText ? null : heatFor(spec, c, it.row, v);
+          var td = el("td", { class: isText ? "row-head" : "num" });
+          if (isText && c.tone_key && it.row[c.tone_key]) {
+            var str = String(v == null ? "" : v), sep = str.indexOf(" \u2014 ");
+            var toneColors = { strong: C1, partial: C2, weak: "#4e5c5e" };
+            var colr = toneColors[it.row[c.tone_key]] || NAVY;
+            if (sep > 0) {
+              var lead = el("strong", { text: str.slice(0, sep) });
+              lead.style.color = colr;
+              td.append(lead, document.createTextNode(str.slice(sep)));
+            } else {
+              var s = el("strong", { text: str });
+              s.style.color = colr;
+              td.append(s);
+            }
+          } else {
+            td.textContent = tableFormat(c, v);
+          }
           if (h) { td.style.background = h.bg; td.style.color = h.fg; }
           return td; }))));
     });
@@ -1114,9 +1144,10 @@
       var chart = el("div", {});
       var note = H.notes && H.notes[sel];
       pane.replaceChildren.apply(pane, [el("div", { class: "lift-head" }, [el("h4", { text: sel }), group])].concat(note ? [el("p", { class: "lift-note", text: note })] : [],
-        [chart, el("p", { class: "lift-hint", text: "Click anywhere to return to the table." })]));
+        [chart, el("p", { class: "lift-hint", text: "Click another window above to switch, or click here to return to the table." })]));
       drawChart(chart, sel, win);
       trs.forEach(function (tr) { Array.prototype.forEach.call(tr.cells, function (td) { td.classList.toggle("on", tr.dataset.name === sel && td.dataset.win === String(win)); }); });
+      if (headRow) { Array.prototype.forEach.call(headRow.cells, function (th) { th.classList.toggle("on", !!sel && th.dataset.win === String(win)); }); }
     }
     function visibleRows() { return trs.filter(function (tr) { return !tr.hidden; }); }
     function open(tr, w) {
@@ -1136,14 +1167,36 @@
       var tr = trs.filter(function (r) { return r.dataset.name === sel; })[0];
       sel = null; wrap.classList.remove("open"); tr.classList.remove("sel"); tr.style.transform = "";
       trs.forEach(function (r) { Array.prototype.forEach.call(r.cells, function (td) { td.classList.remove("on"); }); });
+      if (headRow) { Array.prototype.forEach.call(headRow.cells, function (th) { th.classList.remove("on"); }); }
       wrap.style.height = table.offsetHeight + "px"; hint.style.visibility = "";
       setTimeout(function () { if (!sel) wrap.style.height = ""; }, 520);
       if (tr && document.activeElement === document.body) tr.focus();
     }
+    var headRow = table.tHead && table.tHead.rows[0];
+    if (headRow) {
+      Array.prototype.forEach.call(headRow.cells, function (th, j) {
+        if (j === 0 || !cols[j - 1] || cols[j - 1].window == null) return;
+        th.dataset.win = cols[j - 1].window;
+        on(th, "click", function (e) {
+          if (!sel) return;
+          var w = +th.dataset.win;
+          e.stopPropagation();
+          if (wins(sel).indexOf(w) >= 0 && win !== w) { win = w; fillPane(); }
+        });
+      });
+    }
     trs.forEach(function (tr) {
       on(tr, "click", function (e) {
-        if (sel) return;                                   // while open, the click bubbles to wrap and closes
         var td = e.target.closest("td");
+        if (sel) {
+          if (tr.dataset.name === sel && td) {
+            e.stopPropagation();
+            if (td.classList.contains("na") || !td.dataset.win) return;
+            var w = +td.dataset.win;
+            if (wins(sel).indexOf(w) >= 0 && win !== w) { win = w; fillPane(); }
+          }
+          return;                                   // clicking the measure name or elsewhere bubbles to wrap and closes
+        }
         if (td && td.classList.contains("na")) return;
         e.stopPropagation(); open(tr, td && td.dataset.win ? +td.dataset.win : 12);
       });
@@ -1178,26 +1231,28 @@
 
   function renderWagePriceTiming(container, spec) {
     const rows = spec.data, lags = d3.range(-8, 9);
-    const controls = el("div", {class: "chart-controls"});
+    const controls = el("div", {class: "chart-controls chart-primary-controls wpt-controls"});
     function selector(label, options) {
       const input = el("select", {"aria-label": label});
       for (const [value, name] of options) input.add(new Option(name, value));
       controls.append(el("label", {text: label + " "}, [input]));
       return input;
     }
-    const measure = selector("Price measure", Object.entries(spec.measures));
+    const measure = selector("Prices", Object.entries(spec.measures));
+    measure.setAttribute("aria-label", "Price measure");
     measure.value = "DPCERG";
     const quarters = rows.map((row, i) => [i, row.quarter]);
     const start = selector("From", quarters), end = selector("Through", quarters);
     end.selectedIndex = rows.length - 1;
-    const ranges = [["Full history", 0, rows.length-1],
-      ["Through 2019", 0, rows.findIndex(r => r.quarter === "2019 Q4")],
-      ["Since 2021 Q1", rows.findIndex(r => r.quarter === "2021 Q1"), rows.length-1]];
-    const presets = el("div", {class:"chart-controls"});
+    // One shortcut: "Since 2020 Q1". Pressing it again returns to the full history. Any other range is chosen with From / Through.
+    const ranges = [["Since 2020 Q1", rows.findIndex(r => r.quarter === "2020 Q1"), rows.length-1]];
     const buttons = ranges.map(([label, first, last]) => {
-      const b = el("button", {type:"button", text:label});
-      b.onclick = () => { start.selectedIndex=first; end.selectedIndex=last; draw(); };
-      presets.append(b);
+      const b = el("button", {type:"button", class:"range-preset", text:label});
+      b.onclick = () => {
+        const on = start.selectedIndex===first && end.selectedIndex===last;
+        start.selectedIndex = on ? 0 : first; end.selectedIndex = on ? rows.length-1 : last; draw();
+      };
+      controls.append(b);
       return b;
     });
     const figure = el("div", {class:"chart-figure"});
@@ -1207,8 +1262,9 @@
     tip.style.cssText="position:absolute;pointer-events:none;background:#182e36;color:white;padding:5px 9px;font:14px sans-serif;z-index:2";
     const png = el("button", {type:"button", class:"dl", text:"Download PNG"});
     const selected = {...spec, csv:"lag_quarters", series:[]};
-    addDownloads(presets, png, selected);
-    container.replaceChildren(controls, presets, figure, note);
+    const downloads = el("div", {class:"chart-controls"});   // not "primary": the figure footer's Download button opens it as a drawer
+    addDownloads(downloads, png, selected);
+    container.replaceChildren(controls, figure, note, downloads);
     let svg;
     function draw() {
       const first=start.selectedIndex, last=end.selectedIndex, n=last-first+1;
@@ -1268,41 +1324,107 @@
     return responsiveChart(draw);
   }
 
+  function fmtCalDate(iso) {
+    if (!iso || typeof iso !== "string") return String(iso || "");
+    var d = new Date(iso + "T00:00:00Z");
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  }
+
   function renderYieldCurve(container, spec) {
     const rows = spec.data;
-    const bar = el("div", {class: "chart-controls"});
-    function select(label, values) {
-      const input = el("select", {"aria-label": label});
-      values.forEach(value => input.add(new Option(value, value)));
-      bar.append(el("label", {text: label + " "}, [input]));
-      input.addEventListener("change", draw);
-      return input;
-    }
     const dates = rows.map(row => row.date);
-    const from = select("From", dates), to = select("To", dates);
-    to.selectedIndex = dates.length - 1;
-    const cutoff = Date.parse(to.value) - 30 * 86400000;
-    from.selectedIndex = Math.max(0, dates.findLastIndex(date => Date.parse(date) <= cutoff));
-    const mode = select("Measure", [spec.level_label || "Yield (%)", "Change (bp)"]);
+    const latestIdx = dates.length - 1;
+    const latestDate = dates[latestIdx];
+    const earliestDate = dates[0];
+
+    const rowBar = el("div", {class: "rate-controls-row chart-primary-controls"});
+    const seg = el("div", {class: "view-segmented", role: "group", "aria-label": "Comparison window"});
+    const presetButtons = [];
+
+    const defaultDays = spec.default_days || 30;
+    const cutoff = Date.parse(latestDate) - defaultDays * 86400000;
+    let fromIdx = Math.max(0, dates.findLastIndex(date => Date.parse(date) <= cutoff));
+
+    function setActivePreset(activeBtn) {
+      presetButtons.forEach(b => b.setAttribute("aria-pressed", String(b === activeBtn)));
+    }
+
+    // Calendar date input (supports both typing and calendar picker; snaps weekends/holidays to prior trading day)
+    const dateInput = el("input", {
+      type: "date",
+      class: "rate-date-input",
+      "aria-label": "Compare from date",
+      min: earliestDate,
+      max: latestDate,
+      value: dates[fromIdx]
+    });
+
+    if (Array.isArray(spec.presets) && spec.presets.length) {
+      spec.presets.forEach(p => {
+        const b = el("button", {type: "button", text: p.label, "aria-pressed": p.default ? "true" : "false"});
+        b.addEventListener("click", () => {
+          const endMs = Date.parse(latestDate);
+          const targetMs = p.ytd
+            ? Date.parse(latestDate.slice(0, 4) + "-01-01")
+            : endMs - (p.days || 30) * 86400000;
+          fromIdx = Math.max(0, dates.findLastIndex(d => Date.parse(d) <= targetMs));
+          dateInput.value = dates[fromIdx];
+          setActivePreset(b);
+          draw();
+        });
+        presetButtons.push(b);
+        seg.append(b);
+      });
+      rowBar.append(seg);
+    }
+
+    dateInput.addEventListener("change", () => {
+      if (!dateInput.value) return;
+      const t = Date.parse(dateInput.value);
+      if (isNaN(t)) return;
+      const idx = dates.findLastIndex(d => Date.parse(d) <= t);
+      fromIdx = Math.max(0, idx < 0 ? 0 : idx);
+      dateInput.value = dates[fromIdx];
+      setActivePreset(null);
+      draw();
+    });
+    const dateWrap = el("label", {class: "rate-date-wrap", text: "From "}, [dateInput]);
+    rowBar.append(dateWrap);
+
+    let mode = null;
+    if (!spec.levels_only) {
+      mode = el("select", {"aria-label": "Measure"});
+      [spec.level_label || "Yield (%)", "Change (bp)"].forEach(v => mode.add(new Option(v, v)));
+      mode.addEventListener("change", draw);
+      rowBar.append(el("label", {class: "rate-date-wrap", text: "Measure "}, [mode]));
+    }
+
+    const downloads = el("div", {class: "chart-controls"});
     const png = el("button", {type: "button", class: "dl", text: "Download PNG"});
     const selected = Object.assign({}, spec);
-    addDownloads(bar, png, selected);
+    addDownloads(downloads, png, selected);
     const figure = el("div", {class: "chart-figure", role: "img"});
     const legend = el("div", {class: "chart-legend"});
-    container.replaceChildren(bar, legend, figure);
+    container.replaceChildren(rowBar, legend, figure, downloads);
     let svg;
     function draw() {
-      const a = rows[from.selectedIndex], b = rows[to.selectedIndex];
+      const a = rows[fromIdx], b = rows[latestIdx];
+      const fromDate = dates[fromIdx];
+      window.__wqRatesWindow = window.__wqRatesWindow || {};
+      window.__wqRatesWindow[spec.id] = {from: fromDate, to: latestDate};
+      document.dispatchEvent(new CustomEvent("wq:rates-window", {detail: {id: spec.id, from: fromDate, to: latestDate}}));
       const values = spec.maturities.map(({key, label}) => ({
         label, from: a[key], to: b[key], change: Math.round(100 * (b[key] - a[key]))
       }));
-      const change = mode.selectedIndex === 1;
-      selected.series = change ? [{label: from.value + " to " + to.value, color: C1}] :
-        [{label: from.value, color: C2}, {label: to.value, color: C1}];
-      selected.subtitle = mode.value + " · " + from.value + " to " + to.value;
+      const change = mode ? mode.selectedIndex === 1 : false;
+      const fromLbl = fmtCalDate(fromDate), toLbl = fmtCalDate(latestDate);
+      selected.series = change ? [{label: fromLbl + " to " + toLbl, color: C1}] :
+        [{label: fromLbl, color: C2}, {label: toLbl, color: C1}];
+      selected.subtitle = (mode ? mode.value : (spec.level_label || "Yield (%)")) + " \u00b7 " + fromLbl + " to " + toLbl;
       selected.csv = d3.csvFormat(values.map(row => ({
-        [spec.axis_key || "maturity"]: row.label, from_date: from.value, [spec.axis_key ? "from_rate_pct" : "from_yield_pct"]: row.from,
-        to_date: to.value, [spec.axis_key ? "to_rate_pct" : "to_yield_pct"]: row.to, change_bp: row.change
+        [spec.axis_key || "maturity"]: row.label, from_date: fromDate, [spec.axis_key ? "from_rate_pct" : "from_yield_pct"]: row.from,
+        to_date: latestDate, [spec.axis_key ? "to_rate_pct" : "to_yield_pct"]: row.to, change_bp: row.change
       })));
       legend.replaceChildren(...selected.series.map(series => {
         const swatch = el("i");
@@ -1311,15 +1433,15 @@
       }));
       const marks = change ? [Plot.barY(values, {x:"label", y:"change", fill:C1, inset:4}),
         Plot.ruleY([0])] : ["from","to"].flatMap((key, i) => [
-          Plot.lineY(values, {x:"label", y:key, stroke:selected.series[i].color}),
-          Plot.dot(values, {x:"label", y:key, fill:selected.series[i].color, r:3})
+          Plot.lineY(values, {x:"label", y:key, stroke:selected.series[i].color, strokeWidth: i === 1 ? 3 : 2.3}),
+          Plot.dot(values, {x:"label", y:key, fill:selected.series[i].color, r: i === 1 ? 4.5 : 3.5})
         ]);
       marks.push(Plot.tip(values, Plot.pointerX({x:"label", y:change ? "change" : "to",
-        title:d => d.label + ": " + d.from + "% to " + d.to + "% (" + d.change + " bp)"})));
-      svg = Plot.plot({width:figure.clientWidth || 800, height:300,
+        title:d => d.label + ": " + d.from + "% to " + d.to + "% (" + (d.change > 0 ? "+" : "") + d.change + " bp)"})));
+      svg = Plot.plot({width:figure.clientWidth || 800, height:335,
         x:{type:"band", domain:values.map(row => row.label), label:null},
         y:{grid:true, label:null, tickFormat:v => change ? v + " bp" : v + "%"},
-        style:{background:"transparent", fontFamily:FONT, color:NAVY}, marks});
+        style:{background:"transparent", fontFamily:FONT, color:NAVY, fontSize:"13px"}, marks});
       figure.setAttribute("aria-label", spec.title + ", " + selected.subtitle);
       figure.replaceChildren(svg);
     }
@@ -1327,12 +1449,235 @@
     return responsiveChart(draw);
   }
 
+  function renderRateWaterfall(container, spec) {
+    const rows = spec.data;
+    const dates = rows.map(r => r.date);
+    const dkwRows = spec.dkw || [];
+    const rowBar = el("div", {class: "rate-controls-row chart-primary-controls"});
+    const seg = el("div", {class: "view-segmented", role: "group", "aria-label": "Decomposition method"});
+    const lenses = [
+      {id: "horizon4", label: "4-step"},
+      {id: "fisher",   label: "Real + Breakeven"},
+      {id: "acm",      label: "ACM"},
+      {id: "kw",       label: "Kim-Wright"}
+    ];
+    if (dkwRows.length > 1) lenses.push({id: "dkw", label: "DKW 4-step"});
+    let activeLens = "horizon4";
+    const lensBtns = lenses.map((l, idx) => {
+      const b = el("button", {type: "button", text: l.label, "aria-pressed": idx === 0 ? "true" : "false"});
+      b.addEventListener("click", () => {
+        activeLens = l.id;
+        lensBtns.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+        draw();
+      });
+      seg.append(b);
+      return b;
+    });
+    const rangeNote = el("span", {class: "rate-sync-note"});
+    rowBar.append(seg, rangeNote);
+    const downloads = el("div", {class: "chart-controls"});
+    const png = el("button", {type: "button", class: "dl", text: "Download PNG"});
+    const selected = Object.assign({}, spec);
+    addDownloads(downloads, png, selected);
+    const figure = el("div", {class: "chart-figure", role: "img"});
+    container.replaceChildren(rowBar, figure, downloads);
+
+    const defaultTo = dates[dates.length - 1];
+    const defaultFromIdx = Math.max(0, dates.findLastIndex(d => Date.parse(d) <= Date.parse(defaultTo) - (spec.default_days || 91) * 86400000));
+    let curFrom = (window.__wqRatesWindow && spec.sync_from && window.__wqRatesWindow[spec.sync_from]?.from) || dates[defaultFromIdx];
+    let curTo   = (window.__wqRatesWindow && spec.sync_from && window.__wqRatesWindow[spec.sync_from]?.to)   || defaultTo;
+    let svg;
+
+    function nearestRow(list, targetDate, checkCol) {
+      const valid = checkCol ? list.filter(r => r[checkCol] != null && isFinite(r[checkCol])) : list;
+      if (!valid.length) return null;
+      const t = Date.parse(targetDate);
+      let idx = valid.findLastIndex(r => Date.parse(r.date) <= t);
+      if (idx < 0) idx = 0;
+      return valid[idx];
+    }
+
+    function fmtBp(v) {
+      const r = Math.round(v);
+      return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r) + " bp";
+    }
+
+    function draw() {
+      const lens = activeLens;
+      let a, b, startVal, endVal, steps = [], actualFrom = curFrom, actualTo = curTo;
+      if (lens === "dkw") {
+        a = nearestRow(dkwRows, curFrom, "nom");
+        b = nearestRow(dkwRows, curTo, "nom");
+        if (!a || !b) return;
+        actualFrom = a.date; actualTo = b.date;
+        startVal = a.nom; endVal = b.nom;
+        steps = [
+          {label: "Exp. real short",    bp: 100 * (b.exp_real - a.exp_real)},
+          {label: "Real term prem.",    bp: 100 * (b.real_tp  - a.real_tp)},
+          {label: "Exp. inflation",     bp: 100 * (b.exp_inf  - a.exp_inf)},
+          {label: "Inflation risk",     bp: 100 * (b.inf_rp   - a.inf_rp)}
+        ];
+      } else if (lens === "kw") {
+        a = nearestRow(rows, curFrom, "kw_tp");
+        b = nearestRow(rows, curTo, "kw_tp");
+        if (!a || !b) return;
+        actualFrom = a.date; actualTo = b.date;
+        startVal = a.kw_y; endVal = b.kw_y;
+        steps = [
+          {label: "Exp. short (K-W)",   bp: 100 * ((b.kw_y - b.kw_tp) - (a.kw_y - a.kw_tp))},
+          {label: "Term prem. (K-W)",   bp: 100 * (b.kw_tp - a.kw_tp)}
+        ];
+      } else if (lens === "acm") {
+        a = nearestRow(rows, curFrom, "acm_tp");
+        b = nearestRow(rows, curTo, "acm_tp");
+        if (!a || !b) return;
+        actualFrom = a.date; actualTo = b.date;
+        startVal = a.dgs10; endVal = b.dgs10;
+        const dExp = 100 * (b.acm_exp - a.acm_exp);
+        const dTp  = 100 * (b.acm_tp  - a.acm_tp);
+        const resid = 100 * (endVal - startVal) - dExp - dTp;
+        steps = [
+          {label: "Exp. short (ACM)", bp: dExp},
+          {label: "Term prem. (ACM)", bp: dTp}
+        ];
+        if (Math.abs(resid) >= 1) steps.push({label: "Par/zero basis", bp: resid});
+      } else {
+        a = nearestRow(rows, curFrom, "dgs10");
+        b = nearestRow(rows, curTo, "dgs10");
+        if (!a || !b) return;
+        actualFrom = a.date; actualTo = b.date;
+        startVal = a.dgs10; endVal = b.dgs10;
+        const dReal10 = 100 * (b.dfii10 - a.dfii10);
+        const dBe10   = 100 * ((b.dgs10 - b.dfii10) - (a.dgs10 - a.dfii10));
+        if (lens === "fisher") {
+          steps = [
+            {label: "Real yield (TIPS)",   bp: dReal10},
+            {label: "Breakeven inflation", bp: dBe10}
+          ];
+        } else {
+          const dReal5 = 50 * (b.dfii5 - a.dfii5);
+          const dReal55 = dReal10 - dReal5;
+          const dBe5 = 50 * ((b.dgs5 - b.dfii5) - (a.dgs5 - a.dfii5));
+          const dBe55 = dBe10 - dBe5;
+          steps = [
+            {label: "0\u20135y real",       bp: dReal5},
+            {label: "5y5y real",            bp: dReal55},
+            {label: "0\u20135y inflation",  bp: dBe5},
+            {label: "5y5y inflation",       bp: dBe55}
+          ];
+        }
+      }
+
+      const netBp = Math.round(100 * (endVal - startVal));
+      const fromLbl = fmtCalDate(actualFrom), toLbl = fmtCalDate(actualTo);
+      rangeNote.textContent = fromLbl + " to " + toLbl + " (net " + fmtBp(netBp) + ")";
+      selected.subtitle = lenses.find(l => l.id === lens).label + " \u00b7 " + fromLbl + " to " + toLbl;
+      selected.series = [
+        {label: "Increase", color: C1},
+        {label: "Decrease", color: C2},
+        {label: "Start / end 10y", color: NAVY}
+      ];
+
+      const cols = [{kind: "start", label: fromLbl, sub: "Start 10y", y0: null, y1: startVal, val: startVal}];
+      let running = startVal;
+      steps.forEach(s => {
+        const next = running + s.bp / 100;
+        cols.push({kind: "step", label: s.label, bp: s.bp, y0: running, y1: next});
+        running = next;
+      });
+      cols.push({kind: "end", label: toLbl, sub: "Net " + fmtBp(netBp), y0: null, y1: endVal, val: endVal});
+
+      selected.csv = d3.csvFormat(cols.map(c => ({
+        step: c.label,
+        from_pct: c.kind === "step" ? c.y0.toFixed(3) : "",
+        to_pct: c.y1.toFixed(3),
+        change_bp: c.kind === "step" ? Math.round(c.bp) : (c.kind === "end" ? netBp : 0)
+      })));
+
+      const levels = cols.flatMap(c => c.kind === "step" ? [c.y0, c.y1] : [c.y1]);
+      const rawLo = Math.min(...levels), rawHi = Math.max(...levels);
+      const span = Math.max(0.25, rawHi - rawLo);
+      const lo = Math.floor((rawLo - span * 0.28) * 10) / 10;
+      const hi = Math.ceil((rawHi + span * 0.25) * 10) / 10;
+
+      const W = Math.max(360, figure.clientWidth || 800);
+      const H = 315, mL = 56, mR = 18, mT = 26, mB = 58;
+      const plotW = W - mL - mR, plotH = H - mT - mB;
+      const yOf = v => mT + plotH - ((v - lo) / (hi - lo)) * plotH;
+      const yBase = mT + plotH;
+      const slotW = plotW / cols.length;
+      const barW = Math.min(86, slotW * 0.60);
+
+      const ns = "http://www.w3.org/2000/svg";
+      const sEl = (tag, attrs, text) => {
+        const n = document.createElementNS(ns, tag);
+        if (attrs) Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      svg = sEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, style: `font-family:${FONT};display:block;width:100%;height:auto`});
+
+      const nTicks = 4;
+      for (let i = 0; i <= nTicks; i++) {
+        const v = lo + (i / nTicks) * (hi - lo);
+        const y = yOf(v);
+        svg.append(sEl("line", {x1: mL, y1: y, x2: W - mR, y2: y, stroke: i === 0 ? "#c5d3d4" : "#e6eeee", "stroke-width": 1}));
+        svg.append(sEl("text", {x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#4e5c5e", "font-size": 12}, v.toFixed(2) + "%"));
+      }
+
+      cols.forEach((c, i) => {
+        const cx = mL + slotW * (i + 0.5);
+        if (c.kind === "start" || c.kind === "end") {
+          const y = yOf(c.val);
+          const fill = c.kind === "start" ? "#8b95a0" : NAVY;
+          svg.append(sEl("rect", {x: cx - barW / 2, y, width: barW, height: Math.max(2, yBase - y), fill}));
+          svg.append(sEl("text", {x: cx, y: y - 7, "text-anchor": "middle", fill, "font-size": 12.5, "font-weight": 600}, c.val.toFixed(2) + "%"));
+          svg.append(sEl("text", {x: cx, y: yBase + 19, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 12}, c.label));
+          svg.append(sEl("text", {x: cx, y: yBase + 35, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 11}, c.sub));
+        } else {
+          const yA = yOf(c.y0), yB = yOf(c.y1);
+          const top = Math.min(yA, yB), h = Math.max(3, Math.abs(yB - yA));
+          const fill = c.bp >= 0 ? C1 : C2;
+          svg.append(sEl("rect", {x: cx - barW / 2, y: top, width: barW, height: h, fill}));
+          const lblY = c.bp >= 0 ? top - 7 : top + h + 15;
+          svg.append(sEl("text", {x: cx, y: lblY, "text-anchor": "middle", fill, "font-size": 12.5, "font-weight": 600}, fmtBp(c.bp)));
+          svg.append(sEl("text", {x: cx, y: yBase + 19, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 12}, c.label));
+        }
+        if (i < cols.length - 1) {
+          const connY = yOf(c.y1);
+          const nextCx = mL + slotW * (i + 1.5);
+          svg.append(sEl("line", {
+            x1: cx + barW / 2, y1: connY, x2: nextCx - barW / 2, y2: connY,
+            stroke: "#8b95a0", "stroke-width": 1.1, "stroke-dasharray": "3,3"
+          }));
+        }
+      });
+
+      figure.setAttribute("aria-label", spec.title + ", " + selected.subtitle);
+      figure.replaceChildren(svg);
+    }
+
+    const onSync = e => {
+      if (!spec.sync_from || e.detail.id !== spec.sync_from) return;
+      curFrom = e.detail.from;
+      curTo = e.detail.to;
+      draw();
+    };
+    document.addEventListener("wq:rates-window", onSync);
+    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container));
+    const ctrl = responsiveChart(draw);
+    return {
+      redraw: ctrl.redraw,
+      destroy: () => { document.removeEventListener("wq:rates-window", onSync); ctrl.destroy(); }
+    };
+  }
+
   function renderAgeProfile(container, spec) {
     const profiles = d3.group(spec.data, row => row.year);
     const years = [...profiles.keys()].sort(d3.descending);
     const ages = profiles.get(spec.year).map(row => row.age);
     const periods = new Map((spec.periods || []).map(period => [period.year, period]));
-    const controls = el("div", {class: "chart-controls"});
+    const controls = el("div", {class: "chart-controls chart-primary-controls"});
     function select(label, values, initial) {
       const input = el("select", {"aria-label": label});
       values.forEach(value => input.add(new Option(value, value)));
@@ -1464,6 +1809,186 @@
     return {redraw:function () {handle.redraw();}, destroy:function () {handle.destroy();}};
   }
 
+  function renderInflationBreadth(container, spec, options) {
+    var baskets = spec.baskets || {};
+    var basketKeys = Object.keys(baskets);
+    if (!basketKeys.length) {
+      container.replaceChildren(el("p", { class: "cap warn", role: "status", text: "No data to draw for this chart." }));
+      return { redraw: function () {}, destroy: function () {} };
+    }
+    var state = {
+      basket: baskets[spec.default_basket] ? spec.default_basket : basketKeys[0],
+      side: spec.default_side === "below" ? "below" : "above",
+      weighting: spec.default_weighting === "weighted" ? "weighted" : "unweighted",
+      threshold: spec.threshold != null ? Number(spec.threshold) : 3,
+      selectedSeries: Array.isArray(spec.default_series) && spec.default_series.length ? spec.default_series.slice() : ["m3"]
+    };
+    var cache = {};
+    var ks = [1, 3, 6, 12];
+
+    function computeRows(b, side, weighting, thresholdPct) {
+      var key = [state.basket, side, weighting, thresholdPct].join("|");
+      if (cache[key]) return cache[key];
+      if (!b.raw) {
+        var prefix = (weighting === "weighted" ? "w" : "u") + (side === "below" ? "b" : "a");
+        return (cache[key] = (b.data || []).map(function (r) {
+          return { date: r.date, m1: r[prefix + "1"], m3: r[prefix + "3"], m6: r[prefix + "6"], m12: r[prefix + "12"] };
+        }));
+      }
+      var raw = b.raw, months = raw.months || [], nM = months.length;
+      var wtot = raw.wtot || [], a = raw.a || [], u = raw.u || null, w = raw.w || [];
+      var nI = a.length, rule = raw.rule, woff = raw.woff || 0, thr = thresholdPct / 100;
+      var weighted = weighting === "weighted", isAbove = side === "above";
+      var rows = [];
+      for (var pos = 12; pos < nM; pos++) {
+        var row = { date: months[pos] + "-01", m1: null, m3: null, m6: null, m12: null };
+        for (var ki = 0; ki < ks.length; ki++) {
+          var k = ks[ki], bp = pos - k, wp = pos - k + woff;
+          if (bp < 0 || wp < 0 || wp >= nM) continue;
+          while (wp >= 0 && (wtot[wp] == null || !isFinite(wtot[wp]))) wp--;
+          if (wp < 0) continue;
+          var baseTot = wtot[wp];
+          if (!(baseTot > 0)) continue;
+          var sumBase = 0, hitCount = 0, eligCount = 0, hitWeight = 0;
+          for (var i = 0; i < nI; i++) {
+            var wi = w[i];
+            if (!wi) continue;
+            var w0 = wi[wp];
+            if (!(w0 > 0)) continue;
+            var ai = a[i], ui = u ? u[i] : null;
+            var num = null, den = null;
+            if (rule === "single") {
+              if (ai && ai[pos] > 0 && ai[bp] > 0) { num = ai[pos]; den = ai[bp]; }
+            } else if (k === 12) {
+              if (ui && ui[pos] > 0 && ui[bp] > 0) { num = ui[pos]; den = ui[bp]; }
+            } else {
+              if (ai && ai[pos] > 0 && ai[bp] > 0) { num = ai[pos]; den = ai[bp]; }
+              else if (ui && ui[pos] > 0 && ui[bp] > 0) { num = ui[pos]; den = ui[bp]; }
+            }
+            if (num == null) continue;
+            sumBase += w0;
+            eligCount++;
+            var rate = Math.pow(num / den, 12 / k) - 1;
+            var hit = isAbove ? (rate > thr) : (rate < thr);
+            if (hit) { hitCount++; hitWeight += w0; }
+          }
+          if (eligCount > 0 && sumBase / baseTot >= 0.90) {
+            row["m" + k] = Math.round((weighted ? (hitWeight / sumBase) : (hitCount / eligCount)) * 1000) / 10;
+          }
+        }
+        rows.push(row);
+      }
+      return (cache[key] = rows);
+    }
+
+    function segGroup(ariaLabel, items, getVal, setVal) {
+      var group = el("div", { class: "view-segmented", role: "group", "aria-label": ariaLabel });
+      var btns = items.map(function (it) {
+        var b = el("button", { type: "button", text: it[1], "aria-pressed": String(getVal() === it[0]) });
+        b.addEventListener("click", function () {
+          if (getVal() === it[0]) return;
+          setVal(it[0]);
+          btns.forEach(function (btn, j) { btn.setAttribute("aria-pressed", String(items[j][0] === getVal())); });
+          update();
+        });
+        group.appendChild(b);
+        return b;
+      });
+      return group;
+    }
+
+    var dlId = "breadth-cutoffs-" + Math.random().toString(36).slice(2, 8);
+    var datalist = el("datalist", { id: dlId }, [0, 1, 2, 2.5, 3, 4, 5, 6, 8, 10].map(function (v) {
+      return el("option", { value: String(v) });
+    }));
+    var cutoffInput = el("input", {
+      type: "number",
+      class: "breadth-cutoff-input",
+      value: String(state.threshold),
+      step: "0.5",
+      min: "-20",
+      max: "50",
+      list: dlId,
+      "aria-label": "Inflation cutoff percentage"
+    });
+    function applyCutoff() {
+      var v = parseFloat(cutoffInput.value);
+      if (!isFinite(v) || v < -20 || v > 50 || v === state.threshold) return;
+      state.threshold = v;
+      update();
+    }
+    cutoffInput.addEventListener("input", applyCutoff);
+    cutoffInput.addEventListener("change", function () {
+      var v = parseFloat(cutoffInput.value);
+      if (!isFinite(v) || v < -20 || v > 50) { cutoffInput.value = String(state.threshold); return; }
+      applyCutoff();
+    });
+    var cutoffWrap = el("div", { class: "breadth-cutoff-group" }, [
+      segGroup("Direction relative to cutoff", [["above", "Above"], ["below", "Below"]],
+        function () { return state.side; }, function (v) { state.side = v; }),
+      el("label", { class: "breadth-cutoff-box" }, [cutoffInput, el("span", { text: "%" }), datalist])
+    ]);
+
+    var controls = el("div", { class: "rate-controls-row breadth-controls" }, [
+      segGroup("Inflation basket", basketKeys.map(function (k) { return [k, baskets[k].label || k.toUpperCase()]; }),
+        function () { return state.basket; }, function (v) { state.basket = v; }),
+      cutoffWrap,
+      segGroup("Weighting", [["unweighted", "Unweighted"], ["weighted", "Spending-weighted"]],
+        function () { return state.weighting; }, function (v) { state.weighting = v; })
+    ]);
+    var chart = el("div", {});
+    container.replaceChildren(controls, chart);
+
+    var handle = null;
+    function fmtThreshold(v) { return Number.isInteger(v) ? String(v) : String(v); }
+    function update() {
+      if (handle) handle.destroy();
+      var b = baskets[state.basket];
+      var thrStr = fmtThreshold(state.threshold);
+      var rows = computeRows(b, state.side, state.weighting, state.threshold);
+      var subject = state.weighting === "weighted" ? (b.weight_noun || (b.label + " spending weight")) : (b.noun || (b.label + " categories"));
+      var weightTag = state.weighting === "weighted" ? "" : ", unweighted";
+      var dynTitle = "Share of the price basket rising " + state.side + " " + thrStr + "%";
+      var subtitle = "Share of " + subject + " rising " + state.side + " " + thrStr + "% over the past 1, 3, 6, and 12 months (annualized)" + weightTag + ".";
+      var caption = b.caption || spec.caption;
+      var figEl = container.closest(".briefing-figure");
+      var titleEl = figEl && figEl.querySelector("figcaption h3, figcaption h2");
+      if (titleEl) titleEl.textContent = dynTitle;
+      var subEl = figEl && figEl.querySelector("figcaption .sub");
+      if (subEl) subEl.textContent = subtitle;
+      var capEl = figEl && figEl.querySelector(".fig-footer .cap, p.cap:not(.warn)");
+      if (capEl && caption) capEl.textContent = caption;
+
+      var childSpec = {
+        schema: 1,
+        id: spec.id + "-" + state.basket + "-" + state.side + "-" + thrStr + "pct-" + state.weighting,
+        type: "line",
+        title: dynTitle + " (" + b.label + ", " + state.weighting + ")",
+        subtitle: subtitle,
+        caption: caption,
+        interactive_legend: true,
+        default_series: state.selectedSeries,
+        on_series_change: function (keys) { state.selectedSeries = keys ? keys.slice() : null; },
+        show_latest: true,
+        y: { suffix: "%", decimals: 0, tip_decimals: 1, domain: [0, 100] },
+        windows: b.windows || [{ id: "max", label: "Max", start: null }],
+        default_window: b.default_window || "max",
+        series: [
+          { key: "m1", label: "Past 1M", color: C4 },
+          { key: "m3", label: "Past 3M", color: C1 },
+          { key: "m6", label: "Past 6M", color: C3 },
+          { key: "m12", label: "Past 12M", color: C2 }
+        ],
+        data: rows,
+        csv: d3.csvFormat(rows)
+      };
+      handle = renderChartCore(chart, childSpec, options || {});
+      enhanceBriefingFigure(container, Object.assign({}, spec, { title: dynTitle }));
+    }
+    update();
+    return { redraw: function () { if (handle) handle.redraw(); }, destroy: function () { if (handle) handle.destroy(); } };
+  }
+
   function renderSourceFigure(container, spec) {
     var url = "data:image/png;base64," + spec.image;
     var png = el("a", {href:url, download:spec.id+".png", text:"Download PNG"});
@@ -1526,7 +2051,8 @@
     filterNote.hidden = true;
     var resetLink = el("button", { type: "button", class: "fig-quiet-btn", text: "Reset" });
     resetLink.hidden = true;
-    var toggle = el("button", { type: "button", class: "fig-quiet-btn", text: "Adjust & download", "aria-expanded": "false" });
+    var idleLabel = (presets.length || yearSel || liftDd) ? "Adjust & download" : "Download";   // a figure whose pickers are always shown only has downloads to reveal
+    var toggle = el("button", { type: "button", class: "fig-quiet-btn", text: idleLabel, "aria-expanded": "false" });
     var tools = el("div", { class: "fig-footer-tools" }, [filterNote, resetLink, toggle]);
     footer.appendChild(tools);
 
@@ -1538,7 +2064,7 @@
       var open = drawer.hidden;
       drawer.hidden = !open;
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.textContent = open ? "Hide options" : "Adjust & download";
+      toggle.textContent = open ? (idleLabel === "Download" ? "Hide downloads" : "Hide options") : idleLabel;
     });
 
     var leftGroup = el("div", { class: "fig-drawer-group" });
@@ -1666,6 +2192,7 @@
           views: undefined,
           interactive_legend: view.interactive_legend !== false,
           title: spec.title + " (" + view.label.toLowerCase() + ")",
+          y: view.y !== undefined ? view.y : spec.y,
           subtitle: view.subtitle || spec.subtitle,
           windows: view.windows || spec.windows,
           default_window: view.default_window || spec.default_window,
@@ -1685,9 +2212,11 @@
       return { redraw: function () { if (handle) handle.redraw(); }, destroy: function () { if (handle) handle.destroy(); } };
     }
     if (spec.type === "taylor_rule") return renderTaylorRule(container, spec);
+    if (spec.type === "inflation_breadth") return renderInflationBreadth(container, spec, options);
     if (spec.type === "source_figure") return renderSourceFigure(container, spec);
     if (spec.type === "wage_price_timing") return renderWagePriceTiming(container, spec);
     if (spec.type === "yield_curve") return renderYieldCurve(container, spec);
+    if (spec.type === "rate_waterfall") return renderRateWaterfall(container, spec);
     if (spec.type === "age_profile") return renderAgeProfile(container, spec);
     if (spec.type === "category_bar") return renderCategoryBars(container, spec);
     if (spec.type === "month_lines") return renderMonthLines(container, spec);   // [G3 additive]
@@ -1732,7 +2261,7 @@
     addDownloads(bar, dl, spec, function () { return windowStart(spec, rows, current); });
     var legendSeries = spec.series.length > 1 || spec.type === "stacked_column" || spec.overlay_lines ?
       spec.series.concat(spec.overlay_lines || []).filter(function (s) { return !(s.opacity != null && s.opacity < 1); }) : [];
-    var selectedKeys = null;   // null = all series shown; otherwise array of selected series keys
+    var selectedKeys = Array.isArray(spec.default_series) && spec.default_series.length ? spec.default_series.slice() : null;   // null = all series shown; otherwise array of selected series keys
     var legendBtns = [];
     var resetLegendBtn = null;
     function syncLegendUI() {
@@ -1759,6 +2288,7 @@
             selectedKeys = selectedKeys.concat([s.key]);
             if (selectedKeys.length >= spec.series.length) selectedKeys = null;
           }
+          if (typeof spec.on_series_change === "function") spec.on_series_change(selectedKeys);
           syncLegendUI();
           draw();
         });
@@ -1773,10 +2303,12 @@
       resetLegendBtn.hidden = true;
       resetLegendBtn.addEventListener("click", function () {
         selectedKeys = null;
+        if (typeof spec.on_series_change === "function") spec.on_series_change(selectedKeys);
         syncLegendUI();
         draw();
       });
       legendChildren.push(resetLegendBtn);
+      syncLegendUI();
     }
     var legend = el("div", { class: "chart-legend" + (spec.interactive_legend && legendSeries.length > 1 ? " interactive" : "") }, legendChildren);
     container.replaceChildren(bar, legend, fig);

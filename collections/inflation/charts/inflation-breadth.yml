@@ -1,0 +1,7 @@
+id: inflation-breadth
+title_neutral: Share of the price basket rising above or below 3%
+tier: core
+status: migrated
+section: "01"
+seq: 6
+topics: [inflation, breadth]

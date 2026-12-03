@@ -3,12 +3,22 @@ title_neutral: 'The Beveridge curve: job openings rate against the unemployment 
 topics: [beveridge, openings, unemployment]
 tier: core
 refresh: every_release
-status: held
-hold_reason: "The shared renderer has no scatter or path chart type. Held rather than approximated; needs a renderer addition decided with Mike (INVENTORY.md question 2). Total nonfarm openings rate (JTS000000000000000JOR) against the unemployment rate."
-calc: null
+status: migrated
+calc: beveridge
 seasonal: SA
-params: {}
+units: percent
+population: Total nonfarm openings rate; civilian unemployment rate
+denominator: Employment (hires, quits); employment plus job openings (openings)
+horizon: monthly, December 2000 to the reference month
+series: [JTS000000000000000JOR, LNS14000000]
+params:
+  rate: openings_rate
+  eras:
+    - {id: e2000, label: 'Dec 2000 to 2019', start: '2000-12-01', end: '2019-12-01', color: grey}
+    - {id: e2020, label: '2020 to 2024', start: '2020-01-01', end: '2024-12-01', color: coral}
+    - {id: e2025, label: '2025 to now', start: '2025-01-01', end: '2099-12-01', color: navy}
+  label_dates: ['2019-12-01', '2020-04-01', '2022-03-01']
 source:
-  script: "01_monthly_analysis.R:77-80 / scripts/02_jolts_scripts.R::draw_beveridge_curve -> graphics/jolts_bc.png"
+  script: "Total nonfarm openings rate against the unemployment rate, as in 01_monthly_analysis.R:77-80 / draw_beveridge_curve (a path in date order). Total nonfarm basis chosen by Mike, 2026-12-01 (the original held spec noted a total private quits curve was not like for like)."
 section: '03'
-seq: 6
+seq: 8

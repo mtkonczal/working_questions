@@ -39,7 +39,12 @@ policy <- quarterly |> transmute(date,actual=FEDFUNDS,gap=NROU-UNRATE,
   core_pce=pct(PCEPILFE,4),headline_pce=pct(PCEPI,4),core_cpi=pct(CPILFESL,4),headline_cpi=pct(CPIAUCSL,4)) |>
   drop_na()
 emit("policy","taylor_rule","Quarterly effective and rule-implied federal funds rates, percent.",
-     "Federal Reserve Board, CBO, BEA and BLS via FRED. Mike Konczal.",policy,max(policy$date),list(data=policy))
+     "Federal Reserve Board, CBO, BEA and BLS via FRED. Mike Konczal.",policy,max(policy$date),
+     list(data=policy,
+          windows=list(list(id="2019",label="Since 2019",start="2019-01-01"),
+                       list(id="2000",label="Since 2000",start="2000-01-01"),
+                       list(id="max",label="Max",start=NULL)),
+          default_window="2019"))
 line <- function(id,data,labels,sub,cap,suffix="%") {
   data <- filter(data,date>=as.Date("2000-01-01")) |> drop_na()
   series <- map(seq_along(labels),function(i) list(key=names(data)[i+1],label=labels[i],
@@ -135,6 +140,140 @@ stopifnot(nrow(dist)==177,abs(sum(dist$weight)-1)<1e-8)
 emit("distribution","source_figure","One-month PCE component price changes, annualized percent. Point area reflects expenditure weight.",
      "BEA detailed PCE tables, May 2026. Dallas Fed trim replication. Mike Konczal.",dist,"2026-05-01",
      list(image=jsonlite::base64_enc(readBin(file.path(inputs,"distribution-202605.png"),"raw",1e7))))
+# Inflation breadth over time: share of CPI and PCE categories rising above or below 3%
+# over the past 1, 3, 6, and 12 months (annualized for 1/3/6M), unweighted and spending-weighted.
+# Uses the hash-verified schema-2 distribution artifact and mirrors InflationMath in piece.js:
+# base-period weights at t-k+weight_offset (falling back to latest earlier weighted month),
+# CPI SA for 1/3/6M with NSA fallback and NSA for 12M, PCE published BEA indexes, 90% coverage floor.
+dist_dir <- "content/lab/inflation-distribution/data"
+dist_json_path <- file.path(dist_dir, "distribution.json")
+dist_meta <- jsonlite::fromJSON(file.path(dist_dir, "metadata.json"))
+stopifnot(identical(sha256_file(dist_json_path), dist_meta$distribution_sha256))
+dist_art <- jsonlite::fromJSON(dist_json_path, simplifyVector = TRUE)
+compute_breadth <- function(m, threshold = 0.03) {
+  months <- m$months
+  n_m <- length(months)
+  leaves <- m$items[m$items$kind != "headline", , drop = FALSE]
+  n_i <- nrow(leaves)
+  to_num <- function(x) { if (is.null(x)) rep(NA_real_, n_m) else as.numeric(x) }
+  adj <- matrix(NA_real_, nrow = n_i, ncol = n_m)
+  unadj <- matrix(NA_real_, nrow = n_i, ncol = n_m)
+  wt <- matrix(NA_real_, nrow = n_i, ncol = n_m)
+  for (i in seq_len(n_i)) {
+    a_id <- leaves$adjusted[i]; u_id <- leaves$unadjusted[i]; id <- leaves$id[i]
+    if (!is.na(a_id) && nzchar(a_id)) adj[i, ] <- to_num(m$index[[a_id]])
+    if (!is.na(u_id) && nzchar(u_id)) unadj[i, ] <- to_num(m$index[[u_id]])
+    wt[i, ] <- to_num(m$weights[[id]])
+  }
+  wt_tot <- as.numeric(m$weight_total)
+  ks <- c(1L, 3L, 6L, 12L)
+  pos_seq <- seq.int(13L, n_m)
+  out <- tibble(date = as.Date(paste0(months[pos_seq], "-01")))
+  for (k in ks) {
+    ua <- ub <- wa <- wb <- rep(NA_real_, length(pos_seq))
+    for (idx in seq_along(pos_seq)) {
+      pos <- pos_seq[idx]; bp <- pos - k
+      wp <- pos - k + as.integer(m$weight_offset)
+      if (bp < 1L || wp < 1L || wp > n_m) next
+      while (wp >= 1L && (is.na(wt_tot[wp]) || !is.finite(wt_tot[wp]))) wp <- wp - 1L
+      if (wp < 1L) next
+      base_total <- wt_tot[wp]
+      w0 <- wt[, wp]
+      a_ok <- is.finite(adj[, pos]) & adj[, pos] > 0 & is.finite(adj[, bp]) & adj[, bp] > 0
+      u_ok <- is.finite(unadj[, pos]) & unadj[, pos] > 0 & is.finite(unadj[, bp]) & unadj[, bp] > 0
+      if (identical(m$series_rule, "single")) {
+        ok <- a_ok; num <- adj[, pos]; den <- adj[, bp]
+      } else if (k == 12L) {
+        ok <- u_ok; num <- unadj[, pos]; den <- unadj[, bp]
+      } else {
+        ok <- a_ok | u_ok
+        num <- ifelse(a_ok, adj[, pos], unadj[, pos])
+        den <- ifelse(a_ok, adj[, bp], unadj[, bp])
+      }
+      elig <- is.finite(w0) & w0 > 0 & ok
+      if (!any(elig) || !is.finite(base_total) || base_total <= 0) next
+      sum_base <- sum(w0[elig])
+      if (sum_base / base_total < 0.90) next
+      rates <- (num[elig] / den[elig])^(12 / k) - 1
+      w_norm <- w0[elig] / sum_base
+      above <- rates > threshold
+      below <- rates < threshold
+      ua[idx] <- round(100 * mean(above), 1)
+      ub[idx] <- round(100 * mean(below), 1)
+      wa[idx] <- round(100 * sum(w_norm[above]), 1)
+      wb[idx] <- round(100 * sum(w_norm[below]), 1)
+    }
+    out[[paste0("ua", k)]] <- ua; out[[paste0("ub", k)]] <- ub
+    out[[paste0("wa", k)]] <- wa; out[[paste0("wb", k)]] <- wb
+  }
+  out
+}
+pack_breadth_raw <- function(m) {
+  leaves <- m$items[m$items$kind != "headline", , drop = FALSE]
+  n_i <- nrow(leaves); n_m <- length(m$months)
+  to_vec <- function(x, digits) {
+    if (is.null(x)) return(NULL)
+    v <- as.numeric(x)
+    round(v, digits)
+  }
+  a_list <- vector("list", n_i)
+  u_list <- if (identical(m$series_rule, "single")) NULL else vector("list", n_i)
+  w_list <- vector("list", n_i)
+  for (i in seq_len(n_i)) {
+    a_id <- leaves$adjusted[i]; u_id <- leaves$unadjusted[i]; id <- leaves$id[i]
+    a_list[[i]] <- if (!is.na(a_id) && nzchar(a_id)) to_vec(m$index[[a_id]], 3) else NULL
+    if (!is.null(u_list)) u_list[[i]] <- if (!is.na(u_id) && nzchar(u_id)) to_vec(m$index[[u_id]], 3) else NULL
+    w_list[[i]] <- to_vec(m$weights[[id]], 5)
+  }
+  list(months = m$months, rule = m$series_rule, woff = as.integer(m$weight_offset),
+       wtot = round(as.numeric(m$weight_total), 4), a = a_list, u = u_list, w = w_list)
+}
+breadth_cpi <- compute_breadth(dist_art$measures$CPI, 0.03)
+breadth_pce <- compute_breadth(dist_art$measures$PCE, 0.03)
+breadth_csv <- bind_rows(mutate(breadth_cpi, basket = "CPI", .before = 1),
+                         mutate(breadth_pce, basket = "PCE", .before = 1))
+breadth_latest <- max(max(breadth_cpi$date), max(breadth_pce$date))
+emit("breadth", "inflation_breadth",
+     "Share of CPI categories rising above 3% over the past 1, 3, 6, and 12 months (annualized), unweighted.",
+     "BLS, CPI-U (182 categories), seasonally adjusted for 1–6M where available, unadjusted for 12M. Gaps mark months below 90% coverage. Mike Konczal.",
+     breadth_csv, breadth_latest,
+     list(
+       threshold = 3,
+       default_basket = "cpi",
+       default_side = "above",
+       default_weighting = "unweighted",
+       default_series = list("m3"),
+       baskets = list(
+         cpi = list(
+           label = "CPI",
+           noun = "CPI categories",
+           weight_noun = "CPI spending weight",
+           caption = "BLS, CPI-U (182 categories), seasonally adjusted for 1–6M where available, unadjusted for 12M. Gaps mark months below 90% coverage. Mike Konczal.",
+           windows = list(
+             list(id = "2y", label = "Past 2 years", months = 24L),
+             list(id = "5y", label = "Past 5 years", months = 60L),
+             list(id = "10y", label = "Past 10 years", months = 120L),
+             list(id = "max", label = "Max (2012)", start = NULL)
+           ),
+           default_window = "max",
+           raw = pack_breadth_raw(dist_art$measures$CPI)
+         ),
+         pce = list(
+           label = "PCE",
+           noun = "PCE categories",
+           weight_noun = "PCE spending weight",
+           caption = "BEA, 177 PCE components. Gaps mark months below 90% coverage. Mike Konczal.",
+           windows = list(
+             list(id = "2y", label = "Past 2 years", months = 24L),
+             list(id = "5y", label = "Past 5 years", months = 60L),
+             list(id = "10y", label = "Past 10 years", months = 120L),
+             list(id = "max", label = "Max (1977)", start = NULL)
+           ),
+           default_window = "10y",
+           raw = pack_breadth_raw(dist_art$measures$PCE)
+         )
+       )
+     ))
 run <- file.path(root,"data/runs",run_id)
 create_immutable_dir(run)
 files <- list.files(inputs,full.names=TRUE)

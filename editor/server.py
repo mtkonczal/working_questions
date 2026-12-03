@@ -217,8 +217,11 @@ class State:
                      "default_window": res.get("default_window"), "window_ok": res.get("window_ok", True), "window_reason": res.get("window_reason"),
                      "headline_status": res.get("headline_status"), "png_title_override": titles.get(c.chart_id, "")}
             if res.get("status") == "built":
-                ref = r["builds"][c.collection]; tk = thumbs_mod.thumb_key(ref.build_id, res["spec"])
-                self.thumbs.register(tk, res["spec"]); entry["thumb"] = tk
+                ref = r["builds"][c.collection]
+                spec = {**res["spec"], "title": c.title or titles.get(c.chart_id) or res["spec"].get("title", "")}   # the thumbnail shows the rewritten title, as the page will
+                entry["title"] = spec["title"]
+                tk = thumbs_mod.thumb_key(ref.build_id, spec)
+                self.thumbs.register(tk, spec); entry["thumb"] = tk
             info[k] = entry
         meta = r["meta"]
         notes = [n for ref in r["builds"].values() for n in ref.notes]

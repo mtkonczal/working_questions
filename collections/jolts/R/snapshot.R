@@ -5,11 +5,16 @@
 JOLTS_RAW_DIR <- "raw"
 SERIES_FILE <- "series_long.csv"
 
-# Every pinned series: id, family (jolts | cps), key. Industries repeat the total private openings rate; IDs are de-duplicated.
+# Every pinned series: id, family (jolts | cps), key. Industries repeat the total nonfarm rates; IDs are de-duplicated.
+# The hires and quits rates by industry swap the data-element suffix of each pinned openings ID (JOR -> HIR, QUR).
+INDUSTRY_MEASURES <- c(JOR = "job openings", HIR = "hires", QUR = "quits")
+industry_ids <- function(cfg, measure = "JOR") sub("JOR$", measure, vapply(cfg$series$industries, \(s) s$id, ""))
 all_series <- function(cfg) {
   j <- cfg$series$jolts; ind <- cfg$series$industries; c <- cfg$series$cps
-  d <- rbind(data.frame(id = vapply(j, \(s) s$id, ""), family = "jolts", key = names(j)),
-             data.frame(id = vapply(ind, \(s) s$id, ""), family = "jolts", key = paste0("industry: ", vapply(ind, \(s) s$label, ""))),
+  lab <- vapply(ind, \(s) s$label, "")
+  by_industry <- do.call(rbind, lapply(names(INDUSTRY_MEASURES), \(m)
+    data.frame(id = industry_ids(cfg, m), family = "jolts", key = paste0("industry ", INDUSTRY_MEASURES[[m]], ": ", lab))))
+  d <- rbind(data.frame(id = vapply(j, \(s) s$id, ""), family = "jolts", key = names(j)), by_industry,
              data.frame(id = vapply(c, \(s) s$id, ""), family = "cps", key = names(c)))
   rownames(d) <- NULL; d[!duplicated(d$id), ]
 }

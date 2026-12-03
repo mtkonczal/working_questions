@@ -48,9 +48,10 @@ window.RELEASES_INDEX = {
     },
     "jolts": {
       "title": "JOLTS Briefing",
-      "latest": "2026-09",
-      "last_published_at": "2026-11-11T14:23:56Z",
+      "latest": "2026-10",
+      "last_published_at": "2026-12-01T15:21:43Z",
       "months": [
+        "2026-10",
         "2026-09"
       ],
       "frequency": "monthly"

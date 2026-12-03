@@ -1,0 +1,52 @@
+{
+  "build_id": "build-20261203T104955Z-f7f1",
+  "run_id": "run-20261203T104955Z-c9a2",
+  "reference_month": "2026-09",
+  "built_at": "2026-12-03T10:49:55Z",
+  "retrieved_utc": "2026-11-18T21:36:00Z",
+  "run_status": "complete",
+  "results": {
+    "inflation-policy": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-07-01"
+      }
+    },
+    "inflation-spending": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-07-01"
+      }
+    },
+    "inflation-wages": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-07-01"
+      }
+    },
+    "inflation-contributions": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09-01"
+      }
+    },
+    "inflation-measures": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-09-01"
+      }
+    },
+    "inflation-distribution": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-05-01"
+      }
+    },
+    "inflation-breadth": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-10-01"
+      }
+    }
+  }
+}

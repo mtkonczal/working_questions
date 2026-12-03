@@ -57,8 +57,8 @@
       "color": "#2c3254"
     },
     {
-      "key": "Total private",
-      "label": "Total private",
+      "key": "Total nonfarm",
+      "label": "Total nonfarm",
       "color": "#2c3254"
     },
     {
@@ -85,7 +85,8 @@
         {
           "value": 4.075,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -106,7 +107,8 @@
         {
           "value": 4.0833,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -127,7 +129,8 @@
         {
           "value": 4.6833,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -148,7 +151,8 @@
         {
           "value": 5.6583,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -169,7 +173,8 @@
         {
           "value": 3.275,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -190,7 +195,8 @@
         {
           "value": 3.5833,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -211,7 +217,8 @@
         {
           "value": 4,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -233,7 +240,8 @@
         {
           "value": 5.125,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -255,7 +263,8 @@
         {
           "value": 5.6167,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -276,28 +285,30 @@
         {
           "value": 2.9667,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
     {
-      "id": "Total private",
-      "label": "Total private",
+      "id": "Total nonfarm",
+      "label": "Total nonfarm",
       "title_lines": [
-        "Total private"
+        "Total nonfarm"
       ],
       "series": [
         {
-          "key": "Total private",
-          "label": "Total private",
+          "key": "Total nonfarm",
+          "label": "Total nonfarm",
           "color": "#2c3254"
         }
       ],
       "ref_lines": [
         {
-          "value": 4.775,
+          "value": 4.525,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     },
@@ -319,7 +330,8 @@
         {
           "value": 4.5333,
           "label": "2019 avg",
-          "color": "#ff8361"
+          "color": "#ff8361",
+          "label_at": "start"
         }
       ]
     }
@@ -336,6 +348,7 @@
     }
   ],
   "facet_columns": 3,
+  "png_export": false,
   "y": {
     "suffix": "%",
     "decimals": 1
@@ -371,7 +384,7 @@
       "Private education and health services": 5.5,
       "Professional/business services": 6.4,
       "State and local": 3.2,
-      "Total private": 5,
+      "Total nonfarm": 4.8,
       "Trade and transportation": 4.6
     },
     {
@@ -386,7 +399,7 @@
       "Private education and health services": 6.4,
       "Professional/business services": 6.6,
       "State and local": 3.1,
-      "Total private": 5.5,
+      "Total nonfarm": 5.2,
       "Trade and transportation": 5
     },
     {
@@ -401,7 +414,7 @@
       "Private education and health services": 5.8,
       "Professional/business services": 6.9,
       "State and local": 3.6,
-      "Total private": 5.9,
+      "Total nonfarm": 5.6,
       "Trade and transportation": 5.9
     },
     {
@@ -416,7 +429,7 @@
       "Private education and health services": 6.3,
       "Professional/business services": 7.6,
       "State and local": 4,
-      "Total private": 6.4,
+      "Total nonfarm": 6.1,
       "Trade and transportation": 5.8
     },
     {
@@ -431,7 +444,7 @@
       "Private education and health services": 6.9,
       "Professional/business services": 8.1,
       "State and local": 4,
-      "Total private": 6.8,
+      "Total nonfarm": 6.4,
       "Trade and transportation": 5.8
     },
     {
@@ -446,7 +459,7 @@
       "Private education and health services": 7.1,
       "Professional/business services": 8.3,
       "State and local": 4,
-      "Total private": 7,
+      "Total nonfarm": 6.6,
       "Trade and transportation": 6.4
     },
     {
@@ -461,7 +474,7 @@
       "Private education and health services": 7.3,
       "Professional/business services": 8.8,
       "State and local": 3.9,
-      "Total private": 7.5,
+      "Total nonfarm": 7,
       "Trade and transportation": 6.2
     },
     {
@@ -476,7 +489,7 @@
       "Private education and health services": 7,
       "Professional/business services": 8.7,
       "State and local": 3.9,
-      "Total private": 7.4,
+      "Total nonfarm": 6.9,
       "Trade and transportation": 6.7
     },
     {
@@ -491,7 +504,7 @@
       "Private education and health services": 7.5,
       "Professional/business services": 8.3,
       "State and local": 4.1,
-      "Total private": 7.3,
+      "Total nonfarm": 6.8,
       "Trade and transportation": 6.7
     },
     {
@@ -506,7 +519,7 @@
       "Private education and health services": 8.1,
       "Professional/business services": 8.8,
       "State and local": 4.1,
-      "Total private": 7.5,
+      "Total nonfarm": 7,
       "Trade and transportation": 6.6
     },
     {
@@ -521,7 +534,7 @@
       "Private education and health services": 8.1,
       "Professional/business services": 8.5,
       "State and local": 4.2,
-      "Total private": 7.4,
+      "Total nonfarm": 7,
       "Trade and transportation": 6.7
     },
     {
@@ -536,7 +549,7 @@
       "Private education and health services": 8.3,
       "Professional/business services": 8.6,
       "State and local": 4.7,
-      "Total private": 7.5,
+      "Total nonfarm": 7.1,
       "Trade and transportation": 6.5
     },
     {
@@ -551,7 +564,7 @@
       "Private education and health services": 8,
       "Professional/business services": 8.6,
       "State and local": 4.5,
-      "Total private": 7.4,
+      "Total nonfarm": 7,
       "Trade and transportation": 6.1
     },
     {
@@ -566,7 +579,7 @@
       "Private education and health services": 8.4,
       "Professional/business services": 9.6,
       "State and local": 4.5,
-      "Total private": 7.6,
+      "Total nonfarm": 7.2,
       "Trade and transportation": 6.5
     },
     {
@@ -581,7 +594,7 @@
       "Private education and health services": 8.7,
       "Professional/business services": 9.9,
       "State and local": 4.5,
-      "Total private": 8,
+      "Total nonfarm": 7.5,
       "Trade and transportation": 7.4
     },
     {
@@ -596,7 +609,7 @@
       "Private education and health services": 8.3,
       "Professional/business services": 9.3,
       "State and local": 4.6,
-      "Total private": 7.7,
+      "Total nonfarm": 7.3,
       "Trade and transportation": 6.3
     },
     {
@@ -611,7 +624,7 @@
       "Private education and health services": 8.3,
       "Professional/business services": 9,
       "State and local": 4.7,
-      "Total private": 7.5,
+      "Total nonfarm": 7.1,
       "Trade and transportation": 6.4
     },
     {
@@ -626,7 +639,7 @@
       "Private education and health services": 8.2,
       "Professional/business services": 9.2,
       "State and local": 4.3,
-      "Total private": 7.3,
+      "Total nonfarm": 6.9,
       "Trade and transportation": 5.4
     },
     {
@@ -641,7 +654,7 @@
       "Private education and health services": 8.6,
       "Professional/business services": 8.5,
       "State and local": 5.2,
-      "Total private": 7.3,
+      "Total nonfarm": 7,
       "Trade and transportation": 5.7
     },
     {
@@ -656,7 +669,7 @@
       "Private education and health services": 7.9,
       "Professional/business services": 7.3,
       "State and local": 4.1,
-      "Total private": 6.5,
+      "Total nonfarm": 6.2,
       "Trade and transportation": 5.3
     },
     {
@@ -671,7 +684,7 @@
       "Private education and health services": 8.3,
       "Professional/business services": 8.6,
       "State and local": 4.3,
-      "Total private": 6.9,
+      "Total nonfarm": 6.6,
       "Trade and transportation": 5.5
     },
     {
@@ -686,7 +699,7 @@
       "Private education and health services": 8.1,
       "Professional/business services": 7.2,
       "State and local": 4.2,
-      "Total private": 6.7,
+      "Total nonfarm": 6.4,
       "Trade and transportation": 5.5
     },
     {
@@ -701,7 +714,7 @@
       "Private education and health services": 7.7,
       "Professional/business services": 8.5,
       "State and local": 4.5,
-      "Total private": 6.8,
+      "Total nonfarm": 6.4,
       "Trade and transportation": 5.2
     },
     {
@@ -716,7 +729,7 @@
       "Private education and health services": 7.8,
       "Professional/business services": 8.5,
       "State and local": 4.3,
-      "Total private": 7,
+      "Total nonfarm": 6.6,
       "Trade and transportation": 5.9
     },
     {
@@ -731,7 +744,7 @@
       "Private education and health services": 7.4,
       "Professional/business services": 8.1,
       "State and local": 4.4,
-      "Total private": 6.5,
+      "Total nonfarm": 6.2,
       "Trade and transportation": 5.7
     },
     {
@@ -746,7 +759,7 @@
       "Private education and health services": 6.9,
       "Professional/business services": 7.5,
       "State and local": 4.2,
-      "Total private": 6.3,
+      "Total nonfarm": 6,
       "Trade and transportation": 5.6
     },
     {
@@ -761,7 +774,7 @@
       "Private education and health services": 7.1,
       "Professional/business services": 7.4,
       "State and local": 4.4,
-      "Total private": 6.1,
+      "Total nonfarm": 5.9,
       "Trade and transportation": 4.7
     },
     {
@@ -776,7 +789,7 @@
       "Private education and health services": 7,
       "Professional/business services": 7.3,
       "State and local": 4.4,
-      "Total private": 6.3,
+      "Total nonfarm": 6,
       "Trade and transportation": 5.6
     },
     {
@@ -791,7 +804,7 @@
       "Private education and health services": 6.9,
       "Professional/business services": 6.7,
       "State and local": 4.3,
-      "Total private": 5.9,
+      "Total nonfarm": 5.7,
       "Trade and transportation": 5.1
     },
     {
@@ -806,7 +819,7 @@
       "Private education and health services": 7.1,
       "Professional/business services": 6.3,
       "State and local": 4.5,
-      "Total private": 5.7,
+      "Total nonfarm": 5.6,
       "Trade and transportation": 4.6
     },
     {
@@ -821,7 +834,7 @@
       "Private education and health services": 7.1,
       "Professional/business services": 5.2,
       "State and local": 4.1,
-      "Total private": 5.4,
+      "Total nonfarm": 5.3,
       "Trade and transportation": 4.7
     },
     {
@@ -836,7 +849,7 @@
       "Private education and health services": 7.5,
       "Professional/business services": 6.4,
       "State and local": 4.2,
-      "Total private": 5.8,
+      "Total nonfarm": 5.6,
       "Trade and transportation": 4.1
     },
     {
@@ -851,7 +864,7 @@
       "Private education and health services": 7.1,
       "Professional/business services": 6.2,
       "State and local": 4,
-      "Total private": 5.8,
+      "Total nonfarm": 5.6,
       "Trade and transportation": 4.4
     },
     {
@@ -866,7 +879,7 @@
       "Private education and health services": 6.7,
       "Professional/business services": 6.1,
       "State and local": 3.8,
-      "Total private": 5.4,
+      "Total nonfarm": 5.2,
       "Trade and transportation": 4.4
     },
     {
@@ -881,7 +894,7 @@
       "Private education and health services": 6.8,
       "Professional/business services": 5.5,
       "State and local": 4.1,
-      "Total private": 5.4,
+      "Total nonfarm": 5.2,
       "Trade and transportation": 4.4
     },
     {
@@ -896,7 +909,7 @@
       "Private education and health services": 7.2,
       "Professional/business services": 5.7,
       "State and local": 4,
-      "Total private": 5.3,
+      "Total nonfarm": 5.2,
       "Trade and transportation": 4.2
     },
     {
@@ -911,7 +924,7 @@
       "Private education and health services": 7.1,
       "Professional/business services": 6,
       "State and local": 3.6,
-      "Total private": 5.3,
+      "Total nonfarm": 5.1,
       "Trade and transportation": 3.4
     },
     {
@@ -926,7 +939,7 @@
       "Private education and health services": 6.9,
       "Professional/business services": 5.9,
       "State and local": 3.6,
-      "Total private": 5.3,
+      "Total nonfarm": 5.1,
       "Trade and transportation": 3.5
     },
     {
@@ -941,7 +954,7 @@
       "Private education and health services": 6.7,
       "Professional/business services": 5.5,
       "State and local": 4,
-      "Total private": 5.1,
+      "Total nonfarm": 5,
       "Trade and transportation": 3.4
     },
     {
@@ -956,7 +969,7 @@
       "Private education and health services": 6.1,
       "Professional/business services": 5.2,
       "State and local": 3.5,
-      "Total private": 4.7,
+      "Total nonfarm": 4.6,
       "Trade and transportation": 3.3
     },
     {
@@ -971,7 +984,7 @@
       "Private education and health services": 6.5,
       "Professional/business services": 5.5,
       "State and local": 3.9,
-      "Total private": 4.8,
+      "Total nonfarm": 4.7,
       "Trade and transportation": 3.4
     },
     {
@@ -986,7 +999,7 @@
       "Private education and health services": 6.4,
       "Professional/business services": 4.6,
       "State and local": 4.1,
-      "Total private": 4.6,
+      "Total nonfarm": 4.5,
       "Trade and transportation": 3.5
     },
     {
@@ -1001,7 +1014,7 @@
       "Private education and health services": 6,
       "Professional/business services": 5.5,
       "State and local": 3.8,
-      "Total private": 4.6,
+      "Total nonfarm": 4.5,
       "Trade and transportation": 3.2
     },
     {
@@ -1016,7 +1029,7 @@
       "Private education and health services": 5.9,
       "Professional/business services": 5.5,
       "State and local": 3.8,
-      "Total private": 4.7,
+      "Total nonfarm": 4.6,
       "Trade and transportation": 3.6
     },
     {
@@ -1031,7 +1044,7 @@
       "Private education and health services": 5.2,
       "Professional/business services": 5.2,
       "State and local": 3.5,
-      "Total private": 4.3,
+      "Total nonfarm": 4.2,
       "Trade and transportation": 3.2
     },
     {
@@ -1046,7 +1059,7 @@
       "Private education and health services": 5.7,
       "Professional/business services": 5.3,
       "State and local": 3.6,
-      "Total private": 4.6,
+      "Total nonfarm": 4.5,
       "Trade and transportation": 3.2
     },
     {
@@ -1061,7 +1074,7 @@
       "Private education and health services": 6,
       "Professional/business services": 6.3,
       "State and local": 3.6,
-      "Total private": 4.7,
+      "Total nonfarm": 4.6,
       "Trade and transportation": 3.2
     },
     {
@@ -1076,7 +1089,7 @@
       "Private education and health services": 5.5,
       "Professional/business services": 5.4,
       "State and local": 3.6,
-      "Total private": 4.5,
+      "Total nonfarm": 4.4,
       "Trade and transportation": 3.4
     },
     {
@@ -1091,7 +1104,7 @@
       "Private education and health services": 5.7,
       "Professional/business services": 5.3,
       "State and local": 3.5,
-      "Total private": 4.6,
+      "Total nonfarm": 4.5,
       "Trade and transportation": 3.6
     },
     {
@@ -1106,7 +1119,7 @@
       "Private education and health services": 5.7,
       "Professional/business services": 5.2,
       "State and local": 3.5,
-      "Total private": 4.5,
+      "Total nonfarm": 4.4,
       "Trade and transportation": 3.4
     },
     {
@@ -1121,7 +1134,7 @@
       "Private education and health services": 5.1,
       "Professional/business services": 5.1,
       "State and local": 3.3,
-      "Total private": 4.3,
+      "Total nonfarm": 4.2,
       "Trade and transportation": 3.2
     },
     {
@@ -1136,7 +1149,7 @@
       "Private education and health services": 5.8,
       "Professional/business services": 5.6,
       "State and local": 3.3,
-      "Total private": 4.4,
+      "Total nonfarm": 4.3,
       "Trade and transportation": 3.4
     },
     {
@@ -1151,7 +1164,7 @@
       "Private education and health services": 6.1,
       "Professional/business services": 5.2,
       "State and local": 3.2,
-      "Total private": 4.6,
+      "Total nonfarm": 4.4,
       "Trade and transportation": 3.1
     },
     {
@@ -1166,7 +1179,7 @@
       "Private education and health services": 5.5,
       "Professional/business services": 5.6,
       "State and local": 3.5,
-      "Total private": 4.5,
+      "Total nonfarm": 4.3,
       "Trade and transportation": 3.5
     },
     {
@@ -1181,7 +1194,7 @@
       "Private education and health services": 5,
       "Professional/business services": 5.2,
       "State and local": 3,
-      "Total private": 4.5,
+      "Total nonfarm": 4.3,
       "Trade and transportation": 3.7
     },
     {
@@ -1196,7 +1209,7 @@
       "Private education and health services": 5.2,
       "Professional/business services": 4.7,
       "State and local": 3.1,
-      "Total private": 4.4,
+      "Total nonfarm": 4.2,
       "Trade and transportation": 3.8
     },
     {
@@ -1211,7 +1224,7 @@
       "Private education and health services": 5.3,
       "Professional/business services": 5.4,
       "State and local": 3.1,
-      "Total private": 4.5,
+      "Total nonfarm": 4.3,
       "Trade and transportation": 3.5
     },
     {
@@ -1226,7 +1239,7 @@
       "Private education and health services": 5.1,
       "Professional/business services": 5.4,
       "State and local": 3.3,
-      "Total private": 4.5,
+      "Total nonfarm": 4.3,
       "Trade and transportation": 4.2
     },
     {
@@ -1241,7 +1254,7 @@
       "Private education and health services": 5.1,
       "Professional/business services": 5.5,
       "State and local": 2.7,
-      "Total private": 4.4,
+      "Total nonfarm": 4.1,
       "Trade and transportation": 3.7
     },
     {
@@ -1256,7 +1269,7 @@
       "Private education and health services": 4.9,
       "Professional/business services": 5,
       "State and local": 3,
-      "Total private": 4.1,
+      "Total nonfarm": 4,
       "Trade and transportation": 3.3
     },
     {
@@ -1271,7 +1284,7 @@
       "Private education and health services": 5,
       "Professional/business services": 5.1,
       "State and local": 3.1,
-      "Total private": 4.6,
+      "Total nonfarm": 4.4,
       "Trade and transportation": 3.9
     },
     {
@@ -1286,7 +1299,7 @@
       "Private education and health services": 4.7,
       "Professional/business services": 5.5,
       "State and local": 3,
-      "Total private": 4.4,
+      "Total nonfarm": 4.2,
       "Trade and transportation": 3.8
     },
     {
@@ -1301,7 +1314,7 @@
       "Private education and health services": 5.1,
       "Professional/business services": 4.5,
       "State and local": 3.1,
-      "Total private": 4.4,
+      "Total nonfarm": 4.2,
       "Trade and transportation": 3.9
     },
     {
@@ -1316,7 +1329,7 @@
       "Private education and health services": 5.6,
       "Professional/business services": 6.2,
       "State and local": 3.3,
-      "Total private": 4.8,
+      "Total nonfarm": 4.6,
       "Trade and transportation": 4
     },
     {
@@ -1331,7 +1344,7 @@
       "Private education and health services": 5.4,
       "Professional/business services": 5.8,
       "State and local": 3.3,
-      "Total private": 4.7,
+      "Total nonfarm": 4.5,
       "Trade and transportation": 4.2
     },
     {
@@ -1346,7 +1359,7 @@
       "Private education and health services": 5.1,
       "Professional/business services": 5.1,
       "State and local": 3.1,
-      "Total private": 4.5,
+      "Total nonfarm": 4.3,
       "Trade and transportation": 4.3
     },
     {
@@ -1361,7 +1374,7 @@
       "Private education and health services": 5.4,
       "Professional/business services": 5.5,
       "State and local": 3.2,
-      "Total private": 4.6,
+      "Total nonfarm": 4.4,
       "Trade and transportation": 4.1
     },
     {
@@ -1376,7 +1389,7 @@
       "Private education and health services": 5.5,
       "Professional/business services": 5.1,
       "State and local": 3.1,
-      "Total private": 4.5,
+      "Total nonfarm": 4.3,
       "Trade and transportation": 4.1
     },
     {
@@ -1391,7 +1404,7 @@
       "Private education and health services": 5.4,
       "Professional/business services": 5.5,
       "State and local": 3.6,
-      "Total private": 4.7,
+      "Total nonfarm": 4.5,
       "Trade and transportation": 4.3
     }
   ]

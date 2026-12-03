@@ -1,39 +1,37 @@
 ---
 title: Why Is Everyone Discontented about the Economy and Affordability?
-answer: Higher prices are what people name most, and the median hourly wage of native-born workers bought 1.7% less than a year earlier.
+answer: Real wages have fallen over the past year, but even before that, some key elements of modern life have gotten quite unaffordable.
 ---
-## How bad do people feel about the economy?
+No matter how we slice it, whether it's by the way people look at the economy, their age, or their political party, people are very down on the economy.
 
 {{chart affordability/sentiment-headline}}
 
-Consumer sentiment rose from 48.0 in October to 51.5 in November 2026. Expectations improved more than people’s assessment of current conditions. I’m watching whether that brighter outlook reaches the household budget.
+Note that methods of going to a web-based survey from a phone one in 2024 impacted it by lowering the score. But even if you control for that, as well as control for partisanship by looking at independents, the scores are quite low.
 
-Switch to **By party** to see how much of this is partisanship. In October, Republicans registered 83.0, Democrats 36.6 and independents 42.4. Follow the independent line across presidencies: it tracks the national swings even as Democrats and Republicans trade places. Party loyalty explains a lot about who feels better at any given moment, but it leaves open why so many independents feel worse, too.
-
-Switch to **By age** (or click any group in the legend to isolate it). The youngest group, ages 18–34, registered 40.7 in October, compared with 47.8 for ages 35–54 and 51.0 for those 55 and older. One cost I’m watching for people starting out is the rent they face when they move.
-
-Switch to **Survey redesign** to see how Michigan’s switch from phone to web interviews during April–June 2024 affects the comparison. Michigan had already been asking a separate web sample the same questions. Compare the June 2022 and May 2026 lows using web interviews both times (`46.3` vs. `44.8`) and the decline shrinks from 5.2 points to 1.5. I read those as two similarly bleak moments. [Michigan’s comparison](https://www.sca.isr.umich.edu/files/partisaneconomy202607_revised.pdf)
-
-## What do people say is hurting their finances?
+This seems driven by people who think that prices, as opposed to lower incomes, are the real driver.
 
 {{chart affordability/sentiment-reasons}}
 
-In January, 45% of respondents volunteered that higher prices were hurting their finances. By October it was 56%. Another answer people could give was lower income, which 20% mentioned in October. When the November breakdown arrives, I’ll look here first to see whether the rebound in sentiment came with any relief on prices.
+So why is that?
 
-## Are hourly wages keeping up with prices?
+## Real Wages Falling
 
-{{chart ipums/ipums-real-hourly-wage-growth}}
+Certainly, in 2026, the most obvious answer is that real wages have been falling since the start of the Iran War. The Iran War put energy prices, in particular, quite high, which, deflating with headline inflation below, we can see has negative year-over-year growth. This is robust to many different measurements.
 
-Among native-born wage earners in this CPS analysis, the median hourly wage bought 1.7% less in the six months through August 2026 than in the same months a year earlier, after adjusting for CPI-U. All four wage cutoffs shown lost ground. This compares wage distributions across years; an individual worker’s raise can look quite different.
+{{chart affordability/wages-real-yoy}}
 
-## What does that look like in dollars?
+ this is sufficient, but it's obviously the case that consumer sentiment, after having picked up in 2024, dropped earlier than this in 2025, and here, I think we can point to a few different things.
 
-**Buying health coverage.** The monthly benchmark ACA premium for a 40-year-old went from $497 in 2025 to $625 in 2026, an extra $128 before subsidies. What enrollees paid also depended on tax credits and which plan they chose. After enhanced credits expired, average premium payments rose 58%, even as some enrollees switched to plans with higher deductibles. [KFF’s enrollment and premium analysis](https://www.kff.org/quick-insights/aca-marketplace-enrollment-is-down-by-3-million-after-big-jump-in-premium-payments/)
+**Health insurance.**  the uninsured rate is going up, and healthcare costs are also going up, following the expiration of the premium tax credits and the cuts to Medicaid, both of which happened under Trump in 2025. The monthly benchmark ACA premium for a 40-year-old went from $497 in 2025 to $625 in 2026, an extra $128 before subsidies. After enhanced credits expired, average premium payments rose 58%, even as some enrollees switched to plans with higher deductibles ([KFF’s enrollment and premium analysis](https://www.kff.org/quick-insights/aca-marketplace-enrollment-is-down-by-3-million-after-big-jump-in-premium-payments/)).
 
-**Signing a lease.** The national rent measure for a new lease rose from $1,851 in December 2024 to $1,932 in September 2026. That’s another $81 every month for someone renting at the new price. A household staying put can face a different increase. [The Rising Cost of Trump’s Economy](https://economicsecurity.us/news/rising-cost-of-trumps-economy/)
+**Housing** Even after the large increase in housing prices during the pandemic, there is still a struggle to be able to afford a down payment, especially as interest rates continue to climb.
 
-## What if you’re trying to buy a home?
+**Energy** Energy prices have been increasing in 2025 through a combination of many pre-Iran War factors, including the data center buildout. The Iran War obviously added to this dramatically.
 
-{{chart rates/rates-payment}}
+This chart below gives you a sense of this in a chart that you can click to see  how each of them has increased.
 
-At the November 12 mortgage rate, borrowing $100,000 for 30 years cost about $673 a month in principal and interest. For a $300,000 loan that’s about $2,018 before taxes and insurance. Someone buying today faces that price even if the neighbor next door locked in a much lower rate years ago.
+{{chart affordability/cost-drivers}}
+
+In addition, the labor market, while healthy in some measures, is quite sluggish, with hiring and quitting rates far below what we'd expect from the unemployment rate and the length of unemployment slowly increasing. This is a sluggish, even frozen, labor market, which deters wage growth and people advancing their career ladders.
+
+ my own personal take is that we've spent too much time thinking about the economy as a macro problem, perhaps because of the two decades of either very high unemployment or very high aggregate price growth. We're missing the micro problems, specifically that there are a couple of key goods that make up basically the majority of people's expenditures. They've gotten numerically unaffordable and also, as a matter of experience, chaotic and overwhelming for families. An affordability agenda needs to address all of them.

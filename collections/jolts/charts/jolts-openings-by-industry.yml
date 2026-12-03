@@ -7,11 +7,12 @@ status: migrated
 calc: openings_by_industry
 seasonal: SA
 units: percent
-population: Total private and eleven industries (State and local included, Federal excluded, as in the source)
+population: Total nonfarm and eleven industries (State and local included, Federal excluded, as in the source)
 denominator: Employment plus job openings, by industry
 horizon: monthly rate; dashed line is each industry's 2019 mean
 series: see config.yml series.industries (12 pinned IDs)
 params:
+  measure: JOR
   display_start: '2021-01-01'
   baseline_year: 2019
 source:

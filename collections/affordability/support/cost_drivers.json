@@ -1,0 +1,26 @@
+{
+  "source_repository": "affordability_dashboard",
+  "source_commit": "dc2e4e2cb44b581a4bfb90e8c88fe75f59f004e7",
+  "retrieved": "2026-11-07",
+  "note": "Frozen copies of the dashboard's national series. Rebuild reads them offline and checks each hash.",
+  "files": {
+    "aca_benchmark_premium.csv": {
+      "sha256": "bbe7bd113af0462bedb2f321e703f447c8e6a2f4e9329c77d225f3f25b935916",
+      "measure": "Average benchmark premium (second-lowest-cost silver plan, age 40), dollars per month, by plan year",
+      "source": "KFF State Health Facts, Average Marketplace Premiums by Metal Tier",
+      "url": "https://www.kff.org/affordable-care-act/state-indicator/average-marketplace-premiums-by-metal-tier/"
+    },
+    "median_home_price.csv": {
+      "sha256": "1fd53038b445f48e1f73cea92f0d4de3ef1e3cc119f9489f565c5072594f0462",
+      "measure": "Median sales price of houses sold in the United States, dollars, quarterly, not seasonally adjusted",
+      "source": "Census Bureau and HUD via FRED (MSPUS)",
+      "url": "https://fred.stlouisfed.org/series/MSPUS"
+    },
+    "electricity.csv": {
+      "sha256": "e7b35a022d06647df4330a876af2ebff1a4d5f757503d4a6db452592689306e8",
+      "measure": "Average electricity price, dollars per kilowatt-hour, U.S. city average, not seasonally adjusted",
+      "source": "BLS Average Price Data via FRED (APU000072610)",
+      "url": "https://fred.stlouisfed.org/series/APU000072610"
+    }
+  }
+}

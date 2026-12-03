@@ -68,3 +68,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
   .chart-card{padding:12px 8px 10px}
   .chips{max-height:13rem}
 }
+
+/* Embedded in a question page (?embed=1): the page supplies the title and introduction. */
+html.embedded .crumbs,html.embedded .lab-piece>h1,html.embedded .lab-piece>.intro{display:none}
+html.embedded body{background:var(--surface)}
+html.embedded .lab-piece{padding:16px 20px 24px}

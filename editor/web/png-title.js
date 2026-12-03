@@ -5,7 +5,7 @@ window.editPngTitle = async function (page, id, chartName) {
   dialog.className = "title-dialog";
   dialog.setAttribute("aria-label", "Rewrite chart title");
   dialog.innerHTML = '<form><strong></strong><label>Chart title<input type="text"></label>' +
-    '<p>This is the headline shown above the chart on the web page (and on the PNG). Leave blank to use the section subhead. It appears on the page after the next Preview or Publish, and only where "Show title above this chart" is checked. Saved titles carry into future editions.</p>' +
+    '<p>This is the title drawn in the graphic itself (on the page and in the PNG). Leave blank to use the chart\u2019s built-in title. It appears after the next Preview or Publish and carries into future editions.</p>' +
     '<p role="status"></p><button type="button">Cancel</button> <button type="submit">Save chart title</button></form>';
   dialog.querySelector("strong").textContent = chartName;
   const field = dialog.querySelector("input");

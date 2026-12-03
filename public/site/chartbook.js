@@ -49,6 +49,7 @@
     index = next;
     const spec = specs[figures[index].dataset.occ];
     if (chart) chart.destroy();
+    viewer.querySelector(".briefing-figure")?.classList.toggle("wide", (spec.facets || []).length > 2);
     viewer.querySelector("h2").textContent = spec.title;
     viewer.querySelector(".sub").textContent = spec.subtitle || "";
     viewer.querySelector(".cap").textContent = spec.caption || "";

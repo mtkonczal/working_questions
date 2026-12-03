@@ -12,29 +12,17 @@ Even excluding food and energy, PCE inflation was 3.12%. But the Dallas Fed’s 
 
 ## Where is the pressure coming from?
 
-{{chart inflation/inflation-contributions}}
+{{chart pce/pce-contribution-table-12m}}
 
 Look across the row for core services excluding housing. Those services contributed 1.85 percentage points over the year through September, about half of headline inflation. Food and energy made a much bigger contribution over the latest month than over the full year. I’m watching whether that September jump lasts.
 
 ## Is inflation spreading across the basket?
 
-{{chart cpi/cpi-breadth-weighted}}
+{{chart inflation/inflation-breadth}}
 
 An oil price spike can lift headline inflation on its own. In October, about 70% of the weight in the CPI categories tracked here was rising at a 3% annualized pace or faster, up from 65% in September. This is a one-month reading. Several months of that breadth would worry me more.
 
 {{embed lab/inflation-distribution}}
-
-## Is wage growth fast enough to sustain it?
-
-{{chart inflation/inflation-wages}}
-
-Private-industry wage rates rose 3.1% over the year to the third quarter. Add 2% inflation to the past decade’s annual productivity growth and you get a rough wage benchmark of 4.1%. Pay was growing below it. That weakens the case that wages are sustaining the overshoot, though labor’s share of income can also change.
-
-## What inflation are bond investors pricing in?
-
-{{chart rates/rates-components}}
-
-On November 16, the ten-year inflation compensation built into Treasuries was 2.20%. That’s a useful check against extrapolating October’s prices for a decade. The spread reflects expected CPI inflation as well as risk and liquidity premiums. The Fed targets PCE inflation.
 
 ## Would a policy rule call for higher rates?
 

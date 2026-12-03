@@ -3,6 +3,7 @@ title: Are Women Having Fewer Children, or Having Them Later?
 description: Average children ever born to women, by age, survey year and birth cohort, from the CPS Fertility Supplement.
 status: published
 listed: false
+versions: single   # one page at public/lab/completed-fertility/index.html, so the question page can embed it
 thumbnail: thumb.png
 data:
   mode: static           # static: files under data/ are published as-is, with PROVENANCE.md. (frozen and tracking are not built yet.)

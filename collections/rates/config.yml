@@ -1,3 +1,3 @@
 editor:
-  data_source: Federal Reserve Board and Freddie Mac via FRED
-  header_source: Treasury and mortgage rates through {period}
+  data_source: Federal Reserve Board, NY Fed, CME, and ICE via FRED
+  header_source: Treasury yields and macro rates through {period}

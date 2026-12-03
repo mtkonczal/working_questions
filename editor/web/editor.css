@@ -142,3 +142,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.c
 .dialog-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .dialog-buttons button{border:1px solid var(--accent);background:transparent;color:var(--ink);border-radius:var(--radius);padding:5px 12px;cursor:pointer;font-weight:600}
 .dialog-buttons #commit-go{background:var(--accent);color:var(--surface)}
+
+.fmt-bar{display:flex;align-items:center;gap:6px;margin:6px 0;position:sticky;top:0;z-index:5;background:var(--surface,#fff);padding:6px 0;border-bottom:1px solid #e3e9ec}
+.fmt-bar button{border:1px solid var(--accent);background:transparent;color:var(--ink);border-radius:var(--radius);padding:4px 11px;cursor:pointer;font-size:14px;min-width:34px}
+.fmt-bar button:hover{background:var(--accent);color:var(--surface)}
+.fmt-hint{font-size:12.5px;color:var(--muted);margin-left:6px}

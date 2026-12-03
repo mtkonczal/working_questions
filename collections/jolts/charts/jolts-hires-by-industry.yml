@@ -1,0 +1,21 @@
+id: jolts-hires-by-industry
+title_neutral: 'Hires rate by industry against its 2019 average'
+topics: [hires, industry]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: openings_by_industry
+seasonal: SA
+units: percent
+population: Total nonfarm and eleven industries (State and local included, Federal excluded, as in the source)
+denominator: Employment, by industry
+horizon: monthly rate; dashed line is each industry's 2019 mean
+series: see config.yml series.industries (12 pinned IDs)
+params:
+  measure: HIR
+  display_start: '2021-01-01'
+  baseline_year: 2019
+source:
+  script: "Same construction as jolts-openings-by-industry (job_openings_by_industry), with the hires (HIR) or quits (QUR) rate of each industry; added 2026-12-01 at Mike's request."
+section: '02'
+seq: 6

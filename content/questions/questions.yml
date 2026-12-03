@@ -33,33 +33,17 @@ questions:
   first_published: '2026-11-18'
   status: current
   order: 5
-  summary: Compare Treasury curves, real yields, inflation compensation and mortgage spreads.
+  summary: Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.
 - slug: wage-price-timing
   first_published: '2026-11-18'
   status: archived
   summary: Compare quarterly wage growth and inflation at leads and lags of up to two years.
 - slug: inflation-distribution
-  title: How Widespread Is Inflation?
   first_published: '2026-11-22'
   status: archived
   summary: Explore how many items, and how much of household spending, rose by more than a chosen rate in CPI and PCE.
-  answer: Choose any rate cutoff and window to see whether inflation is broad across the basket or driven by a handful of
-    categories.
-  href: lab/inflation-distribution/index.html
-- slug: labor-share
-  title: What Is Happening to Labor’s Share of Income?
-  first_published: '2026-11-22'
-  status: archived
-  summary: Interactive builder to choose how to measure workers’ share of income and compare how it changed over time.
-  answer: How much labor’s share of income has fallen depends heavily on housing, depreciation, and how self-employed income
-    is split.
-  href: lab/labor-share/index.html
 - slug: completed-fertility
-  title: Are Women Having Fewer Children, or Having Them Later?
   first_published: '2026-11-11'
   status: archived
   summary: Interactive comparison of children ever born to women by age, survey year, and birth cohort from the CPS Fertility
     Supplement.
-  answer: Completed fertility at age 44 has stayed near two children in the 21st century, even as headline total fertility
-    rates fell.
-  href: lab/completed-fertility/index.html

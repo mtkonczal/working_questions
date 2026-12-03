@@ -7,10 +7,10 @@ status: migrated
 calc: three_measures
 seasonal: SA
 units: percent
-population: Total private
+population: Total nonfarm
 denominator: Employment (hires, quits); employment plus job openings (openings)
-horizon: monthly rate; dashed line is the mean over the baseline window
-series: [JTS100000000000000HIR, JTS100000000000000QUR, JTS100000000000000JOR]
+horizon: monthly rate; each dashed line is the mean over the baseline window, in its own line's color
+series: [JTS000000000000000HIR, JTS000000000000000QUR, JTS000000000000000JOR]
 params:
   display_start: '2021-01-01'
   baseline_start: '2017-01-01'

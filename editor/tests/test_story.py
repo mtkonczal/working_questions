@@ -31,7 +31,7 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(directive_text("jobs", "a", "12m"), "{{chart jobs/a window=12m}}")
         self.assertEqual(parse(directive_text("jobs", "a")).charts[0].chart_id, "a")
 
-    def test_each_placement_inherits_its_own_section(self):
+    def test_titles_come_from_the_chart_not_the_section_subhead(self):
         import json, re
         page = registry.load()[0]["jobs"]
         text = "## First *section*\n\n{{chart jobs/a}}\n\n## Second section\n\n{{chart jobs/a show-title}}\n\n{{chart jobs/b}}"
@@ -40,9 +40,9 @@ class StoryTests(unittest.TestCase):
         page_html = assemble.build_briefing(page, parsed, {"reference_month": "2026-10", "run_id": "r", "build_id": "b"},
                                             resolved, mode="draft", home_href="/", ver="test", png_titles={"b": "Saved title"})
         specs = json.loads(re.search(r'<script id="specs" type="application/json">(.*?)</script>', page_html)[1])
-        self.assertEqual([s["png_title"] for s in specs.values()], ["First section", "Second section", "Saved title"])
+        self.assertEqual([s["png_title"] for s in specs.values()], ["a", "a", "Saved title"])          # chart title or saved rewrite; never the ## subhead
         self.assertEqual(page_html.count("<figcaption><h3>"), 1)
-        self.assertIn("<h3>Second section</h3>", page_html)
+        self.assertIn("<h3>a</h3>", page_html); self.assertNotIn("Second section</h3>", page_html)
 
     def test_inline_title_override_in_directive(self):
         import json, re
@@ -113,3 +113,15 @@ class ParityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MarkdownExtrasTests(unittest.TestCase):
+    """Underline (++text++) and display equations ($$ ... $$) in stories."""
+    def test_underline_nests_and_ignores_plain_plus_signs(self):
+        out = assemble.render_prose("A ++under *it*++ and 1 ++ 2 ++ 3, c++ code")
+        self.assertIn("<u>under <em>it</em></u>", out); self.assertIn("1 ++ 2 ++ 3, c++", out)
+
+    def test_display_equation_renders_mathml_and_reports_mistakes(self):
+        out = assemble.render_prose("Before.\n\n$$\n\\text{M}_t = \\frac{H_t}{u_t^{0.4}}\n$$\n\nAfter.\n\n$$ \\bad $$")
+        self.assertIn("<mfrac>", out); self.assertIn("<msubsup>", out); self.assertIn("<mtext>M</mtext>", out)
+        self.assertIn("Formula error: unsupported command \\bad", out); self.assertIn("<p>Before.</p>", out); self.assertIn("<p>After.</p>", out)

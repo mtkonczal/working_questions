@@ -93,3 +93,10 @@ There are no numeric fixtures for JOLTS (the source repo holds no saved 2026 dat
 5. Openings by industry: keep State and local with total private, keep Federal out?
 6. Which Beveridge pairing is standard: total nonfarm openings and total private quits, or one population for both?
 7. A prior-month revisions chart once two runs are saved?
+
+## 2026-12-01 changes (Mike)
+
+- **Basis: total nonfarm.** The hires, quits and job openings rates, the by-industry "Total" panel, the matching-efficiency inputs and the three-measures charts now use the total nonfarm series (`JTS000000000000000HIR/QUR/JOR`), replacing total private. The legacy-parity test (`tests/run_tests.R`, "ORIGINAL CODE") selects total private by ID, so it is skipped until it is pointed at a total private run.
+- **New charts.** `jolts-beveridge-curve` (now built), `jolts-hires-beveridge`, `jolts-quits-beveridge` (built; no longer held): the rate against the unemployment rate, one point per month, joined in date order, colored by era (Dec 2000 to 2019, 2020 to 2024, 2025 on). They use renderer type `scatter` with `curves`, `dot_r` and `height`. `jolts-hires-by-industry` and `jolts-quits-by-industry` repeat the openings panel layout (12 panels, each against its 2019 mean). The refresh pulls the 36 industry series (JOR, HIR, QUR for the same 12 industries).
+- **Three-measures colors.** Hires, quits and job openings each get their own color, and each dashed baseline repeats its own line's color.
+- **Order.** Section 01 measures, 02 by industry (openings, hires, quits), 03 Beveridge curves (openings, hires, quits) then matching efficiency, 04 the held Phillips-curve charts.

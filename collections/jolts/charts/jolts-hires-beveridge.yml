@@ -1,0 +1,24 @@
+id: jolts-hires-beveridge
+title_neutral: 'Hires rate against the unemployment rate'
+topics: [beveridge, hires, unemployment]
+tier: reserve
+refresh: every_release
+status: migrated
+calc: beveridge
+seasonal: SA
+units: percent
+population: Total nonfarm hires rate; civilian unemployment rate
+denominator: Employment (hires, quits); employment plus job openings (openings)
+horizon: monthly, December 2000 to the reference month
+series: [JTS000000000000000HIR, LNS14000000]
+params:
+  rate: hires_rate
+  eras:
+    - {id: e2000, label: 'Dec 2000 to 2019', start: '2000-12-01', end: '2019-12-01', color: grey}
+    - {id: e2020, label: '2020 to 2024', start: '2020-01-01', end: '2024-12-01', color: coral}
+    - {id: e2025, label: '2025 to now', start: '2025-01-01', end: '2099-12-01', color: navy}
+  label_dates: ['2019-12-01', '2020-04-01', '2022-03-01']
+source:
+  script: "The Beveridge construction with the total nonfarm hires rate. Added 2026-12-01 at Mike's request."
+section: '03'
+seq: 9

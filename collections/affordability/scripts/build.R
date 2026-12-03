@@ -20,8 +20,7 @@ run <- file.path(root, "data/runs", run_id)
 create_immutable_dir(out)
 create_immutable_dir(run)
 results <- list()
-emit <- function(key, type, subtitle, caption, rows, latest, fields) {
-  chart <- paste0("sentiment-", key)
+emit <- function(key, type, subtitle, caption, rows, latest, fields, chart = paste0("sentiment-", key)) {
   dir <- file.path(out, "charts", chart)
   dir.create(dir, recursive = TRUE)
   write_csv(rows, file.path(dir, "data.csv"))
@@ -95,6 +94,63 @@ emit("reasons", "line", "Respondents citing each reason for worse household fina
      "University of Michigan, Table 7. Respondents can give multiple reasons. Mike Konczal.",
      reasons, max(reasons$date), list(data = reasons, y = list(suffix = "%", decimals = 0L),
        series = series(c("higher_prices_pct","lower_income_pct"), c("Higher prices","Lower income"))))
+# ---- Supplemental, frozen inputs (hash-checked, offline). Real wages come from the CPI collection's dated export; the three
+# cost series are copies of the affordability dashboard's national data (collections/affordability/support/cost_drivers.json).
+read_checked <- function(path, sha) {
+  if (!identical(sha256_file(path), sha)) stop("Hash mismatch for ", path)
+  read_csv(path, show_col_types = FALSE)
+}
+wage_path <- "collections/cpi/support/real_wages_2026-11-10.csv"
+wage_meta <- jsonlite::fromJSON(sub("\\.csv$", ".json", wage_path))
+w <- read_checked(wage_path, wage_meta$sha256)
+wage_labels <- c("All Employees" = "all", "Production and Nonsupervisory Workers" = "nonsup")
+stopifnot(setequal(unique(w$series), names(wage_labels)), !anyDuplicated(w[c("series", "date")]))
+# Year-over-year change in average hourly earnings divided by CPI-U (SA, CUSR0000SA0), in percent. Both groups use CPI-U.
+wages <- w |> filter(date >= as.Date("2024-01-01")) |>
+  transmute(date, key = unname(wage_labels[series]), value = round(100 * real_wages12m, 2)) |>
+  pivot_wider(names_from = key, values_from = value) |> arrange(date)
+stopifnot(!anyNA(wages), !anyDuplicated(wages$date))
+emit("wages", "line", "Year-over-year percent change in average hourly earnings, deflated by CPI-U.",
+     "BLS average hourly earnings (CES0500000003 and AHETPI) and CPI-U, seasonally adjusted. October 2025 CPI is interpolated. Mike Konczal.",
+     wages, max(wages$date),
+     list(data = wages, y = list(suffix = "%", decimals = 1L, signed = TRUE), show_latest = TRUE,
+          series = list(list(key = "all", label = "All workers", color = "#0f5c66"),
+                        list(key = "nonsup", label = "Production and nonsupervisory workers", color = "#d55e00")),
+          # A solid dark line at zero: above it, paychecks buy more than a year ago; below it, less.
+          ref_lines = list(list(value = 0, label = "", color = "#16191d", solid = TRUE)),
+          windows = list(list(id = "recent", label = "Since 2024", start = "2024-01-01")), default_window = "recent"),
+     chart = "wages-real-yoy")
+
+cost_meta <- jsonlite::fromJSON("collections/affordability/support/cost_drivers.json")$files
+cost <- function(f) read_checked(file.path("collections/affordability/support", f), cost_meta[[f]]$sha256)
+aca <- cost("aca_benchmark_premium.csv") |> transmute(date, aca = value)   # includes the 2027 plan year, published by KFF in November 2026
+home <- cost("median_home_price.csv") |> filter(date >= as.Date("2019-01-01")) |> transmute(date, home = value)
+elec <- cost("electricity.csv") |> filter(date >= as.Date("2020-01-01")) |> transmute(date, elec = value)
+stopifnot(!anyNA(elec$elec), !anyDuplicated(elec$date))
+cost_rows <- aca |> full_join(home, by = "date") |> full_join(elec, by = "date") |> arrange(date)
+latest_cost <- max(c(max(aca$date), max(home$date), max(elec$date)))
+emit("drivers", "line", "Three costs that have climbed.",
+     "KFF State Health Facts; Census Bureau and HUD via FRED (MSPUS); BLS Average Price Data via FRED (APU000072610). Mike Konczal.",
+     cost_rows, latest_cost,
+     list(data = cost_rows, y = list(prefix = "$", decimals = 0L), show_latest = TRUE,
+          series = list(list(key = "aca", label = "Benchmark premium", color = "#0f5c66")),
+          views = list(
+            list(label = "Health insurance",
+                 subtitle = "Average ACA benchmark premium, second-lowest-cost silver plan, age 40. Dollars per month, by plan year; 2027 is the premium KFF reports for the coming plan year. Source: KFF.",
+                 y = list(prefix = "$", decimals = 0L),
+                 windows = list(list(id = "all", label = "Since 2018", start = "2018-01-01")), default_window = "all",
+                 series = list(list(key = "aca", label = "Benchmark premium ($ per month)", color = "#0f5c66"))),
+            list(label = "Housing",
+                 subtitle = "Median sales price of houses sold in the United States. Dollars, quarterly. Source: Census Bureau and HUD.",
+                 y = list(prefix = "$", decimals = 0L),
+                 windows = list(list(id = "recent", label = "Since 2019", start = "2019-01-01")), default_window = "recent",
+                 series = list(list(key = "home", label = "Median sales price", color = "#d55e00"))),
+            list(label = "Energy",
+                 subtitle = "Average retail price of electricity, U.S. city average. Dollars per kilowatt-hour, not seasonally adjusted. Source: BLS.",
+                 y = list(prefix = "$", decimals = 3L),
+                 windows = list(list(id = "recent", label = "Since 2020", start = "2020-01-01")), default_window = "recent",
+                 series = list(list(key = "elec", label = "Electricity ($ per kWh)", color = "#0f5c66"))))),
+     chart = "cost-drivers")
 stamp <- unique(sources$retrieved_utc)
 stopifnot(length(stamp) == 1L, setequal(names(results), names(registry)))
 retrieved <- format(as.POSIXct(stamp, format="%Y%m%dT%H%M%SZ", tz="UTC"), "%Y-%m-%dT%H:%M:%SZ", tz="UTC")

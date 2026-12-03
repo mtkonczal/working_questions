@@ -1,0 +1,16 @@
+{
+  "page": "jolts",
+  "collection": "jolts",
+  "state": "published",
+  "reference_month": "2026-10",
+  "first_published_at": "2026-12-01T15:21:43Z",
+  "published_at": "2026-12-01T15:21:43Z",
+  "run_id": "run-20261201T152033Z-8a59",
+  "build_id": "build-20261201T152058Z-8311",
+  "edition_id": null,
+  "story_revision": "59a9c4b0905242e0",
+  "assets": "9198d8ee0d",
+  "content_hash": "745ae1b12ff296272ed80d6502d014876b311ebb10c92d60a01d467237cf48a9",
+  "built_at": "2026-12-01T15:20:59Z",
+  "retrieved_at": "2026-12-01T15:20:33Z"
+}

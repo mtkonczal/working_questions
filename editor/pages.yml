@@ -113,3 +113,13 @@ pages:
     route: questions/affordability
     story: content/questions/affordability/story.md
     collections: [affordability, ipums, rates]
+  - id: inflation-distribution
+    kind: question
+    route: questions/inflation-distribution
+    story: content/questions/inflation-distribution/story.md
+    collections: [cpi, pce]            # the embedded piece is built from saved CPI and PCE runs (content/lab/inflation-distribution)
+  - id: completed-fertility
+    kind: question
+    route: questions/completed-fertility
+    story: content/questions/completed-fertility/story.md
+    collections: [ipums]               # the embedded piece uses the IPUMS CPS Fertility Supplement (content/lab/completed-fertility/data/PROVENANCE.md)

@@ -252,11 +252,10 @@ def archive_html(index: dict) -> str:
         href = f'../{esc(q["href"])}' if q.get("href") else f'{esc(q["slug"])}/index.html'
         linked = bool(q["latest"] or q.get("href"))
         tag = {"current": "Current", "archived": "Archived", "draft": "Draft"}[q["status"]] + ("" if linked else " &middot; no page yet")
-        dates = f'Last updated {esc(_fmt(q["latest"]))}' if q["latest"] else f'Registered {esc(_fmt(q["first_published"]))}'
         ans_text = q.get("answer") or q.get("summary") or ""
         answer = f'<div class="answer"><span>{esc(ans_text)}</span></div>' if ans_text else ""
         text = esc((q["title"] + " " + (q.get("summary") or "") + " " + (q.get("answer") or "")).lower(), quote=True)
-        inner = f'<strong class="t">{esc(q["title"])}</strong>{answer}<small class="meta"><span class="tag {esc(q["status"])}">{tag}</span> &middot; {dates}</small>'
+        inner = f'<strong class="t">{esc(q["title"])}</strong>{answer}<small class="meta"><span class="tag {esc(q["status"])}">{tag}</span></small>'
         row = f'<a class="result" href="{href}">{inner}</a>' if linked else f'<div class="result">{inner}</div>'
         items.append(f'<li class="q" data-text="{text}">{row}</li>')
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'

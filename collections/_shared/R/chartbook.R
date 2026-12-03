@@ -17,8 +17,9 @@ chartbook_body <- function(root, bm, reg, reference_month, collection, bdir = fi
     if (!is.null(hook)) sp <- hook(sp, chart)
     sp$csv <- paste(readLines(file.path(dir, "data.csv"), warn = FALSE), collapse = "\n"); specs[[id]] <- sp
     key <- if (isTRUE(chart$section %in% names(labels))) chart$section else "other"
-    sections[[key]] <- c(sections[[key]], sprintf('<figure class="briefing-figure"><figcaption><h3>%s</h3><p class="sub">%s</p></figcaption><div class="mount" data-occ="%s"></div><p class="cap">%s</p></figure>',
-      escape(sp$title), escape(sp$subtitle %||% ""), id, escape(sp$caption %||% "")))
+    figure_class <- if (length(sp$facets) > 2L) "briefing-figure wide" else "briefing-figure"
+    sections[[key]] <- c(sections[[key]], sprintf('<figure class="%s"><figcaption><h3>%s</h3><p class="sub">%s</p></figcaption><div class="mount" data-occ="%s"></div><p class="cap">%s</p></figure>',
+      figure_class, escape(sp$title), escape(sp$subtitle %||% ""), id, escape(sp$caption %||% "")))
   }
   labels <- c(labels, other = "Other graphics"); tags <- groups <- character()
   for (key in intersect(names(labels), names(sections))) { label <- labels[[key]]; anchor <- tolower(gsub(" ", "-", label, fixed = TRUE))

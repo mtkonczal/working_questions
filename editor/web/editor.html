@@ -18,7 +18,7 @@
 <div id="change" class="conflict" role="status" hidden></div>
 <div id="newer" class="conflict" role="status" hidden></div>
 <div id="notices" class="notices"></div>
-<main class="ed-grid"><section aria-label="Story"><p class="section-hint">Start each section with <code>##</code> and a subhead. Add the commentary, then its charts.</p><div id="editor"></div><button id="add-paragraph" type="button">Add paragraph</button></section>
+<main class="ed-grid"><section aria-label="Story"><p class="section-hint">Start each section with <code>##</code> and a subhead. Add the commentary, then its charts.</p><div id="fmt-bar" class="fmt-bar" role="toolbar" aria-label="Text formatting"><button type="button" data-fmt="link" title="Link (⌘K)" aria-label="Link"><span aria-hidden="true">🔗</span> Link</button><button type="button" data-fmt="bold" title="Bold (⌘B)" aria-label="Bold"><b>B</b></button><button type="button" data-fmt="italic" title="Italic (⌘I)" aria-label="Italic"><i>I</i></button><button type="button" data-fmt="underline" title="Underline (⌘U)" aria-label="Underline"><u>U</u></button><span class="fmt-hint">Select text, then click or press ⌘K / ⌘B / ⌘I / ⌘U</span></div><div id="editor"></div><button id="add-paragraph" type="button">Add paragraph</button></section>
 <aside id="changes" class="changes" aria-label="Changes" hidden>
 <div class="changes-head"><h2>Changes</h2>
 <label>Compared with <select id="changes-source"></select></label>
@@ -32,6 +32,7 @@
 <input id="picker-search" type="search" placeholder="Search by title or ID" aria-label="Search charts by title or ID" autocomplete="off">
 <div id="picker-list" class="picker-list" role="list"></div></aside></main>
 <div id="publish-feedback" role="status" aria-live="polite" aria-atomic="true" hidden><span id="publish-message"></span> <a id="published-link" target="_blank" rel="noopener" hidden>View published page</a></div>
+<dialog id="link-dialog" class="title-dialog"><form method="dialog"><h2>Add link</h2><label for="link-url">Web address</label><input id="link-url" type="text" autocomplete="off" placeholder="https://"><p id="link-status" class="err" role="status"></p><div class="dialog-buttons"><button value="cancel" type="submit">Cancel</button><button id="link-remove" type="button" hidden>Remove link</button><button id="link-ok" type="submit" value="ok">Add link</button></div></form></dialog>
 <dialog id="commit-dialog" class="title-dialog commit-dialog"><form method="dialog"><h2>Commit this page</h2>
 <p class="meta-hint">Commits only this page's own folders (draft, editions, published pages). Shared files such as the homepage are left for a normal commit. Nothing is pushed.</p>
 <ul id="commit-files" class="commit-files"></ul>

@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--body);font-variant-ligatures:none;--second:#a64a27}
-html.embedded header,html.embedded .title{display:none}
+html.embedded header,html.embedded .title,html.embedded .history-section{display:none}
 html.embedded body{background:var(--surface)}
 html.embedded main{padding:16px 20px 24px}
 header,main{max-width:1330px;margin:auto;padding:0 4vw}

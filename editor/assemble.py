@@ -66,6 +66,61 @@ def _md() -> MarkdownIt:
     # Supported subset: paragraphs, headings, emphasis, links, lists, blockquotes, code. Raw HTML off; images off.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": False})
     md.disable("image")
+
+    def underline_rule(state, silent):
+        """++text++ renders as <u>text</u> (Markdown has no underline; the editor's U button writes this). No whitespace just inside the marks, one line only."""
+        src, pos = state.src, state.pos
+        if src[pos:pos + 2] != "++" or src[pos + 2:pos + 3] in ("", " ", "\t", "\n", "+"):
+            return False
+        end = src.find("++", pos + 2)
+        if end < 0 or "\n" in src[pos:end] or src[end - 1] in (" ", "\t"):
+            return False
+        if not silent:
+            state.push("u_open", "u", 1)
+            old_max = state.posMax
+            state.pos, state.posMax = pos + 2, end
+            state.md.inline.tokenize(state)         # nested emphasis, links and code inside the underline
+            state.posMax = old_max
+            state.push("u_close", "u", -1)
+        state.pos = end + 2
+        return True
+
+    md.inline.ruler.before("emphasis", "underline", underline_rule)
+
+    def math_block_rule(state, start, end, silent):
+        """A display equation: `$$ ... $$` on its own lines (or all on one line). Rendered as MathML by editor/mathml.py; a mistake is shown as a visible error."""
+        pos, mx = state.bMarks[start] + state.tShift[start], state.eMarks[start]
+        if state.sCount[start] - state.blkIndent >= 4 or state.src[pos:pos + 2] != "$$":
+            return False
+        first = state.src[pos + 2:mx]
+        if first.rstrip().endswith("$$") and len(first.strip()) >= 2:
+            body, line = first.rstrip()[:-2], start
+        else:
+            parts, line = [first], start + 1
+            while line < end:
+                text = state.src[state.bMarks[line]:state.eMarks[line]]
+                if text.strip().endswith("$$"):
+                    parts.append(text.rstrip()[:-2]); break
+                parts.append(text); line += 1
+            else:
+                return False
+            body = "\n".join(parts)
+        if silent:
+            return True
+        token = state.push("math_block", "math", 0)
+        token.content, token.block, token.map = body.strip(), True, [start, line + 1]
+        state.line = line + 1
+        return True
+
+    def render_math(tokens, index, options, env):
+        from .mathml import MathError, to_mathml
+        try:
+            return f'<div class="equation">{to_mathml(tokens[index].content)}</div>\n'
+        except MathError as e:
+            return f'<p class="equation-error">Formula error: {html.escape(str(e))}</p>\n'
+
+    md.block.ruler.before("fence", "math_block", math_block_rule, {"alt": ["paragraph", "reference", "blockquote", "list"]})
+    md.renderer.rules["math_block"] = render_math
     standard_fence = md.renderer.rules["fence"]
 
     def render_fence(tokens, index, options, env):
@@ -165,10 +220,16 @@ def _embed_card(b: Embed, home_href: str) -> str:
         except Exception:
             pass
     page_href = f"{prefix}lab/{b.slug}/index.html"
+    # No "open in its own page" link: the piece reads as part of the story. The embedded page reports its height (postMessage) and the frame
+    # grows to fit, so nothing scrolls inside a box. 760px (CSS) is the fallback if scripts are off.
     return (f'<section class="lab-embed" aria-label="{esc(title)}">'
-            f'<div class="lab-embed-bar"><span class="lab-embed-title">Interactive: {esc(title)}</span>'
-            f'<a class="lab-embed-open" href="{esc(page_href)}">Open in its own page &nearr;</a></div>'
-            f'<iframe src="{esc(page_href)}?embed=1" title="{esc(title)}" loading="lazy"></iframe></section>')
+            f'<div class="lab-embed-bar"><span class="lab-embed-title">Interactive: {esc(title)}</span></div>'
+            f'<iframe src="{esc(page_href)}?embed=1" title="{esc(title)}" loading="lazy" scrolling="no"></iframe></section>'
+            + EMBED_FIT_JS)
+
+
+EMBED_FIT_JS = ('<script>if(!window.wqEmbedFit){window.wqEmbedFit=1;addEventListener("message",function(e){var h=e.data&&e.data.wqEmbedHeight;if(!h)return;'
+                'document.querySelectorAll(".lab-embed iframe").forEach(function(f){if(f.contentWindow===e.source)f.style.height=Math.ceil(h)+"px"})})}</script>')
 
 
 RELEASE_LABELS = {
@@ -275,31 +336,88 @@ def question_dateline(meta) -> str:
     return f'<p class="dateline">Last updated <time datetime="{d.isoformat()}">{d:%B} {d.day}, {d.year}</time></p>'
 
 
+_FN_DEF = re.compile(r"^\[\^([A-Za-z0-9_-]+)\]:\s*(.*)$")
+_FN_REF = re.compile(r"\[\^([A-Za-z0-9_-]+)\]")
+
+
+def _extract_footnotes(blocks):
+    """Collect Markdown footnote definitions `[^id]: text` across prose blocks and return (cleaned_texts, defs)."""
+    defs = {}
+    cleaned = {}
+    for idx, b in enumerate(blocks):
+        if not isinstance(b, Prose):
+            continue
+        out_lines = []
+        lines = b.text.split("\n")
+        i = 0
+        while i < len(lines):
+            m = _FN_DEF.match(lines[i])
+            if m:
+                key, first = m.group(1), m.group(2)
+                buf = [first]
+                i += 1
+                while i < len(lines) and (lines[i].startswith("    ") or lines[i].startswith("\t") or (lines[i].strip() == "" and i + 1 < len(lines) and (lines[i + 1].startswith("    ") or lines[i + 1].startswith("\t")))):
+                    buf.append(lines[i].strip())
+                    i += 1
+                defs[key] = "\n".join(buf).strip()
+                continue
+            out_lines.append(lines[i])
+            i += 1
+        cleaned[idx] = "\n".join(out_lines).strip()
+    return cleaned, defs
+
+
 def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
                    asset_href=None, vendor_href=None, editions=None, answer=None, page_title=None) -> str:
     """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
     parts, specs = [], {}
     md = _md()
-    subhead = ""
-    for b in parsed.blocks:
+    cleaned_prose, fn_defs = _extract_footnotes(parsed.blocks)
+    fn_order, fn_num = [], {}
+
+    def _sub_fn_refs(rendered_html: str) -> str:
+        if not fn_defs:
+            return rendered_html
+        def repl(m):
+            key = m.group(1)
+            if key not in fn_defs:
+                return m.group(0)
+            if key not in fn_num:
+                fn_order.append(key)
+                fn_num[key] = len(fn_order)
+            n = fn_num[key]
+            return f'<sup class="fn-ref" id="fnref-{n}"><a href="#fn-{n}">{n}</a></sup>'
+        return _FN_REF.sub(repl, rendered_html)
+
+    for idx, b in enumerate(parsed.blocks):
         if isinstance(b, Prose):
-            tokens = md.parse(b.text)
-            for i, token in enumerate(tokens):
-                if token.type == "heading_open" and token.tag == "h2" and token.level == 0:
-                    children = tokens[i + 1].children or []
-                    subhead = "".join(t.content for t in children if t.type in ("text", "code_inline"))
-            parts.append(f'<div class="prose">{md.renderer.render(tokens, md.options, {})}</div>')
+            text = cleaned_prose.get(idx, "")
+            if not text:
+                continue
+            tokens = md.parse(text)
+            rendered = _sub_fn_refs(md.renderer.render(tokens, md.options, {}))
+            parts.append(f'<div class="prose">{rendered}</div>')
         elif isinstance(b, Embed):
             parts.append(_embed_card(b, home_href))
         else:
             r = resolved.get(b.occurrence) or {"status": "unknown", "reason": "Not resolved."}
-            title = b.title or (png_titles or {}).get(b.chart_id) or subhead or (r.get("spec") or {}).get("title", "")
+            # The title lives in the graphic: a title in the story tag, else a saved rewrite, else the chart's own title. Never the section subhead above it.
+            sp = r.get("spec") or {}
+            title = b.title or (png_titles or {}).get(b.chart_id) or sp.get("title", "")
             parts.append(_card(b, r, title))
             if r.get("status") == "built":
-                spec_out = {**r["spec"], "png_title": title}
-                if b.title:
-                    spec_out["title"] = b.title
-                specs[b.occurrence] = spec_out
+                specs[b.occurrence] = {**sp, "title": title, "png_title": title}
+    if fn_order:
+        items = []
+        for n, key in enumerate(fn_order, start=1):
+            fn_html = md.renderer.render(md.parse(fn_defs[key]), md.options, {}).strip()
+            back = f' <a class="fn-back" href="#fnref-{n}" aria-label="Back to text">\u21a9</a>'
+            if fn_html.endswith("</p>"):
+                fn_html = fn_html[:-4] + back + "</p>"
+            else:
+                fn_html += back
+            items.append(f'<li id="fn-{n}">{fn_html}</li>')
+        parts.append('<section class="footnotes" role="doc-endnotes" aria-label="Footnotes"><ol>' + "".join(items) + "</ol></section>")
     kicker = '<p class="page-kicker">The Big Questions</p>' if page.kind == "question" else ""
     body = (f'<article class="briefing">{kicker}<h1>{esc(page_title or page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
