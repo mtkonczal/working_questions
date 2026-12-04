@@ -4,7 +4,7 @@ Repository-specific notes, observed November 10, 2026. Re-read the current files
 
 ## Discover and read
 
-- `docs/CPI_RELEASE_PLAN.md`, `collections/cpi/README.md`, `collections/cpi/DECISIONS.md`, `collections/cpi/INVENTORY.md`: current CPI runbook, source parity, and known limitations.
+- `collections/<collection>/README.md`, `DECISIONS.md`, `INVENTORY.md`: current collection runbook, source parity, and known limitations.
 - `editor/README.md`, `editor/pages.yml`: actual registered collections/pages and publication behavior.
 - `content/releases/<collection>/story.md`: editable source of the briefing; do not reconstruct it from an earlier chat once Mike has edited it.
 - `collections/<collection>/charts/` and `collections/<collection>/R/`: chart registry, parameters, calculations, and metadata.

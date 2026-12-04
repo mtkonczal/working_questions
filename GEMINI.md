@@ -1,5 +1,7 @@
 # GEMINI.md (Working Questions workspace)
 
+See `AGENTS.md` for repository architecture, invariants, and project skills.
+
 ## Local Preview Policy
 
 - **Do not start background HTTP servers or local preview server tasks** (e.g., `python3 -m http.server`) in this repository.

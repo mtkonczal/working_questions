@@ -36,11 +36,16 @@ editor/node_modules/
 /collections/*/data/runs/
 /collections/*/work/builds/
 /collections/*/work/preview/
+/collections/*/work/preview-*/
+/collections/*/work/site-preview/
+/collections/*/work/backups/
+/collections/*/work/audits/
 /collections/*/work/release_logs/
+/collections/*/work/editions/*-draft-*.yml
 /collections/*/work/latest.txt
 /collections/*/work/released.json
+/collections/*/work/build.lock
 /collections/*/scratch/
 
 # Labor share Lab piece: saved input vintages (raw BEA/BLS bytes); back up with the code, not in git
 /content/lab/labor-share/runs/
-/collections/wageprices/work/build.lock

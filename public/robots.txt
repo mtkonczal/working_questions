@@ -1,0 +1,3 @@
+# Private beta: keep out of search indexes until public launch.
+User-agent: *
+Disallow: /

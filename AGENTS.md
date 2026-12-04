@@ -1,14 +1,23 @@
 # AGENTS.md (Working Questions)
 
-Instructions for coding agents (Codex/GPT, Gemini, others) working in this repository.
+Instructions for coding agents (Codex/GPT, Gemini, Claude, others) working in this repository.
+
+## Architecture & Invariants
+
+- **Data flow:** `collections/<name>/` (R refresh + offline build -> frozen chart specs/CSVs) -> `content/` (editable `story.md` and frozen dated editions/snapshots) -> `editor/` (Python assembler & publisher) -> `public/` (deployed static site).
+- **Never hand-edit generated pages in `public/`.** Edit source files in `content/` or `public/site/` and run `python3 -m editor rebuild-site` (or publish via `editor/`) to regenerate `public/releases/`, `public/questions/`, `public/lab/`, `public/about/`, and `public/assets/<hash>/`. The hand-written files in `public/` are `public/index.html`, `public/calendar/index.html`, `public/robots.txt`, and `public/site/*`.
+- **Keep links relative in `public/`.** The site deploys to GitHub Pages (project URL) and is also opened from disk; do not introduce root-absolute `/...` links or `fetch('/...')` calls inside `public/`.
+- **Styling source of truth:** `public/site/theme.css` holds design tokens (colors, fonts, chart palette). After editing `public/site/`, run `python3 -m editor rebuild-site` to refresh fingerprinted `public/assets/<hash>/`.
+- **Saved data vintages:** `collections/*/data/runs/` and `content/lab/labor-share/runs/` are gitignored and not disposable; never delete them.
+- **Verification:** Run `editor/.venv/bin/python -m unittest discover -s editor/tests -t .` after editor/site changes, and the relevant `Rscript collections/<name>/tests/run_tests.R` after collection changes.
 
 ## Skills
 
-Project skills live in `.agents/skills/<name>/SKILL.md`, with identical copies in `.claude/skills/<name>/` for Claude Code. When a request matches one, read its SKILL.md before running anything and follow it. Edit both copies together.
+Project skills live in `.agents/skills/<name>/SKILL.md`, with identical copies in `.claude/skills/<name>/` for Claude Code. When a request matches one, read its `SKILL.md` before running anything and follow it. Edit both copies together.
 
 - `update-data`: release day. Mike names a release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI"); pull, build, publish every graphic/Lab/question with no draft step, check numbers, commit and push.
 - `monthly-data-writeup`: write the release briefing text from Mike's notes and publish it.
 - `chart-text`: titles, subtitles and captions for any chart.
 - `add-question`: add a Working Questions editorial question.
 
-Gemini also reads `GEMINI.md`, which has its local preview policy.
+Gemini also reads `GEMINI.md` (which adds the local preview policy).
