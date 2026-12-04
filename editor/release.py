@@ -22,7 +22,7 @@ REV_RE = re.compile(r"\b(revrun-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4,})\b")
 BUILD_RE = re.compile(r"\b(build-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4,})\b")
 
 COLLECTIONS = {
-    "jobs": {"needs": ["BLS_KEY"], "frequency": "monthly", "lab": None, "wageprices": False},
+    "jobs": {"needs": ["BLS_KEY"], "frequency": "monthly", "lab": "labor-market", "wageprices": False},
     "cpi": {"needs": ["BLS_CONTACT_EMAIL"], "frequency": "monthly", "lab": "inflation-distribution", "wageprices": True},
     "pce": {"needs": [], "frequency": "monthly", "lab": "inflation-distribution", "wageprices": True},
     "jolts": {"needs": ["BLS_KEY"], "frequency": "monthly", "lab": None, "wageprices": False},
@@ -171,6 +171,10 @@ def run_release(
                 _run_step("3a. Register Jobs pointer", [sys.executable, "-m", "editor", "pointer", "--build", build_id], env, log_path, dry_run=dry_run)
         _run_step("3. Rollover story", [sys.executable, "-m", "editor", "rollover", "--page", collection], env, log_path, dry_run=dry_run)
 
+    # 3b. No draft step: publish the validated build (briefing as charts only on a new month, All graphics, homepage date).
+    #     Jobs publishes only from a complete run (a partial API run is never released).
+    if not rehearsal and (collection != "jobs" or "status: complete" in out or dry_run):
+        _run_step("3b. Publish graphics", [sys.executable, "-m", "editor", "publish-graphics", "--page", collection], env, log_path, dry_run=dry_run)
     # 4. Preview
     if not skip_preview:
         prev_sh = ROOT / "collections" / collection / "scripts" / "preview.sh"
@@ -188,6 +192,8 @@ def run_release(
         lrc, _ = _run_step(f"5a. Update {cfg['lab']} artifact", lab_cmd, env, log_path, dry_run=dry_run)
         if lrc == 0:
             lab_updated = True
+            # No draft step: a refreshed Lab piece is published at once.
+            _run_step(f"5a'. Publish {cfg['lab']}", [sys.executable, "-m", "editor", "lab", "publish", cfg["lab"]], env, log_path, dry_run=dry_run)
         else:
             lab_failed = True
             print(f"WARNING: collection build succeeded, but {cfg['lab']} update failed (exit {lrc}).")
@@ -198,11 +204,11 @@ def run_release(
     print("\n================ NEXT STEPS ================")
     print(f"Collection: {collection} ({reference_month})  |  Run: {run_id}  |  Build: {build_id}")
     print(f"Log:        {log_path.relative_to(ROOT)}")
-    print(f"1. Write & publish briefing:   python3 -m editor --open {collection}")
+    print(f"1. Graphics are live. Write the briefing text, then publish: python3 -m editor --open {collection}")
     if collection == "jobs":
         print(f"2. Run Pass 2 (flat files):    collections/jobs/scripts/release_flatfiles.sh {reference_month}")
     if lab_updated and cfg["lab"]:
-        print(f"   Publish interactive:        python3 -m editor lab publish {cfg['lab']}")
+        print(f"   Interactive {cfg['lab']}: updated and published")
     if not dry_run:
         from . import registry, service
         pages, _ = registry.load()

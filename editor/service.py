@@ -365,6 +365,55 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
         shutil.rmtree(stage, ignore_errors=True)
 
 
+def graphics_text(text: str) -> str:
+    """The chart directives of a story, in order, with every heading and paragraph dropped: the text of a graphics-only edition.
+    Headings go too, because a rolled-over story's headings still describe the previous month."""
+    return "\n\n".join(directive_text(c.collection, c.chart_id, c.window, c.show_title, c.title) for c in parse(text).charts) + "\n"
+
+
+def publish_graphics(page, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None, now: str | None = None) -> dict:
+    """Release day with no draft step: publish the release page's newest validated build as soon as it exists.
+
+    New reference month: roll the editor's story over (archive last month's text, keep section order and chart IDs, blank the prose) and publish
+    an edition of the chart directives alone, so last month's prose and headings never sit over this month's charts. The briefing text is
+    written later in the editor; publishing it replaces this edition.
+    Month already published from an older build (a re-run after a late revisions page, say): republish that edition's own frozen text with the new build.
+    Same build already published: nothing happens.
+    Any chart in the text that is pending, held or unavailable in the build blocks the publication (strict gate: no human is there to confirm)."""
+    if not editions.release_slug(page):
+        raise BuildError(f"page {page.id}: graphics publishing applies to releases/<slug> pages only")
+    if len(page.collections) != 1:
+        raise BuildError(f"page {page.id}: a release edition freezes exactly one collection's build")
+    coll = page.collections[0]
+    ref = ADAPTERS[coll].resolve_build()
+    month = ref.reference_month
+    ed_dir = editions.editions_dir(page, content_root)
+    frozen = ed_dir / month
+    if (frozen / "edition.json").is_file():
+        rec = json.loads((frozen / "edition.json").read_text())
+        if rec.get("build_id") == ref.build_id:
+            return {"status": "current", "reference_month": month, "build_id": ref.build_id}
+        text, action = (frozen / "story.md").read_text(), "republished with the published text"
+    else:
+        # The rollover names its archive after the story's edition marker; with no marker yet, the story is the newest frozen month's text.
+        marker = story_edition_path(page)
+        prior = editions.months(ed_dir)
+        if not marker.is_file() and prior:
+            last = json.loads((ed_dir / prior[-1] / "edition.json").read_text())
+            marker.write_text(json.dumps({"reference_month": last["reference_month"], "build_id": last.get("build_id"), "rehearsal": False, "rolled_from": None,
+                                          "rolled_at": None}, indent=2) + "\n")
+        rolled = rollover_story(page, ref)
+        text = graphics_text(read_story(page))
+        action = "new month, graphics only" + (f" (story rolled over; {rolled['archived_to']})" if rolled.get("archived_to") else "")
+    if not parse(text).charts:
+        raise BuildError(f"page {page.id}: the story names no charts; nothing to publish")
+    problems = publish_problems(page, text, {coll: ref}, strict=True)
+    if problems:
+        raise BuildError("; ".join(p["message"] for p in problems))
+    record = publish(page, text, {coll: ref}, story_sha256(text)[:16], stage_root, public_root=public_root, content_root=content_root, now=now)
+    return {"status": "published", "action": action, "reference_month": month, "build_id": ref.build_id, "record": record}
+
+
 def rebuild_site(pages: dict, public_root: Path | None = None, content_root: Path | None = None) -> dict:
     """Regenerate every published reader page from the frozen editions, then rewrite the redirects and releases/index.json and delete
     public/assets/<hash>/ folders no page references. Published times come from edition.json, never from the clock, so a rebuild is

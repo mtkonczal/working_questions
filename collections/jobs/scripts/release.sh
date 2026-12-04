@@ -54,6 +54,15 @@ if [[ "${STATUS:-}" == *complete* ]]; then
     echo "STOP: could not register build $BUILD with the editor. See $LOG" | tee -a "$LOG"
     exit 1
   }
+  # No draft step: the validated build goes straight to public/releases/jobs/ (briefing, All graphics, homepage date).
+  # A new month publishes charts only, under no text; the briefing text written in the editor later replaces it.
+  if ! python3 -m editor publish-graphics --page jobs 2>&1 | tee -a "$LOG" | sed 's/^/   /'; then
+    echo "   WARNING: graphics were NOT published (see above). Fix, then: python3 -m editor publish-graphics --page jobs" | tee -a "$LOG"
+  fi
+  # The labor-market Lab piece (Data Viz) follows the same run.
+  if Rscript content/lab/labor-market/scripts/update.R --collection jobs --run-id "$RUN" 2>&1 | grep -v "built under\|^Warning message\|^In addition" | tee -a "$LOG" | sed 's/^/   /' \
+     && python3 -m editor lab publish labor-market 2>&1 | tee -a "$LOG" | sed 's/^/   /'; then :
+  else echo "   WARNING: the labor-market Lab piece was NOT updated (last good data kept). Retry: Rscript content/lab/labor-market/scripts/update.R --collection jobs --run-id $RUN && python3 -m editor lab publish labor-market" | tee -a "$LOG"; fi
 else echo "   NOTE: run status is '${STATUS:-unknown}', so collections/jobs/work/released.json was NOT updated (editor keeps the last complete release)." | tee -a "$LOG"; fi
 
 printf 'run=%s\nrevisions_run=%s\nbuild=%s\nedition=%s\nreference_month=%s\nlog=%s\nstatus=%s\n' "$RUN" "${REV:-none}" "$BUILD" "${EDITION:-none}" "$REF" "$LOG" "${STATUS:-unknown}" > collections/jobs/work/latest.txt

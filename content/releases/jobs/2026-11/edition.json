@@ -1,0 +1,16 @@
+{
+  "page": "jobs",
+  "collection": "jobs",
+  "state": "published",
+  "reference_month": "2026-11",
+  "first_published_at": "2026-12-04T13:39:04Z",
+  "published_at": "2026-12-04T13:39:04Z",
+  "run_id": "run-20261204T133147Z-d23f",
+  "build_id": "build-20261204T133324Z-2674",
+  "edition_id": null,
+  "story_revision": "19aefc70647bed33",
+  "assets": "8321a7a6d6",
+  "content_hash": "7960cabefdfc1fb8c4d71e7b5314c133ba0234aa6948465898c59843196bd5f9",
+  "built_at": "2026-12-04T13:33:24Z",
+  "retrieved_at": "2026-12-04T13:33:22Z"
+}
