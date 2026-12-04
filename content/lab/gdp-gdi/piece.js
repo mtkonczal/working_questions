@@ -354,10 +354,10 @@ function chartElement(tag,cl,text){
 const chartColors=['#0f5c66','#d55e00','#2f7eb2'];
 // Related cards keep their existing account navigation. The inspector consumes the
 // displayed series and units, including year-over-year changes computed before slicing.
-const viewer = $('#account-chart'), periodMenu = $('#quarter-menu');
+const viewer = $('#account-chart');
 const findInView = selector => viewer.querySelector(selector);
 const periodsBySeries = new Map();
-let chart, opener, scrollBefore, periodDraft, editingEnd;
+let chart, opener, scrollBefore;
 function visibleRange(c) {
   return periodsBySeries.get(c.id) || [c.periods[0],c.periods.at(-1)];
 }
@@ -443,13 +443,70 @@ function rangeLabel(c){
   const start=c.periods[0];
   return start===c.period?formatPeriod(start):[start,c.period].map(formatPeriod).join(' – ');
 }
+function applyPeriodRange(range){
+  if(range) periodsBySeries.set(chart.id,range);
+  else periodsBySeries.delete(chart.id);
+  drawViewer();
+  const el=opener?.closest('article'),view=visibleData(chart);
+  if(el && view.series){
+    el.querySelector(':scope > .period').textContent=formatPeriod(view.period)+' · '+view.description;
+    el.querySelector(':scope > .history-surface').replaceWith(historySurface(view,true));
+    el.querySelectorAll(':scope > strong,:scope > .observations b').forEach((b,i)=>{b.textContent=metric(view.rows[i][1],view.unit);});
+  }
+}
+function drawRangeControls(){
+  const host=findInView('[data-range-controls]');
+  host.replaceChildren();
+  if(!chart.series){ host.hidden=true; return; }
+  host.hidden=false;
+  const periods=chart.periods, end=periods.at(-1);
+  const [curStart,curEnd]=visibleRange(chart);
+  const presets=[];
+  if(periods.length>4) presets.push({label:'1Y',start:periods.at(-4)});
+  if(periods.length>12) presets.push({label:'3Y',start:periods.at(-12)});
+  if(periods.length>20) presets.push({label:'5Y',start:periods.at(-20)});
+  if(periods.length>40) presets.push({label:'10Y',start:periods.at(-40)});
+  presets.push({label:'Max',start:periods[0]});
+  let matched=false;
+  for(const p of presets){
+    const on=curStart===p.start && curEnd===end;
+    if(on) matched=true;
+    const b=document.createElement('button');
+    b.type='button'; b.className='chart-btn'+(on?' on':'');
+    b.setAttribute('aria-pressed',String(on));
+    b.textContent=p.label;
+    b.onclick=()=>applyPeriodRange([p.start,end]);
+    host.append(b);
+  }
+  const years=[...new Set(periods.map(q=>q.slice(0,4)))];
+  const sel=document.createElement('select');
+  sel.className='chart-select';
+  sel.setAttribute('aria-label','Start year');
+  sel.append(new Option('Start year…',''));
+  for(const y of years) sel.append(new Option('Since '+y,y));
+  if(!matched && curEnd===end){
+    const firstInYr=periods.find(q=>q.startsWith(curStart.slice(0,4)));
+    if(firstInYr===curStart) sel.value=curStart.slice(0,4);
+  }
+  sel.onchange=()=>{
+    if(!sel.value){ applyPeriodRange(null); return; }
+    const start=periods.find(q=>q.startsWith(sel.value));
+    if(start) applyPeriodRange([start,end]);
+  };
+  host.append(sel);
+  if(curStart!==periods[0] || curEnd!==end){
+    const reset=document.createElement('button');
+    reset.type='button'; reset.className='chart-reset'; reset.textContent='Reset';
+    reset.onclick=()=>applyPeriodRange(null);
+    host.append(reset);
+  }
+}
 function drawViewer(){
   const c=visibleData(chart);
   findInView('h2').textContent=c.title;
   findInView('.chart-units').textContent=c.description;
   findInView('.chart-period').textContent=c.series?rangeLabel(c):formatPeriod(c.period);
-  const trigger=findInView('[popovertarget]');trigger.hidden=!c.series;trigger.textContent=c.series?findInView('.chart-period').textContent:'';
-  trigger.setAttribute('aria-label','Change chart period, '+trigger.textContent);findInView('.chart-period').hidden=!!c.series;
+  drawRangeControls();
   const body=findInView('.expanded-plot');body.replaceChildren();
   if(c.series)body.append(historySurface(c));
   const rows=chartElement('div','expanded-rows');
@@ -470,58 +527,6 @@ function drawViewer(){
 }
 findInView('[name=close]').onclick=()=>viewer.close();
 viewer.onclose=()=>{opener?.focus({preventScroll:true});window.scrollTo({top:scrollBefore,behavior:'instant'});};
-const yearSelect=periodMenu.querySelector('select');
-function drawQuarters(){
-  const available=chart.periods;
-  for(const [i,b] of [...periodMenu.querySelectorAll('[data-end]')].entries()){
-    b.querySelector('strong').textContent=formatPeriod(periodDraft[i]);
-    b.setAttribute('aria-pressed',String(i===editingEnd));
-  }
-  for(const b of periodMenu.querySelectorAll('[data-quarter]')){
-    const q=yearSelect.value+b.dataset.quarter;
-    b.disabled=!available.includes(q);
-    b.classList.toggle('range-edge',periodDraft.includes(q));b.classList.toggle('in-range',q>periodDraft[0]&&q<periodDraft[1]);
-    b.setAttribute('aria-label',formatPeriod(q));b.setAttribute('aria-pressed',String(q===periodDraft[editingEnd]));
-  }
-  periodMenu.querySelector('[name=prev]').disabled=yearSelect.selectedIndex===0;
-  periodMenu.querySelector('[name=next]').disabled=yearSelect.selectedIndex===yearSelect.length-1;
-}
-periodMenu.addEventListener('beforetoggle',e=>{
-  if(e.newState!=='open')return;
-  periodDraft=visibleRange(chart).slice();editingEnd=0;
-  yearSelect.replaceChildren(...[...new Set(chart.periods.map(q=>q.slice(0,4)))].map(y=>new Option(y,y)));
-  yearSelect.value=periodDraft[0].slice(0,4);drawQuarters();
-});
-function positionMenu(){
-  const r=findInView('[popovertarget]').getBoundingClientRect();
-  periodMenu.style.left=Math.max(8,Math.min(r.left,innerWidth-periodMenu.offsetWidth-8))+'px';
-  periodMenu.style.top=(r.bottom+6+periodMenu.offsetHeight<innerHeight?r.bottom+6:Math.max(8,r.top-periodMenu.offsetHeight-6))+'px';
-}
-periodMenu.addEventListener('toggle',e=>{if(e.newState==='open'){positionMenu();periodMenu.querySelector('[data-end]').focus();}});
-yearSelect.onchange=drawQuarters;
-periodMenu.onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.end){editingEnd=Number(b.dataset.end);yearSelect.value=periodDraft[editingEnd].slice(0,4);}
-  if(b.dataset.quarter){
-    const q=yearSelect.value+b.dataset.quarter;periodDraft[editingEnd]=q;
-    if(periodDraft[0]>periodDraft[1])periodDraft[1-editingEnd]=q;
-    editingEnd=1;
-  }
-  if(b.name==='prev'||b.name==='next')yearSelect.selectedIndex+=b.name==='next'?1:-1;
-  if(['apply','recent','all','cancel'].includes(b.name)){
-    if(b.name!=='cancel'){
-      const periods=chart.periods;
-      periodsBySeries.set(chart.id,b.name==='all'?[periods[0],periods.at(-1)]:b.name==='recent'?[periods.at(-Math.min(4,periods.length)),periods.at(-1)]:periodDraft.slice());
-      drawViewer();
-      const el=opener.closest('article'),view=visibleData(chart);
-      el.querySelector(':scope > .period').textContent=formatPeriod(view.period)+' · '+view.description;
-      el.querySelector(':scope > .history-surface').replaceWith(historySurface(view,true));
-      el.querySelectorAll(':scope > strong,:scope > .observations b').forEach((b,i)=>{b.textContent=metric(view.rows[i][1],view.unit);});
-    }
-    periodMenu.hidePopover();findInView('[popovertarget]').focus({preventScroll:true});return;
-  }
-  drawQuarters();
-};
 function saveChart(blob,c,ext){
   const a=document.createElement('a'),url=URL.createObjectURL(blob);
   a.href=url;a.download=['gdp-gdi',c.id,c.periods?.[0],c.period].filter(Boolean).join('_')+'.'+ext;

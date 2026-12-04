@@ -39,7 +39,7 @@ def main(argv=None) -> int:
     sub.add_parser("rebuild-site")
     sub.add_parser("publish-graphics").add_argument("--page", required=True)
     sub.add_parser("status", help="show published vs local release status, credentials, and stale questions")
-    rp = sub.add_parser("release", help="run a monthly/quarterly release (refresh, build, rollover, preview, checklist)")
+    rp = sub.add_parser("release", help="run a monthly/quarterly release (refresh, build, publish graphics/Lab/questions)")
     rp.add_argument("collection", choices=["jobs", "cpi", "pce", "jolts", "gdp", "eci"])
     rp.add_argument("reference_month", metavar="YYYY-MM")
     rp.add_argument("--estimate", choices=["advance", "second", "third"], help="required for GDP")
@@ -47,6 +47,9 @@ def main(argv=None) -> int:
     rp.add_argument("--rehearsal", action="store_true", help="practice pull; cannot be published")
     rp.add_argument("--skip-preview", action="store_true", help="skip preview assembly")
     rp.add_argument("--dry-run", action="store_true", help="print commands without executing")
+    rp.add_argument("--wait", action="store_true", help="retry refresh until complete (for release-morning posting stagger)")
+    rp.add_argument("--wait-minutes", type=int, default=10, help="max minutes to wait when --wait is set (default: 10)")
+    rp.add_argument("--no-questions", action="store_true", help="skip automatic refresh of stale questions")
     sub.add_parser("about").add_argument("acmd", nargs="?", choices=["publish", "edit"], default="publish")
     lb = sub.add_parser("lab").add_subparsers(dest="lcmd", required=True)
     p = lb.add_parser("publish"); p.add_argument("slug")
@@ -107,6 +110,9 @@ def main(argv=None) -> int:
             rehearsal=a.rehearsal,
             skip_preview=a.skip_preview,
             dry_run=a.dry_run,
+            wait=a.wait,
+            wait_minutes=a.wait_minutes,
+            refresh_questions=not a.no_questions,
         )
     if a.cmd == "rebuild-site":
         res = service.rebuild_site(pages)

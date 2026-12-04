@@ -7,6 +7,7 @@ import dataclasses
 import datetime
 import subprocess
 import hashlib
+import html
 import json
 import mimetypes
 import os
@@ -19,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import assemble, editions, frontmatter, history, questions, registry, service, thumbs as thumbs_mod
+from . import assemble, editions, frontmatter, history, homeedit, questions, registry, service, thumbs as thumbs_mod
 from .adapters.base import BuildError
 from .story import parse
 
@@ -263,12 +264,12 @@ class State:
         rec = res.get("record") or {}
         return 200, {"status": res["status"], "changes": res["changes"], "snapshot": res["snapshot"], "text_updated_at": rec.get("text_updated_at"), "graphics_updated_at": rec.get("graphics_updated_at"), "record": rec or None}
 
-    def preview(self, page, text: str, revision: str):
+    def preview(self, page, text: str, revision: str, source_lines: bool = False):
         token = secrets.token_hex(6)
         out = WORK / "preview" / page.id / token
         refs = self.pin(page)
         titles = service.read_png_titles(page)
-        s = service.render_files(page, text, out, mode="draft", refs=refs, png_titles=titles, editor_preview=True)
+        s = service.render_files(page, text, out, mode="draft", refs=refs, png_titles=titles, editor_preview=True, source_lines=source_lines)
         (out / "story.md").write_text(text)
         (out / "preview.json").write_text(json.dumps({"page": page.id, "png_titles": titles, "story_revision": revision, "meta": s["meta"], "assets": s["assets"], "build_id": s["meta"]["build_id"],
                                                       "builds": {c: r.build_id for c, r in s["builds"].items()},
@@ -339,7 +340,7 @@ class Handler(BaseHTTPRequestHandler):
             if p in {"/index.html", "/calendar/index.html", "/calendar/assets/calendar.js",
                      "/site/home.css", "/site/home.js", "/site/theme.css", "/site/calendar.css",
                      "/site/calendar-date.js", "/site/calendar.js", "/site/working-questions.svg",
-                     "/site/wide-collaboration.png"} or re.fullmatch(r"/site/fonts/[a-z0-9-]+\.ttf", p):
+                     "/site/wide-collaboration.png", "/site/mike-workbench.png"} or re.fullmatch(r"/site/fonts/[a-z0-9-]+\.ttf", p):
                 return self._file(ROOT / "public" / p[1:])
             # Published reader pages. Allow-listed shapes only: the releases index, a release's redirect, an edition's three files,
             # the shared asset directory and the vendor libraries.
@@ -366,6 +367,16 @@ class Handler(BaseHTTPRequestHandler):
             if p.startswith("/p/") and re.fullmatch(r"/p/[a-z0-9-]+", p):
                 return self._file(WEB / "editor.html", "text/html") if p[3:] in self.st.pages else self._send(404, {"error": "unknown page"})
             if p == "/about": return self._file(WEB / "about.html", "text/html")
+            m = re.fullmatch(r"/edit/([a-z0-9-]+)", p)
+            if m: return self._get_edit_view(m.group(1))
+            m = re.fullmatch(r"/api/page/([a-z0-9-]+)/source", p)
+            if m:
+                page = self._page(m.group(1))
+                if not page: return
+                text, rev = self.st.read(page)
+                return self._send(200, {"text": text, "revision": rev})
+            if p == "/home-edit":         # the homepage with in-page editing; exists only here, never in public/
+                return self._send(200, homeedit.annotate((PUBLIC / "index.html").read_text(encoding="utf-8")), "text/html; charset=utf-8")
             if p == "/api/about":
                 from . import about
                 raw = about.source_path().read_text(encoding="utf-8") if about.source_path().is_file() else ""
@@ -374,7 +385,7 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/worker.html": return self._file(WEB / "worker.html", "text/html")
             if p.startswith("/static/editor/"):
                 n = p.rsplit("/", 1)[1]
-                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js", "about.js") else self._send(404, {"error": "not found"})
+                return self._file(WEB / n) if n in ("pages.js", "app.js", "editor.css", "app.js.map", "png-title.js", "about.js", "home-edit.js", "home-edit.css", "page-edit.js") else self._send(404, {"error": "not found"})
             if p.startswith("/static/reader/"):
                 n = p[len("/static/reader/"):]
                 return self._file(READER_ASSETS[n]) if n in READER_ASSETS else self._send(404, {"error": "not found"})
@@ -420,6 +431,11 @@ class Handler(BaseHTTPRequestHandler):
                 if m.group(1) not in self.st.pages: return self._send(404, {})
                 base = (WORK / "preview" / m.group(1) / m.group(2)).resolve(); f = (base / (m.group(3) or "index.html")).resolve()
                 if base not in f.parents and f != base: return self._send(403, {})
+                q = parse_qs(u.query)
+                if "edit" in q and m.group(3) in ("", "index.html") and (base / "index.html").is_file():     # the subpage edit view (from /edit/<id>)
+                    page = self.st.page(m.group(1))
+                    info = {"page": page.id, "title": page.title, "kind": page.kind, "route": page.route, "revision": q["edit"][0]}
+                    return self._send(200, homeedit.inject_page((base / "index.html").read_text(encoding="utf-8"), info), "text/html; charset=utf-8")
                 return self._file(f if f.is_file() else base / "index.html") if m.group(3) in ("", "index.html") else self._file(f)
             self._send(404, {"error": "not found"})
         except Exception as e:
@@ -451,6 +467,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"title": title, "text": body, "raw": raw_out})
             except Exception as e:
                 return self._send(400, {"error": str(e)})
+        if urlparse(self.path).path == "/api/home-edit/text":
+            try:
+                data = self._json()
+                with self.st.lock:
+                    saved = homeedit.save_text(PUBLIC / "index.html", int(data["key"]), str(data["previous"]), str(data["text"]))
+                return self._send(200, {"text": saved})
+            except homeedit.Conflict as e:
+                return self._send(409, {"error": str(e)})
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
+        if urlparse(self.path).path == "/api/home-edit/question":
+            try:
+                data = self._json()
+                with self.st.lock: saved = self._save_question_text(data)
+                return self._send(200, {"text": saved})
+            except homeedit.Conflict as e:
+                return self._send(409, {"error": str(e)})
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
         if urlparse(self.path).path == "/api/homepage-questions":
             try:
                 data = self._json()
@@ -460,6 +495,29 @@ class Handler(BaseHTTPRequestHandler):
                         return self._send(409, {"error": "The question registry changed. Reload to review the latest selection."})
                     entries = questions.select_homepage(entries, data["selected"], PUBLIC)
                 return self._send(200, entries)
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
+        m = re.fullmatch(r"/api/page/([a-z0-9-]+)/(lines|meta)", urlparse(self.path).path)
+        if m:
+            page = self._page(m.group(1))
+            if not page: return
+            try:
+                data = self._json()
+                with self.st.lock:
+                    text, rev = self.st.read(page)
+                    if data.get("base_revision") != rev:
+                        return self._send(409, {"error": "The story changed on disk since this view loaded (the full editor may have saved it). Reload to edit the current version."})
+                    if m.group(2) == "meta":
+                        new = self._edit_meta(page, text, data)
+                    else:
+                        new = homeedit.splice_lines(text, int(data["start"]), int(data["end"]), str(data["previous"]), str(data["text"]))
+                if new is not None:                 # lines, or meta on an unregistered question: a story save (its own lock and revision check)
+                    ok, saved, new_rev = self.st.save(page, new, rev)
+                    if not ok: return self._send(409, {"error": "The story changed on disk. Reload to edit the current version."})
+                    self.st.after_save(page, text, saved)
+                return self._send(200, {"revision": self.st.read(page)[1]})
+            except homeedit.Conflict as e:
+                return self._send(409, {"error": str(e)})
             except Exception as e:
                 return self._send(400, {"error": str(e)})
         m = re.fullmatch(r"/api/page/([a-z0-9-]+)/answer", urlparse(self.path).path)
@@ -579,6 +637,65 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"error": str(e)})
 
     # ---- handlers
+    def _save_question_text(self, data) -> str:
+        """A homepage question's title or answer, edited on /home-edit. Saved where the homepage list is generated from (the story's front
+        matter, or questions.yml for a question with no story), then the homepage and question index are regenerated. Caller holds the lock."""
+        slug, field = str(data.get("slug") or ""), data.get("field")
+        if field not in ("title", "answer"): raise ValueError("field must be title or answer")
+        cur = next((e for e in questions.load() if e["slug"] == slug), None)
+        if cur is None: raise ValueError(f"{slug!r} is not in the question registry.")
+        if homeedit.norm(cur.get(field) or "") != homeedit.norm(data.get("previous")):
+            raise homeedit.Conflict(f"This question's {field} changed elsewhere. Reload to edit the current version.")
+        text = homeedit.norm(data.get("text"))
+        if field == "answer":
+            questions.set_answer(slug, text)
+        else:
+            if not text: raise ValueError("The title cannot be empty.")
+            if questions.story_path(slug).is_file():
+                questions.set_story_meta(slug, title=text)
+            else:
+                entries = questions.load()
+                next(e for e in entries if e["slug"] == slug)["title"] = text
+                questions.save(entries)
+            for pid, page in list(self.st.pages.items()):           # keep open editor tabs' page titles in step, as after_save does
+                if editions.question_slug(page) == slug: self.st.pages[pid] = dataclasses.replace(page, title=text)
+        questions.write_index(PUBLIC, titles={slug: text} if field == "title" else None)
+        questions.sync_homepage(PUBLIC)
+        return next(e for e in questions.load() if e["slug"] == slug).get(field) or ""
+
+    def _edit_meta(self, page, text: str, data):
+        """A question's title or answer edited on its subpage. A registered question goes through the homepage path (front matter, registry,
+        homepage list); returns None because that already saved. Otherwise returns the story text with new front matter. Caller holds the lock."""
+        field = data.get("field")
+        slug = editions.question_slug(page)
+        if not slug or field not in ("title", "answer"): raise ValueError("Only a question's title and answer can be edited here.")
+        if any(e["slug"] == slug for e in questions.load()):
+            self._save_question_text({"slug": slug, "field": field, "previous": data.get("previous"), "text": data.get("text")})
+            return None
+        meta, body = frontmatter.split(text)
+        if homeedit.norm(meta.get(field) or (page.title if field == "title" else "")) != homeedit.norm(data.get("previous")):
+            raise homeedit.Conflict(f"This question's {field} changed elsewhere. Reload to edit the current version.")
+        meta = {"title": meta.get("title") or page.title, "answer": meta.get("answer") or "", **meta}
+        meta[field] = homeedit.norm(data.get("text"))
+        if field == "answer": meta["answer"] = questions.clean_answer(meta["answer"]) or ""
+        if not meta["title"]: raise ValueError("The title cannot be empty.")
+        return frontmatter.join(meta, body)
+
+    def _get_edit_view(self, pid):
+        """/edit/<page-id>: render the current draft with source line ranges and send the browser to it in edit mode."""
+        page = self._page(pid)
+        if not page: return
+        if not editions.page_slug(page): return self._send(404, {"error": "Only question and release pages have an edit view."})
+        text, rev = self.st.read(page)
+        try:
+            token, _ = self.st.preview(page, text, rev, source_lines=True)
+        except Exception as e:
+            msg = html.escape(str(e))
+            body = (f'<!doctype html><meta charset="utf-8"><title>Cannot render {html.escape(page.title)}</title>'
+                    f'<p>The draft of {html.escape(page.title)} could not be rendered: {msg}</p><p><a href="/p/{page.id}">Open it in the full editor</a> or <a href="/home-edit">go back to the homepage</a>.</p>')
+            return self._send(500, body, "text/html; charset=utf-8")
+        return self._send(303, b"", extra={"Location": f"/preview/{page.id}/{token}/index.html?edit={rev}"})
+
     def _get_page(self, pid):
         page = self._page(pid)
         if not page: return

@@ -4,22 +4,22 @@ questions:
 - slug: labor-market
   first_published: '2026-11-22'
   status: current
-  order: 1
+  order: 5
   summary: Hiring, unemployment spells, industry growth, and what paychecks buy.
 - slug: ai-effects
   first_published: '2026-11-22'
   status: current
-  order: 2
+  order: 3
   summary: Young graduates’ employment, the college advantage, and remote work.
 - slug: inflation-control
   first_published: '2026-11-22'
   status: current
-  order: 3
+  order: 1
   summary: Price breadth, wage pressure, bond markets, and an interactive Taylor rule.
 - slug: affordability
   first_published: '2026-11-22'
   status: current
-  order: 4
+  order: 2
   summary: Consumer sentiment by party and age, the shift to web interviews, and the bills households face.
 - slug: immigration-jobs
   first_published: '2026-11-11'
@@ -32,7 +32,7 @@ questions:
 - slug: interest-rates
   first_published: '2026-11-18'
   status: current
-  order: 5
+  order: 4
   summary: Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.
 - slug: wage-price-timing
   first_published: '2026-11-18'

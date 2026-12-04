@@ -7,15 +7,14 @@
 <dialog id="account-chart" aria-labelledby="chart-heading" closedby="any">
   <div class="chart-top"><h2 id="chart-heading"></h2><button name="close" aria-label="Close chart">×</button></div>
   <p class="chart-units"></p>
-  <div class="chart-tools"><button popovertarget="quarter-menu"></button><span class="chart-period"></span><button name="csv">CSV</button><button name="png">PNG</button></div>
-  <div id="quarter-menu" popover aria-label="Quarter range">
-    <div class="range-ends"><button data-end="0">Start<strong></strong></button><button data-end="1">End<strong></strong></button></div>
-    <div class="range-year"><button name="prev" aria-label="Previous year">‹</button><select aria-label="Year"></select><button name="next" aria-label="Next year">›</button></div>
-    <div class="quarters"><button data-quarter="Q1">Q1</button><button data-quarter="Q2">Q2</button><button data-quarter="Q3">Q3</button><button data-quarter="Q4">Q4</button></div>
-    <div class="range-actions"><button name="recent">Latest 4 quarters</button><button name="all">Full history</button></div>
-    <div class="range-actions"><button name="cancel">Cancel</button><button name="apply">Apply</button></div>
+  <p class="chart-period"></p>
+  <div class="expanded-plot"></div>
+  <p class="chart-caption"></p>
+  <div class="chart-drawer">
+    <div class="chart-drawer-group" data-range-controls></div>
+    <div class="chart-drawer-group chart-downloads"><button type="button" class="chart-dl" name="csv">Download CSV</button><button type="button" class="chart-dl" name="png">Download PNG</button></div>
   </div>
-  <div class="expanded-plot"></div><p class="chart-caption"></p><span role="status"></span>
+  <span role="status"></span>
 </dialog>
 <dialog id="chart-image-title" aria-labelledby="image-label" closedby="any"><form><label id="image-label">Image title<input required></label><button name="cancel" type="button">Cancel</button><button>Download PNG</button></form></dialog>
 <script type="application/json" id="account-data"><!--lab-data:accounts.json--></script><script type="application/json" id="card-data"><!--lab-data:cards.json--></script><script src="{{vendor}}/d3-7.9.0.min.js"></script><script src="piece.js"></script></body></html>

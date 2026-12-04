@@ -1,0 +1,55 @@
+/* Homepage edit view (/home-edit in the local editor only). Uses the site's theme variables. */
+body { padding-bottom: 72px; }
+
+.wq-bar {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 1000;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  max-width: calc(100vw - 32px); padding: 10px 16px;
+  background: var(--ink); color: #fff; border-radius: var(--radius);
+  font: 400 14px/1.4 var(--body);
+}
+.wq-bar-title { font-weight: 600; }
+.wq-bar a { color: #fff; }
+.wq-bar button {
+  font: inherit; color: var(--ink); background: #fff; border: 0; border-radius: var(--radius);
+  padding: 4px 10px; min-height: 30px; cursor: pointer;
+}
+.wq-bar button[aria-pressed="false"] { color: #fff; background: transparent; box-shadow: inset 0 0 0 1px #fff; }
+.wq-bar :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wq-status { max-width: 60ch; }
+.wq-status.wq-error { color: #ffb4a8; font-weight: 600; }
+
+/* Editable text: a dashed outline on hover, a solid one while typing. */
+.wq-editing [contenteditable] { cursor: text; outline: 1px dashed transparent; outline-offset: 3px; border-radius: var(--radius); }
+.wq-editing [contenteditable]:hover { outline-color: var(--muted); }
+.wq-editing [contenteditable]:focus { outline: 2px solid var(--accent); background: var(--surface); }
+.wq-editing .wq-saving { opacity: .6; }
+.wq-editing .wq-failed { outline: 2px solid #b42318; }
+
+/* The question list: the row-wide link overlay would swallow clicks on the answer, and answers are always shown. */
+.wq-editing .question-list a::after { content: none; }
+.wq-editing .question-list li:hover, .wq-editing .question-list li:focus-within { background: transparent; box-shadow: none; padding-left: 14px; }
+.wq-editing .question-list [data-q-field="answer"] { display: inline-block; min-width: 12ch; }
+.wq-editing .question-list [data-q-field="answer"]:empty::before { content: "Add a one-sentence answer"; color: var(--muted); }
+html:not(.wq-editing) .wq-added-ans { display: none; }
+
+/* Subpage edit view (/edit/<page-id>): passages open as Markdown in place. */
+.wq-page-editing [data-src] { cursor: text; outline: 1px dashed transparent; outline-offset: 4px; border-radius: var(--radius); }
+.wq-page-editing [data-src]:hover { outline-color: var(--muted); }
+.wq-page-editing [data-fm] { cursor: text; outline: 1px dashed transparent; outline-offset: 3px; }
+.wq-page-editing [data-fm]:hover { outline-color: var(--muted); }
+.wq-page-editing [data-fm]:focus { outline: 2px solid var(--accent); }
+.wq-page-editing .answer-deck[data-fm]:empty::before { content: "Add a one-sentence answer"; color: var(--muted); }
+.wq-page-editing .wq-saving { opacity: .6; }
+.wq-page-editing .wq-failed { outline: 2px solid #b42318; }
+.wq-md { margin: 1em 0; }
+.wq-md textarea {
+  display: block; width: 100%; box-sizing: border-box; min-height: 4.5em; resize: vertical; overflow: hidden;
+  padding: 10px 12px; font: 400 15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--ink); border-radius: var(--radius);
+}
+.wq-md textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wq-md-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font: 400 14px/1.4 var(--body); color: var(--muted); }
+.wq-md-actions button { font: 500 14px/1 var(--body); padding: 8px 14px; border-radius: var(--radius); cursor: pointer; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); }
+.wq-md-actions .wq-save { background: var(--ink); color: #fff; }
+.wq-md-actions button:disabled { opacity: .5; cursor: default; }

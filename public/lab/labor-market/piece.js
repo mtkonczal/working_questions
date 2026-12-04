@@ -211,6 +211,10 @@ const fetchedTxt = fetched.toLocaleDateString('en-US', {month:'short', day:'nume
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- side column ----------
+const pageTitle = document.getElementById('page-title');
+if (pageTitle) pageTitle.textContent = pageTitle.textContent.replace(/,.*$/, '') + ', ' + MONTH;
+const pageCue = document.getElementById('page-cue');
+if (pageCue) pageCue.textContent = `Released ${relDate}. Click any tank or flow to explore.`;
 document.getElementById('title').textContent = 'Labor flows, ' + MONTH;
 document.getElementById('rel').innerHTML = `Employment Situation released ${relDate}. Data vintage <code>${Hub.meta.run_id}</code>, fetched ${fetchedTxt}; the plant is rebuilt from each release.`;
 const heads = [
@@ -489,10 +493,26 @@ function lineChart(el, o) {
   const nt = o.ticks || 4;
   g.append("g").attr("class", "gl").call(d3.axisLeft(y).ticks(nt).tickSize(-f.iw).tickFormat("")).select(".domain").remove();
   g.append("g").attr("class", "ax").call(d3.axisLeft(y).ticks(nt).tickSize(0).tickPadding(6).tickFormat(o.yfmt || d3.format("~g")));
+  const lastObs = [...o.series[0].data].reverse().find((d) => d.v != null) || o.series[0].data.at(-1);
+  const lastDate = lastObs ? lastObs.date : null;
+  const shortMonYr = d3.timeFormat("%b ’%y");
   const historyTicks = o.historyAxis && o.series[0].data.filter((d, i, rows) =>
     i % Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor(f.iw / 72)))) === 0).map(d => d.date);
-  const yrs = o.historyAxis ? historyTicks : o.monthlyAxis ? x.ticks(d3.timeMonth.every(3)) : x.ticks(d3.timeYear.every(f.iw < 260 ? 2 : 1));
-  g.append("g").attr("class", "ax").attr("transform", `translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(yrs).tickSize(0).tickPadding(6).tickFormat(o.historyAxis ? d3.timeFormat("%b ’%y") : o.monthlyAxis ? d3.timeFormat("%b") : (d) => (f.iw < 200 ? "’" + d3.timeFormat("%y")(d) : d3.timeFormat("%Y")(d))));
+  let yrs = o.historyAxis ? historyTicks : o.monthlyAxis ? x.ticks(d3.timeMonth.every(3)) : x.ticks(d3.timeYear.every(f.iw < 260 ? 2 : 1));
+  if (lastDate) {
+    const lastX = x(lastDate);
+    const minGap = f.iw < 220 ? 40 : 50;
+    yrs = yrs.filter((d) => d.getTime() !== lastDate.getTime() && Math.abs(lastX - x(d)) >= minGap);
+    yrs.push(lastDate);
+  }
+  const axX = g.append("g").attr("class", "ax").attr("transform", `translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(yrs).tickSize(0).tickPadding(6).tickFormat((d) => {
+    if (lastDate && d.getTime() === lastDate.getTime()) return shortMonYr(d);
+    return o.historyAxis ? shortMonYr(d) : o.monthlyAxis ? d3.timeFormat("%b")(d) : (f.iw < 200 ? "’" + d3.timeFormat("%y")(d) : d3.timeFormat("%Y")(d));
+  }));
+  if (lastDate) {
+    const lastTick = axX.selectAll("text").filter((d) => d.getTime() === lastDate.getTime()).classed("last-tick", true);
+    if (x(lastDate) + 24 > f.iw + f.m.r - 2) lastTick.attr("text-anchor", "end");
+  }
   const cy = (v) => y(Math.max(y.domain()[0], Math.min(y.domain()[1], v)));
   (o.refs || []).forEach((r) => {
     g.append("line").attr("x1", 0).attr("x2", f.iw).attr("y1", y(r.v)).attr("y2", y(r.v)).attr("stroke", C.muted).attr("stroke-dasharray", "4 3").attr("stroke-width", 1.2);
@@ -545,11 +565,24 @@ function barChart(el, o) {
       .attr("fill", j === data.length - 1 ? C.accent : (o.color || C.comp));
   });
   g.append("line").attr("x1", 0).attr("x2", f.iw).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", C.muted);
+  const lastObs = [...data].reverse().find((d) => d.v != null) || data.at(-1);
+  const lastM = lastObs ? lastObs.m : null;
+  const fmtMonYr = (m) => Hub.monthLabel(m, true).replace(/ (\d{2})(\d{2})$/, " ’$2");
   const years = data.filter(d=>d.m.endsWith("-01")).map(d=>d.m);
-  const ticks = o.historyAxis ? data.filter((_,i)=>i % Math.max(1,Math.ceil(data.length/Math.max(2,Math.floor(f.iw/72))))===0).map(d=>d.m) :
+  let ticks = o.historyAxis ? data.filter((_,i)=>i % Math.max(1,Math.ceil(data.length/Math.max(2,Math.floor(f.iw/72))))===0).map(d=>d.m) :
     years.filter((_,i)=>i % (f.iw<260 && years.length>4 ? 2 : 1)===0);
-  g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(ticks)
-    .tickSize(0).tickPadding(6).tickFormat(m=>o.historyAxis ? Hub.monthLabel(m,true) : m.slice(0,4)));
+  if (lastM) {
+    const lastX = x(lastM) + x.bandwidth() / 2;
+    const minGap = f.iw < 220 ? 40 : 50;
+    ticks = ticks.filter((m) => m !== lastM && Math.abs(lastX - (x(m) + x.bandwidth() / 2)) >= minGap);
+    ticks.push(lastM);
+  }
+  const axX = g.append("g").attr("class","ax").attr("transform",`translate(0,${f.ih})`).call(d3.axisBottom(x).tickValues(ticks)
+    .tickSize(0).tickPadding(6).tickFormat(m => m === lastM ? fmtMonYr(m) : (o.historyAxis ? fmtMonYr(m) : m.slice(0,4))));
+  if (lastM) {
+    const lastTick = axX.selectAll("text").filter((m) => m === lastM).classed("last-tick", true);
+    if (x(lastM) + x.bandwidth() / 2 + 24 > f.iw + f.m.r - 2) lastTick.attr("text-anchor", "end").attr("dx", x.bandwidth() / 2);
+  }
   if (o.overlay) {
     const line = d3.line().defined((d) => d.v != null).x((d) => x(d.m) + x.bandwidth() / 2).y((d) => y(cl(d.v)));
     g.append("path").datum(o.overlay.data).attr("fill", "none").attr("stroke", C.text).attr("stroke-width", 1.6).attr("d", line);
@@ -597,7 +630,7 @@ function payrollsTile() {
   const data = H.payrollsChgSeries("2024-01").map((d) => ({ m: d.m, date: d.date, v: d.v }));
   const avg3 = data.map((d, j) => ({ m: d.m, v: j >= 2 ? fin((data[j].v + data[j - 1].v + data[j - 2].v) / 3) : null }));
   return timeTile("Payroll employment, monthly change", F.signedK(H.payrollsChg),
-    `Total nonfarm, SA, ${S.monthLabel}. 3-month average <b>${F.signedK(H.payrolls3)}</b>; 12-month average ${F.signedK(H.payrolls12)}. Revisions to ${Hub.monthLabel(r.prior2.month).split(" ")[0]} and ${Hub.monthLabel(r.prior.month).split(" ")[0]}: <b>${F.signedK(r.net)}</b> combined.`,
+    `Nonfarm, SA. 3-mo avg <b>${F.signedK(H.payrolls3)}</b>; 12-mo avg ${F.signedK(H.payrolls12)}.`,
     "Payroll change (thousands of jobs)", barChart, { data, yfmt: (v) => d3.format("~s")(v * 1000).replace("G", "b"), vfmt: F.signedK, overlay: { data: avg3, label: "Line: 3-month average" } });
 }
 function revisionsTile() {
@@ -606,7 +639,7 @@ function revisionsTile() {
   const ms = [r.prior2.month, r.prior.month, S.month];
   const nowV = [r.prior2.now, r.prior.now, r.firstPrint];
   return T("Payroll revisions", F.signedK(r.net),
-    `Net revision to the prior two months, thousands, SA. ${Hub.monthLabel(r.prior2.month)} ${F.signedK(r.prior2.rev)} (third estimate), ${Hub.monthLabel(r.prior.month)} ${F.signedK(r.prior.rev)} (second).`,
+    `Prior two months, thousands, SA. ${Hub.monthLabel(r.prior2.month, true)} ${F.signedK(r.prior2.rev)}, ${Hub.monthLabel(r.prior.month, true)} ${F.signedK(r.prior.rev)}.`,
     (el) => {
       const f = frame(el, { t: 18, r: 8, b: 20, l: 36 });
       const x0 = d3.scaleBand().domain(ms).range([0, f.iw]).padding(0.14);
@@ -635,7 +668,7 @@ function urTile() {
   const data = seriesFrom((i) => Hub.headline(i).urUnrounded);
   const urPrev = D.series.UR[L - 1];
   return timeTile("Unemployment rate", F.pct(H.ur),
-    `${S.monthLabel}, SA. ${F.pp(H.urChg, 1)} from ${prevMonth}; unrounded <b>${F.pct(H.urUnrounded, 2)}</b>. Sahm-style indicator <b>${F.pp(S.sahm)}</b>.`,
+    `SA. ${F.pp(H.urChg, 1)} from ${prevMonth}; <b>${F.pct(H.urUnrounded, 2)}</b> unrounded.`,
     "Unemployment rate (%)", lineChart, { series: [{ data, color: C.comp, name: "Unemployment rate" }], yfmt: yPct, vfmt: (v) => F.pct(v, 1),
       refs: [{ v: Hub.mean(data.filter((d) => d.m < "2020").map((d) => d.v)), label: "2019 average" }] });
 }
@@ -643,7 +676,7 @@ function primeTile() {
   const data = seriesFrom((i) => D.series.PRIME_EPOP[i]);
   const c12 = chgK(D.series.PRIME_EPOP, L, 12);
   return timeTile("Prime-age employment rate", F.pct(H.primeEpop),
-    `Employment-population ratio, ages 25–54, SA. ${H.primeEpopChg === 0 ? "Unchanged" : F.pp(H.primeEpopChg, 1)} from ${prevMonth}; 12-month change ${c12 == null ? gapNote : F.pp(c12, 1)}.`,
+    `Ages 25–54, SA. ${H.primeEpopChg === 0 ? "Unchanged" : F.pp(H.primeEpopChg, 1)} from ${prevMonth}; 12-mo ${c12 == null ? "n/a" : F.pp(c12, 1)}.`,
     "Employment-population ratio (%)", lineChart, { series: [{ data, color: C.comp }], yfmt: yPct, vfmt: (v) => F.pct(v),
       refs: [{ v: Hub.yearMean(D.series.PRIME_EPOP, 2019), label: "2019 average" }] });
 }
@@ -651,7 +684,7 @@ function wagesTile() {
   const yoy = seriesFrom((i) => D.series.AHE[i - 12] != null ? Hub.headline(i).aheYoY : null, "2021-01");
   const a3 = seriesFrom((i) => D.series.AHE[i - 3] != null ? Hub.headline(i).ahe3moAnn : null, "2021-01");
   return timeTile("Average hourly earnings, nominal", sign(H.aheYoY) + "%",
-    `Private, 12-month change. 3-month annualized <b>${sign(H.ahe3moAnn)}%</b>; ${sign(H.aheMoM)}% in ${refMonth}. Not adjusted for inflation.`,
+    `Private, 12-mo change. 3-mo ann. <b>${sign(H.ahe3moAnn)}%</b>; ${sign(H.aheMoM)}% on month.`,
     "Nominal hourly earnings growth (%)", lineChart, { series: [
       { data: a3, color: C.text, width: 1.4, label: "3-mo ann.", cls: "", dy: 8 },
       { data: yoy, color: C.comp, label: "12-mo", cls: "c", dy: -6 }], yfmt: (v) => v + "%", vfmt: (v) => F.pct(v), right: 58 }, {primary:1});
@@ -661,14 +694,14 @@ function contribTile() {
     .map((f) => ({ label: `${f.from}→${f.to} ${short[f.key]}`, v: f.contrib, ref: f.contrib2019, txt: F.pp(f.contrib), color: f.contrib > 0 ? C.accent : C.comp }));
   const pos = d3.sum(rows, (r) => (r.v > 0 ? r.v : 0)), neg = d3.sum(rows, (r) => (r.v < 0 ? r.v : 0));
   return T("What moved the unemployment rate", F.pp(pos + neg),
-    `Sum of the six flows’ contributions to the ${refMonth} change in the rate, pp. Flows into unemployment add <b>${F.pp(pos)}</b>, flows out subtract <b>${F.pp(neg)}</b>. Tick: 2019 average.`,
+    `Contribution to monthly rate change, pp. Tick: 2019 avg.`,
     (el) => hbars(el, rows, { labelW: Math.min(170, el.clientWidth * 0.48), right: 50 }), {unit:"Contribution to the unemployment rate change (percentage points)", snapshot: () => ({columns:["Flow","Contribution (pp)","2019 mean (pp)"],rows:rows.map(r=>[r.label,r.v,r.ref])})});
 }
 function reasonsTile() {
   const tot = H.reasons;
   const rows = tot.map((r) => ({ label: r.label.replace("Job losers ", "Lost job, ").replace("not on temporary layoff", "not temporary").replace("on temporary layoff", "temporary layoff"), v: r.level, txt: `${F.k(r.level)}  ${F.rate(r.share, 0)}` }));
   return T("Why people are unemployed", F.people(S.nodes.U.stock),
-    `Unemployed in ${refMonth}, by reason, thousands and share of all unemployed. Median spell <b>${H.durMedian} weeks</b>, mean ${H.durMean}.`,
+    `Thousands and share of unemployed, SA.`,
     (el) => hbars(el, rows, { right: 78 }), {unit:"Unemployed people (thousands) and share of unemployment (%)", snapshot: () => ({columns:["Reason","Unemployed (k)","Share (%)"],rows:tot.map(r=>[r.label,r.level,100*r.share])})});
 }
 let matrixWindow = 3;
@@ -756,7 +789,7 @@ function matrixTile(sel) {
 const industryData = JSON.parse(document.getElementById("industry-data").textContent);
 function industryDetailTile() {
   return T("Payroll employment by industry", "",
-    `${S.monthLabel}. Job changes in thousands. Share of total nonfarm jobs and annual growth in nominal hourly earnings.`,
+    `Job changes in thousands, SA.`,
     (el) => {
       el.classList.add("industry-body");
       const rows = industryData.rows.map((r) => {
@@ -783,7 +816,7 @@ function stockTile(n) {
   const x = S.nodes[n], arr = D.series[n], c12 = chgK(arr, L, 12);
   const data = seriesFrom((i) => arr[i]);
   return timeTile(`${x.label}: stock since 2019`, F.people(x.stock),
-    `Thousands of people, SA. <b>${F.signedK(x.chg1)}</b> in ${refMonth}; 12-month change ${c12 == null ? gapNote : F.signedK(c12)}. Dashed: 2019 average.`,
+    `Thousands, SA. <b>${F.signedK(x.chg1)}</b> on month; 12-mo ${c12 == null ? "n/a" : F.signedK(c12)}.`,
     "Population (thousands of people)", lineChart, { series: [{ data, color: C.comp }], yfmt: (v) => d3.format(".3~s")(v * 1000).replace("G", "b"), vfmt: F.people,
       refs: [{ v: x.stock2019, label: "2019 average" }] });
 }
@@ -794,7 +827,7 @@ function flowsTile(n) {
     ...x.outflows.map((f) => ({ label: `Out to ${Hub.NODES[f.to].short.toLowerCase()}`, v: 100 * f.rate, ref: 100 * f.rate2019, lvl: f.level, color: C.accent })),
   ];
   return T("Flows in and out, transition rates", F.signedK(x.netFlow),
-    `Net flow in ${refMonth}, thousands. Bar: share of people from each origin who remained in scope, each row on its own scale; tick: 2019 average. Stayed ${x.label.toLowerCase()}: <b>${F.rate(x.stayRate)}</b> (2019: ${F.rate(x.stayRate2019)}).`,
+    `Net flow, thousands. Bars: transition rate (own scale); tick: 2019 avg. Stayed: <b>${F.rate(x.stayRate)}</b>.`,
     (el) => {
       // Rates span different origin stocks; draw each row on its own scale so small rates stay visible.
       el.classList.add("flow");
@@ -859,33 +892,33 @@ function twinTile(title, big, sub, a, b) {
 }
 function epopTile() {
   return twinTile("Employment rates", F.pct(H.primeEpop),
-    `Prime-age (25–54) employment-population ratio, SA. All ages 16+: <b>${F.pct(H.epop)}</b>.`,
+    `Employment-population ratio, SA.`,
     { label: `Ages 25–54: <b>${F.pct(H.primeEpop)}</b>`, data: seriesFrom((i) => D.series.PRIME_EPOP[i]), yfmt: (v) => v + "%", vfmt: (v) => F.pct(v) },
     { label: `Ages 16 and over: <b>${F.pct(H.epop)}</b>`, data: seriesFrom((i) => Hub.headline(i).epop), yfmt: (v) => v + "%", vfmt: (v) => F.pct(v) });
 }
 function diffusionTile() {
   const data = seriesFrom((i) => D.series.DIFFUSION[i]);
   return timeTile("Diffusion index, private industries", String(H.diffusion),
-    `1-month span. Above 50: more industries adding jobs than cutting. Payrolls ${F.signedK(H.payrollsChg)} in ${refMonth}.`,
+    `1-month span, SA. Above 50 means more industries adding than cutting.`,
     "Diffusion index", lineChart, { series: [{ data, color: C.comp }], vfmt: (v) => d3.format(".1f")(v), refs: [{ v: 50, label: "50" }] });
 }
 function sahmTile() {
   const from = "2025-03"; // first month with 12 prior months of 3-month averages in this file (UR series starts 2024-01)
   const data = seriesFrom((i) => Hub.sahm(i), from);
   return timeTile("Sahm-style indicator", F.pp(S.sahm),
-    `3-month average unemployment rate minus its low over the prior 12 months, pp. The Sahm rule flags 0.50 pp.`,
+    `3-mo avg unemployment rate minus 12-mo low, pp.`,
     "Unemployment rate difference (percentage points)", lineChart, { series: [{ data, color: C.comp }], yfmt: (v) => d3.format(".2f")(v), vfmt: (v) => F.pp(v), refs: [{ v: 0.5, label: "0.50 pp rule" }] });
 }
 function durationTile() {
   const med = seriesFrom((i) => D.series.DUR_MEDIAN[i]), mn = seriesFrom((i) => D.series.DUR_MEAN[i]);
   return timeTile("How long unemployment lasts", H.durMedian + " wk",
-    `Median spell, weeks, SA. Mean <b>${H.durMean} weeks</b>; the mean sits above the median because a long tail of spells pulls it up.`,
+    `Median spell, weeks, SA. Mean <b>${H.durMean} weeks</b>.`,
     "Unemployment duration (weeks)", lineChart, { series: [{ data: mn, color: C.text, width: 1.4, label: "Mean", cls: "" }, { data: med, color: C.comp, label: "Median", cls: "c" }], yfmt: (v) => v + "", vfmt:v=>v+" wk", right: 50 }, {primary:1});
 }
 function groupsTile() {
   const G = S.groups;
   return T("Unemployment rate by group", "",
-    `%, ${refMonth}. Bar: latest; tick: lowest in the past 24 months. 12-month change: ${gapNote}.`,
+    `Percent, SA. Tick: 24-month low.`,
     (el) => {
       el.classList.add("flow");
       const mx = d3.max(G, (g) => g.latest) * 1.05;
@@ -900,14 +933,14 @@ function groupsTile() {
 function partTile() {
   const data = seriesFrom((i) => Hub.headline(i).lfpr);
   return timeTile("Labor force participation rate", F.pct(H.lfpr),
-    `Ages 16+, % of population, from CPS stocks. 2019 average ${F.pct(Hub.mean(data.filter((d) => d.m < "2020").map((d) => d.v)))}.`,
+    `Ages 16+, % of population, SA.`,
     "Labor force participation (%)", lineChart, { series: [{ data, color: C.comp }], yfmt: (v) => v + "%", vfmt: (v) => F.pct(v),
       refs: [{ v: Hub.mean(data.filter((d) => d.m < "2020").map((d) => d.v)), label: "2019 average" }] });
 }
 function primeLfprTile() {
   const data = seriesFrom((i) => D.series.PRIME_LFPR[i]);
   return timeTile("Prime-age participation", F.pct(H.primeLfpr),
-    `Labor force participation rate, ages 25–54, SA. Prime-age employment rate ${F.pct(H.primeEpop)}.`,
+    `Ages 25–54, % of population, SA.`,
     "Labor force participation (%)", lineChart, { series: [{ data, color: C.comp }], yfmt: (v) => v + "%", vfmt: (v) => F.pct(v),
       refs: [{ v: Hub.yearMean(D.series.PRIME_LFPR, 2019), label: "2019 average" }] });
 }
@@ -916,14 +949,14 @@ function routesTile(kind) {
   const names = { NE: "Straight to a job", NU: "To job search", EN: "From a job", UN: "From job search" };
   const series = list.map((f, j) => ({ data: levelSeries(f.key), color: j ? C.text : C.comp, width: j ? 1.4 : 2, label: names[f.key], cls: j ? "" : "c" }));
   return timeTile(kind === "exit" ? "Leaving “not in the labor force”" : "Entering “not in the labor force”", "",
-    list.map((f) => `${names[f.key]}: <b>${F.k(f.level)}</b> (${F.rate(f.rate)} rate, 2019 ${F.rate(f.rate2019)})`).join("; ") + ". Thousands a month.",
+    `Thousands a month, SA. ` + list.map((f) => `${names[f.key]} <b>${F.k(f.level)}</b>`).join("; ") + ".",
     "Flow (thousands of people)", lineChart, { series, yfmt: (v) => d3.format("~s")(v * 1000), vfmt: F.k, right: 104 }, { noBig: true });
 }
 function entrantsTile() {
   const re = seriesFrom((i) => D.series.R_REENT[i]), nw = seriesFrom((i) => D.series.R_NEW[i]);
   const r = H.reasons.find((x) => x.key === "R_REENT"), w = H.reasons.find((x) => x.key === "R_NEW");
   return timeTile("Unemployed who came from outside the labor force", F.k(r.level + w.level),
-    `Reentrants (worked before, then spent time outside the labor force) <b>${F.k(r.level)}</b>; new entrants (never worked) <b>${F.k(w.level)}</b>. Thousands, SA.`,
+    `Thousands, SA. Reentrants <b>${F.k(r.level)}</b>; new entrants <b>${F.k(w.level)}</b>.`,
     "Unemployed (thousands of people)", lineChart, { series: [{ data: re, color: C.comp, label: "Reentrants", cls: "c" }, { data: nw, color: C.text, width: 1.4, label: "New entrants", cls: "" }], yfmt: (v) => d3.format("~s")(v * 1000), vfmt: F.k, right: 84 });
 }
 
@@ -1042,16 +1075,81 @@ function displayCell(value) {
   if (value == null) return "N/A";
   return typeof value === "number" ? d3.format(",.2~f")(value) : value;
 }
+function drawRangeControls(model) {
+  const host = inspector.querySelector("[data-range-controls]");
+  host.replaceChildren();
+  if (model.snapshot && !model.matrix) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  if (model.matrix) {
+    const available = M.slice(matrixWindow - 1).slice().reverse();
+    const sel = document.createElement("select");
+    sel.className = "history-select";
+    sel.setAttribute("aria-label", "Ending month");
+    for (const m of available) sel.append(new Option("Ending " + Hub.monthLabel(m, true), m, false, m === matrixEnd));
+    sel.onchange = () => applyHistoryRange([sel.value, sel.value]);
+    host.append(sel);
+    if (matrixEnd !== S.month) {
+      const reset = document.createElement("button");
+      reset.type = "button"; reset.className = "history-reset"; reset.textContent = "Reset";
+      reset.onclick = () => applyHistoryRange([S.month, S.month]);
+      host.append(reset);
+    }
+    return;
+  }
+  const months = model.series[0].data.map(d => d.m);
+  const end = months.at(-1);
+  const [curStart, curEnd] = rangeOf(model);
+  const [defStart, defEnd] = model.initial;
+  const presets = [];
+  if (months.length > 12) presets.push({ label: "1Y", start: months.at(-12) });
+  if (months.length > 36) presets.push({ label: "3Y", start: months.at(-36) });
+  if (months.length > 60) presets.push({ label: "5Y", start: months.at(-60) });
+  presets.push({ label: "Max", start: months[0] });
+  let matchedPreset = false;
+  for (const p of presets) {
+    const on = curStart === p.start && curEnd === end;
+    if (on) matchedPreset = true;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "history-btn" + (on ? " on" : "");
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = p.label;
+    b.onclick = () => applyHistoryRange([p.start, end]);
+    host.append(b);
+  }
+  const years = [...new Set(months.map(m => m.slice(0, 4)))];
+  const sel = document.createElement("select");
+  sel.className = "history-select";
+  sel.setAttribute("aria-label", "Start year");
+  sel.append(new Option("Start year…", ""));
+  for (const y of years) sel.append(new Option("Since " + y, y));
+  if (!matchedPreset && curEnd === end) {
+    const firstInYr = months.find(m => m.startsWith(curStart.slice(0, 4) + "-"));
+    if (firstInYr === curStart) sel.value = curStart.slice(0, 4);
+  }
+  sel.onchange = () => {
+    if (!sel.value) { ranges.delete(model.rangeKey); render("resize"); drawInspector(); return; }
+    const start = months.find(m => m.startsWith(sel.value + "-"));
+    if (start) applyHistoryRange([start, end]);
+  };
+  host.append(sel);
+  if (curStart !== defStart || curEnd !== defEnd) {
+    const reset = document.createElement("button");
+    reset.type = "button"; reset.className = "history-reset"; reset.textContent = "Reset";
+    reset.onclick = () => { ranges.delete(model.rangeKey); render("resize"); drawInspector(); };
+    host.append(reset);
+  }
+}
 function drawInspector() {
   const model = active, range = rangeOf(model);
   const plot = inspector.querySelector(".history-large");
   inspector.querySelector("h2").textContent = model.title;
   inspector.querySelector(".history-unit").textContent = model.unit;
   inspector.querySelector(".history-source").textContent = sourceLine(model);
-  periodButton.hidden = !!model.snapshot && !model.matrix;
-  periodButton.textContent = model.matrix ? "Ending "+Hub.monthLabel(matrixEnd,true) : range.map(m=>Hub.monthLabel(m,true)).join(" – ");
-  periodButton.setAttribute("aria-label","Change chart period, "+periodButton.textContent);
   inspector.querySelector(".history-month").textContent = Hub.monthLabel(range[1]);
+  drawRangeControls(model);
   plot.replaceChildren(); plot.className = "body history-large";
   if (model.snapshot) {
     plot.removeAttribute("tabindex"); plot.removeAttribute("role"); plot.removeAttribute("aria-label");
@@ -1088,72 +1186,6 @@ function applyHistoryRange(range) {
   ranges.set(active.rangeKey,range);
   render("resize"); drawInspector();
 }
-const periodButton = control("period");
-const picker = inspector.querySelector("#chart-period");
-const yearSelect = picker.querySelector("select");
-const endpointButtons = [...picker.querySelectorAll("[data-endpoint]")];
-const monthButtons = [...picker.querySelectorAll("[data-month]")];
-let draftRange, endpoint, availableMonths;
-function drawCalendar() {
-  endpointButtons.forEach((button, i) => {
-    button.hidden = active.matrix && i === 0;
-    button.setAttribute("aria-pressed", i === endpoint);
-    button.querySelector("strong").textContent = Hub.monthLabel(draftRange[i],true);
-  });
-  monthButtons.forEach((button, i) => {
-    const m = yearSelect.value + "-" + String(i+1).padStart(2,"0");
-    button.dataset.month = m;
-    button.disabled = !availableMonths.includes(m);
-    button.classList.toggle("in-range", !active.matrix && m > draftRange[0] && m < draftRange[1]);
-    button.setAttribute("aria-pressed", m === draftRange[endpoint]);
-    button.classList.toggle("range-edge", m === draftRange[1] || (!active.matrix && m === draftRange[0]));
-    button.setAttribute("aria-label",Hub.monthLabel(m));
-  });
-  picker.querySelector("[name=previous]").disabled = yearSelect.selectedIndex===0;
-  picker.querySelector("[name=next]").disabled = yearSelect.selectedIndex===yearSelect.length-1;
-  picker.querySelector(".period-presets").hidden = !!active.matrix;
-}
-function commitPeriod(range) {
-  applyHistoryRange(range);
-  picker.hidePopover();
-  periodButton.focus({preventScroll:true});
-}
-function placeCalendar() {
-  const rect = periodButton.getBoundingClientRect();
-  const top = rect.bottom + 6;
-  picker.style.left = Math.max(8, Math.min(rect.left, innerWidth-picker.offsetWidth-8))+"px";
-  picker.style.top = (top+picker.offsetHeight <= innerHeight-8 ? top :
-    Math.max(8, Math.min(rect.top-picker.offsetHeight-6,innerHeight-picker.offsetHeight-8)))+"px";
-}
-picker.addEventListener("beforetoggle", e=>{
-  if (e.newState!=="open") return;
-  availableMonths = active.matrix ? M.slice(matrixWindow-1) : active.series[0].data.map(d=>d.m);
-  draftRange = active.matrix ? [matrixEnd,matrixEnd] : rangeOf(active).slice();
-  endpoint = active.matrix ? 1 : 0;
-  const years = [...new Set(availableMonths.map(m=>m.slice(0,4)))];
-  yearSelect.replaceChildren(...years.map(y=>new Option(y,y)));
-  yearSelect.value=draftRange[endpoint].slice(0,4);
-  drawCalendar();
-});
-picker.addEventListener("toggle",e=>{if(e.newState==="open"){placeCalendar();endpointButtons[endpoint].focus({preventScroll:true});}});
-endpointButtons.forEach((button,i)=>button.onclick=()=>{
-  endpoint=i;yearSelect.value=draftRange[i].slice(0,4);drawCalendar();
-});
-yearSelect.onchange=drawCalendar;
-for (const [name,step] of [["previous",-1],["next",1]]) picker.querySelector(`[name="${name}"]`).onclick=()=>{
-  yearSelect.selectedIndex+=step;drawCalendar();
-};
-monthButtons.forEach(button=>button.onclick=()=>{
-  const month=button.dataset.month;
-  draftRange[endpoint]=month;
-  if (draftRange[0]>draftRange[1]) draftRange[1-endpoint]=month;
-  endpoint=1;
-  drawCalendar();
-});
-picker.querySelector("[name=apply]").onclick=()=>commitPeriod(draftRange);
-picker.querySelector("[name=cancel]").onclick=()=>{picker.hidePopover();periodButton.focus();};
-picker.querySelector("[name=recent]").onclick=()=>commitPeriod([availableMonths.at(-Math.min(12,availableMonths.length)),availableMonths.at(-1)]);
-picker.querySelector("[name=all]").onclick=()=>commitPeriod([availableMonths[0],availableMonths.at(-1)]);
 control("close").onclick = ()=>inspector.close();
 inspector.onclose = ()=>{
   inspector.querySelector(".history-error").textContent="";
@@ -1268,7 +1300,7 @@ titleDialog.querySelector("form").onsubmit = async e => {
 function levelsTile(e) {
   const x = S.edges[e], a = x.fwdStats, b = x.backStats;
   return timeTile("Monthly flows, both directions", "",
-    `Thousands of people a month, SA. ${a.from}→${a.to} <b>${F.k(a.level)}</b>, ${b.from}→${b.to} <b>${F.k(b.level)}</b>.`,
+    `Thousands a month, SA. ${a.from}→${a.to} <b>${F.k(a.level)}</b>, ${b.from}→${b.to} <b>${F.k(b.level)}</b>.`,
     "Flow (thousands of people)", lineChart, { series: [{ data: levelSeries(a.key), color: C.comp, label: `${a.from}→${a.to}`, cls: "c" }, { data: levelSeries(b.key), color: C.text, width: 1.4, label: `${b.from}→${b.to}`, cls: "" }],
       yfmt: (v) => d3.format("~s")(v * 1000), vfmt: F.k, right: 50 }, { noBig: true });
 }
@@ -1276,7 +1308,7 @@ function netTile(e) {
   const x = S.edges[e], a = x.fwdStats, b = x.backStats;
   const data = seriesFrom((i) => D.series[a.key][i] != null && D.series[b.key][i] != null ? D.series[a.key][i] - D.series[b.key][i] : null).map((d) => ({ ...d }));
   return timeTile(`Net flow, ${a.from}→${a.to} minus ${b.from}→${b.to}`, F.signedK(x.net),
-    `Thousands, ${refMonth}. 3-month average ${F.signedK(x.net3)}; 2019 average ${F.signedK(x.net2019)}. Negative means more moved ${Hub.NODES[b.from].label.toLowerCase()} to ${Hub.NODES[b.to].label.toLowerCase()}.`,
+    `Thousands, SA. 3-mo avg ${F.signedK(x.net3)}; 2019 avg ${F.signedK(x.net2019)}.`,
     "Net flow (thousands of people)", barChart, { data, yfmt: (v) => v + "k", vfmt: F.signedK });
 }
 function contribNowTile(e) {
@@ -1289,14 +1321,14 @@ function contribNowTile(e) {
     { label: "Net of both", v: x.contribNet, txt: F.pp(x.contribNet), color: C.text },
   ];
   return T("Contribution to the change in unemployment rate", F.pp(x.contribNet),
-    `Percentage points, net of both directions in ${refMonth}. Tick: 2019 average.`,
+    `Percentage points, SA. Tick: 2019 avg.`,
     (el) => hbars(el, rows, { labelW: Math.min(130, el.clientWidth * 0.4), right: 54 }), {unit:"Contribution to the unemployment rate change (percentage points)", snapshot: () => ({columns:["Flow","Contribution (pp)","2019 mean (pp)"],rows:rows.map((r,i)=>[i===1?a.key+" 3-month average":i===3?b.key+" 3-month average":r.label,r.v,r.ref])})});
 }
 function contribHistTile(e) {
   const x = S.edges[e], a = x.fwdStats, b = x.backStats;
   const net = seriesFrom((i) => D.contrib[a.key][i] != null && D.contrib[b.key][i] != null ? D.contrib[a.key][i] + D.contrib[b.key][i] : null);
   return timeTile("Net contribution since 2019", F.pp(x.contribNet),
-    `Pp of the monthly change in the unemployment rate, ${a.from}→${a.to} plus ${b.from}→${b.to}. 2019 average ${F.pp(a.contrib2019 + b.contrib2019)}.`,
+    `Percentage points of monthly rate change, ${a.from}→${a.to} plus ${b.from}→${b.to}.`,
     "Contribution (percentage points)", lineChart, { series: [{ data: net, color: C.comp }], yfmt: (v) => d3.format("~f")(v), vfmt: (v) => F.pp(v), refs: [{ v: a.contrib2019 + b.contrib2019, label: "2019 average" }] });
 }
 function originTile(e) {
@@ -1425,6 +1457,6 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('hashchange', () => render(true));
 window.addEventListener('keydown', e=>{if(e.key==='Escape' && !document.querySelector('dialog[open]') && parse() && !document.querySelector('#release-details:popover-open')) go(null);});
-let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { render("resize"); if (inspector.open) drawInspector(); if (picker.matches(":popover-open")) placeCalendar(); }, 120); });
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { render("resize"); if (inspector.open) drawInspector(); }, 120); });
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => render(false));
 })();

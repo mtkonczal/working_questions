@@ -39,7 +39,7 @@ policy <- quarterly |> transmute(date,actual=FEDFUNDS,gap=NROU-UNRATE,
   core_pce=pct(PCEPILFE,4),headline_pce=pct(PCEPI,4),core_cpi=pct(CPILFESL,4),headline_cpi=pct(CPIAUCSL,4)) |>
   drop_na()
 emit("policy","taylor_rule","Quarterly effective and rule-implied federal funds rates, percent.",
-     "Federal Reserve Board, CBO, BEA and BLS via FRED. Mike Konczal.",policy,max(policy$date),
+     "Federal Reserve Board, CBO, BEA and BLS via FRED. Assumes 2.3% CPI equals 2% PCE. Mike Konczal.",policy,max(policy$date),
      list(data=policy,
           windows=list(list(id="2019",label="Since 2019",start="2019-01-01"),
                        list(id="2000",label="Since 2000",start="2000-01-01"),

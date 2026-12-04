@@ -4,7 +4,7 @@
   "type": "taylor_rule",
   "title": "What rate does the rule imply?",
   "subtitle": "Quarterly effective and rule-implied federal funds rates, percent.",
-  "caption": "Federal Reserve Board, CBO, BEA and BLS via FRED. Mike Konczal.",
+  "caption": "Federal Reserve Board, CBO, BEA and BLS via FRED. Assumes 2.3% CPI equals 2% PCE. Mike Konczal.",
   "data": [
     {
       "date": "1990-01-01",

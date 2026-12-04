@@ -4,14 +4,14 @@
   "state": "published",
   "snapshot_date": "2026-12-03",
   "first_published_at": "2026-12-03T10:14:21Z",
-  "published_at": "2026-12-03T10:50:04Z",
+  "published_at": "2026-12-04T01:29:57Z",
   "sources": [
     {
       "collection": "inflation",
       "reference_month": "2026-09",
-      "run_id": "run-20261203T104955Z-c9a2",
-      "build_id": "build-20261203T104955Z-f7f1",
-      "built_at": "2026-12-03T10:49:55Z",
+      "run_id": "run-20261204T012921Z-9f03",
+      "build_id": "build-20261204T012921Z-824c",
+      "built_at": "2026-12-04T01:29:21Z",
       "retrieved_at": "2026-11-18T21:36:00Z",
       "edition_id": null
     },
@@ -43,10 +43,10 @@
       "edition_id": null
     }
   ],
-  "story_revision": "",
-  "story_sha256": "7b40207dd82f6ab37af97f3cf878870e2c0a344aebce2f5595b558d415bf3b89",
-  "graphics_updated_at": "2026-12-03T10:50:04Z",
-  "text_updated_at": "2026-12-03T10:50:04Z",
-  "assets": "9a1c43a788",
-  "content_hash": "7a3a3a2c9154d15e52d1b97f7808b041d7f9fb2e8f51cfc16ff45acc0004d4d3"
+  "story_revision": "2f3dbdea0d4b03e",
+  "story_sha256": "2f3dbdea0d4b03ebbd7f52a7267e89a9680a58621b3f71d20395e3d0288ad877",
+  "graphics_updated_at": "2026-12-04T01:29:57Z",
+  "text_updated_at": "2026-12-04T01:29:57Z",
+  "assets": "8321a7a6d6",
+  "content_hash": "d8c03d50416146eea3275475e41e3bc9b9d561158903d6e4d0285b26583f469e"
 }

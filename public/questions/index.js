@@ -5,13 +5,14 @@ window.QUESTIONS_INDEX = {
       "title": "How Is the Labor Market Doing?",
       "first_published": "2026-11-22",
       "status": "current",
-      "order": 1,
+      "order": 5,
       "summary": "Hiring, unemployment spells, industry growth, and what paychecks buy.",
       "answer": "Employment is holding up, but hiring is slow and job searches are lasting longer, which makes this a hard market for anyone trying to change jobs.",
       "href": null,
-      "latest": "2026-11-22",
-      "last_published_at": "2026-11-23T01:59:00Z",
+      "latest": "2026-12-04",
+      "last_published_at": "2026-12-04T15:31:20Z",
       "snapshots": [
+        "2026-12-04",
         "2026-11-22"
       ]
     },
@@ -20,7 +21,7 @@ window.QUESTIONS_INDEX = {
       "title": "Can We See the Effects of AI?",
       "first_published": "2026-11-22",
       "status": "current",
-      "order": 2,
+      "order": 3,
       "summary": "Young graduates’ employment, the college advantage, and remote work.",
       "answer": "Young college graduates are having a harder time than before the pandemic, but through September 2026 I don’t see a distinct AI effect in the data.",
       "href": null,
@@ -35,12 +36,12 @@ window.QUESTIONS_INDEX = {
       "title": "How Bad Is the Inflation Situation?",
       "first_published": "2026-11-22",
       "status": "current",
-      "order": 3,
+      "order": 1,
       "summary": "Price breadth, wage pressure, bond markets, and an interactive Taylor rule.",
       "answer": "Inflation is closer to 3% than 2% on key metrics and is broader than what is consistent with specific supply shocks.",
       "href": null,
       "latest": "2026-12-03",
-      "last_published_at": "2026-12-03T10:50:04Z",
+      "last_published_at": "2026-12-04T01:29:57Z",
       "snapshots": [
         "2026-12-03",
         "2026-12-01",
@@ -54,13 +55,14 @@ window.QUESTIONS_INDEX = {
       "title": "Why Is Everyone Discontented about the Economy and Affordability?",
       "first_published": "2026-11-22",
       "status": "current",
-      "order": 4,
+      "order": 2,
       "summary": "Consumer sentiment by party and age, the shift to web interviews, and the bills households face.",
       "answer": "Real wages have fallen over the past year, but even before that, some key elements of modern life have gotten quite unaffordable.",
       "href": null,
-      "latest": "2026-12-01",
-      "last_published_at": "2026-12-01T14:13:52Z",
+      "latest": "2026-12-04",
+      "last_published_at": "2026-12-04T15:31:22Z",
       "snapshots": [
+        "2026-12-04",
         "2026-12-01",
         "2026-11-30",
         "2026-11-22"
@@ -75,9 +77,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Industry payrolls, construction employment by birthplace, wages, and hours.",
       "answer": "The 2025 jobs slowdown was concentrated in industries with the largest shares of non-citizen workers, and the rebound since then has been more uneven.",
       "href": null,
-      "latest": "2026-11-22",
-      "last_published_at": "2026-11-23T01:59:01Z",
+      "latest": "2026-12-04",
+      "last_published_at": "2026-12-04T15:31:19Z",
       "snapshots": [
+        "2026-12-04",
         "2026-11-22",
         "2026-11-11"
       ]
@@ -103,7 +106,7 @@ window.QUESTIONS_INDEX = {
       "title": "What Is Going on with Interest Rates?",
       "first_published": "2026-11-18",
       "status": "current",
-      "order": 5,
+      "order": 4,
       "summary": "Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.",
       "answer": "It looks more like an increase in real rates than inflation, which points to demand, growth, and government debt.",
       "href": null,
@@ -164,10 +167,10 @@ window.QUESTIONS_INDEX = {
     }
   ],
   "current": [
-    "labor-market",
-    "ai-effects",
     "inflation-control",
     "affordability",
-    "interest-rates"
+    "ai-effects",
+    "interest-rates",
+    "labor-market"
   ]
 };

@@ -368,8 +368,10 @@ def _extract_footnotes(blocks):
 
 
 def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: str, home_href: str, ver: str, library_href: str = "library.html", library_label: str = "All graphics", png_titles=None,
-                   asset_href=None, vendor_href=None, editions=None, answer=None, page_title=None) -> str:
-    """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result."""
+                   asset_href=None, vendor_href=None, editions=None, answer=None, page_title=None, source_lines=False) -> str:
+    """meta: {"reference_month","build_id","run_id","edition_id","edition_status","built_at"}; resolved: occurrence -> result.
+    source_lines (the editor's in-page edit view only, never published): each top-level prose element carries data-src="<first>-<last>", its
+    1-based line range in story.md, and a question's title and answer carry data-fm="title" / data-fm="answer"."""
     parts, specs = [], {}
     md = _md()
     cleaned_prose, fn_defs = _extract_footnotes(parsed.blocks)
@@ -395,8 +397,16 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             if not text:
                 continue
             tokens = md.parse(text)
+            span = ""
+            if source_lines:
+                if text == b.text.strip():          # no footnote definitions were lifted out, so token line maps match the file
+                    for t in tokens:
+                        if t.level == 0 and t.map and t.nesting >= 0 and t.type != "inline":
+                            t.attrSet("data-src", f"{b.line + t.map[0]}-{b.line + t.map[1] - 1}")
+                else:                               # edit the whole block, definitions included
+                    span = f' data-src="{b.line}-{b.line + b.text.count(chr(10))}"'
             rendered = _sub_fn_refs(md.renderer.render(tokens, md.options, {}))
-            parts.append(f'<div class="prose">{rendered}</div>')
+            parts.append(f'<div class="prose"{span}>{rendered}</div>')
         elif isinstance(b, Embed):
             parts.append(_embed_card(b, home_href))
         else:
@@ -419,7 +429,9 @@ def build_briefing(page, parsed: Parsed, meta: dict, resolved: dict, *, mode: st
             items.append(f'<li id="fn-{n}">{fn_html}</li>')
         parts.append('<section class="footnotes" role="doc-endnotes" aria-label="Footnotes"><ol>' + "".join(items) + "</ol></section>")
     kicker = '<p class="page-kicker">The Big Questions</p>' if page.kind == "question" else ""
-    body = (f'<article class="briefing">{kicker}<h1>{esc(page_title or page_heading(page, meta))}</h1>' + (f'<p class="answer-deck">{esc(answer)}</p>' if answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
+    fm_title, fm_answer = (' data-fm="title"', ' data-fm="answer"') if source_lines and page.kind == "question" else ("", "")
+    body = (f'<article class="briefing">{kicker}<h1{fm_title}>{esc(page_title or page_heading(page, meta))}</h1>'
+            + (f'<p class="answer-deck"{fm_answer}>{esc(answer or "")}</p>' if answer or fm_answer else "") + (question_dateline(meta) if page.kind == "question" else _last_updated(meta.get("published_at"))) + "\n".join(parts)
             + f'</article><script id="specs" type="application/json">{_json(specs)}</script>')
     if library_href:
         body += f'<p class="all-graphics-link briefing"><a href="{esc(library_href)}">{esc(library_label)}</a></p>'

@@ -102,24 +102,24 @@ body #drawing:has(.stream:is(:hover,:focus-visible)) .stream:not(:hover):not(:fo
 dialog {color:var(--ink);background:var(--paper);border:1px solid #b7bcb8;padding:clamp(14px,3vw,32px);max-width:calc(100vw - 24px);max-height:90dvh}
 dialog::backdrop {background:rgb(20 32 40 / .45)}
 #account-chart {width:min(790px,95vw)}
-.chart-top,.chart-tools,.range-ends,.range-year,.quarters,.range-actions {display:flex;align-items:center;gap:8px}
-.chart-top {justify-content:space-between;align-items:flex-start}
+.chart-top {display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .chart-top h2 {font:500 clamp(24px,4vw,38px)/1.1 var(--display);margin:0}
 .chart-top button {font-size:26px;line-height:1}
-.chart-units,.chart-caption {font-size:14px;margin:8px 0;color:#495966}
-.chart-tools {border-block:1px solid #ccd0ca;padding:8px 0;margin:12px 0 20px;flex-wrap:wrap}
-.chart-tools [name=csv]{margin-left:auto}
-.chart-tools button,#quarter-menu button,#chart-image-title button {border:1px solid #b6c3bf;padding:5px 10px}
-.chart-tools [popovertarget]::after {content:' ▾'}
-#quarter-menu {position:fixed;inset:auto;margin:0;width:min(290px,calc(100vw - 16px));background:var(--paper);color:var(--ink);border:1px solid #98aaa4;padding:12px;box-shadow:0 4px 16px #24333b22}
-.range-ends button,.range-year select,.quarters button {flex:1}
-.range-ends strong {display:block}
-.range-year,.quarters,.range-actions {margin-top:10px}
-.range-year select {font:inherit;padding:4px}
-.range-actions {justify-content:space-between}
-#quarter-menu [aria-pressed=true],#quarter-menu [name=apply] {background:#0f5c66;color:white}
-#quarter-menu .range-edge {border-color:#0f5c66}
-#quarter-menu .in-range {background:#e3f0f1}
+.chart-units,.chart-caption,.chart-period {font-size:14px;margin:6px 0;color:#495966}
+.chart-period {font-size:13px;margin-bottom:14px}
+.chart-drawer {margin-top:12px;padding:10px 12px;background:#f2f6f6;border:1px solid #d2dfe0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
+.chart-drawer-group {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chart-drawer-group[hidden] {display:none}
+.chart-downloads {margin-left:auto}
+.chart-btn {font:500 12.5px/1.2 var(--body);padding:4px 9px;border:1px solid #d2dfe0;background:#ffffff;color:var(--ink)}
+.chart-btn:hover {border-color:#0f5c66;color:#0f5c66}
+.chart-btn.on {background:#0f5c66;border-color:#0f5c66;color:#ffffff}
+.chart-select {font:400 12.5px/1.2 var(--body);padding:4px 8px;border:1px solid #d2dfe0;background:#ffffff;color:var(--ink)}
+.chart-reset {font:500 12.5px/1.2 var(--body);padding:4px 4px;color:#4e5c5e;text-decoration:underline;text-underline-offset:3px}
+.chart-reset:hover {color:#0f5c66}
+.chart-dl {font:500 12.5px/1.2 var(--body);padding:4px 6px;color:#0f5c66;text-decoration:underline;text-underline-offset:3px}
+.chart-dl:hover {color:var(--ink)}
+#chart-image-title button {border:1px solid #b6c3bf;padding:5px 10px}
 .expanded-rows {margin:18px 0}
 .expanded-rows .observation {margin:10px 0;font-size:16px}
 .insight .bar-track i,.expanded-rows .bar-track i {background:#0f5c66}

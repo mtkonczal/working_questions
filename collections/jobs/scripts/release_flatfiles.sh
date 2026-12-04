@@ -48,6 +48,9 @@ echo | tee -a "$LOG"
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   echo "PASS 2 FINISHED WITH FAILURES in $(( $(date +%s) - t0 ))s:" | tee -a "$LOG"; printf '  %s\n' "${FAILED[@]}" | tee -a "$LOG"
   echo "Pages that depend on a failed step keep their previous data. Log: $LOG"
-else echo "PASS 2 DONE in $(( $(date +%s) - t0 ))s. Log: $LOG" | tee -a "$LOG"; fi
-(python3 -m editor questions notify) 2>/dev/null || true   # prints "N question(s) now have newer data: run ... refresh --all-stale"; runs nothing
+else
+  echo "PASS 2 DONE in $(( $(date +%s) - t0 ))s. Log: $LOG" | tee -a "$LOG"
+  echo "== Refresh stale questions ==" | tee -a "$LOG"
+  python3 -m editor questions refresh --all-stale 2>&1 | tee -a "$LOG" || true
+fi
 [[ ${#FAILED[@]} -eq 0 ]]

@@ -81,7 +81,7 @@ def snapshot_date(published_at: str) -> str:
 
 
 def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict | None = None, published_at: str | None = None, png_titles=None, editor_preview=False, prior_publication=None,
-                 public_root: Path | None = None, content_root: Path | None = None, text_updated_at: str | None = None) -> dict:
+                 public_root: Path | None = None, content_root: Path | None = None, text_updated_at: str | None = None, source_lines: bool = False) -> dict:
     """Write index.html, library.html and the asset directory into out_dir (created if needed). Returns a summary.
 
     draft:     assets/<hash>/ (everything, vendor libraries included) is copied next to the pages, so a preview is self-contained.
@@ -141,7 +141,7 @@ def render_files(page, text: str, out_dir: Path, mode: str = "draft", refs: dict
             chart["spec"]["csv"] = read_csv(r["builds"][placement.collection], placement.chart_id)
     fm = frontmatter.split(text)[0] if question else {}       # the title and answer this text carries (a frozen edition carries its own)
     answer = (fm.get("answer") or None) if "answer" in fm else (next((e.get("answer") for e in questions.load(content_root) if e["slug"] == page.route.split("/")[-1]), None) if question else None)   # the homepage's one-sentence answer, shown as the italic deck under the title
-    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], answer=answer, page_title=fm.get("title") or None, mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
+    index = assemble.build_briefing(page, r["parsed"], r["meta"], r["resolved"], answer=answer, page_title=fm.get("title") or None, source_lines=source_lines and not published, mode=mode, home_href=home, ver=ver, library_href="library.html" if lib_coll else None, library_label=page.library_title, png_titles=png_titles,
                                     asset_href=asset_href, vendor_href=vendor_href, editions=ed_info and {**ed_info, "kind": "index.html"})
     pairs[-1] = ("index.html", index)
     for name, content in pairs:   # entry file last: it is the commit point

@@ -28,4 +28,4 @@ An oil price spike can lift headline inflation on its own. In October, about 70%
 
 {{chart inflation/inflation-policy}}
 
-Try switching from core PCE to core CPI. For the third quarter of 2026, the Taylor rule goes from 4.33%, above the actual funds rate of 3.67%, to 3.50%, just below it. Then try the balanced-approach rule, which gives twice as much weight to the unemployment gap. The Fed’s 2% goal applies to headline PCE. The calculator holds that benchmark fixed so you can see what the choice of index does.
+Try switching from core PCE to core CPI. For the third quarter of 2026, the Taylor rule goes from 4.33%, above the actual funds rate of 3.67%, to 3.05%, below it. Then try the balanced-approach rule, which gives twice as much weight to the unemployment gap. Because CPI historically runs higher than PCE, the calculator treats 2.3% CPI as equivalent to the Fed’s 2% PCE goal.

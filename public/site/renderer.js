@@ -1814,8 +1814,9 @@
     function update() {
       if (handle) handle.destroy();
       var ruleVal = Number(rules[ruleIdx][0]), measureKey = measures[measureIdx][0];
+      var cpiAdj = measureKey.indexOf("cpi") >= 0 ? 0.3 : 0;
       var data = spec.data.map(function (row) {
-        var pi = row[measureKey];
+        var pi = row[measureKey] - cpiAdj;
         var implied = Math.max(0.125, 0.5 + pi + 0.5 * (pi - 2) + ruleVal * row.gap);
         return {date:row.date, implied:implied, actual:row.actual, difference:implied-row.actual};
       });

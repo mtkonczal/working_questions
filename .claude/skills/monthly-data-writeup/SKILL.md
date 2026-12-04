@@ -13,6 +13,8 @@ This skill covers data intake, graphics, writeup, revision, and publication. Ord
 
 ## Prepare the release
 
+For a standard release-day data update (pulling new numbers and publishing graphics/Lab/questions immediately), use [update-data](../update-data/SKILL.md) first; this skill focuses on turning Mike's notes or thread into briefing prose, adjusting charts, and publishing the writeup.
+
 Identify the collection, **reference month**, release date, and whether this is a rehearsal or a real release. A release in November may describe October or an earlier month. Read the collection README/runbook, decisions, chart inventory, source scripts, and existing story. Discover actual commands and supported inputs; never invent a PCE or JOLTS pipeline because CPI has one.
 
 For this repository, consult [Working Questions operations](references/working-questions.md). For a collection-specific check, read the relevant subsection of [Economic checks](references/economic-checks.md).
