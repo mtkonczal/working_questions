@@ -4,15 +4,15 @@
   "state": "published",
   "snapshot_date": "2026-12-04",
   "first_published_at": "2026-12-04T15:31:20Z",
-  "published_at": "2026-12-04T17:22:28Z",
+  "published_at": "2026-12-04T20:41:55Z",
   "sources": [
     {
       "collection": "jobs",
       "reference_month": "2026-11",
-      "run_id": "run-20261204T133147Z-d23f",
-      "build_id": "build-20261204T171833Z-b508",
-      "built_at": "2026-12-04T17:18:34Z",
-      "retrieved_at": "2026-12-04T13:33:22Z",
+      "run_id": "run-20261204T204109Z-cebd",
+      "build_id": "build-20261204T204121Z-d5a2",
+      "built_at": "2026-12-04T20:41:22Z",
+      "retrieved_at": "2026-12-04T20:41:13Z",
       "edition_id": null
     },
     {
@@ -45,8 +45,8 @@
   ],
   "story_revision": "7d98a73fbe38f33",
   "story_sha256": "7d98a73fbe38f3382174e3e547bb29290653ab7244a1175c977958c930c7ed6e",
-  "graphics_updated_at": "2026-12-04T17:22:28Z",
+  "graphics_updated_at": "2026-12-04T20:41:55Z",
   "text_updated_at": "2026-12-04T17:22:28Z",
-  "assets": "8321a7a6d6",
-  "content_hash": "75b61b837e90168905d205c3d7d96eea4877ae1e4025615332e8c05e40e2894e"
+  "assets": "642b4abdb0",
+  "content_hash": "be79365603f1c6bb0c9ad704bcd4387b9cf66f5947c8ed0088e32f9d6310b244"
 }

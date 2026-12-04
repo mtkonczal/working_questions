@@ -946,7 +946,10 @@
   function heatFor(spec, col, row, v) {
     var h = spec.heat;
     if (!h || v == null || isNaN(v) || row.heat === false || (h.columns && h.columns.indexOf(col.key) < 0)) return null;
-    if (v < 0) return { bg: NEG, fg: INK };
+    if (v < 0) {
+      var tn = Math.min(1, Math.abs(v) / (h.max || 1));
+      return { bg: "rgb(" + Math.round(255 - 42 * tn) + "," + Math.round(255 - 161 * tn) + "," + Math.round(255 - 255 * tn) + ")", fg: tn > 0.55 ? "#fff" : INK };
+    }
     var t = Math.min(1, v / (h.max || 1));
     return { bg: "rgb(" + Math.round(255 - 222 * t) + "," + Math.round(255 - 163 * t) + "," + Math.round(255 - 117 * t) + ")", fg: t > 0.5 ? "#fff" : INK };
   }
@@ -1013,7 +1016,10 @@
     if (keyH) {
       var y0 = acc + 10, g = node("linearGradient", { id: "heatkey" });
       node("defs", {}).appendChild(g);
-      [["0", "#fff"], ["1", heatFor(spec, { key: "" }, {}, spec.heat.max).bg]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); g.appendChild(e); });
+      var hk = (spec.heat.columns && spec.heat.columns[0]) || "";
+      var negStop = heatFor(spec, { key: hk }, {}, -spec.heat.max).bg, posStop = heatFor(spec, { key: hk }, {}, spec.heat.max).bg;
+      var stops = [["0", negStop], ["0.5", "#fff"], ["1", posStop]];
+      stops.forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); g.appendChild(e); });
       node("rect", { x: pad + 10, y: y0 + 6, width: 120, height: 8, fill: "url(#heatkey)", stroke: RULE, "stroke-width": 0.5 });
       text(pad + 10 + 126, y0 + 14, spec.heat.key_label, { size: 12, fill: tok("--muted", "#425b6b") });
     }
@@ -1057,7 +1063,11 @@
     var table = el("table", { class: "chart-table" + (spec.banded ? " banded" : ""), "aria-label": spec.title }, [el("thead", {}, [head]), body]);
     var fig = [el("div", { class: "chart-figure table-wrap" }, [table])], lift = null;
     if (spec.history) { lift = liftTable(spec, bar, fig[0], table); fig.push(lift.hint); }
-    if (spec.heat && spec.heat.key_label) fig.push(el("div", { class: "table-key" }, [el("i", { style: "background:linear-gradient(90deg,#fff," + heatFor(spec, { key: "" }, {}, spec.heat.max).bg + ")" }), el("span", { text: spec.heat.key_label })]));
+    if (spec.heat && spec.heat.key_label) {
+      var hk = (spec.heat.columns && spec.heat.columns[0]) || "";
+      var negBg = heatFor(spec, { key: hk }, {}, -spec.heat.max).bg, posBg = heatFor(spec, { key: hk }, {}, spec.heat.max).bg;
+      fig.push(el("div", { class: "table-key" }, [el("i", { style: "background:linear-gradient(90deg," + negBg + ",#fff," + posBg + ")" }), el("span", { text: spec.heat.key_label })]));
+    }
     container.replaceChildren.apply(container, [bar].concat(fig));
     choosePngTitle(dl, spec, function (exportSpec) {
       var shown = lift ? lift.visible() : null, out = shown ? Object.assign({}, spec, { rows: (spec.rows || []).filter(function (r) { return shown.indexOf(r[rowKey]) >= 0; }) }) : spec;

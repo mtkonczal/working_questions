@@ -1,7 +1,7 @@
 {
-  "build_id": "build-20261204T171833Z-b508",
-  "run_id": "run-20261204T133147Z-d23f",
-  "built_at": "2026-12-04T17:18:34Z",
+  "build_id": "build-20261204T204121Z-d5a2",
+  "run_id": "run-20261204T204109Z-cebd",
+  "built_at": "2026-12-04T20:41:22Z",
   "run_status": "complete",
   "run_note": null,
   "r_version": "R version 4.4.2 (2024-10-31)",
@@ -18,12 +18,12 @@
     "collections/jobs/R/calculations/diffusion_index.R": "e10b2469c07c4d9c73c3a9804ef92c0419509e3e1467ffb1899b51a845ac7395",
     "collections/jobs/R/calculations/flows.R": "83a78ff1c7439df074c6bcf0eead20e7aa38e98799345d5abeb1c39e7536497f",
     "collections/jobs/R/calculations/g3_loglinear.R": "74c474180617ba3b9df773f593c44f027d853753b15d2e3e2738aced2764dbe5",
-    "collections/jobs/R/calculations/headline_revisions.R": "0142c895c2970f509017c94b1b731b0914c9771ab31d389ddcea02cc26e8d257",
-    "collections/jobs/R/calculations/jobs_table.R": "4b51d5a1e476e364bf49c4f90d40d2e972783b31aa1da323952f17d244c3d85b",
+    "collections/jobs/R/calculations/headline_revisions.R": "94286a780c4edc444a56432ab4c7bc7b777f35dda8b03f66c244a280772f9ed1",
+    "collections/jobs/R/calculations/jobs_table.R": "15606e4c046264b59a5f35c9643c527d63bb7c1139369829f685cfbd53fd2bd2",
     "collections/jobs/R/calculations/native_unemployment_by_month.R": "15a49eb3cfcfd4af0b67a2f7993db0bf3bea365e7ebd67a7373d70aae4324b76",
-    "collections/jobs/R/calculations/prime_age.R": "3e78c9a5d10bdf5daaaefa12656a3db790be72e74ca8b182dce30733cbeb08ee",
+    "collections/jobs/R/calculations/prime_age.R": "cf841ad7028dfd370663687bdd0a005e4e02cc4df934d9ab93fd4cf9f8ab5c57",
     "collections/jobs/R/calculations/sahm_rule.R": "a4c793faf4236ba9557580708632801b55a30ca1c43ce222376d8b0740b28503",
-    "collections/jobs/R/calculations/unemployment_duration.R": "ab78c53f603df719289137a824f98875786ccd43e1395a5b272ca310f7b2bb21",
+    "collections/jobs/R/calculations/unemployment_duration.R": "df3fac58f863a4e942506c460b8a0141c73fdb005d404793387378d3fb202537",
     "collections/jobs/R/calculations/unemployment_reasons.R": "dbacb93bcf06daa364d9e215462474171523d89cb0d541bad08c8fa48ebf02e8",
     "collections/jobs/R/calculations/unrate_change_by_group.R": "e7903d45e7e40f01b562dbc0d1cf5beed54eb59c92e6e8edab4a654ebe7da167",
     "collections/jobs/R/calculations/wage_momentum.R": "4f02d09aa7e67c1c0a77f06693333dca5bd4d32c697b775e006daaa3b94c28f9",
@@ -49,7 +49,7 @@
     "collections/jobs/charts/jobs-health-care-cumulative.yml": "5c90341b089dab1cc2abe69ee159caeffeb0b050f4f1ee3f84435f6d0a0353f0",
     "collections/jobs/charts/jobs-hire-fire-scatter.yml": "ef480015f7381bc4c10dce89bee97893604cfe6c15cf846dc16d2d02f2507358",
     "collections/jobs/charts/jobs-industry-composition.yml": "00420e4b35f41fdc76c1dd33eec7f70c1cdfe6025fb9b9e0ca1cb2a69b135a1c",
-    "collections/jobs/charts/jobs-jobs-table.yml": "3923baabca023ac9f137881e218008f3f8680f5cfaa7114e1307d56f395b95f0",
+    "collections/jobs/charts/jobs-jobs-table.yml": "599ea72d86f7eae87d1f0edebe2c8abbe68ec24cb16eedc53315fa10039a1a05",
     "collections/jobs/charts/jobs-markov-matrix.yml": "5820a4b5b2cf3e5d02cc8a7a6264620fb2ec8bdc01a5e7c3caf98b3f7dcf566a",
     "collections/jobs/charts/jobs-native-unemployment-by-month.yml": "ff3ea137755e2659669501b7d20b664370f5914b65f09e39645184e120d2b7f5",
     "collections/jobs/charts/jobs-openings-vs-unemployed.yml": "d256c617dda53be1da6d89934e136a2db2de3a32581a63120a5aaa2b94961366",
@@ -60,7 +60,7 @@
     "collections/jobs/charts/jobs-tub-schematic.yml": "077a45e351d41913ece17c95990115547ebb7c64181aacb4d6e6bfe014a1c5f2",
     "collections/jobs/charts/jobs-tub-water-line.yml": "1d35211d97624aa4eaddb41ee5cc19feaa89e3e8146f06590a1e9ddfa9c72d59",
     "collections/jobs/charts/jobs-u-to-nlf.yml": "ca1b5b9af754a5a79098f6e5ad803f9ac6a4249b66db20f75e5fd19f39ebf255",
-    "collections/jobs/charts/jobs-unemployment-duration.yml": "99689d45162523d86799badb1f02ad70411650c818308793937d4813b051e5ab",
+    "collections/jobs/charts/jobs-unemployment-duration.yml": "83b801174d85cd4c3224afc23221be43192ff682d246902584483fce237e55ab",
     "collections/jobs/charts/jobs-unemployment-rate.yml": "7f7d3ce9422690c01fd789aed3341501c37d56b802a85f861f1a8273d517ccb9",
     "collections/jobs/charts/jobs-unemployment-reasons.yml": "de20674376a8256b1701a120f380ae74d1340a1da0292de60a84b4655db22d85",
     "collections/jobs/charts/jobs-unrate-change-by-group.yml": "6325b2c91ba35deb055acd147a30e677016299db9e1ba540edc11d2ab95c85f2",
@@ -68,7 +68,7 @@
     "collections/jobs/charts/jobs-wage-momentum.yml": "282d097923018aeb78ed7c5aed69ec29318fb1bb89da7c70c00681a4fef3389c",
     "collections/jobs/charts/jobs-youth-unemployment.yml": "1733280aecaafaa02842e2dc359944aa2af9b83f5c3bfebbeab9e1a6fb98523c",
     "collections/jobs/config.yml": "32e4901327da9acb0e918422e4bd5ad20ee68ccc13ca9a03cef8e9d695936c07",
-    "public/site/renderer.js": "322cc36dfe3ba139867d219d91891492cc227c2b4b308aa5b4e26798dc8564ad",
+    "public/site/renderer.js": "f30b60da4e6559defc493206ea3bab93c89a48f44107407b3a9bebd965681fb1",
     "collections/jobs/python/requirements.lock.txt": "502aaf72a41d78f1a8691843ff8a7b14d911a61d8a8497c0270942b49b7d38bc",
     "collections/jobs/python/requirements.txt": "d3cc80472b3e819520cef91dda70bc868af536ec8f44b658ca3d152b010c1c92",
     "collections/jobs/python/scrape_revisions.py": "ef1f24fa9a9927f38af264d60d22bc438c83966ae3283b3acef8cbc6b0f6b856"
@@ -187,8 +187,12 @@
       }
     },
     "jobs-jobs-table": {
-      "status": "held",
-      "reason": "DEFERRED by Mike (2026-11-05: no table renderer for now). Needs a table renderer (site/renderer.js has no table type) and Mike's decision to add one. Calculation, spec schema proposal and tests are complete; aggregate CSV builds. See jobs/decisions/g2.md."
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11",
+        "all_jobs_1mo_thousands": -6,
+        "wage_blank_structural": "All jobs; Federal; Local government; State government"
+      }
     },
     "jobs-markov-matrix": {
       "status": "held",

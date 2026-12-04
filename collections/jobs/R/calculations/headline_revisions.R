@@ -171,7 +171,7 @@ build_chart <- function(long, chart, cfg, run, aux = NULL) {
   rev_dir <- if (pc$rev_sum < 0) "revised down" else "revised up"
   spec <- list(
     schema = 1L, id = chart$id, type = "grouped_column", title = chart$title_neutral,
-    subtitle = paste(c("Total nonfarm payrolls, change in thousands, seasonally adjusted.", spans, pace), collapse = " "),
+    subtitle = "Total nonfarm payrolls, change in thousands, seasonally adjusted.",
     caption = paste0("BLS, Current Employment Statistics, seasonally adjusted. First, second and third estimates are as published in successive ",
       "releases, so they differ from today's revised monthly change. The pace comparison uses current published levels, not first estimates. ",
       cfg$display$byline, "."),

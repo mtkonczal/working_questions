@@ -65,15 +65,22 @@ build_chart <- function(long, chart, cfg, run) {
     stop("Unexpectedly missing employment inputs for: ", paste(res$problems$employment_missing, collapse = ", "))
   tab <- res$table
   cm <- format(res$last_month, "%B %Y")
+  emp_cols <- c("change", "change_3mo_avg", "change_6mo_avg", "change_12mo_avg")
+  emp_domain_max <- max(abs(unlist(tab[, emp_cols])), na.rm = TRUE)
   spec <- list(schema = 1L, id = chart$id, type = "table",
     title = paste0("Summary of the ", cm, " jobs number"),
     subtitle = "Employment columns: average monthly job change in thousands, most recent period at left. Wage growth: nominal average hourly earnings, year over year.",
     caption = paste0("BLS, CES, seasonally adjusted. Government levels have no average hourly earnings series (blank). ", cfg$display$byline, "."),
+    banded = TRUE,
+    heat = list(columns = emp_cols, max = emp_domain_max, key_label = "Monthly job change (thousands): pale amber = decline, darker teal = larger gain"),
     groups = c("Total", "Goods", "Services", "Government"),
-    columns = list(list(key = "change", label = "1-month"), list(key = "change_3mo_avg", label = "3m avg"),
-                   list(key = "change_6mo_avg", label = "6m avg"), list(key = "change_12mo_avg", label = "12m avg"),
-                   list(key = "wage_growth_yoy", label = "Wages, year over year", format = "percent1")),
+    columns = list(list(key = "change", label = "1-month", signed = TRUE),
+                   list(key = "change_3mo_avg", label = "3m avg", signed = TRUE),
+                   list(key = "change_6mo_avg", label = "6m avg", signed = TRUE),
+                   list(key = "change_12mo_avg", label = "12m avg", signed = TRUE),
+                   list(key = "wage_growth_yoy", label = "Wages, YoY", format = "percent1")),
     rows = lapply(seq_len(nrow(tab)), function(i) list(industry = tab$industry_name[i], group = as.character(tab$chart_type[i]),
+      emphasis = identical(tab$industry_name[i], "All jobs"),
       change = tab$change[i], change_3mo_avg = tab$change_3mo_avg[i], change_6mo_avg = tab$change_6mo_avg[i],
       change_12mo_avg = tab$change_12mo_avg[i],
       wage_growth_yoy = if (is.na(tab$wage_growth_yoy[i])) NULL else tab$wage_growth_yoy[i])))

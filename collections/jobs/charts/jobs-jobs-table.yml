@@ -3,8 +3,7 @@ title_neutral: "Jobs summary table: employment change and wage growth by industr
 topics: [payrolls, wages, industries]
 tier: core
 refresh: every_release
-status: held
-hold_reason: "DEFERRED by Mike (2026-11-05: no table renderer for now). Needs a table renderer (site/renderer.js has no table type) and Mike's decision to add one. Calculation, spec schema proposal and tests are complete; aggregate CSV builds. See jobs/decisions/g2.md."
+status: migrated
 method_version: 1
 source: api
 seasonal: SA

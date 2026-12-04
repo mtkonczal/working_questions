@@ -17,6 +17,13 @@ build_chart <- function(long, chart, cfg, run) {
   d <- res$data; b <- res$benchmarks
   miss <- d$date[is.na(d$median_weeks) | is.na(d$average_weeks)]
   last <- max(d$date[stats::complete.cases(d)]); lr <- d[d$date == last, ]
+  min_yr <- as.integer(format(min(d$date[!is.na(d$average_weeks) | !is.na(d$median_weeks)]), "%Y"))
+  wins <- list(list(id = "1y", label = "1 Year", months = 12),
+               list(id = "2025", label = "Since Jan 2025", start = "2025-01-01"),
+               list(id = "2022", label = "Since Jan 2022", start = chart$params$display_start))
+  if (min_yr <= 2015L) wins <- c(wins, list(list(id = "2015", label = "Since Jan 2015", start = "2015-01-01")))
+  if (min_yr <= 2000L) wins <- c(wins, list(list(id = "2000", label = "Since Jan 2000", start = "2000-01-01")))
+  wins <- c(wins, list(list(id = "max", label = sprintf("Max (%d)", min_yr), start = NULL)))
   spec <- list(
     schema = 1L, id = chart$id, type = "line",
     title = chart$title_neutral,
@@ -29,10 +36,7 @@ build_chart <- function(long, chart, cfg, run) {
     ref_lines = list(list(value = round(unname(b["average_weeks"]), 4), color = "#2D779C"),
                      list(value = round(unname(b["median_weeks"]), 4), color = "#97BC56")),
     show_latest = TRUE,
-    windows = list(list(id = "1y", label = "1 Year", months = 12),
-                   list(id = "2025", label = "Since Jan 2025", start = "2025-01-01"),
-                   list(id = "2022", label = "Since Jan 2022", start = chart$params$display_start),
-                   list(id = "max", label = "Max (2019)", start = NULL)),
+    windows = wins,
     default_window = "2022",
     data = lapply(seq_len(nrow(d)), function(i) {
       row <- list(date = format(d$date[i]))

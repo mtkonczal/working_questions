@@ -3,7 +3,7 @@
   "id": "jobs-payroll-revisions",
   "type": "grouped_column",
   "title": "Monthly payroll change: first, second and third estimates",
-  "subtitle": "Total nonfarm payrolls, change in thousands, seasonally adjusted. Net change through November 2026: -6,000 over one month, 138,000 over two months and 141,000 over three months. 2026 has averaged 71k jobs a month, against 10k a month in 2025.",
+  "subtitle": "Total nonfarm payrolls, change in thousands, seasonally adjusted.",
   "caption": "BLS, Current Employment Statistics, seasonally adjusted. First, second and third estimates are as published in successive releases, so they differ from today's revised monthly change. The pace comparison uses current published levels, not first estimates. Mike Konczal.",
   "series": [
     {
