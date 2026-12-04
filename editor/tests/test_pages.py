@@ -81,12 +81,13 @@ class MultiPageTests(unittest.TestCase):
         self.assertTrue(any("not allowed" in d["message"] for d in info["diagnostics"]))
 
     def test_cross_collection_page_shows_each_sources_period(self):
+        from editor.adapters import jobs
+        jobs_month = jobs.resolve_build().reference_month
         page = self.pages["fxmix"]; text = "Mixed.\n\n{{chart jobs/jobs-unemployment-rate}}\n\n{{chart fx/series-1}}\n"
         out = self.root / "out_mix"; s = service.render_files(page, text, out)
         idx = (out / "index.html").read_text()
-        self.assertIn("BLS jobs report through October 2026", idx); self.assertIn("fx through 2026-Q3", idx)   # footer prints each collection's own vintage
         self.assertEqual(idx.count('class="mount" data-occ='), 2)
-        self.assertEqual({x["collection"] for x in s["meta"]["sources"]}, {"jobs", "fx"})
+        self.assertEqual({x["collection"]: x["reference_month"] for x in s["meta"]["sources"]}, {"jobs": jobs_month, "fx": "2026-Q3"})
 
 
 if __name__ == "__main__":

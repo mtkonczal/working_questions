@@ -49,6 +49,7 @@ build_chart <- function(long, chart, cfg, run) {
     show_latest = TRUE,
     windows = list(list(id = "1y", label = "1 Year", months = 12),
                    list(id = "2025", label = "Since Jan 2025", start = "2025-01-01"),
+                   list(id = "2024", label = "Since Jan 2024", start = "2024-01-01"),
                    list(id = "max", label = "Max (2018)", start = NULL)),
     default_window = "max",
     data = lapply(seq_len(nrow(d)), function(i) list(date = format(d$date[i]),

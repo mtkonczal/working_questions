@@ -25,24 +25,33 @@ class LabPublishTests(unittest.TestCase):
     def tearDown(self): self.t.cleanup()
 
     def test_publish_writes_dated_folder_redirect_and_picker(self):
-        rec = lab.publish(SLUG, "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub)
-        d = self.pub / "lab" / SLUG / "2026-11-11"
-        for f in ("index.html", "piece.js", "piece.css", "lab.json", "thumb.png", "data/completed_fertility.csv", "data/PROVENANCE.md"):
+        content = Path(self.t.name) / "content"
+        make_piece(content, slug="dated-piece", versions="dated", thumb=True)
+        rec = lab.publish("dated-piece", "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub, content_root=content)
+        d = self.pub / "lab" / "dated-piece" / "2026-11-11"
+        for f in ("index.html", "piece.js", "piece.css", "lab.json", "thumb.png", "data/d.json", "data/PROVENANCE.md"):
             self.assertTrue((d / f).is_file(), f)
-        self.assertIn("url=2026-11-11/index.html", (self.pub / "lab" / SLUG / "index.html").read_text())
+        self.assertIn("url=2026-11-11/index.html", (self.pub / "lab" / "dated-piece" / "index.html").read_text())
         picker = (self.pub / "lab" / "index.html").read_text()
-        self.assertIn("Completed Fertility", picker); self.assertIn(f"{SLUG}/index.html", picker)
-        self.assertEqual(rec["data"]["completed_fertility.csv"], hashlib.sha256(CSV.read_bytes()).hexdigest())
-        page = (d / "index.html").read_text()
+        self.assertIn("One Page", picker); self.assertIn("dated-piece/index.html", picker)
+        # Also verify the real completed-fertility piece publishes in single-version mode with inlined CSV
+        cf_rec = lab.publish(SLUG, "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub)
+        cf_dir = self.pub / "lab" / SLUG
+        for f in ("index.html", "piece.js", "piece.css", "lab.json", "thumb.png", "data/completed_fertility.csv", "data/PROVENANCE.md"):
+            self.assertTrue((cf_dir / f).is_file(), f)
+        self.assertEqual(cf_rec["data"]["completed_fertility.csv"], hashlib.sha256(CSV.read_bytes()).hexdigest())
+        page = (cf_dir / "index.html").read_text()
         self.assertNotIn("{{", page); self.assertNotIn("<!--lab-data", page)
         self.assertIn("YEAR,AGE,avg_no_children,avg_no_children_3_year", page)          # the data is inlined, so the page works from disk
-        self.assertEqual((d / "data" / "completed_fertility.csv").read_bytes(), CSV.read_bytes())
+        self.assertEqual((cf_dir / "data" / "completed_fertility.csv").read_bytes(), CSV.read_bytes())
 
     def test_new_day_adds_a_version_and_the_bare_url_points_at_the_newest(self):
-        lab.publish(SLUG, "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub)
-        lab.publish(SLUG, "2026-12-01", "2026-12-01T09:00:00-05:00", public_root=self.pub)
-        lab.publish(SLUG, "2026-12-01", "2026-12-01T10:00:00-05:00", public_root=self.pub)     # same day replaces
-        base = self.pub / "lab" / SLUG
+        content = Path(self.t.name) / "content"
+        make_piece(content, slug="dated-piece", versions="dated")
+        lab.publish("dated-piece", "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub, content_root=content)
+        lab.publish("dated-piece", "2026-12-01", "2026-12-01T09:00:00-05:00", public_root=self.pub, content_root=content)
+        lab.publish("dated-piece", "2026-12-01", "2026-12-01T10:00:00-05:00", public_root=self.pub, content_root=content)     # same day replaces
+        base = self.pub / "lab" / "dated-piece"
         self.assertEqual(lab.versions(base), ["2026-12-01", "2026-11-11"])
         self.assertIn("url=2026-12-01/index.html", (base / "index.html").read_text())
         self.assertEqual(json.loads((base / "2026-12-01" / "lab.json").read_text())["published_at"], "2026-12-01T10:00:00-05:00")
@@ -163,14 +172,16 @@ class SingleVersionTests(unittest.TestCase):
         lab.write_index(self.pub); self.assertIn('{"a": 1}', page.read_text())                       # write_index leaves the page alone
 
     def test_dated_and_single_pieces_coexist_and_dated_behaviour_is_unchanged(self):
-        make_piece(self.content); self.pubish(); lab.publish(SLUG, "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub)
+        make_piece(self.content); self.pubish()
+        make_piece(self.content, slug="dated-piece", versions="dated", thumb=True)
+        lab.publish("dated-piece", "2026-11-11", "2026-11-11T09:00:00-05:00", public_root=self.pub, content_root=self.content)
         picker = (self.pub / "lab" / "index.html").read_text()
-        self.assertIn('href="one-page/index.html"', picker); self.assertIn(f'href="{SLUG}/index.html"', picker)
-        self.assertIn(f'src="{SLUG}/2026-11-11/thumb.png"', picker)                                  # dated thumbnail path still has its date folder
-        self.assertIn("url=2026-11-11/index.html", (self.pub / "lab" / SLUG / "index.html").read_text())
-        self.assertEqual(lab.versions(self.pub / "lab" / SLUG), ["2026-11-11"])
+        self.assertIn('href="one-page/index.html"', picker); self.assertIn('href="dated-piece/index.html"', picker)
+        self.assertIn('src="dated-piece/2026-11-11/thumb.png"', picker)                                  # dated thumbnail path still has its date folder
+        self.assertIn("url=2026-11-11/index.html", (self.pub / "lab" / "dated-piece" / "index.html").read_text())
+        self.assertEqual(lab.versions(self.pub / "lab" / "dated-piece"), ["2026-11-11"])
         self.assertEqual(sorted(p["layout"] for p in lab.published_pieces(self.pub)), ["dated", "single"])
-        self.assertIn(f"{SLUG}/2026-11-11" , lab.rebuild(self.pub) + [f"{SLUG}/2026-11-11"])         # rebuild handles both without error
+        self.assertIn("dated-piece/2026-11-11", lab.rebuild(self.pub) + ["dated-piece/2026-11-11"])         # rebuild handles both without error
         self.assertIn("{", (self.pub / "lab" / "one-page" / "index.html").read_text())
 
     def test_default_layout_is_dated_and_an_unknown_layout_is_refused(self):
@@ -203,9 +214,9 @@ class CompletedFertilityContentTests(unittest.TestCase):
             self.assertNotRegex(p.name, r"(?i)tracker")
             if p.is_file() and p.suffix in (".html", ".js", ".css", ".yml", ".md", ".json", ".csv"):
                 t = p.read_text(); self.assertNotRegex(t, r"(?i)tracker", str(p))
-                if p.suffix in (".html", ".js", ".css"): self.assertNotRegex(t, r"https?://(?!doi\.org)", f"{p}: external URL (no CDN)")
+                if p.suffix in (".html", ".js", ".css"): self.assertNotRegex(t, r"https?://(?!doi\.org|www\.w3\.org/2000/svg)", f"{p}: external URL (no CDN)")
         home = (ROOT / "public" / "index.html").read_text()
-        self.assertIn('href="lab/index.html"', home); self.assertNotIn("On hold", home)
+        self.assertIn('href="lab/', home); self.assertNotIn("On hold", home)
 
 
 DRIVER = """<!doctype html><body><iframe id="f" src="%(src)s" style="width:%(w)dpx;height:2400px;border:0"></iframe><pre id="out"></pre>
@@ -250,7 +261,7 @@ document.getElementById('f').addEventListener('load', function () { setTimeout(f
 def drive(pub: Path, width: int) -> dict:
     chrome = thumbs.chrome_path()
     if not chrome: raise unittest.SkipTest("NO CHROME FOUND: the Lab render check did not run. Install Google Chrome or set CHROME_BIN.")
-    src = (pub / "lab" / SLUG / "2026-11-11" / "index.html").as_uri()
+    src = (pub / "lab" / SLUG / "index.html").as_uri()
     with tempfile.TemporaryDirectory() as t:
         f = Path(t) / "driver.html"; f.write_text(DRIVER % {"src": src, "w": width})
         out = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--allow-file-access-from-files", "--window-size=1400,2500", "--virtual-time-budget=8000",

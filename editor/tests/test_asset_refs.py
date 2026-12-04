@@ -33,9 +33,9 @@ class AssetReferenceTests(unittest.TestCase):
             res = service.rebuild_site({k: p for k, p in pages.items()}, pub)
             self.assertTrue(res["lab_repointed"]); self.assertEqual(missing_refs(pub), [])          # pages repointed before the old hash was pruned
             ver = assemble.public_asset_version(); self.assertTrue((pub / "assets" / ver / "theme.css").is_file())
-            page = (pub / "lab/completed-fertility/2026-11-11/index.html").read_text()
+            page = (pub / "lab/completed-fertility/index.html").read_text()
             self.assertIn(f"assets/{ver}/theme.css", page)
-            before = (pub / "lab/completed-fertility/2026-11-11/piece.js").read_bytes(); self.assertEqual(before, (ROOT / "public/lab/completed-fertility/2026-11-11/piece.js").read_bytes())   # content untouched
+            before = (pub / "lab/completed-fertility/piece.js").read_bytes(); self.assertEqual(before, (ROOT / "public/lab/completed-fertility/piece.js").read_bytes())   # content untouched
             self.assertEqual(service.rebuild_site(pages, pub)["lab_repointed"], [])               # idempotent
 
 

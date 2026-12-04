@@ -13,6 +13,7 @@ collections:
   inflation: {}
   rates: {}
   wageprices: {}
+  labormarket: {}
   immigration: {}                 # frozen builds for question pages only (no briefing page, no release route)
 pages:
   - id: jobs
@@ -102,7 +103,7 @@ pages:
     kind: question
     route: questions/labor-market
     story: content/questions/labor-market/story.md
-    collections: [jobs, jolts, eci]
+    collections: [jobs, jolts, eci, labormarket]
   - id: ai-effects
     kind: question
     route: questions/ai-effects

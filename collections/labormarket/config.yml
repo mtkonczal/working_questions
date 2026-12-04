@@ -1,0 +1,3 @@
+editor:
+  data_source: Bureau of Labor Statistics
+  header_source: BLS wages and CPI through {period}

@@ -40,6 +40,11 @@
       "start": "2025-01-01"
     },
     {
+      "id": "2024",
+      "label": "Since Jan 2024",
+      "start": "2024-01-01"
+    },
+    {
       "id": "max",
       "label": "Max (2018)",
       "start": null

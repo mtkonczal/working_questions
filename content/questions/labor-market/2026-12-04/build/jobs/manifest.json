@@ -1,7 +1,7 @@
 {
-  "build_id": "build-20261204T133324Z-2674",
+  "build_id": "build-20261204T171833Z-b508",
   "run_id": "run-20261204T133147Z-d23f",
-  "built_at": "2026-12-04T13:33:24Z",
+  "built_at": "2026-12-04T17:18:34Z",
   "run_status": "complete",
   "run_note": null,
   "r_version": "R version 4.4.2 (2024-10-31)",
@@ -15,7 +15,7 @@
   "code_sha256": {
     "collections/jobs/R/calculations/blue_collar_trend.R": "30aec9ddfaab66661f65e8c96b0c09bef1effbdd64a655be6410da86baf3c489",
     "collections/jobs/R/calculations/composition.R": "6a834950c2a0a8b91cf67de6bb84ba74ab600904b68ab25c42efc73f78ded9de",
-    "collections/jobs/R/calculations/diffusion_index.R": "84ba758ff619e393a03c5e82e05da1a0462851855f50cf7904e7196f48eb8f13",
+    "collections/jobs/R/calculations/diffusion_index.R": "e10b2469c07c4d9c73c3a9804ef92c0419509e3e1467ffb1899b51a845ac7395",
     "collections/jobs/R/calculations/flows.R": "83a78ff1c7439df074c6bcf0eead20e7aa38e98799345d5abeb1c39e7536497f",
     "collections/jobs/R/calculations/g3_loglinear.R": "74c474180617ba3b9df773f593c44f027d853753b15d2e3e2738aced2764dbe5",
     "collections/jobs/R/calculations/headline_revisions.R": "0142c895c2970f509017c94b1b731b0914c9771ab31d389ddcea02cc26e8d257",

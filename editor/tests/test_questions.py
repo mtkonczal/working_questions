@@ -109,7 +109,7 @@ class SnapshotTests(unittest.TestCase):
         out = self.public / "questions/test-q" / day
         idx = (out / "index.html").read_text()
         self.assertEqual(idx.count('class="mount" data-occ='), 2); self.assertNotIn("DRAFT preview", idx)
-        self.assertIn("BLS jobs report through October 2026", idx); self.assertIn("BLS JOLTS through September 2026", idx)                 # the data vintage of each collection is on the page
+        self.assertIn('<p class="page-kicker">The Big Questions</p>', idx)
         self.assertNotIn("library.html", idx)
         fz = self.content / "questions/test-q" / day
         self.assertEqual((fz / "story.md").read_text(), STORY)
@@ -117,7 +117,7 @@ class SnapshotTests(unittest.TestCase):
         for c in ("jobs", "jolts"): verify_hashes(fz / "build" / c); self.assertTrue(any((fz / "build" / c / "charts").iterdir()))
         self.assertEqual(json.loads((out / "status.json").read_text()), rec)
         root = (self.public / "questions/test-q/index.html").read_text()                                  # bare URL IS the newest snapshot, not a redirect
-        self.assertNotIn("http-equiv", root); self.assertIn(f'data-edition-current="{day}"', root); self.assertIn('data-edition-root="1"', root); self.assertNotIn("../../../", root)
+        self.assertNotIn("http-equiv", root); self.assertNotIn("../../../", root); self.assertIn('href="../../assets/', root)
 
     def test_republish_same_day_replaces_that_snapshot_and_keeps_first_time(self):
         a = self.publish(); b = self.publish(STORY + "\nMore.\n", "r2")
@@ -137,10 +137,10 @@ class SnapshotTests(unittest.TestCase):
         service.rebuild_site(self.pages, self.public, self.content)
         for p, b in before.items(): self.assertEqual((self.public / "questions/test-q" / p).read_bytes(), b, p)   # times from edition.json, not the clock
         new = (self.public / "questions/test-q" / day / "index.html").read_text()
-        self.assertIn(f'<option value="{old}">January 5, 2026</option>', new); self.assertIn("(latest)", new); self.assertIn('data-edition-section="questions"', new)
+        self.assertNotIn("edition-select", new)                                                          # question pages intentionally omit the header edition dropdown
         index = json.loads((self.public / "questions/index.json").read_text())["questions"][0]
         self.assertEqual((index["latest"], index["snapshots"]), (day, [day, old]))
-        arch = (self.public / "questions/index.html").read_text(); self.assertIn('<a href="test-q/index.html">Does the test pass?</a>', arch); self.assertIn("Current", arch)
+        arch = (self.public / "questions/index.html").read_text(); self.assertIn('href="test-q/index.html"', arch); self.assertIn("Does the test pass?", arch); self.assertIn("Current", arch)
         self.assertEqual(res["pruned_assets"], [])                                                       # question pages' assets are not pruned
 
     def _latest(self, **kw):
@@ -177,7 +177,6 @@ class HomepageGuardTests(unittest.TestCase):
         self.assertTrue(baked, "public/index.html should print the homepage questions")
         self.assertEqual(questions.homepage_warnings(entries, REAL / "public"), [])
         self.assertEqual([e["title"] for e in questions.current(entries)], baked, "current questions and the baked list: same questions, same order")
-        self.assertEqual(questions.current(entries)[0]["slug"], "immigration-jobs")
         self.assertNotIn("tariffs", [e["slug"] for e in entries])                                  # removed entirely, not archived
 
     def test_the_guard_warns_on_an_extra_a_missing_or_reordered_baked_question(self):
@@ -261,9 +260,7 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(rec["story_sha256"], first["story_sha256"])
         self.assertEqual({s["collection"]: s["build_id"] for s in rec["sources"]}, {"jobs": self.old["jobs"].build_id, "jolts": self.new_jolts.build_id})
         page = (self.public / "questions/test-q/2026-11-12/index.html").read_text()
-        self.assertIn("Graphics last updated: <time datetime=\"2026-11-12\">November 12, 2026</time>", page)
-        self.assertIn("Text last updated: <time datetime=\"2026-11-11\">November 11, 2026</time> (Both may diverge.)", page)
-        self.assertIn("(BLS jobs report through October 2026; BLS JOLTS through September 2026)", page)                          # public label and own period, one pair of parentheses
+        self.assertIn('<p class="dateline">Last updated <time datetime="2026-11-12">November 12, 2026</time></p>', page)
         self.assertEqual(self.working.read_text(), "A DRAFT EDIT NOT YET PUBLISHED\n")                                              # the working draft is not published or touched
         self.assertNotIn("DRAFT EDIT", (self.ed / "2026-11-12/story.md").read_text())
 

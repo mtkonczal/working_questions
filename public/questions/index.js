@@ -7,10 +7,10 @@ window.QUESTIONS_INDEX = {
       "status": "current",
       "order": 5,
       "summary": "Hiring, unemployment spells, industry growth, and what paychecks buy.",
-      "answer": "Employment is holding up, but hiring is slow and job searches are lasting longer, which makes this a hard market for anyone trying to change jobs.",
+      "answer": "Employment is holding up, but hiring is slow, job searches take longer, and real wages are negative.",
       "href": null,
       "latest": "2026-12-04",
-      "last_published_at": "2026-12-04T15:31:20Z",
+      "last_published_at": "2026-12-04T17:22:28Z",
       "snapshots": [
         "2026-12-04",
         "2026-11-22"
