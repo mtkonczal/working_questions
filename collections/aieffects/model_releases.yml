@@ -1,0 +1,102 @@
+# Major OpenAI (GPT) and Anthropic (Claude) model releases overlaid on
+# the aggregate labor market chart (aieffects-model-releases).
+# Add new releases under the appropriate lab and run: Rscript collections/aieffects/scripts/build.R
+# Alternate dy: 0 and dy: 14 within each lab so labels stay cleanly spaced.
+releases:
+  # OpenAI (GPT)
+  - date: "2022-11-01"
+    label: "ChatGPT"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 0
+  - date: "2023-03-01"
+    label: "GPT-4"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 14
+  - date: "2023-11-01"
+    label: "GPT-4 Turbo"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 0
+  - date: "2024-05-01"
+    label: "GPT-4o"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 14
+  - date: "2024-09-01"
+    label: "o1"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 0
+  - date: "2025-04-01"
+    label: "o3"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 14
+  - date: "2025-08-01"
+    label: "GPT-5"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 0
+  - date: "2025-12-01"
+    label: "GPT-5.2"
+    lab: "OpenAI"
+    show_on_chart: false
+  - date: "2026-03-01"
+    label: "GPT-5.4"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 14
+  - date: "2026-05-01"
+    label: "GPT-5.5"
+    lab: "OpenAI"
+    show_on_chart: false
+  - date: "2026-08-01"
+    label: "GPT-5.6"
+    lab: "OpenAI"
+    show_on_chart: true
+    dy: 0
+    align: "end"
+
+  # Anthropic (Claude)
+  - date: "2023-03-01"
+    label: "Claude"
+    lab: "Anthropic"
+    show_on_chart: true
+    dy: 0
+  - date: "2023-07-01"
+    label: "Claude 2"
+    lab: "Anthropic"
+    show_on_chart: true
+    dy: 14
+  - date: "2024-03-01"
+    label: "Claude 3"
+    lab: "Anthropic"
+    show_on_chart: true
+    dy: 0
+  - date: "2025-05-01"
+    label: "Claude 4"
+    lab: "Anthropic"
+    show_on_chart: true
+    dy: 14
+  - date: "2025-11-01"
+    label: "Opus 4.5"
+    lab: "Anthropic"
+    show_on_chart: true
+    dy: 0
+  - date: "2026-02-01"
+    label: "Opus 4.6"
+    lab: "Anthropic"
+    show_on_chart: false
+  - date: "2026-04-01"
+    label: "Opus 4.7"
+    lab: "Anthropic"
+    show_on_chart: true
+    dy: 14
+  - date: "2026-08-01"
+    label: "Opus 5"
+    lab: "Anthropic"
+    show_on_chart: true
+    dy: 0
+    align: "end"

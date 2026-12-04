@@ -26,12 +26,12 @@ BUILD_RE = re.compile(r"\b(build-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4,})\b")
 ASSET_REF_RE = re.compile(r"assets/([0-9a-f]{10})/")
 
 COLLECTIONS = {
-    "jobs": {"needs": ["BLS_KEY"], "frequency": "monthly", "lab": "labor-market", "wageprices": False, "labormarket": True},
-    "cpi": {"needs": ["BLS_CONTACT_EMAIL"], "frequency": "monthly", "lab": "inflation-distribution", "wageprices": True, "labormarket": True},
-    "pce": {"needs": [], "frequency": "monthly", "lab": "inflation-distribution", "wageprices": True, "labormarket": False},
-    "jolts": {"needs": ["BLS_KEY"], "frequency": "monthly", "lab": None, "wageprices": False, "labormarket": False},
-    "gdp": {"needs": [], "frequency": "quarterly", "lab": None, "wageprices": False, "labormarket": False},
-    "eci": {"needs": ["BLS_KEY"], "frequency": "quarterly", "lab": None, "wageprices": True, "labormarket": True},
+    "jobs": {"needs": ["BLS_KEY"], "frequency": "monthly", "lab": "labor-market", "wageprices": False, "labormarket": True, "aieffects": True},
+    "cpi": {"needs": ["BLS_CONTACT_EMAIL"], "frequency": "monthly", "lab": "inflation-distribution", "wageprices": True, "labormarket": True, "aieffects": False},
+    "pce": {"needs": [], "frequency": "monthly", "lab": "inflation-distribution", "wageprices": True, "labormarket": False, "aieffects": False},
+    "jolts": {"needs": ["BLS_KEY"], "frequency": "monthly", "lab": None, "wageprices": False, "labormarket": False, "aieffects": False},
+    "gdp": {"needs": [], "frequency": "quarterly", "lab": None, "wageprices": False, "labormarket": False, "aieffects": False},
+    "eci": {"needs": ["BLS_KEY"], "frequency": "quarterly", "lab": None, "wageprices": True, "labormarket": True, "aieffects": False},
 }
 
 
@@ -271,6 +271,9 @@ def run_release(
 
     if not rehearsal and cfg["labormarket"]:
         _run_step("5b'. Rebuild labor-market wages-vs-CPI", [sys.executable, "collections/labormarket/scripts/build.py"], env, log_path, dry_run=dry_run)
+
+    if not rehearsal and cfg["aieffects"]:
+        _run_step("5b''. Rebuild AI-effects misses", ["Rscript", "collections/aieffects/scripts/build.R"], env, log_path, dry_run=dry_run)
 
     q_failed = False
     if not rehearsal and refresh_questions:

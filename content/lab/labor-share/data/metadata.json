@@ -27,6 +27,12 @@
       "table_line": "T11000:2",
       "label": "Compensation of employees, paid"
     },
+    "wages": {
+      "agency": "BEA",
+      "code": "A4102C",
+      "table_line": "T11000:3",
+      "label": "Wages and salaries"
+    },
     "tax": {
       "agency": "BEA",
       "code": "W056RC",
@@ -87,6 +93,12 @@
       "table_line": "T70405:20",
       "label": "Proprietors' income with inventory valuation and capital consumption adjustments"
     },
+    "h_prof": {
+      "agency": "BEA",
+      "code": "B1036C",
+      "table_line": "T70405:22",
+      "label": "Corporate profits with inventory valuation and capital consumption adjustments"
+    },
     "g_gva": {
       "agency": "BEA",
       "code": "A765RC",
@@ -98,6 +110,12 @@
       "code": "A194RC",
       "table_line": "T11300:56",
       "label": "Compensation of general government employees"
+    },
+    "g_wages": {
+      "agency": "BEA",
+      "code": "B202RC",
+      "table_line": "T11200:4",
+      "label": "Government"
     },
     "c_gva": {
       "agency": "BEA",
@@ -117,11 +135,29 @@
       "table_line": "T11400:4",
       "label": "Compensation of employees"
     },
+    "c_wages": {
+      "agency": "BEA",
+      "code": "A443RC",
+      "table_line": "T11400:5",
+      "label": "Wages and salaries"
+    },
     "c_tax": {
       "agency": "BEA",
       "code": "W321RC",
       "table_line": "T11400:7",
       "label": "Taxes on production and imports less subsidies"
+    },
+    "c_prof_pre": {
+      "agency": "BEA",
+      "code": "A445RC",
+      "table_line": "T11000:15",
+      "label": "Corporate profits with inventory valuation and capital consumption adjustments, domestic industries"
+    },
+    "c_prof_post": {
+      "agency": "BEA",
+      "code": "W273RC",
+      "table_line": "T11000:17",
+      "label": "Profits after tax with inventory valuation and capital consumption adjustments"
     },
     "nfc_gva": {
       "agency": "BEA",
@@ -141,11 +177,29 @@
       "table_line": "T11400:20",
       "label": "Compensation of employees"
     },
+    "nfc_wages": {
+      "agency": "BEA",
+      "code": "B461RC",
+      "table_line": "T11400:21",
+      "label": "Wages and salaries"
+    },
     "nfc_tax": {
       "agency": "BEA",
       "code": "W325RC",
       "table_line": "T11400:23",
       "label": "Taxes on production and imports less subsidies"
+    },
+    "nfc_prof_pre": {
+      "agency": "BEA",
+      "code": "A463RC",
+      "table_line": "T11400:27",
+      "label": "Corporate profits with IVA and CCAdj"
+    },
+    "nfc_prof_post": {
+      "agency": "BEA",
+      "code": "W328RC",
+      "table_line": "T11400:29",
+      "label": "Profits after tax with IVA and CCAdj"
     },
     "ipp_priv": {
       "agency": "BEA",

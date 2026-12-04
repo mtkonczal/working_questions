@@ -10,10 +10,11 @@ root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl(
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
 piece <- file.path(root, "content/lab/labor-share")
 source(file.path(root, "collections/_shared/R/utils.R"))
-for (f in c("series", "measures", "checks")) source(file.path(piece, "R", paste0(f, ".R")))
+for (f in c("series", "snapshot", "measures", "checks")) source(file.path(piece, "R", paste0(f, ".R")))
 
 a <- commandArgs(trailingOnly = TRUE)
-run_id <- { i <- which(a == "--run-id"); if (length(i)) a[i + 1] else stop("--run-id is required") }
+getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
+run_id <- getarg("--run-id"); if (is.null(run_id)) stop("--run-id is required")
 dir <- file.path(piece, "runs", run_id); if (!dir.exists(dir)) stop("Run not found: ", dir)
 
 # Hashes first: a run edited after the fact is not a vintage.
@@ -21,7 +22,9 @@ sums <- readLines(file.path(dir, "SHA256SUMS"))
 for (l in sums) { h <- sub(" .*$", "", l); p <- sub("^[0-9a-f]+ ", "", l)
   if (!identical(sha256_file(file.path(dir, p)), h)) stop("Hash mismatch in run ", run_id, ": ", p) }
 man <- jsonlite::fromJSON(file.path(dir, "manifest.json"), simplifyVector = FALSE)
-comp <- as.data.frame(readr::read_csv(file.path(dir, "components.csv"), show_col_types = FALSE, progress = FALSE))
+# Re-extract from the verified immutable raw/ files so new series in R/series.R work offline without touching the saved run.
+raw_dir <- file.path(dir, "raw")
+comp <- merge(extract_bea(read_bea_raw(raw_dir)), extract_bls(read_bls_raw(raw_dir)), by = "year", all.x = TRUE)
 
 # Stop at the last year BEA has. Missing BLS years (CPS before 1948, LPC before 1947, current year) stay null; never filled.
 comp <- comp[!is.na(comp$gdp), ]
@@ -47,6 +50,31 @@ meta <- list(schema = 1L, run_id = run_id, retrieved_utc = man$retrieved_utc, be
 dd <- file.path(piece, "data")
 jsonlite::write_json(components, file.path(dd, "components.json"), auto_unbox = TRUE, digits = NA, na = "null")
 write_json_pretty(meta, file.path(dd, "metadata.json"))
+
+# --- quarterly data (from BEA nipadataQ.txt if available) ----------------------------------------------------------------------
+q_raw <- getarg("--quarterly-raw")
+if (is.null(q_raw)) {
+  gdp_runs <- sort(list.files(file.path(root, "collections/gdp/data/runs"), pattern = "^run-", full.names = TRUE))
+  if (length(gdp_runs)) {
+    cand <- file.path(tail(gdp_runs, 1), "raw", "nipadataQ.txt")
+    if (file.exists(cand)) q_raw <- cand
+  }
+}
+if (!is.null(q_raw) && file.exists(q_raw)) {
+  qd <- readr::read_csv(q_raw, col_types = readr::cols(`%SeriesCode` = "c", Period = "c", Value = readr::col_number()), progress = FALSE)
+  names(qd)[names(qd) == "%SeriesCode"] <- "SeriesCode"
+  q_codes <- intersect(BEA_SERIES$code, unique(qd$SeriesCode))
+  q_sub <- BEA_SERIES[BEA_SERIES$code %in% q_codes, ]
+  q_periods <- sort(unique(qd$Period[qd$SeriesCode == "A191RC"]))
+  q_series <- setNames(lapply(seq_len(nrow(q_sub)), function(i) {
+    d <- qd[qd$SeriesCode == q_sub$code[i], c("Period", "Value")]
+    m <- match(q_periods, d$Period)
+    num(d$Value[m] / 1000)
+  }), q_sub$key)
+  quarterly <- list(schema = 1L, source = basename(dirname(dirname(q_raw))), quarters = q_periods, series = q_series)
+  jsonlite::write_json(quarterly, file.path(dd, "quarterly.json"), auto_unbox = TRUE, digits = NA, na = "null")
+  cat(sprintf("Wrote data/quarterly.json (%d series, %s..%s).\n", length(q_series), q_periods[1], tail(q_periods, 1)))
+}
 
 # --- fixtures for the JS engine ------------------------------------------------------------------------------------------------
 ch <- all_choices()

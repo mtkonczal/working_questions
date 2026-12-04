@@ -14,6 +14,7 @@ collections:
   rates: {}
   wageprices: {}
   labormarket: {}
+  aieffects: {}
   immigration: {}                 # frozen builds for question pages only (no briefing page, no release route)
 pages:
   - id: jobs
@@ -108,7 +109,7 @@ pages:
     kind: question
     route: questions/ai-effects
     story: content/questions/ai-effects/story.md
-    collections: [ipums]
+    collections: [ipums, aieffects]
   - id: affordability
     kind: question
     route: questions/affordability

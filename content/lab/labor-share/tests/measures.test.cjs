@@ -18,7 +18,7 @@ for (const c of fx.cases) {
     }
   });
 }
-const blocked = LS.blocked({ ...LS.DEFAULTS, dep: 'net', ipp: 'expensed' });
+const blocked = LS.blocked({ ...LS.DEFAULTS, scope: 'total', dep: 'net', ipp: 'expensed' });
 if (!blocked) { console.error('net + expensed should be blocked'); fails++; }
 const y = [1, 3, 2, 5, 4, 6], t = LS.hp(y, 1e-9);
 if (t.some((v, i) => Math.abs(v - y[i]) > 1e-6)) { console.error('HP with lambda ~ 0 should return the data'); fails++; }

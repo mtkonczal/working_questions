@@ -22,12 +22,13 @@ window.QUESTIONS_INDEX = {
       "first_published": "2026-11-22",
       "status": "current",
       "order": 3,
-      "summary": "Young graduates’ employment, the college advantage, and remote work.",
-      "answer": "Young college graduates are having a harder time than before the pandemic, but through September 2026 I don’t see a distinct AI effect in the data.",
+      "summary": "Young graduates’ employment, historical benchmarks, and unemployment misses by age.",
+      "answer": "Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.",
       "href": null,
-      "latest": "2026-11-22",
-      "last_published_at": "2026-11-23T01:59:01Z",
+      "latest": "2026-12-04",
+      "last_published_at": "2026-12-04T19:28:20Z",
       "snapshots": [
+        "2026-12-04",
         "2026-11-22"
       ]
     },

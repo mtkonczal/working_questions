@@ -117,7 +117,7 @@
     if (spec.legend) out.legend = spec.legend.map(function (l) { return l.color ? Object.assign({}, l, { color: mapped(l.color) }) : l; });
     if (spec.groups) out.groups = spec.groups.map(function (g) { return g.color ? Object.assign({}, g, { color: mapped(g.color) }) : g; });
     if (spec.ref_lines) out.ref_lines = spec.ref_lines.map(function (r) { return r.color && map[r.color.toLowerCase()] ? Object.assign({}, r, { color: map[r.color.toLowerCase()] }) : r; });
-    if (spec.vlines) out.vlines = spec.vlines.map(function (v) { return v.color ? Object.assign({}, v, { color: C2 }) : v; });
+    if (spec.vlines) out.vlines = spec.vlines.map(function (v) { return v.color ? Object.assign({}, v, { color: mapped(v.color) }) : v; });
     if (spec.diverging_colors && spec.diverging_colors.length >= 2) out.diverging_colors = [C1, C2];
     if (typeof spec.color === "string") out.color = mapped(spec.color);
     return out;
@@ -238,9 +238,10 @@
       (spec.vlines || []).forEach(function (vl) {
         var d0 = new Date(vl.date + "T00:00:00Z"), d = centered ? new Date((+d0 + +d3.utcMonth.offset(d0, 1)) / 2) : d0;
         if (!inView(d0)) return;
-        marks.push(Plot.ruleX([d], { stroke: vl.color || C2, strokeDasharray: "2,4", strokeWidth: 1.6 }));
+        marks.push(Plot.ruleX([d], { stroke: vl.color || C2, strokeDasharray: "2,4", strokeWidth: 1.4, strokeOpacity: 0.7 }));
         if (vl.label) marks.push(Plot.text([d], { x: function (q) { return q; }, text: function () { return vl.label; },
-          frameAnchor: "top", dy: -2, dx: 6, textAnchor: "start", fill: vl.color || C2, fontWeight: 700, fontSize: 12 }));
+          frameAnchor: vl.anchor || "top", dy: vl.dy != null ? vl.dy : -2, dx: vl.align === "end" ? -6 : 5,
+          textAnchor: vl.align || "start", fill: vl.color || C2, fontWeight: 700, fontSize: 11.5 }));
       });
     };
 
@@ -690,14 +691,15 @@
       panels = spec.groups.map(function (g) {
         var rows = spec.data.filter(function (r) { return r.group === g.id; }).sort(function (a, b) { return a.order - b.order; });
         var names = rows.map(function (r) { return r.name; });
+        var mLeft = spec.margin_left || 112;
         var svg = Plot.plot({
-          width: pw, height: 44 + rows.length * rowH, marginLeft: 112, marginRight: 8, marginTop: 26, marginBottom: 26,
+          width: pw, height: 44 + rows.length * rowH, marginLeft: mLeft, marginRight: 8, marginTop: g.label ? 26 : 10, marginBottom: 26,
           style: { background: "transparent", fontSize: fontPx, fontFamily: FONT, color: NAVY, overflow: "visible" },
           x: { label: null, grid: true, domain: [lo - pad, hi + pad], ticks: 3,
                tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false, suffix: "" })); } },
           y: { label: null, domain: names, padding: spec.bar_padding != null ? spec.bar_padding : 0.25 },
           marks: [
-            Plot.text([g.label], { frameAnchor: "top-left", dy: -22, dx: -112, fontWeight: 700, fontSize: 14, fill: NAVY }),
+            g.label ? Plot.text([g.label], { frameAnchor: "top-left", dy: -22, dx: -mLeft, fontWeight: 700, fontSize: 14, fill: NAVY }) : null,
             Plot.ruleX([0], { stroke: "#444" }),
             Plot.barX(rows.filter(function (r) { return r.value != null; }),
               { y: "name", x: "value", fill: spec.color || NAVY, title: function (d) { return d.tip; }, tip: true }),
@@ -707,7 +709,7 @@
               { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: -9, textAnchor: "end", fontWeight: 700, fill: NAVY }),
             Plot.text(rows.filter(function (r) { return r.value == null; }),
               { y: "name", x: 0, text: function () { return "No data"; }, dx: 5, textAnchor: "start", fill: "#777" })
-          ]
+          ].filter(Boolean)
         });
         var cell = el("div", { class: "cat-panel" }); cell.appendChild(svg); grid.appendChild(cell);
         return svg;
@@ -2176,13 +2178,84 @@
     return handle;
   }
 
+  function renderNumericLine(container, spec) {
+    var y = spec.y || {}, xk = spec.x_key || "x";
+    var bar = el("div", { class: "chart-controls" }), dl = el("button", { type: "button", class: "dl", text: "Download PNG" });
+    addDownloads(bar, dl, spec);
+    var legend = el("div", { class: "chart-legend" }, spec.series.map(function (s) {
+      var i = el("i"); i.style.background = s.color; return el("span", {}, [i, document.createTextNode(s.label)]);
+    }));
+    var fig = el("div", { class: "chart-figure", role: "img", "aria-label": spec.title });
+    container.replaceChildren(bar, legend, fig);
+    var svg;
+    function draw() {
+      var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 720));
+      var rows = spec.data.map(function (r) {
+        var o = Object.assign({}, r), v = null;
+        spec.series.forEach(function (s) { if (v == null && o[s.key] != null) v = o[s.key]; });
+        o._y = v != null ? v : 0;
+        return o;
+      });
+      var vals = [];
+      rows.forEach(function (r) { spec.series.forEach(function (s) { if (r[s.key] != null) vals.push(r[s.key]); }); });
+      (spec.ref_lines || []).forEach(function (rl) { vals.push(rl.value); });
+      var yDom = y.domain;
+      if (!yDom && vals.length) {
+        var lo = d3.min(vals), hi = d3.max(vals), pad = (hi - lo) * 0.1 || 0.5;
+        yDom = [lo - pad, hi + pad];
+      }
+      var marks = [];
+      (spec.ref_lines || []).forEach(function (rl) {
+        marks.push(Plot.ruleY([rl.value], { stroke: rl.color || "#666", strokeWidth: rl.solid ? 1.3 : 1, strokeDasharray: rl.solid ? null : "4 4" }));
+      });
+      spec.series.forEach(function (s) {
+        var pts = rows.filter(function (r) { return r[s.key] != null; });
+        marks.push(
+          Plot.lineY(pts, { x: xk, y: s.key, stroke: s.color, strokeWidth: 2.3, strokeDasharray: s.dash || null }),
+          Plot.dot(pts, { x: xk, y: s.key, fill: s.color, r: 2.4 })
+        );
+      });
+      marks.push(Plot.ruleX(rows, Plot.pointerX({ x: xk, stroke: "#999" })));
+      spec.series.forEach(function (s) {
+        var pts = rows.filter(function (r) { return r[s.key] != null; });
+        marks.push(Plot.dot(pts, Plot.pointerX({ x: xk, y: s.key, fill: s.color, r: 5 })));
+      });
+      marks.push(Plot.tip(rows, Plot.pointerX({
+        x: xk, y: "_y",
+        title: function (d) {
+          var hdr = spec.x_band_half != null
+            ? ("Ages " + (d[xk] - spec.x_band_half) + "–" + (d[xk] + spec.x_band_half))
+            : ((spec.x_label || "Value") + " " + d[xk]);
+          return [hdr].concat(spec.series.map(function (s) {
+            return s.label + ": " + (d[s.key] != null ? fmtValue(d[s.key], y) : "n/a");
+          })).join("\n");
+        }
+      })));
+      svg = Plot.plot({
+        width: width, height: width < 500 ? 300 : 360, marginLeft: 52, marginRight: 16, marginTop: 14, marginBottom: 42,
+        style: { background: "transparent", color: NAVY, fontFamily: FONT, fontSize: "13px", overflow: "visible" },
+        x: { label: spec.x_label || null, domain: spec.x_domain, ticks: spec.x_ticks || (width < 500 ? 6 : 10), tickFormat: d3.format("d") },
+        y: { label: null, domain: yDom, grid: true, tickFormat: function (v) { return fmtValue(v, Object.assign({}, y, { signed: false })); } },
+        marks: marks
+      });
+      fig.replaceChildren(svg);
+    }
+    choosePngTitle(dl, spec, function (exportSpec) {
+      if (!svg) return;
+      var clone = svg.cloneNode(true);
+      clone.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
+      toPng(exportSpec, clone, spec.id + ".png", container);
+    });
+    return responsiveChart(draw);
+  }
+
   function renderChartCore(container, spec, options) {
     options = options || {};
     spec = harmonizeSpec(spec);
     if (spec.views) {
       var barEl = el("div", { class: "view-segmented", role: "group", "aria-label": "Choose breakdown" });
       var chart = el("div", {});
-      var activeIdx = 0;
+      var activeIdx = 0, activeVlIdx = 0;
       var viewBtns = spec.views.map(function (view, idx) {
         var b = el("button", { type: "button", text: view.label, "aria-pressed": String(idx === 0) });
         b.addEventListener("click", function () {
@@ -2194,40 +2267,67 @@
         barEl.appendChild(b);
         return b;
       });
-      container.replaceChildren(barEl, chart);
+      var topBar = barEl;
+      if (spec.vline_sets && spec.vline_sets.length) {
+        var vlBar = el("div", { class: "view-segmented", role: "group", "aria-label": "Choose model family" });
+        var vlBtns = spec.vline_sets.map(function (vs, idx) {
+          var b = el("button", { type: "button", text: vs.label, "aria-pressed": String(idx === 0) });
+          b.addEventListener("click", function () {
+            if (activeVlIdx === idx) return;
+            activeVlIdx = idx;
+            vlBtns.forEach(function (btn, j) { btn.setAttribute("aria-pressed", String(j === idx)); });
+            update();
+          });
+          vlBar.appendChild(b);
+          return b;
+        });
+        topBar = el("div", { class: "rate-controls-row breadth-controls chart-primary-controls" }, [barEl, vlBar]);
+      }
+      container.replaceChildren(topBar, chart);
       var handle;
       function update() {
         if (handle) handle.destroy();
         var view = spec.views[activeIdx];
-        var keys = view.series.map(function (s) { return s.key; });
-        var rows = spec.data.map(function (row) {
-          var o = { date: row.date }, hasVal = false;
-          keys.forEach(function (k) {
-            if (row[k] != null) { o[k] = row[k]; hasVal = true; }
-            else o[k] = null;
-          });
-          return hasVal ? o : null;
-        }).filter(Boolean);
+        var vlSet = spec.vline_sets && spec.vline_sets.length ? spec.vline_sets[activeVlIdx] : null;
+        var rows;
+        if (view.data !== undefined) {
+          rows = view.data;
+        } else {
+          var keys = view.series.map(function (s) { return s.key; });
+          rows = spec.data.map(function (row) {
+            var o = { date: row.date }, hasVal = false;
+            keys.forEach(function (k) {
+              if (row[k] != null) { o[k] = row[k]; hasVal = true; }
+              else o[k] = null;
+            });
+            return hasVal ? o : null;
+          }).filter(Boolean);
+        }
         var figEl = container.closest(".briefing-figure");
         var subEl = figEl && figEl.querySelector("figcaption .sub");
-        if (subEl && view.subtitle) subEl.textContent = view.subtitle;
+        var activeSub = (vlSet && view.subtitle && view.subtitle.indexOf("{launches}") >= 0)
+          ? view.subtitle.replace("{launches}", vlSet.label)
+          : (view.subtitle || spec.subtitle);
+        if (subEl && activeSub) subEl.textContent = activeSub;
         var childSpec = Object.assign({}, spec, {
           _harmonized: false,
           views: undefined,
+          vline_sets: undefined,
           interactive_legend: view.interactive_legend !== false,
-          title: spec.title + " (" + view.label.toLowerCase() + ")",
+          title: spec.title + " (" + view.label.toLowerCase() + (vlSet ? ", " + vlSet.label : "") + ")",
           y: view.y !== undefined ? view.y : spec.y,
-          subtitle: view.subtitle || spec.subtitle,
+          subtitle: activeSub,
           windows: view.windows || spec.windows,
           default_window: view.default_window || spec.default_window,
           bands: view.bands !== undefined ? view.bands : spec.bands,
-          vlines: view.vlines !== undefined ? view.vlines : spec.vlines,
+          vlines: vlSet ? vlSet.vlines : (view.vlines !== undefined ? view.vlines : spec.vlines),
           ref_lines: view.ref_lines !== undefined ? view.ref_lines : spec.ref_lines,
           mark_dates: view.mark_dates !== undefined ? view.mark_dates : spec.mark_dates,
           annotations: view.annotations !== undefined ? view.annotations : spec.annotations,
+          groups: view.groups !== undefined ? view.groups : spec.groups,
           data: rows,
           csv: d3.csvFormat(rows),
-          series: view.series
+          series: view.series !== undefined ? view.series : spec.series
         });
         handle = renderChartCore(chart, childSpec, options);
         enhanceBriefingFigure(container, spec);
@@ -2242,6 +2342,7 @@
     if (spec.type === "yield_curve") return renderYieldCurve(container, spec);
     if (spec.type === "rate_waterfall") return renderRateWaterfall(container, spec);
     if (spec.type === "age_profile") return renderAgeProfile(container, spec);
+    if (spec.type === "numeric_line") return renderNumericLine(container, spec);
     if (spec.type === "category_bar") return renderCategoryBars(container, spec);
     if (spec.type === "month_lines") return renderMonthLines(container, spec);   // [G3 additive]
     if (spec.type === "scatter") return renderScatter(container, spec);

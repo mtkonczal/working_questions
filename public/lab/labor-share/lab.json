@@ -2,15 +2,15 @@
   "slug": "labor-share",
   "title": "Labor\u2019s Share of Income",
   "description": "Compare the quarterly BLS nonfarm business and BEA nonfinancial corporate (net) measures, or explore how different accounting choices reshape workers\u2019 share of income.",
-  "date": "2026-11-29",
-  "published_at": "2026-11-29T07:46:38-05:00",
+  "date": "2026-12-04",
+  "published_at": "2026-12-04T15:10:24-05:00",
   "data_mode": "static",
   "thumbnail": "thumb.png",
-  "assets": "8321a7a6d6",
+  "assets": "642b4abdb0",
   "data": {
-    "components.json": "e44ad29f4b60a1a584056847faa78701d0f33b7ce458e1edf9af48428241aac1",
-    "quarterly.json": "b8ec8da927d5b1c6f33963b43918dbbdc5363e17bdc45089337fcfd445a287e3",
-    "metadata.json": "101b9423033261bfa380febf9844fc8a3c72549e383ca19ebd83a3b4b282c06c",
+    "components.json": "2c9a95df56a539e48218219f7f074849661770c3e2a818099cc45d52ae7ae55f",
+    "quarterly.json": "fbad3186f850be204c310e3efff797b8543fd2c5d66f5e5bdcdf3cf2e3a4f1a3",
+    "metadata.json": "1e39fc28e30be6809370a2b2752dc18f3e14d8d986e4ca867974adc2d29fa337",
     "bls-share.json": "3d46272cf37f9fd99e30234783b9f383bf65cc8da5575441dd9350dddda8159f"
   },
   "layout": "single"

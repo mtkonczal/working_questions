@@ -13,6 +13,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .viz-header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:18px}
 .viz-header h1{font:600 clamp(28px,3.6vw,40px)/1.12 var(--display);font-optical-sizing:auto}
 .viz-sub{margin-top:5px;font:400 16px/1.48 var(--prose);color:var(--muted);max-width:58ch}
+.viz-intro{margin:0 0 18px;font:400 16px/1.55 var(--prose);color:var(--ink)}
 
 .header-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .year-control{display:inline-flex;align-items:center;gap:8px;font:500 13.5px/1.2 var(--body);color:var(--muted)}
@@ -36,7 +37,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
 .series-toggles{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .series-check{display:inline-flex;align-items:center;gap:7px;font:500 14px/1.2 var(--body);cursor:pointer}
+.series-check.is-dimmed{opacity:.42;cursor:not-allowed}
 .series-check input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.bench-hidden-note{font:400 12.5px/1.2 var(--body);color:var(--muted);font-style:italic}
 .swatch{display:inline-block;width:15px;height:3px;border-radius:1px}
 .swatch-bold{height:4.5px}
 .chart-year-live{font:600 13.5px/1.2 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
@@ -67,7 +70,8 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .qa-opt:disabled{opacity:.5;cursor:not-allowed}
 .qa-opt-main{font:500 14.5px/1.3 var(--body);color:var(--ink)}
 .qa-opt-who{display:block;font:400 12.5px/1.3 var(--body);color:var(--muted);margin-top:2px}
-.qa-opt-shift{font:600 13px/1.2 var(--body);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.qa-opt-shift{font:600 13px/1.2 var(--body);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.qa-opt-note{display:block;font:400 11.5px/1.2 var(--body);color:var(--muted);margin-top:2px}
 
 .qa-procon{background:var(--surface);padding:20px 22px;border-radius:var(--radius);border-top:3px solid var(--ink)}
 .qa-procon-head{font:600 15.5px/1.3 var(--body);color:var(--ink);margin-bottom:12px}

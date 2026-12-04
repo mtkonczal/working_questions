@@ -12,27 +12,23 @@
   The Quarterly tab supplies 1947 Q1–2026 Q3, and the Annual tab supplies 1947–2025. Both are percentages of nonfarm business output.
   The importer records the workbook’s SHA-256 in `bls-share.json`.
 
-## The labor share and its choices
+## The shares and their choices
 
-Labor share = labor income / income. Compensation of employees is labor; corporate profits, rent, interest, business transfers and the
-surplus of government enterprises are capital. Everything else is a choice:
+Every custom measure divides a chosen numerator—total employee compensation, wages and salaries only, or domestic corporate profits (with IVA and CCAdj, before or after corporate income taxes)—by a chosen income denominator:
 
 | Choice | Options | Formula effect |
 |---|---|---|
-| Scope | whole economy (domestic); corporate; nonfinancial corporate (Table 1.14) | corporate scopes: CE / (GVA − T) |
-| Proprietors' income (PI) | same split as the rest; employee pay imputed; 0%, 50%, 75% or 100% labor | CE/(D−PI); CE·(1+SE/WS)/D; (CE+s·PI)/D |
-| Taxes on production less subsidies (T) | split proportionally; counted as capital | D = Y − T; D = Y |
-| Housing | keep; remove housing GVA, CE, T, PI, CFC (Table 7.4.5) | |
-| General government | keep; remove its GVA and CE; its CFC = GVA − CE | |
-| Depreciation | gross; net of CFC (in the chosen scope) | |
-| Intellectual property | capitalized (BEA); private IPP investment expensed (subtracted from Y) | |
-| Total | GDP; GDI | |
-| Start year | 1929, 1948, 1980, 2000 | raw change to the last year; linear and HP(100) trends also shown |
+| Numerator | total compensation; wages & salaries only; corporate profits (before tax); corporate profits (after tax) | CE, W, P_pre, or P_post in the numerator |
+| Scope | whole economy (domestic); private economy (ex general government); corporate; nonfinancial corporate (Table 1.14) | corporate scopes: N / (GVA − CFC) or N / (GVA − CFC − T) |
+| Proprietors' income (PI) | same split as the rest; headcount approximation to BLS wage imputation; 0%, 50%, 75% or 100% labor | L/(D−PI); L·(1+SE/WS)/D; (L+s·PI)/D (labor numerators in whole/private scope only) |
+| Corporate wage adjustments | none (published BEA payroll); estimated disguised S-corp wages; estimated missing equity-based pay; both | corporate/nonfinancial corporate labor scopes only; illustrative extrapolations from Smith, Yagan, Zidar & Zwick (2022) (`$99B` in 2017, phased in 1986–2017) and Eisfeldt, Falato & Xiaolan (2022) (20% of 1980–2019 decline, phased in 1980–2019) |
+| Housing | keep; remove housing GVA, CE, T, PI, CFC, and corporate profits (Table 7.4.5) | when wages-only, scales housing CE by economy-wide W/CE |
+| Depreciation | net of CFC (default); gross | net subtracts CFC in the chosen scope |
+| Intellectual property | capitalized (BEA); private IPP investment expensed (subtracted from Y) | expensed requires gross (NIPA flat files lack IPP-only CFC) |
+| Taxes on production less subsidies (T) | keep in denominator (market prices / BEA net value added, default); subtract off the top (factor cost) | D = Y; D = Y − T |
+| Total (Quick Builder) | GDP; GDI | spending-side vs. income-side total |
 
-The 75% option follows Smith, Yagan, Zidar and Zwick (2019); 50% is a rule of thumb (added 2026-11-18). With the start year this gives
-296 allowed combinations (net of depreciation with IPP expensed is blocked).
-
-Karabarbounis's preferred measures are the defaults ("Total: Proprietors Same Share") and the corporate scope.
+The 75% proprietors' option follows Smith, Yagan, Zidar and Zwick (2019), noting that their estimate covers pass-through income (S-corps and partnerships, whereas S-corps sit in corporate profits in NIPA); 50% is a rule of thumb. Across all numerator and denominator choices, this gives 704 allowed combinations (net of depreciation with IPP expensed is blocked).
 
 ## Departures from Karabarbounis (2024)
 

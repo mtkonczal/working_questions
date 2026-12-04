@@ -16,6 +16,7 @@ BEA_SERIES <- tibble::tribble(
   "gdp",         "A191RC",  "T10105:1",    "Gross domestic product",
   "gdi",         "A261RC",  "T11000:1",    "Gross domestic income",
   "comp",        "A4002C",  "T11000:2",    "Compensation of employees, paid",
+  "wages",       "A4102C",  "T11000:3",    "Wages and salaries",
   "tax",         "W056RC",  "T11000:7",    "Taxes on production and imports",
   "sub",         "A107RC",  "T11000:8",    "Government",                    # Table 1.10 line 8 is "Less: Subsidies"; the register's label is from Table 3.1
   "prop",        "A041RC",  "T11000:13",   "Proprietors' income with inventory valuation and capital consumption adjustments",
@@ -27,18 +28,26 @@ BEA_SERIES <- tibble::tribble(
   "h_tax",       "B1031C",  "T70405:15",   "Taxes on production and imports",
   "h_sub",       "W154RC",  "T70405:16",   "Less: Subsidies",
   "h_prop",      "B1034C",  "T70405:20",   "Proprietors' income with inventory valuation and capital consumption adjustments",
+  "h_prof",      "B1036C",  "T70405:22",   "Corporate profits with inventory valuation and capital consumption adjustments",
   # General government: value added = compensation + CFC (NIPA impute no net return to government capital)
   "g_gva",       "A765RC",  "T10305:8",    "General government",
   "g_comp",      "A194RC",  "T11300:56",   "Compensation of general government employees",
+  "g_wages",     "B202RC",  "T11200:4",    "Government",                    # Table 1.12 line 4 / Table 2.1 line 5: government wages and salaries
   # Corporate business (Table 1.14)
   "c_gva",       "A451RC",  "T11400:1",    "Gross value added of corporate business",
   "c_cfc",       "A438RC",  "T11400:2",    "Consumption of fixed capital",
   "c_comp",      "A442RC",  "T11400:4",    "Compensation of employees",
+  "c_wages",     "A443RC",  "T11400:5",    "Wages and salaries",
   "c_tax",       "W321RC",  "T11400:7",    "Taxes on production and imports less subsidies",
+  "c_prof_pre",  "A445RC",  "T11000:15",   "Corporate profits with inventory valuation and capital consumption adjustments, domestic industries",
+  "c_prof_post", "W273RC",  "T11000:17",   "Profits after tax with inventory valuation and capital consumption adjustments",
   "nfc_gva",     "A455RC",  "T11400:17",   "Gross value added of nonfinancial corporate business",
   "nfc_cfc",     "B456RC",  "T11400:18",   "Nonfinancial",
   "nfc_comp",    "A460RC",  "T11400:20",   "Compensation of employees",
+  "nfc_wages",   "B461RC",  "T11400:21",   "Wages and salaries",
   "nfc_tax",     "W325RC",  "T11400:23",   "Taxes on production and imports less subsidies",
+  "nfc_prof_pre","A463RC",  "T11400:27",   "Corporate profits with IVA and CCAdj",
+  "nfc_prof_post","W328RC", "T11400:29",   "Profits after tax with IVA and CCAdj",
   # Private intellectual property products investment (software, R&D, entertainment originals), capitalized since 1999/2013
   "ipp_priv",    "Y001RC",  "T10105:12",   "Intellectual property products"
 )

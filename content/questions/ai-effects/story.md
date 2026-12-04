@@ -1,35 +1,39 @@
 ---
 title: Can We See the Effects of AI?
-answer: Young college graduates are having a harder time than before the pandemic, but through September 2026 I don’t see a distinct AI effect in the data.
+answer: Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.
 ---
-If AI is making it harder to get a first job, young college graduates are one of the first places I’d look. They’re having a harder time than graduates did before the pandemic. Through September 2026, I don’t see a distinct AI effect in these numbers.
+If AI is reshaping the job market, the first question is whether it shows up in the broad numbers at all. Across major OpenAI and Anthropic model launches since late 2022, prime-age employment and participation have barely budged.
 
-## Is the entry-level market getting worse?
+## Does the aggregate labor market move around AI launches?
 
-{{chart ipums/ipums-young-college-unemployment}}
+{{chart aieffects/aieffects-model-releases}}
 
-Among 22- to 27-year-olds with at least a bachelor’s degree who were out of school, unemployment averaged 4.1% in January–September 2019. It was 5.6% in the same months of both 2025 and 2026. Narrow the comparison to ages 22–25 with a bachelor’s as their highest degree and unemployment actually edged down over the past year.
+In November 2026, 80.7% of adults ages 25–54 were employed and 83.5% were in the labor force. Overlaying headline releases from ChatGPT and GPT-4 through Claude 4, GPT-5, and Opus 5 shows no clear break in either measure. If AI is already changing hiring, it is not yet visible in the aggregate employment rate.
 
-## Are fewer graduates working at all?
-
-{{chart ipums/ipums-young-college-employment}}
-
-Unemployment leaves out people who have stopped looking. Count everyone in the out-of-school graduate group ages 22–27: 87.5% were employed in January–September 2026, compared with 87.7% a year earlier and 88.1% in 2019. This broader measure also shows a softer market than before the pandemic, with little further deterioration in the past year.
-
-## Are young people without degrees seeing the same thing?
+## Are young college graduates losing ground relative to the overall market?
 
 {{chart ipums/ipums-young-unemployment-relative}}
 
-Here I include students and compare each group’s unemployment rate with the overall rate. For graduates ages 22–27, the ratio went from 1.04 in September 2019 to 1.28 in September 2026, averaging the latest 12 observed months each time. For peers without a bachelor’s degree it barely moved, from 1.65 to 1.67. The group with the higher unemployment rate and the group losing ground are different.
+If AI is making it harder to get a first job, young college graduates are one of the first places we’d see it. Comparing each group’s unemployment rate with the overall rate (including students) shows a sharp split. For graduates ages 22–27, the ratio climbed from 1.04 in September 2019 to 1.28 in September 2026, averaging the latest 12 observed months each time. For peers without a bachelor’s degree, it barely moved, from 1.65 to 1.67. The group with the higher unemployment rate and the group losing ground are different.
 
-## Does the overall job market explain it?
+## Is the entry-level market getting worse?
 
-{{chart ipums/ipums-young-college-age-gap}}
+{{chart aieffects/aieffects-young-college}}
 
-I’m watching the youngest line. Given the overall unemployment rate, the pre-pandemic relationship would have predicted unemployment about 3.4 percentage points lower around age 22, compared with 1 point lower around age 30. This comparison uses three-year age bands and includes students. Around age 22, unemployment was already 1.9 points above its benchmark in December 2021. That timing is one reason I’m cautious about attributing it to generative AI.
+Among 22- to 27-year-olds with at least a bachelor’s degree who were out of school, unemployment averaged 4.1% in January–September 2019 and 5.6% in the same months of both 2025 and 2026. Narrow the comparison to ages 22–25 with a bachelor’s as their highest degree and unemployment edged down over the past year.
 
-## What else changed about a first job?
+Switch to employment to include people who have stopped looking. Among the out-of-school graduate group ages 22–27, 87.5% were employed in January–September 2026, compared with 87.7% a year earlier and 88.1% in 2019. That broader measure also shows a softer market than before the pandemic, with little further deterioration over the past year.
 
-{{chart ipums/ipums-telework-by-age}}
+## Can we see predictable misses from what we’d expect?
 
-In 2025, 49% of experienced college-educated workers in jobs that could be done remotely worked from home for pay, versus 40% of workers under 29 in those jobs. Remote work changed many of the same workplaces now adopting AI. What would move me is seeing entry-level hiring weaken most where AI use grows, even among workplaces with similar remote-work patterns.
+{{chart aieffects/aieffects-young-college-predicted}}
+
+Using pre-pandemic log-log relationships (1992–2019) to predict group unemployment from the overall rate makes the divergence concrete. For college graduates ages 22–27, the trailing 12-month unemployment rate stood at 5.6% through September 2026 against a predicted 3.4%, a gap of 2.3 percentage points that began opening up well before recent model releases.
+
+{{chart aieffects/aieffects-unrate-misses}}
+
+Most other demographic groups still track the overall unemployment rate closely, based on pre-pandemic log-log relationships trained on 1994–2019 BLS data. Over the six months through November 2026, workers ages 25 and older with at least a bachelor’s degree posted the largest positive miss, averaging 2.6% against a predicted 1.9% (+0.68 percentage points). Meanwhile, Black workers (-1.16 points), Hispanic workers (-0.76 points), and adults without a high school diploma (-1.16 points) had lower unemployment than historical patterns would predict.
+
+{{chart aieffects/aieffects-age-misses}}
+
+Breaking those residuals down by single-year age bands in IPUMS CPS microdata through September 2026 shows where the gap sits. The 3- and 6-month views adjust for seasonality with calendar-month fixed effects trained on 1992–2019; the 12-month view uses the unadjusted trailing 12-month average rate at the latest endpoint. Across all three windows, the miss spikes among the youngest college graduates: around age 22, college-educated unemployment ran 2.8 percentage points above projection over the past six months (and 3.4 points on the unadjusted 12-month average), compared with 0.4 points for high-school-plus peers without a bachelor’s degree.

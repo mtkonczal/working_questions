@@ -39,13 +39,15 @@
     </div>
   </div>
 
+  <p class="viz-intro">There’s no one correct measure of the labor share. There are a lot of ways to consider what should go in the numerator and the denominator. But no matter how you measure it, it has been falling, both since 2000, and since 2020 as well.</p>
+
   <section class="explore-strip" aria-label="Explore alternative definitions">
     <div class="explore-strip-text">
       <strong>Explore other ways to measure it</strong>
-      <span>See how labor’s share shifts under different accounting choices—housing, depreciation, self-employment, and R&amp;D—or build your own definition.</span>
+      <span>Compare total pay, wages without benefits, or corporate profits—and see how depreciation, housing, self-employment, and R&amp;D move the line.</span>
     </div>
     <div class="explore-strip-actions">
-      <button type="button" class="btn-primary" id="btn-qa" aria-expanded="false" aria-controls="qa-panel">Build your own (8 questions)</button>
+      <button type="button" class="btn-primary" id="btn-qa" aria-expanded="false" aria-controls="qa-panel">Build your own (guided Q&amp;A)</button>
       <button type="button" class="btn-ghost" id="btn-expert" aria-expanded="false" aria-controls="expert-panel">Quick builder (all options)</button>
     </div>
   </section>
@@ -53,9 +55,10 @@
   <div class="chart-stage">
     <div class="chart-toolbar">
       <div class="series-toggles" role="group" aria-label="Toggle series">
-        <label class="series-check"><input type="checkbox" id="chk-bls" checked><span class="swatch" style="background:var(--chart-1)"></span>BLS nonfarm business</label>
-        <label class="series-check"><input type="checkbox" id="chk-corp" checked><span class="swatch" style="background:var(--chart-2)"></span>BEA nonfinancial corporate (net)</label>
-        <label class="series-check"><input type="checkbox" id="chk-own"><span class="swatch swatch-bold" style="background:var(--ink)"></span>Your measure</label>
+        <label class="series-check" id="lbl-bls"><input type="checkbox" id="chk-bls" checked><span class="swatch" style="background:var(--chart-1)"></span>BLS nonfarm business</label>
+        <label class="series-check" id="lbl-corp"><input type="checkbox" id="chk-corp" checked><span class="swatch" style="background:var(--chart-2)"></span>BEA nonfinancial corporate (net)</label>
+        <label class="series-check"><input type="checkbox" id="chk-own"><span class="swatch swatch-bold" style="background:var(--ink)"></span><span id="own-toggle-label">Your measure</span></label>
+        <span class="bench-hidden-note" id="bench-hidden-note" hidden>Labor benchmarks hidden in profit-share view</span>
       </div>
       <span class="chart-year-live" id="chart-year-live" aria-live="off">1980 Q1 – 2026 Q3</span>
     </div>
@@ -99,8 +102,8 @@
 
   <details class="methods-note">
     <summary>Sources and measurement notes</summary>
-    <p>Labor share is compensation of employees divided by income. Quarterly measures use BEA NIPA quarterly tables (1947 Q1 through 2026 Q3) and the BLS Major Sector Productivity and Costs workbook (1947 Q1 through 2026 Q3). Two custom options—excluding housing (BEA Table 7.4.5) and paying self-employed workers an employee wage (CPS annual counts)—rely on annual source tables and display through 2025.</p>
-    <p>Net of depreciation combined with expensing software and R&amp;D is unavailable because the published NIPA flat files do not carry depreciation on intellectual property alone. Accounting framework follows Karabarbounis (2024), <em>Journal of Economic Perspectives</em>.</p>
+    <p>Custom measures divide your chosen numerator—total employee compensation, wages and salaries only, or domestic corporate profits (with inventory valuation and capital consumption adjustments, before or after corporate income taxes)—by your chosen denominator. Quarterly measures use BEA NIPA quarterly tables (1947 Q1 through 2026 Q3) and the BLS Major Sector Productivity and Costs workbook (1947 Q1 through 2026 Q3). Two custom options—excluding the housing sector (BEA Table 7.4.5) and imputing payroll pay to self-employed workers via CPS headcounts—rely on annual source tables and display through 2025.</p>
+    <p>Net of depreciation combined with expensing software and R&amp;D requires depreciation on intellectual property alone, which the published NIPA flat files do not carry; selecting expensed R&amp;D switches depreciation to gross. Literature references include Karabarbounis (2024), Grossman and Oberfield (2022), Rognlie (2015), Smith, Yagan, Zidar, and Zwick (2019), and Koh, Santaeulàlia-Llopis, and Zheng (2020).</p>
     <p id="vintage"></p>
   </details>
 </main>
