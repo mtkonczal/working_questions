@@ -24,7 +24,7 @@
 #                                          disguised wages ($99B in 2017, ramped 1986-2017) and/or Eisfeldt, Falato & Xiaolan (2022)
 #                                          missing equity pay (20% of 1980-2019 decline, ramped 1980-2019)
 #
-# Corporate scopes ignore props, housing, ipp, and income. Economy-wide scopes and profit numerators ignore corpadj.
+# Corporate scopes ignore props, housing, ipp, and income. Profit numerators ignore corpadj.
 
 DEFAULT_CHOICES <- list(
   num = "comp", scope = "nonfin", props = "share", corpadj = "none", housing = "in",
@@ -36,6 +36,29 @@ choice_blocked <- function(ch) {
   if (ch$scope %in% c("total", "private") && ch$dep == "net" && ch$ipp == "expensed")
     return("Net of depreciation with R&D expensed needs depreciation on intellectual property alone, which the NIPA flat files do not carry.")
   NULL
+}
+
+apply_corp_adj <- function(yr, base_r, eff_d, corp_r, corp_d, corpadj) {
+  if (corpadj == "none") return(base_r)
+  r <- base_r
+  scale <- corp_d / eff_d
+  if (corpadj %in% c("scorp", "both")) {
+    d17 <- corp_d[yr == 2017]
+    if (length(d17) == 1 && is.finite(d17) && d17 > 0) {
+      s17 <- 99 / d17
+      ramp <- pmin(1, pmax(0, (yr - 1986) / (2017 - 1986)))
+      r <- r + s17 * ramp * scale
+    }
+  }
+  if (corpadj %in% c("equity", "both")) {
+    b80 <- corp_r[yr == 1980]; b19 <- corp_r[yr == 2019]
+    if (length(b80) == 1 && length(b19) == 1 && is.finite(b80) && is.finite(b19)) {
+      eq19 <- 0.20 * max(0, b80 - b19)
+      ramp <- pmin(1, pmax(0, (yr - 1980) / (2019 - 1980)))
+      r <- r + eq19 * ramp * scale
+    }
+  }
+  r
 }
 
 labor_share <- function(c, ch = DEFAULT_CHOICES) {
@@ -57,26 +80,7 @@ labor_share <- function(c, ch = DEFAULT_CHOICES) {
       stop("Unknown num choice: ", ch$num))
     r <- N / D
     if (ch$num %in% c("comp", "wages") && ch$corpadj != "none") {
-      yr <- c$year
-      if (ch$corpadj %in% c("scorp", "both")) {
-        d17 <- D[yr == 2017]
-        if (length(d17) == 1 && is.finite(d17) && d17 > 0) {
-          s17 <- 99 / d17
-          ramp <- pmin(1, pmax(0, (yr - 1986) / (2017 - 1986)))
-          r <- r + s17 * ramp
-        }
-      }
-      if (ch$corpadj %in% c("equity", "both")) {
-        r80 <- r[yr == 1980]; r19 <- r[yr == 2019]
-        # Use unadjusted base share for the 1980-2019 drop
-        base_r <- N / D
-        b80 <- base_r[yr == 1980]; b19 <- base_r[yr == 2019]
-        if (length(b80) == 1 && length(b19) == 1 && is.finite(b80) && is.finite(b19)) {
-          eq19 <- 0.20 * max(0, b80 - b19)
-          ramp <- pmin(1, pmax(0, (yr - 1980) / (2019 - 1980)))
-          r <- r + eq19 * ramp
-        }
-      }
+      r <- apply_corp_adj(c$year, r, D, r, D, ch$corpadj)
     }
     return(r)
   }
@@ -119,7 +123,7 @@ labor_share <- function(c, ch = DEFAULT_CHOICES) {
   if (ch$ipp == "expensed") Y <- Y - c$ipp_priv
   if (ch$dep == "net") Y <- Y - CFC
   D <- if (ch$taxes == "split") Y - Tx else Y
-  switch(ch$props,
+  base_r <- switch(ch$props,
     share   = L / (D - PI),
     wage    = L * (1 + SE / WS) / D,
     capital = L / D,
@@ -127,15 +131,25 @@ labor_share <- function(c, ch = DEFAULT_CHOICES) {
     most    = (L + 0.75 * PI) / D,
     labor   = (L + PI) / D,
     stop("Unknown props choice: ", ch$props))
+
+  if (ch$corpadj != "none") {
+    c_y <- if (ch$dep == "net") c$c_gva - c$c_cfc else c$c_gva
+    corp_d <- if (ch$taxes == "split") c_y - c$c_tax else c_y
+    corp_n <- if (ch$num == "comp") c$c_comp else c$c_wages
+    corp_r <- corp_n / corp_d
+    return(apply_corp_adj(c$year, base_r, D, corp_r, corp_d, ch$corpadj))
+  }
+  base_r
 }
 
 # Every allowed combination, as a list of choice lists (used for fixtures).
 all_choices <- function() {
-  # Total & private, labor numerators
+  # Total & private, labor numerators (with corpadj)
   g_lab <- expand.grid(
     num = c("comp", "wages"),
     scope = c("total", "private"),
     props = c("share", "wage", "capital", "half", "most", "labor"),
+    corpadj = c("none", "scorp", "equity", "both"),
     housing = c("in", "out"),
     dep = c("net", "gross"),
     ipp = c("capitalized", "expensed"),

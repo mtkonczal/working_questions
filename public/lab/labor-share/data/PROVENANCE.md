@@ -21,14 +21,14 @@ Every custom measure divides a chosen numerator—total employee compensation, w
 | Numerator | total compensation; wages & salaries only; corporate profits (before tax); corporate profits (after tax) | CE, W, P_pre, or P_post in the numerator |
 | Scope | whole economy (domestic); private economy (ex general government); corporate; nonfinancial corporate (Table 1.14) | corporate scopes: N / (GVA − CFC) or N / (GVA − CFC − T) |
 | Proprietors' income (PI) | same split as the rest; headcount approximation to BLS wage imputation; 0%, 50%, 75% or 100% labor | L/(D−PI); L·(1+SE/WS)/D; (L+s·PI)/D (labor numerators in whole/private scope only) |
-| Corporate wage adjustments | none (published BEA payroll); estimated disguised S-corp wages; estimated missing equity-based pay; both | corporate/nonfinancial corporate labor scopes only; illustrative extrapolations from Smith, Yagan, Zidar & Zwick (2022) (`$99B` in 2017, phased in 1986–2017) and Eisfeldt, Falato & Xiaolan (2022) (20% of 1980–2019 decline, phased in 1980–2019) |
+| Corporate wage adjustments | none (published BEA payroll); estimated disguised S-corp wages; estimated missing equity-based pay; both | all labor scopes; illustrative extrapolations from Smith, Yagan, Zidar & Zwick (2022) (`$99B` in 2017, phased in 1986–2017) and Eisfeldt, Falato & Xiaolan (2022) (20% of 1980–2019 corporate decline, phased in 1980–2019), both scaled by corporate value added divided by the chosen denominator $D$ |
 | Housing | keep; remove housing GVA, CE, T, PI, CFC, and corporate profits (Table 7.4.5) | when wages-only, scales housing CE by economy-wide W/CE |
 | Depreciation | net of CFC (default); gross | net subtracts CFC in the chosen scope |
 | Intellectual property | capitalized (BEA); private IPP investment expensed (subtracted from Y) | expensed requires gross (NIPA flat files lack IPP-only CFC) |
 | Taxes on production less subsidies (T) | keep in denominator (market prices / BEA net value added, default); subtract off the top (factor cost) | D = Y; D = Y − T |
 | Total (Quick Builder) | GDP; GDI | spending-side vs. income-side total |
 
-The 75% proprietors' option follows Smith, Yagan, Zidar and Zwick (2019), noting that their estimate covers pass-through income (S-corps and partnerships, whereas S-corps sit in corporate profits in NIPA); 50% is a rule of thumb. Across all numerator and denominator choices, this gives 704 allowed combinations (net of depreciation with IPP expensed is blocked).
+The 75% proprietors' option follows Smith, Yagan, Zidar and Zwick (2019), noting that their estimate covers pass-through income (S-corps and partnerships, whereas S-corps sit in corporate profits in NIPA); 50% is a rule of thumb. Across all numerator and denominator choices, this gives 2,480 allowed combinations (net of depreciation with IPP expensed is blocked).
 
 ## Departures from Karabarbounis (2024)
 

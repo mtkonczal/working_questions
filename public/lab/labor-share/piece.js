@@ -208,12 +208,11 @@
     {
       id: 'corpadj',
       q: 'Do tax rules and stock pay hide some corporate wages?',
-      corpOnly: true,
       laborOnly: true,
-      debate: 'Two common critiques from the academic literature of corporate labor share: S-corp owner-managers can book labor pay as profits to save on payroll taxes, and some stock-based pay sits outside W-2 payroll (these values are AI-estimated from the literature and public data).',
+      debate: 'Two common critiques from the academic literature: S-corp owner-managers can book labor pay as corporate profit to save on payroll taxes, and some stock-based pay sits outside W-2 payroll. Both lower measured payroll in corporations and in the economy as a whole. (Values are AI-estimated from the literature and public data.)',
       options: [
         {
-          v: 'none', label: 'None (published BEA payroll)', who: 'Exact NIPA Table 1.14',
+          v: 'none', label: 'None (published BEA payroll)', who: 'Unadjusted national accounts',
           pro: 'Sticks strictly to observed national accounts without layering external microdata assumptions on top.',
           con: 'Leaves out any owner-manager pay booked as S-corp profit and any qualified or deferred equity grants missing from W-2 payroll.'
         },
@@ -229,7 +228,7 @@
         },
         {
           v: 'both', label: 'Add both estimated adjustments', who: 'S-corp wages + missing equity pay',
-          pro: 'Tests both critiques together—and even with both added, corporate labor share still drops sharply after 2000 and after 2020.',
+          pro: 'Tests both critiques together—and even with both added, labor’s share still drops sharply after 2000 and after 2020.',
           con: 'Combines two external microdata adjustments—one from confidential IRS records (through 2017) and one from public manufacturing filings (through 2019)—as rough AI estimates rather than raw national accounts.'
         }
       ]
@@ -246,13 +245,12 @@
     return CHOICES.filter(c => {
       if (c.quickOnly && !includeQuickOnly) return false;
       if (c.economyOnly && !isEconomyWide(ch)) return false;
-      if (c.corpOnly && isEconomyWide(ch)) return false;
       if (c.laborOnly && isProfit(ch)) return false;
       return true;
     }).map(c => c.id);
   }
 
-  function applyCorpAdj(yearsOrX, baseR, baseD, corpadj) {
+  function applyCorpAdj(yearsOrX, baseR, effD, corpR, corpD, corpadj) {
     if (corpadj === 'none') return baseR;
     const out = baseR.slice();
     const meanInYear = (arr, yr) => {
@@ -263,24 +261,28 @@
       return cnt ? sum / cnt : NaN;
     };
     if (corpadj === 'scorp' || corpadj === 'both') {
-      const d17 = meanInYear(baseD, 2017);
+      const d17 = meanInYear(corpD, 2017);
       if (Number.isFinite(d17) && d17 > 0) {
         const s17 = 99 / d17;
         for (let i = 0; i < out.length; i++) {
           if (!Number.isFinite(out[i])) continue;
+          const scale = (corpD === effD) ? 1 : (corpD[i] / effD[i]);
+          if (!Number.isFinite(scale)) continue;
           const ramp = Math.min(1, Math.max(0, (yearsOrX[i] - 1986) / (2017 - 1986)));
-          out[i] += s17 * ramp;
+          out[i] += s17 * ramp * scale;
         }
       }
     }
     if (corpadj === 'equity' || corpadj === 'both') {
-      const b80 = meanInYear(baseR, 1980), b19 = meanInYear(baseR, 2019);
+      const b80 = meanInYear(corpR, 1980), b19 = meanInYear(corpR, 2019);
       if (Number.isFinite(b80) && Number.isFinite(b19)) {
         const eq19 = 0.20 * Math.max(0, b80 - b19);
         for (let i = 0; i < out.length; i++) {
           if (!Number.isFinite(out[i])) continue;
+          const scale = (corpD === effD) ? 1 : (corpD[i] / effD[i]);
+          if (!Number.isFinite(scale)) continue;
           const ramp = Math.min(1, Math.max(0, (yearsOrX[i] - 1980) / (2019 - 1980)));
-          out[i] += eq19 * ramp;
+          out[i] += eq19 * ramp * scale;
         }
       }
     }
@@ -308,10 +310,11 @@
         baseD[i] = D;
         baseR[i] = N / D;
       }
-      const adj = isProfit(ch) ? baseR : applyCorpAdj(data.years, baseR, baseD, ch.corpadj);
+      const adj = isProfit(ch) ? baseR : applyCorpAdj(data.years, baseR, baseD, baseR, baseD, ch.corpadj);
       for (let i = 0; i < n; i++) out[i] = Number.isFinite(adj[i]) ? adj[i] : null;
       return out;
     }
+    const baseR = new Array(n), effD = new Array(n), corpR = new Array(n), corpD = new Array(n);
     for (let i = 0; i < n; i++) {
       const v = k => { const x = g(k)[i]; return x === null || x === undefined ? NaN : x; };
       let r;
@@ -325,6 +328,7 @@
         if (ch.dep === 'net') Y -= CFC;
         const D = ch.taxes === 'split' ? Y - Tx : Y;
         r = P / D;
+        effD[i] = D;
       } else {
         let Y = ch.income === 'gdp' ? v('gdp') : v('gdi');
         let L = ch.num === 'comp' ? v('comp') : v('wages');
@@ -352,9 +356,17 @@
           : ch.props === 'half' ? (L + 0.5 * PI) / D
           : ch.props === 'most' ? (L + 0.75 * PI) / D
           : (L + PI) / D;
+        effD[i] = D;
+        let cY = ch.dep === 'net' ? v('c_gva') - v('c_cfc') : v('c_gva');
+        const cD = ch.taxes === 'split' ? cY - v('c_tax') : cY;
+        const cN = ch.num === 'comp' ? v('c_comp') : v('c_wages');
+        corpD[i] = cD;
+        corpR[i] = cN / cD;
       }
-      out[i] = Number.isFinite(r) ? r : null;
+      baseR[i] = r;
     }
+    const adj = isProfit(ch) ? baseR : applyCorpAdj(data.years, baseR, effD, corpR, corpD, ch.corpadj);
+    for (let i = 0; i < n; i++) out[i] = Number.isFinite(adj[i]) ? adj[i] : null;
     return out;
   }
 
@@ -446,14 +458,18 @@
             baseD[i] = D;
             baseR[i] = N / D;
           }
-          const adj = isProfit(ch) ? baseR : applyCorpAdj(xs, baseR, baseD, ch.corpadj);
+          const adj = isProfit(ch) ? baseR : applyCorpAdj(xs, baseR, baseD, baseR, baseD, ch.corpadj);
           for (let i = 0; i < n; i++) {
             if (Number.isFinite(adj[i])) pts.push({ x: xs[i], y: adj[i] * 100, label: labels[i] });
           }
           return { pts, freq: 'quarterly' };
         }
-        for (let i = 0; i < qs.length; i++) {
+        const n = qs.length, xs = new Array(n), labels = new Array(n);
+        const baseR = new Array(n), effD = new Array(n), corpR = new Array(n), corpD = new Array(n);
+        for (let i = 0; i < n; i++) {
           const v = k => { const x = S[k][i]; return x === null || x === undefined ? NaN : x; };
+          const pq = parseQuarter(qs[i]);
+          xs[i] = pq.x; labels[i] = pq.label;
           let r;
           if (isProfit(ch)) {
             let Y = ch.income === 'gdp' ? v('gdp') : v('gdi');
@@ -464,6 +480,7 @@
             if (ch.dep === 'net') Y -= CFC;
             const D = ch.taxes === 'split' ? Y - Tx : Y;
             r = P / D;
+            effD[i] = D;
           } else {
             let Y = ch.income === 'gdp' ? v('gdp') : v('gdi');
             let L = ch.num === 'comp' ? v('comp') : v('wages');
@@ -481,11 +498,18 @@
               : ch.props === 'half' ? (L + 0.5 * PI) / D
               : ch.props === 'most' ? (L + 0.75 * PI) / D
               : (L + PI) / D;
+            effD[i] = D;
+            const cY = ch.dep === 'net' ? v('c_gva') - v('c_cfc') : v('c_gva');
+            const cD = ch.taxes === 'split' ? cY - v('c_tax') : cY;
+            const cN = ch.num === 'comp' ? v('c_comp') : v('c_wages');
+            corpD[i] = cD;
+            corpR[i] = cN / cD;
           }
-          if (Number.isFinite(r)) {
-            const pq = parseQuarter(qs[i]);
-            pts.push({ x: pq.x, y: r * 100, label: pq.label });
-          }
+          baseR[i] = r;
+        }
+        const adj = isProfit(ch) ? baseR : applyCorpAdj(xs, baseR, effD, corpR, corpD, ch.corpadj);
+        for (let i = 0; i < n; i++) {
+          if (Number.isFinite(adj[i])) pts.push({ x: xs[i], y: adj[i] * 100, label: labels[i] });
         }
         return { pts, freq: 'quarterly' };
       }
