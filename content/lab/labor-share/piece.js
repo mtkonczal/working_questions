@@ -649,7 +649,7 @@
         const d = pts.map((p, i) => (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ',' + sy(p.y).toFixed(1)).join(' ');
         lineGroup.appendChild(el('path', {
           d, fill: 'none', stroke: s.color,
-          'stroke-width': s.bold ? 4.2 : (s.muted ? 2.0 : 2.8),
+          'stroke-width': s.bold ? 3.0 : (s.muted ? 2.0 : 2.8),
           'stroke-opacity': s.muted ? 0.4 : 1,
           'stroke-linejoin': 'round', 'stroke-linecap': 'round'
         }));
@@ -657,7 +657,7 @@
         const last = pts[pts.length - 1];
         const endX = sx(last.x);
         const endDot = el('circle', {
-          cx: endX, cy: sy(last.y), r: s.bold ? 5 : (s.muted ? 3 : 4),
+          cx: endX, cy: sy(last.y), r: s.bold ? 4 : (s.muted ? 3 : 4),
           fill: s.color, 'fill-opacity': s.muted ? 0.5 : 1,
           opacity: opts.animate ? 0 : 1
         });

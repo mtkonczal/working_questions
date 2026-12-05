@@ -20,18 +20,18 @@ Certainly, in 2026, the most obvious answer is that real wages have been falling
 
 {{chart affordability/wages-real-yoy}}
 
- this is sufficient, but it's obviously the case that consumer sentiment, after having picked up in 2024, dropped earlier than this in 2025, and here, I think we can point to a few different things.
+This is sufficient, but it's obviously the case that consumer sentiment, after having picked up in 2024, dropped earlier than this in 2025, and here, I think we can point to a few different things.
 
-**Health insurance.**  the uninsured rate is going up, and healthcare costs are also going up, following the expiration of the premium tax credits and the cuts to Medicaid, both of which happened under Trump in 2025. The monthly benchmark ACA premium for a 40-year-old went from $497 in 2025 to $625 in 2026, an extra $128 before subsidies. After enhanced credits expired, average premium payments rose 58%, even as some enrollees switched to plans with higher deductibles ([KFF’s enrollment and premium analysis](https://www.kff.org/quick-insights/aca-marketplace-enrollment-is-down-by-3-million-after-big-jump-in-premium-payments/)).
+**Health insurance.** The uninsured rate is going up, and healthcare costs are also going up, following the expiration of the premium tax credits and the cuts to Medicaid, both of which happened under Trump in 2025. The monthly benchmark ACA premium for a 40-year-old went from $497 in 2025 to $625 in 2026, an extra $128 before subsidies. After enhanced credits expired, average premium payments rose 58%, even as some enrollees switched to plans with higher deductibles ([KFF’s enrollment and premium analysis](https://www.kff.org/quick-insights/aca-marketplace-enrollment-is-down-by-3-million-after-big-jump-in-premium-payments/)).
 
-**Housing** Even after the large increase in housing prices during the pandemic, there is still a struggle to be able to afford a down payment, especially as interest rates continue to climb.
+**Housing.** Even after the large increase in housing prices during the pandemic, there is still a struggle to be able to afford a down payment, especially as interest rates continue to climb.
 
-**Energy** Energy prices have been increasing in 2025 through a combination of many pre-Iran War factors, including the data center buildout. The Iran War obviously added to this dramatically.
+**Energy.** Energy prices have been increasing in 2025 through a combination of many pre-Iran War factors, including the data center buildout. The Iran War obviously added to this dramatically.
 
-This chart below gives you a sense of this in a chart that you can click to see  how each of them has increased.
+This chart below gives you a sense of this in a chart that you can click to see how each of them has increased.
 
 {{chart affordability/cost-drivers}}
 
 In addition, the labor market, while healthy in some measures, is quite sluggish, with hiring and quitting rates far below what we'd expect from the unemployment rate and the length of unemployment slowly increasing. This is a sluggish, even frozen, labor market, which deters wage growth and people advancing their career ladders.
 
- my own personal take is that we've spent too much time thinking about the economy as a macro problem, perhaps because of the two decades of either very high unemployment or very high aggregate price growth. We're missing the micro problems, specifically that there are a couple of key goods that make up basically the majority of people's expenditures. They've gotten numerically unaffordable and also, as a matter of experience, chaotic and overwhelming for families. An affordability agenda needs to address all of them.
+My own personal take is that we've spent too much time thinking about the economy as a macro problem, perhaps because of the two decades of either very high unemployment or very high aggregate price growth. We're missing the micro problems, specifically that there are a couple of key goods that make up basically the majority of people's expenditures. They've gotten numerically unaffordable and also, as a matter of experience, chaotic and overwhelming for families. An affordability agenda needs to address all of them.

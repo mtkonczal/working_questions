@@ -122,8 +122,10 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
 }
 @media(prefers-reduced-motion:reduce){.tile.swap::before,.tile.swap .inner{animation:none}}
 
-.lab-titlebar{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:12px 20px;background:#ffffff;border-bottom:1px solid var(--rule)}
+.lab-titlebar{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:12px 20px;background:#ffffff;border-bottom:1px solid var(--rule)}
+.lab-title-group{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .lab-titlebar h1{font:600 24px/1.15 var(--display, 'Newsreader', Georgia, serif);margin:0;color:var(--ink)}
+.title-cue{font:400 14px/1.35 var(--body, 'Jost', system-ui, sans-serif);color:var(--sub)}
 .explore-cue{margin:0;font:400 13.5px/1.35 var(--body, 'Jost', system-ui, sans-serif);color:var(--sub)}
 
 .tile[hidden] { display:none }

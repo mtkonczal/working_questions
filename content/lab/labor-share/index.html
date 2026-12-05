@@ -32,23 +32,20 @@
       <p class="viz-sub">Quarterly workers’ share of income from BLS nonfarm business and BEA nonfinancial corporate (net) accounts through 2026 Q3.</p>
     </div>
     <div class="header-controls">
-      <label class="year-control">Start year
-        <select id="start-year" aria-label="Start year"></select>
-      </label>
       <button type="button" class="btn-ghost" id="btn-replay">Replay unfold</button>
     </div>
   </div>
 
   <p class="viz-intro">There’s no one correct measure of the labor share. There are a lot of ways to consider what should go in the numerator and the denominator. But no matter how you measure it, it has been falling, both since 2000, and since 2020 as well.</p>
 
-  <section class="explore-strip" aria-label="Explore alternative definitions">
+  <section class="explore-strip" aria-label="Build your own labor share">
     <div class="explore-strip-text">
-      <strong>Explore other ways to measure it</strong>
-      <span>Compare total pay, wages without benefits, or corporate profits—and see how depreciation, housing, self-employment, and R&amp;D move the line.</span>
+      <strong>Build your own labor share</strong>
+      <span>Pick what goes in the numerator and denominator and plot your own line on the chart below. Start with a short Q&amp;A or jump straight to all the switches.</span>
     </div>
     <div class="explore-strip-actions">
-      <button type="button" class="btn-primary" id="btn-qa" aria-expanded="false" aria-controls="qa-panel">Build your own (guided Q&amp;A)</button>
-      <button type="button" class="btn-ghost" id="btn-expert" aria-expanded="false" aria-controls="expert-panel">Quick builder (all options)</button>
+      <button type="button" class="btn-primary" id="btn-qa" aria-expanded="false" aria-controls="qa-panel">Guided Q&amp;A</button>
+      <button type="button" class="btn-ghost" id="btn-expert" aria-expanded="false" aria-controls="expert-panel">All options</button>
     </div>
   </section>
 
@@ -60,7 +57,12 @@
         <label class="series-check"><input type="checkbox" id="chk-own"><span class="swatch swatch-bold" style="background:var(--ink)"></span><span id="own-toggle-label">Your measure</span></label>
         <span class="bench-hidden-note" id="bench-hidden-note" hidden>Labor benchmarks hidden in profit-share view</span>
       </div>
-      <span class="chart-year-live" id="chart-year-live" aria-live="off">1980 Q1 – 2026 Q3</span>
+      <div class="chart-toolbar-right">
+        <label class="year-control">Start year
+          <select id="start-year" aria-label="Start year"></select>
+        </label>
+        <span class="chart-year-live" id="chart-year-live" aria-live="off">1980 Q1 – 2026 Q3</span>
+      </div>
     </div>
     <svg id="main-chart" class="chart-svg" role="img" aria-label="Quarterly labor share across BLS nonfarm business and BEA corporate measures"></svg>
     <p id="main-readout" class="chart-readout" aria-live="polite"></p>
