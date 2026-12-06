@@ -377,20 +377,33 @@
     return Math.max(minIdx, END_IDX - (n - 1));
   }
 
-  function drawLineChart(svgId, tipId, dates, seriesList, opts) {
-    const svg = document.getElementById(svgId);
-    const tip = document.getElementById(tipId);
+  const inspectorCharts = {};
+
+  function drawLineChart(svgOrId, tipId, dates, seriesList, opts) {
+    const isDetached = typeof svgOrId !== "string";
+    const svg = isDetached ? svgOrId : document.getElementById(svgOrId);
+    const tip = tipId ? document.getElementById(tipId) : null;
+    if (!isDetached) inspectorCharts[svgOrId] = { dates, seriesList, opts };
     svg.innerHTML = "";
     if (tip) tip.classList.remove("visible");
 
-    const W = 460, H = 198;
-    const pad = { top: 14, right: 86, bottom: 26, left: 54 };
+    const isExport = Boolean(opts && opts.exportMode);
+    const W = isExport ? 900 : 460;
+    const H = isExport ? 375 : 198;
+    const pad = isExport ? { top: 18, right: 125, bottom: 34, left: 66 } : { top: 14, right: 86, bottom: 26, left: 54 };
+    const fontSize = isExport ? "12.5" : "10.5";
+    const minEndGap = isExport ? 19 : 16;
+    if (isExport) {
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.setAttribute("width", String(W));
+      svg.setAttribute("height", String(H));
+    }
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
     const vals = [];
     seriesList.forEach(s => (s.values || []).forEach(v => { if (v != null && !Number.isNaN(v)) vals.push(v); }));
-    if (!vals.length) return;
+    if (!vals.length) return svg;
 
     let yMin = Math.min(...vals), yMax = Math.max(...vals);
     if (opts.includeZero) { yMin = Math.min(yMin, 0); yMax = Math.max(yMax, 0); }
@@ -404,7 +417,7 @@
       const val = yMin + (t / 3) * (yMax - yMin);
       const py = sy(val);
       svg.appendChild(svgEl("line", { x1: pad.left, x2: W - pad.right, y1: py, y2: py, stroke: "#e6eeee", "stroke-width": 1 }));
-      svg.appendChild(svgEl("text", { x: pad.left - 7, y: py + 4, "text-anchor": "end", "font-family": "Jost, sans-serif", "font-size": "10.5", fill: "#4e5c5e" }, opts.yFmt(val, yMax - yMin)));
+      svg.appendChild(svgEl("text", { x: pad.left - 7, y: py + 4, "text-anchor": "end", "font-family": "Jost, sans-serif", "font-size": fontSize, fill: "#4e5c5e" }, opts.yFmt(val, yMax - yMin)));
     }
 
     if (opts.baseline != null && opts.baseline >= yMin && opts.baseline <= yMax) {
@@ -418,7 +431,7 @@
     janIndices.forEach((i, k) => {
       if (k % yearStep !== 0 && k !== janIndices.length - 1) return;
       const px = sx(i);
-      svg.appendChild(svgEl("text", { x: i === 0 ? px + 2 : px, y: H - 6, "text-anchor": i === 0 ? "start" : "middle", "font-family": "Jost, sans-serif", "font-size": "10.5", fill: "#4e5c5e" }, dates[i].slice(0, 4)));
+      svg.appendChild(svgEl("text", { x: i === 0 ? px + 2 : px, y: H - 6, "text-anchor": i === 0 ? "start" : "middle", "font-family": "Jost, sans-serif", "font-size": fontSize, fill: "#4e5c5e" }, dates[i].slice(0, 4)));
     });
 
     const endLbls = [];
@@ -435,7 +448,7 @@
       const op = s.dim ? "0.22" : "1";
       if (d) svg.appendChild(svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width || 2.2, "stroke-dasharray": s.dash || "none", opacity: op }));
       if (last && s.endLabel) {
-        svg.appendChild(svgEl("circle", { cx: last.x, cy: last.y, r: 3, fill: s.color, opacity: op }));
+        svg.appendChild(svgEl("circle", { cx: last.x, cy: last.y, r: isExport ? 3.5 : 3, fill: s.color, opacity: op }));
         endLbls.push({ y: last.y, col: s.color, op, txt: s.endLabel(last.v) });
       }
     });
@@ -444,16 +457,18 @@
     for (let iter = 0; iter < 8; iter++) {
       for (let i = 1; i < endLbls.length; i++) {
         const diff = endLbls[i].y - endLbls[i - 1].y;
-        if (diff < 16) { const sh = (16 - diff) / 2; endLbls[i - 1].y -= sh; endLbls[i].y += sh; }
+        if (diff < minEndGap) { const sh = (minEndGap - diff) / 2; endLbls[i - 1].y -= sh; endLbls[i].y += sh; }
       }
     }
     endLbls.forEach(l => {
       svg.appendChild(svgEl("text", {
-        x: W - pad.right + 6,
+        x: W - pad.right + 8,
         y: Math.max(pad.top + 8, Math.min(H - pad.bottom - 2, l.y)) + 4,
-        "font-family": "Jost, sans-serif", "font-size": "10.5", "font-weight": "600", fill: l.col, opacity: l.op
+        "font-family": "Jost, sans-serif", "font-size": fontSize, "font-weight": "600", fill: l.col, opacity: l.op
       }, l.txt));
     });
+
+    if (isExport) return svg;
 
     const hoverLayer = svgEl("g", { class: "hover-layer" });
     const guide = svgEl("line", { x1: pad.left, x2: pad.left, y1: pad.top, y2: H - pad.bottom, stroke: "#8b95a0", "stroke-width": 1, "stroke-dasharray": "3,3", visibility: "hidden" });
@@ -659,96 +674,38 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
 
-  function openPngDialog(svgId, defaultTitle, subtitleText, filenameBase, triggerBtn) {
-    const input = document.createElement("input");
-    input.type = "text";
-    input.required = true;
-    input.maxLength = 120;
-    input.value = defaultTitle;
-
-    const lbl = document.createElement("label");
-    lbl.textContent = "PNG title";
-    lbl.appendChild(input);
-
-    const cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.textContent = "Cancel";
-
-    const submitBtn = document.createElement("button");
-    submitBtn.type = "submit";
-    submitBtn.textContent = "Download PNG";
-
-    const actions = document.createElement("div");
-    actions.className = "title-actions";
-    actions.append(cancelBtn, submitBtn);
-
-    const form = document.createElement("form");
-    form.append(lbl, actions);
-
-    const dialog = document.createElement("dialog");
-    dialog.className = "title-dialog";
-    dialog.setAttribute("aria-label", "Download PNG");
-    dialog.appendChild(form);
-    document.body.appendChild(dialog);
-    dialog.showModal();
-    input.focus();
-    input.select();
-
-    cancelBtn.addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => { dialog.remove(); if (triggerBtn) triggerBtn.focus(); });
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      const chosenTitle = input.value.trim() || defaultTitle;
-      dialog.close();
-      exportSvgToPng(svgId, chosenTitle, subtitleText, filenameBase);
-    });
+  function buildExportLineSvg(svgId) {
+    const rec = inspectorCharts[svgId];
+    if (!rec) return document.getElementById(svgId);
+    const out = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    drawLineChart(out, null, rec.dates, rec.seriesList, Object.assign({}, rec.opts, { exportMode: true }));
+    return out;
   }
 
-  function exportSvgToPng(svgId, title, subtitle, filenameBase) {
-    const svg = document.getElementById(svgId);
-    if (!svg) return;
-    const vb = svg.getAttribute("viewBox").split(" ").map(Number);
-    const svgW = vb[2] || 460, svgH = vb[3] || 198;
-    const scale = 2, W = 800, chartW = W - 64;
-    const chartH = Math.round(chartW * (svgH / svgW));
-    const H = 96 + chartH + 46;
+  function inspectorLegendItems(svgId) {
+    const rec = inspectorCharts[svgId];
+    if (!rec || !rec.seriesList || rec.seriesList.length <= 1) return [];
+    return rec.seriesList
+      .filter(s => !s.dim && s.name)
+      .map(s => ({ label: s.name, color: s.color, dash: s.dash ? s.dash.replace(/,/g, " ") : null }));
+  }
 
-    const clone = svg.cloneNode(true);
-    const hoverG = clone.querySelector(".hover-layer");
-    if (hoverG) hoverG.remove();
-    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    clone.setAttribute("width", chartW);
-    clone.setAttribute("height", chartH);
-
-    const xml = new XMLSerializer().serializeToString(clone);
-    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = W * scale; canvas.height = H * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.scale(scale, scale);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#0f5c66";
-      ctx.fillRect(32, 22, 32, 3.5);
-      ctx.fillStyle = "#16191d";
-      ctx.font = "600 22px Newsreader, Georgia, serif";
-      ctx.fillText(title, 32, 52, W - 64);
-      ctx.fillStyle = "#4e5c5e";
-      ctx.font = "400 13.5px Jost, Helvetica, Arial, sans-serif";
-      ctx.fillText(subtitle, 32, 74, W - 64);
-      ctx.drawImage(img, 32, 90, chartW, chartH);
-      ctx.fillStyle = "#4e5c5e";
-      ctx.font = "400 12px Jost, Helvetica, Arial, sans-serif";
-      ctx.fillText("IPUMS CPS Basic Monthly, trailing 12-month average. Mike Konczal.", 32, H - 18);
-      URL.revokeObjectURL(url);
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `${filenameBase}.png`;
-      a.click();
-    };
-    img.src = url;
+  function exportInspectorPng(svgId, defaultTitle, subtitleText, captionText, filenameBase, triggerBtn) {
+    MacroDeskPng.openTitleDialog({
+      defaultTitle,
+      triggerBtn,
+      onDownload: title => {
+        MacroDeskPng.exportPng({
+          title,
+          subtitle: subtitleText,
+          caption: captionText,
+          legend: inspectorLegendItems(svgId),
+          buildSvg: () => buildExportLineSvg(svgId),
+          scaleToPlotWidth: true,
+          filename: `${filenameBase}.png`
+        });
+      }
+    });
   }
 
   function renderRegressionTable() {
@@ -873,13 +830,38 @@
     document.getElementById("dl-jobs-csv").addEventListener("click", () => downloadSelectedCsv(st.jobsRange, 0, "jobs"));
     document.getElementById("dl-jobspct-csv").addEventListener("click", () => downloadSelectedCsv(st.jobspctRange, 12, "jobs_yoy"));
 
+    document.getElementById("dl-scatter-png").addEventListener("click", e => {
+      const svg = document.getElementById("scatter-svg");
+      if (!svg) return;
+      const lvlName = st.lvl === "2" ? "Major Groups" : (st.lvl === "3" ? "Minor Groups" : "Detailed Occupations");
+      const majName = st.major === "all" ? "" : (" — " + (DATA.majors.find(m => m.code === st.major)?.name || ""));
+      MacroDeskPng.openTitleDialog({
+        defaultTitle: `AI Exposure and ${lvlName} Employment${majName}`,
+        triggerBtn: e.currentTarget,
+        onDownload: title => {
+          MacroDeskPng.exportPng({
+            title,
+            subtitle: document.getElementById("viz-sub").textContent + ` (${winLabel(st.win)}).`,
+            caption: "IPUMS CPS Basic Monthly (trailing 12-month average) and Anthropic Economic Index observed exposure.",
+            legend: [
+              { label: "Occupations", color: "#0f5c66", mark: "dot" },
+              { label: "Selected occupation", color: "#d55e00", mark: "dot" }
+            ],
+            svg,
+            scaleToPlotWidth: true,
+            filename: `cps_occ_scatter_${st.lvl}_${st.win}_${END_DATE}.png`
+          });
+        }
+      });
+    });
+
     document.getElementById("dl-jobs-png").addEventListener("click", e => {
       if (!currentSelected) return;
-      openPngDialog("ts-jobs-svg", `${currentSelected.name}: Total Employment (12m avg)`, document.getElementById("jobs-sub").textContent, `cps_occ_jobs_${currentSelected.soc.replace(/[^0-9A-Za-z]/g, "")}_${END_DATE}`, e.currentTarget);
+      exportInspectorPng("ts-jobs-svg", `${currentSelected.name}: Total Employment (12m avg)`, document.getElementById("jobs-sub").textContent, "IPUMS CPS Basic Monthly, trailing 12-month average.", `cps_occ_jobs_${currentSelected.soc.replace(/[^0-9A-Za-z]/g, "")}_${END_DATE}`, e.currentTarget);
     });
     document.getElementById("dl-jobspct-png").addEventListener("click", e => {
       if (!currentSelected) return;
-      openPngDialog("ts-jobspct-svg", `${currentSelected.name}: 12-Month Job Growth`, document.getElementById("jobspct-sub").textContent, `cps_occ_jobs_yoy_${currentSelected.soc.replace(/[^0-9A-Za-z]/g, "")}_${END_DATE}`, e.currentTarget);
+      exportInspectorPng("ts-jobspct-svg", `${currentSelected.name}: 12-Month Job Growth`, document.getElementById("jobspct-sub").textContent, "IPUMS CPS Basic Monthly, trailing 12-month average vs. prior 12 months.", `cps_occ_jobs_yoy_${currentSelected.soc.replace(/[^0-9A-Za-z]/g, "")}_${END_DATE}`, e.currentTarget);
     });
 
     renderRegressionTable();

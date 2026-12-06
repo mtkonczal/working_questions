@@ -12,7 +12,7 @@ SITE = (ROOT / "public" / "site").as_uri()
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="%(site)s/theme.css"><link rel="stylesheet" href="%(site)s/style.css"></head><body>
 <main class="wrap"><div class="mount" id="m"></div></main>
-<script src="%(site)s/vendor/d3-7.9.0.min.js"></script><script src="%(site)s/vendor/plot-0.6.16.umd.min.js"></script><script src="%(site)s/renderer.js"></script>
+<script src="%(site)s/vendor/d3-7.9.0.min.js"></script><script src="%(site)s/vendor/plot-0.6.16.umd.min.js"></script><script src="%(site)s/png-export.js"></script><script src="%(site)s/renderer.js"></script>
 <pre id="out"></pre>
 <script>
 var R = {errors: [], downloads: []};

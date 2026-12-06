@@ -213,7 +213,7 @@ function draw(){
  const t=x(state.threshold);if(t>=margin.left&&t<=W-margin.right){plot.append('line').attr('x1',t).attr('x2',t).attr('y1',margin.top).attr('y2',H-margin.bottom).attr('stroke',c.ink).attr('stroke-dasharray','3 5');svg.append('text').attr('x',Math.min(t+8,W-110)).attr('y',18).text(state.threshold+'% threshold');}
  for(const tick of x.ticks(small?5:9)){svg.append('text').attr('x',x(tick)).attr('y',H-margin.bottom+25).attr('text-anchor','middle').text(d3.format('.2~f')(tick)+'%');}
  svg.append('text').attr('x',(W+margin.left)/2).attr('y',H-10).attr('text-anchor','middle').text(annual);
- svg.selectAll('text').attr('font-family','Arial, sans-serif').attr('font-size',small?20:15).attr('fill',c.ink);
+ svg.selectAll('text').attr('font-family',"'Jost', Arial, sans-serif").attr('font-size',small?20:15).attr('fill',c.ink);
  enableInspection(svg,x,paths,bins,[$('month').value,...(comparison?.available?[$('comparison').value]:[])]);
  const hidden=sets.map((s,i)=>{const outside=s.items.filter(it=>it.rate<lo||it.rate>hi);return `${monthLabel(i?$('comparison').value:$('month').value)}: ${outside.length} items, ${pct(outside.reduce((a,it)=>a+it.weight,0))} of covered weight outside view`;});
  $('cropnote').textContent=`${tail?`View uses the central ${+(100-2*committedTail).toFixed(8)}% of items for each date, with shared axes and a small margin.`:'Full item range shown.'} ${hidden.join('; ')}. Statistics use all eligible items.`;
@@ -268,38 +268,51 @@ function bindCutoff(prefix, selection, redraw){
 for(const id of ['window','month','comparison'])$(id).onchange=draw;
 $('measure').onchange=()=>{populate();draw();};
 function choose(b){const key=b.dataset.form?'form':'mode';state[key]=b.dataset[key];document.querySelectorAll(`[data-${key}]`).forEach(el=>el.setAttribute('aria-pressed',el===b));draw();};
-async function downloadPNG(){
- const btn=$('download');btn.disabled=true;
- try{
-  await document.fonts.ready;
-  const cv=document.createElement('canvas'),W=1400;
-  cv.width=W;cv.height=1600;
-  const ctx=cv.getContext('2d'),c=palette();
-  let y=50;
-  function write(str,font,x=55){ctx.font=font;ctx.fillText(str,x,y);}
-  ctx.fillStyle=c.surface;ctx.fillRect(0,0,W,cv.height);ctx.fillStyle=c.ink;
-  write('Macro Desk','bold 26px "Bodoni Moda"');y+=65;
-  write($('chart-title').textContent,'bold 42px "Bodoni Moda"');y+=40;
-  write($('subtitle').textContent,'24px Jost');y+=40;
-  resultRows().forEach((r,i)=>{let x=55+i*230;ctx.strokeStyle=i?c.second:c.accent;ctx.setLineDash(i?[8,5]:[]);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+42,y-7);ctx.stroke();write(r.date,'24px Jost',x+55);});
-  y+=18;
-  const svg=$('chart').cloneNode(true);svg.querySelector('.inspection-line')?.remove();svg.setAttribute('xmlns',$('chart').namespaceURI);
-  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));await img.decode();
-  ctx.drawImage(img,45,y,W-90,375);y+=415;
-  if(!document.documentElement.classList.contains('embedded')){
-   write($('result-title').textContent,'600 32px Jost');y+=44;
-   for(const [x,label] of [[55,'Ending month'],[360,'Categories'],[750,'Covered basket weight']])write(label,'22px Jost',x);
-   for(const r of resultRows()){y+=48;write(r.date,'28px Jost');write(pct(r.item)+'   ('+r.n+' of '+r.total+')','32px Jost',360);write(pct(r.weight),'32px Jost',750);}
-   y+=50;
+function downloadPNG(){
+ const btn=$('download');
+ MacroDeskPng.openTitleDialog({
+  defaultTitle:$('chart-title').textContent,
+  triggerBtn:btn,
+  onDownload:async title=>{
+   btn.disabled=true;
+   try{
+    const c=palette(),rows=resultRows(),embedded=document.documentElement.classList.contains('embedded');
+    const afterH=embedded?0:(68+rows.length*44+12);
+    const caption=[MacroDeskPng.stripAttribution($('caption').textContent),$('cropnote').textContent,$('coverage').textContent,$('comparison-note').textContent].filter(Boolean).join(' ');
+    await MacroDeskPng.exportPng({
+     title,
+     subtitle:$('subtitle').textContent,
+     caption,
+     legend:rows.map((r,i)=>({label:r.date,color:i?c.second:c.accent,dash:i?'9 6':null})),
+     svg:$('chart'),
+     inlineStyles:true,
+     scaleToPlotWidth:true,
+     afterPlot:embedded?null:{
+      height:afterH,
+      draw:(g,x,y,plotW)=>{
+       let py=y+26;
+       g.fillStyle='#16191d';g.font='600 20px Jost, Arial, sans-serif';g.fillText($('result-title').textContent,x,py,plotW);
+       py+=30;
+       g.fillStyle='#4e5c5e';g.font='500 14px Jost, Arial, sans-serif';
+       g.fillText('Ending month',x,py);
+       g.fillText('Categories',x+260,py);
+       g.fillText('Covered basket weight',x+620,py);
+       rows.forEach(r=>{
+        py+=42;
+        g.strokeStyle='#d2dfe0';g.lineWidth=1;g.beginPath();g.moveTo(x,py-26);g.lineTo(x+plotW,py-26);g.stroke();
+        g.fillStyle='#16191d';g.font='500 18px Jost, Arial, sans-serif';g.fillText(r.date,x,py);
+        g.font='600 22px Jost, Arial, sans-serif';g.fillText(pct(r.item)+'  ('+r.n+' of '+r.total+')',x+260,py);
+        g.fillText(pct(r.weight),x+620,py);
+       });
+      }
+     },
+     filename:'inflation-'+$('measure').value+'-'+$('month').value+'.png'
+    });
+    $('status').textContent='PNG downloaded.';
+   }catch(e){$('status').textContent='Download failed. Please try again.';}
+   finally{btn.disabled=!current.available;}
   }
-  for(const id of ['caption','cropnote','coverage','comparison-note']){
-   ctx.font='19px Jost';let line='';
-   for(const word of $(id).textContent.split(' ')){if(ctx.measureText(line+word).width>W-110){write(line,'19px Jost');y+=25;line='';}line+=word+' ';}
-   write(line,'19px Jost');y+=30;
-  }
-  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(cv,0,0);
-  const a=document.createElement('a');a.download='inflation-'+$('measure').value+'-'+$('month').value+'.png';a.href=out.toDataURL();a.click();$('status').textContent='PNG downloaded.';
- }catch(e){$('status').textContent='Download failed. Please try again.';}finally{btn.disabled=!current.available;}
+ });
 }
 function setupTailInput(){
  const input=$('tails'),error=$('tail-error');
@@ -471,42 +484,39 @@ for(const {months} of historyWindows){
  $('history-windows').append(button);
 }
 $('history-range').onchange=refreshHistory;
-$('history-download').onclick=async()=>{
+$('history-download').onclick=()=>{
  const button=$('history-download');
- button.disabled=true;
- try{
-  const rows=visibleHistory(),measure=$('measure').value;
-  const title=$('history-title').textContent,period=periodLabel(rows);
-  const filename=['inflation-breadth',measure,historySelection.side,historySelection.threshold,
-   [...shownWindows].sort((a,b)=>a-b).join('-')+'m',rows[0].month,rows.at(-1).month].join('_')+'.png';
-  const svg=d3.create('svg');
-  plotHistory(svg,rows,1050,300);
-  svg.selectAll('g').attr('font-family','sans-serif').attr('font-size',13);
-  svg.attr('xmlns',svg.node().namespaceURI).attr('width',1050).attr('height',300);
-  const windows=historyWindows.filter(w=>shownWindows.has(w.months));
-  const image=new Image();
-  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg.node()));
-  await Promise.all([image.decode(),document.fonts.ready]);
-  const canvas=document.createElement('canvas');
-  canvas.width=2200;canvas.height=1120;
-  const ctx=canvas.getContext('2d');
-  ctx.scale(2,2);ctx.fillStyle='white';ctx.fillRect(0,0,1100,560);
-  ctx.fillStyle='#12365a';ctx.font='700 32px "Bodoni Moda", Georgia';ctx.fillText(title,32,52,1036);
-  ctx.font='20px Jost, sans-serif';ctx.fillText(period,32,86);
-  windows.forEach(({months,color,dash},i)=>{
-   const x=32+i*155;
-   ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash(dash?dash.split(' ').map(Number):[]);
-   ctx.moveTo(x,120);ctx.lineTo(x+30,120);ctx.stroke();
-   ctx.fillText(months+(months===1?' month':' months'),x+40,126);
-  });
-  ctx.drawImage(image,22,155);
-  ctx.font='17px Jost, sans-serif';
-  ctx.fillText('Each eligible category counts equally. Short windows are annualized. Gaps indicate less than 90% basket coverage.',32,492);
-  ctx.fillText((measure==='CPI'?'BLS, CPI-U':'BEA, PCE')+' · Mike Konczal',32,525);
-  const link=document.createElement('a');link.href=canvas.toDataURL();link.download=filename;link.click();
-  $('history-status').textContent='History chart downloaded.';
- }catch(error){$('history-status').textContent='Download failed. Please try again.';}
- finally{button.disabled=false;}
+ MacroDeskPng.openTitleDialog({
+  defaultTitle:$('history-title').textContent,
+  triggerBtn:button,
+  onDownload:async title=>{
+   button.disabled=true;
+   try{
+    const rows=visibleHistory(),measure=$('measure').value;
+    const period=periodLabel(rows);
+    const filename=['inflation-breadth',measure,historySelection.side,historySelection.threshold,
+     [...shownWindows].sort((a,b)=>a-b).join('-')+'m',rows[0].month,rows.at(-1).month].join('_')+'.png';
+    const windows=historyWindows.filter(w=>shownWindows.has(w.months));
+    await MacroDeskPng.exportPng({
+     title,
+     subtitle:period,
+     caption:'Each eligible category counts equally. Short windows are annualized. Gaps indicate less than 90% basket coverage. '+(measure==='CPI'?'BLS, CPI-U.':'BEA, PCE.'),
+     legend:windows.map(({months,color,dash})=>({label:months+(months===1?' month':' months'),color,dash:dash||null})),
+     buildSvg:plotW=>{
+      const svg=d3.create('svg');
+      plotHistory(svg,rows,plotW,380);
+      svg.selectAll('g').attr('font-family',"'Jost', Arial, sans-serif").attr('font-size',13);
+      svg.attr('width',plotW).attr('height',380);
+      return svg.node();
+     },
+     scaleToPlotWidth:true,
+     filename
+    });
+    $('history-status').textContent='History chart downloaded.';
+   }catch(error){$('history-status').textContent='Download failed. Please try again.';}
+   finally{button.disabled=false;}
+  }
+ });
 };
 bindCutoff('',state,draw);
 bindCutoff('history-',historySelection,refreshHistory);

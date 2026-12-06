@@ -82,6 +82,12 @@
     <svg id="scatter-svg" viewBox="0 0 1000 435" role="img" aria-label="Industry job growth versus hourly wage growth"></svg>
     <div class="tooltip" id="scatter-tip"></div>
   </div>
+  <div class="fig-footer scatter-footer">
+    <p class="cap">BLS, Current Employment Statistics, seasonally adjusted; AEI observed exposure via May 2025 BLS OEWS. Mike Konczal.</p>
+    <div class="fig-footer-tools">
+      <button type="button" class="fig-quiet-btn" id="dl-scatter-png">Download PNG</button>
+    </div>
+  </div>
 
   <section class="band-panel" aria-label="Industry directory">
     <div class="band-head">
@@ -247,6 +253,7 @@
 </main>
 
 <script type="application/json" id="ces-explorer-data"><!--lab-data:ces_explorer.json--></script>
+<script src="{{assets}}/png-export.js"></script>
 <script src="piece.js"></script>
 </body>
 </html>

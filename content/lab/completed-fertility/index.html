@@ -30,7 +30,7 @@
       <p class="chart-sub" id="chart-sub"></p>
       <div class="chart" id="chart"><noscript>This chart needs JavaScript.</noscript></div>
       <p class="chart-note" id="chart-note"></p>
-      <p class="source">Source: Census Bureau, CPS Fertility Supplement, via IPUMS CPS. Calculations by Mike Konczal.</p>
+      <div class="chart-foot"><p class="source">Source: Census Bureau, CPS Fertility Supplement, via IPUMS CPS. Calculations by Mike Konczal.</p><button type="button" class="dl-png" id="dl-png">Download PNG</button></div>
     </section>
 
     <div class="series" id="series">
@@ -53,6 +53,7 @@
 </main>
 <script type="text/csv" id="lab-data"><!--lab-data:completed_fertility.csv--></script>
 <script src="{{vendor}}/d3-7.9.0.min.js"></script>
+<script src="{{assets}}/png-export.js"></script>
 <script src="piece.js"></script>
 </body>
 </html>

@@ -99,9 +99,8 @@ body #drawing:has(.stream:is(:hover,:focus-visible)) .stream:not(:hover):not(:fo
 .history-surface {position:relative}
 .history-surface svg,.insight .history-surface svg {display:block;width:100%;height:auto}
 .chart-tip {position:absolute;z-index:2;bottom:100%;left:0;max-width:100%;background:#21343c;color:white;padding:6px 10px;font:13px/1.35 var(--body);pointer-events:none}
-dialog {color:var(--ink);background:var(--paper);border:1px solid #b7bcb8;padding:clamp(14px,3vw,32px);max-width:calc(100vw - 24px);max-height:90dvh}
-dialog::backdrop {background:rgb(20 32 40 / .45)}
-#account-chart {width:min(790px,95vw)}
+#account-chart {color:var(--ink);background:var(--paper);border:1px solid #b7bcb8;padding:clamp(14px,3vw,32px);max-width:calc(100vw - 24px);max-height:90dvh;width:min(790px,95vw)}
+#account-chart::backdrop {background:rgb(20 32 40 / .45)}
 .chart-top {display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .chart-top h2 {font:500 clamp(24px,4vw,38px)/1.1 var(--display);margin:0}
 .chart-top button {font-size:26px;line-height:1}
@@ -119,9 +118,7 @@ dialog::backdrop {background:rgb(20 32 40 / .45)}
 .chart-reset:hover {color:#0f5c66}
 .chart-dl {font:500 12.5px/1.2 var(--body);padding:4px 6px;color:#0f5c66;text-decoration:underline;text-underline-offset:3px}
 .chart-dl:hover {color:var(--ink)}
-#chart-image-title button {border:1px solid #b6c3bf;padding:5px 10px}
 .expanded-rows {margin:18px 0}
 .expanded-rows .observation {margin:10px 0;font-size:16px}
 .insight .bar-track i,.expanded-rows .bar-track i {background:#0f5c66}
 .insight .bar-track .negative,.expanded-rows .bar-track .negative {background:#d55e00}
-#chart-image-title input {display:block;width:100%;font:inherit;margin:6px 0 14px;padding:6px}

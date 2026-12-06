@@ -1222,78 +1222,90 @@ control("csv").onclick = ()=>{
   saveHistory(new Blob([csv+"\n"],{type:"text/csv"}),exportName(active)+".csv");
 };
 control("png").onclick = () => {
-  const titleDialog = document.getElementById("history-png");
-  const title = titleDialog.querySelector("input");
-  title.value = active.title;
-  titleDialog.showModal(); title.select();
-};
-const titleDialog = document.getElementById("history-png");
-titleDialog.querySelector("[name=cancel]").onclick = () => titleDialog.close();
-titleDialog.querySelector("form").onsubmit = async e => {
-  e.preventDefault();
-  const input = titleDialog.querySelector("input");
-  const title = input.value.trim();
-  if (!title) { input.focus(); return; }
-  titleDialog.close();
-  const button = control("png"); button.disabled = true;
-  const canvas = document.createElement("canvas");
   const model = active;
-  const snapshotGraphic = model.snapshot && inspector.querySelector(".history-large svg");
-  const grid = model.snapshot && !snapshotGraphic ? model.snapshot() : null;
-  const width = grid ? Math.max(900, grid.columns.length * 145) : 900;
-  const height = grid ? 170 + 32 * (grid.rows.length + 1) : 550;
-  const filename = exportName(model);
-  const period = rangeOf(model).map(m => Hub.monthLabel(m,true)).join(" to ");
-  const caption = sourceLine(model);
-  const subtitle = model.matrix ? "Average monthly transition probabilities · "+matrixPeriod() : model.unit+" · "+(model.snapshot ? S.monthLabel : period);
-  canvas.width = width * 2; canvas.height = height * 2;
-  const g = canvas.getContext("2d");
-  const host = document.createElement("div");
-  host.className = "history-export"; document.body.append(host);
-  try {
-    let image;
-    if (!grid) {
-      if (snapshotGraphic) model.draw(host); else drawTime(host,model,false);
-      const svg = host.querySelector("svg");
-      svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
-      svg.setAttribute("width",host.clientWidth); svg.setAttribute("height",host.clientHeight);
-      // Inline the page's SVG styles so the standalone image retains axes and gridlines.
-      for (const node of svg.querySelectorAll("text,line,path,rect,circle")) {
-        const styles = getComputedStyle(node);
-        for (const prop of ["fill","stroke","stroke-width","font-size","font-weight","paint-order"])
-          node.style.setProperty(prop,styles.getPropertyValue(prop));
-        node.style.fontFamily = "Arial, sans-serif";
+  const button = control("png");
+  MacroDeskPng.openTitleDialog({
+    defaultTitle: model.title,
+    triggerBtn: button,
+    onDownload: async title => {
+      button.disabled = true;
+      inspector.querySelector(".history-error").textContent = "";
+      const snapshotGraphic = model.snapshot && inspector.querySelector(".history-large svg");
+      const grid = model.snapshot && !snapshotGraphic ? model.snapshot() : null;
+      const filename = exportName(model) + ".png";
+      const period = rangeOf(model).map(m => Hub.monthLabel(m, true)).join(" to ");
+      const caption = sourceLine(model);
+      const subtitle = model.matrix
+        ? "Average monthly transition probabilities · " + matrixPeriod()
+        : model.unit + " · " + (model.snapshot ? S.monthLabel : period);
+      const host = document.createElement("div");
+      host.className = "history-export";
+      document.body.append(host);
+      try {
+        if (grid) {
+          const tableW = Math.max(1200, grid.columns.length * 165);
+          const rowStep = 34;
+          const bodyH = 44 + grid.rows.length * rowStep + 12;
+          await MacroDeskPng.exportPng({
+            title,
+            subtitle,
+            caption,
+            filename,
+            width: tableW,
+            bodyHeight: bodyH,
+            drawBody(g, x, y, plotW) {
+              const first = Math.min(plotW * 0.40, 380);
+              const rest = (plotW - first) / Math.max(1, grid.columns.length - 1);
+              [grid.columns, ...grid.rows].forEach((row, i) => {
+                const ry = y + 26 + rowStep * i;
+                g.font = (i === 0 ? "600 " : "400 ") + "15px Jost, Arial, sans-serif";
+                g.fillStyle = i === 0 ? "#4e5c5e" : "#16191d";
+                row.forEach((v, j) => {
+                  g.textAlign = j ? "right" : "left";
+                  const cx = j ? x + first + rest * j : x;
+                  g.fillText(displayCell(v), cx, ry, (j ? rest : first) - 10);
+                });
+                if (i === 0) {
+                  g.strokeStyle = "#d2dfe0";
+                  g.lineWidth = 1;
+                  g.beginPath();
+                  g.moveTo(x, ry + 10);
+                  g.lineTo(x + plotW, ry + 10);
+                  g.stroke();
+                }
+              });
+              g.textAlign = "left";
+            }
+          });
+        } else {
+          if (snapshotGraphic) model.draw(host);
+          else drawTime(host, model, false);
+          const svg = host.querySelector("svg");
+          if (!svg) throw new Error("No chart SVG");
+          svg.setAttribute("width", host.clientWidth);
+          svg.setAttribute("height", host.clientHeight);
+          const legend = !model.snapshot && Array.isArray(model.series) && model.series.length > 1
+            ? model.series.filter(s => s && s.label).map(s => ({ label: s.label, color: s.color }))
+            : [];
+          await MacroDeskPng.exportPng({
+            title,
+            subtitle,
+            caption,
+            legend,
+            svg,
+            inlineStyles: true,
+            scaleToPlotWidth: true,
+            filename
+          });
+        }
+      } catch {
+        inspector.querySelector(".history-error").textContent = "The PNG could not be created. Try the download again.";
+      } finally {
+        host.remove();
+        button.disabled = false;
       }
-      image = new Image();
-      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
-
-      await image.decode();
     }
-    g.scale(2,2); g.fillStyle = "white"; g.fillRect(0,0,width,height);
-    g.fillStyle = C.text; g.font = "600 30px Jost, sans-serif"; g.fillText(title,28,48,844);
-    g.font = "18px Jost, sans-serif"; g.fillText(subtitle,28,80,width-56);
-    if (grid) {
-      const first = Math.min(width * .40, 320);
-      const rest = (width - first - 56) / Math.max(1,grid.columns.length - 1);
-      [grid.columns,...grid.rows].forEach((row,i) => {
-        g.font = (i === 0 ? "600 " : "") + "16px Jost, sans-serif";
-        row.forEach((v,j) => {
-          g.textAlign = j ? "right" : "left";
-          g.fillText(displayCell(v), j ? 28+first+rest*j : 28, 115+32*i, (j ? rest : first)-8);
-        });
-      });
-      g.textAlign = "left";
-    } else {
-      g.drawImage(image,24,105);
-    }
-    g.font = "15px Jost, sans-serif";
-    g.fillText(caption,28,height-26,width-56);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve));
-    if (!blob) throw new Error("Empty image");
-    saveHistory(blob,filename+".png");
-  } catch {
-    inspector.querySelector(".history-error").textContent = "The PNG could not be created. Try the download again.";
-  } finally { host.remove(); button.disabled = false; }
+  });
 };
 
 

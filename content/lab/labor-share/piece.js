@@ -849,11 +849,23 @@
       sel.appendChild(opt);
     });
 
-    function renderChart(animate) {
+    function currentChartSeries() {
       const ownRes = computeSeries(state.choices);
       const ownActive = state.show.own;
       const profitMode = ownActive && isProfit(state.choices);
       const ownLabel = ownMeasureName(state.choices, ownRes.freq);
+      return {
+        ownRes, ownActive, profitMode, ownLabel,
+        series: [
+          { id: 'bls', label: 'BLS nonfarm business', color: '#0f5c66', pts: SERIES_BLS, show: !profitMode && state.show.bls, muted: ownActive, showAvg: !ownActive },
+          { id: 'corp', label: 'BEA nonfin. corporate (net)', color: '#d55e00', pts: SERIES_NFC_NET, show: !profitMode && state.show.corp, muted: ownActive, showAvg: !ownActive },
+          { id: 'own', label: ownLabel, color: '#16191d', pts: ownRes.pts, show: ownActive, bold: true, showAvg: ownActive }
+        ]
+      };
+    }
+
+    function renderChart(animate) {
+      const { profitMode, ownLabel, series } = currentChartSeries();
 
       const chkBls = document.getElementById('chk-bls');
       const chkCorp = document.getElementById('chk-corp');
@@ -869,11 +881,7 @@
       if (ownToggleLbl) ownToggleLbl.textContent = ownLabel;
 
       drawChart(document.getElementById('main-chart'), {
-        series: [
-          { id: 'bls', label: 'BLS nonfarm business', color: '#0f5c66', pts: SERIES_BLS, show: !profitMode && state.show.bls, muted: ownActive, showAvg: !ownActive },
-          { id: 'corp', label: 'BEA nonfin. corporate (net)', color: '#d55e00', pts: SERIES_NFC_NET, show: !profitMode && state.show.corp, muted: ownActive, showAvg: !ownActive },
-          { id: 'own', label: ownLabel, color: '#16191d', pts: ownRes.pts, show: ownActive, bold: true, showAvg: ownActive }
-        ],
+        series,
         startYear: state.startYear,
         animate: !!animate,
         readoutEl: document.getElementById('main-readout'),
@@ -1075,6 +1083,37 @@
       document.getElementById('chk-' + k).onchange = ev => { state.show[k] = ev.target.checked; renderChart(false); };
     });
     document.getElementById('btn-replay').onclick = () => renderChart(true);
+    document.getElementById('btn-png').onclick = () => {
+      const btn = document.getElementById('btn-png');
+      const { ownRes, profitMode, ownLabel, series } = currentChartSeries();
+      const visible = series.filter(s => s.show !== false);
+      const defaultTitle = profitMode ? ownLabel : 'Labor’s Share of Income';
+      const periodText = `${state.startYear} Q1 – 2026 Q3`;
+      const subtitle = visible.length
+        ? `${visible.map(s => s.label).join(', ')} (${periodText}).`
+        : `Quarterly workers’ share of income (${periodText}).`;
+      MacroDeskPng.openTitleDialog({
+        defaultTitle,
+        triggerBtn: btn,
+        onDownload: title => {
+          MacroDeskPng.exportPng({
+            title,
+            subtitle,
+            caption: 'BLS Major Sector Productivity and BEA NIPA Tables (1.14, 1.12).',
+            legend: visible.map(s => ({ label: s.label, color: s.color })),
+            buildSvg: () => {
+              const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+              drawChart(svg, { series, startYear: state.startYear, animate: false });
+              svg.setAttribute('width', '960');
+              svg.setAttribute('height', '370');
+              return svg;
+            },
+            scaleToPlotWidth: true,
+            filename: `labor-share_${state.startYear}${ownRes.freq === 'annual' && state.show.own ? '_annual' : ''}.png`
+          });
+        }
+      });
+    };
     document.getElementById('btn-qa').onclick = () => {
       state.panel = state.panel === 'qa' ? 'none' : 'qa';
       if (state.panel === 'qa') {

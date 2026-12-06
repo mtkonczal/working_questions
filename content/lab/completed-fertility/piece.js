@@ -92,7 +92,7 @@
 
     var w = Math.max(240, Math.floor(chartEl.clientWidth)), h = Math.round(Math.min(620, Math.max(380, w * 0.66)));
     var labelled = n > 0 && n <= MAX_LABELLED, many = n > MAX_LABELLED;      // with many lines the hovered line is highlighted and named instead of listing anonymous values
-    var m = { top: 26, left: 36, bottom: 46, right: labelled ? 34 : 10 };
+    var m = { top: 26, left: 36, bottom: 46, right: labelled ? 46 : 14 };
     var iw = w - m.left - m.right, ih = h - m.top - m.bottom;
 
     var allX = d3.merge(list.map(function (s) { return s.pts.map(function (p) { return p.x; }); }));
@@ -220,6 +220,8 @@
 
   function update(scrollChips) {
     draw(); drawChips();
+    var dlBtn = $('dl-png');
+    if (dlBtn) dlBtn.disabled = seriesList().length === 0;
     if (scrollChips) chipsEl.scrollTop = state.view.indexOf('cohort') === 0 ? chipsEl.scrollHeight : 0;   // cohorts: show the recent ones first
   }
 
@@ -242,6 +244,36 @@
     requestAnimationFrame(function () { pending = false; if (Math.floor(chartEl.clientWidth) !== lastWidth) draw(); });
   }
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(chartEl); else window.addEventListener('resize', onResize);
+
+  var dlPngBtn = $('dl-png');
+  if (dlPngBtn) {
+    dlPngBtn.addEventListener('click', function () {
+      var svg = chartEl.querySelector('svg');
+      var list = seriesList();
+      if (!svg || !list.length) return;
+      var v = VIEWS[state.view], color = colors(list.length);
+      var legend = list.length <= MAX_LABELLED
+        ? list.map(function (s, i) { return { label: v.name(s.key), color: color(i) }; })
+        : [];
+      MacroDeskPng.openTitleDialog({
+        defaultTitle: $('chart-title').textContent,
+        triggerBtn: dlPngBtn,
+        onDownload: function (title) {
+          MacroDeskPng.exportPng({
+            title: title,
+            subtitle: $('chart-sub').textContent,
+            caption: 'Source: Census Bureau, CPS Fertility Supplement, via IPUMS CPS. Calculations by Mike Konczal.',
+            legend: legend,
+            svg: svg,
+            inlineStyles: true,
+            scaleToPlotWidth: true,
+            stripSelectors: '.hover-rule, rect.hit',
+            filename: 'completed-fertility_' + state.view + '.png'
+          });
+        }
+      });
+    });
+  }
 
   state.smooth = $('smooth').checked;
   update(true);

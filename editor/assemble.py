@@ -17,7 +17,7 @@ from .story import Chart, Embed, Prose, Parsed
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "public" / "site"
 SHARED_ASSET_FILES = [("mike-workbench.png", SITE / "mike-workbench.png"), ("working-questions.svg", SITE / "working-questions.svg"), ("chartbook.js", SITE / "chartbook.js"), ("theme.css", SITE / "theme.css"),
-                      ("style.css", SITE / "style.css"), ("renderer.js", SITE / "renderer.js"), ("editions.js", SITE / "editions.js")]
+                      ("style.css", SITE / "style.css"), ("png-export.js", SITE / "png-export.js"), ("renderer.js", SITE / "renderer.js"), ("editions.js", SITE / "editions.js")]
 # theme.css declares @font-face as url(fonts/<file>), so the font files travel with it: assets/<hash>/fonts/<file>.
 FONT_FILES = [(f"fonts/{p.name}", p) for p in sorted((SITE / "fonts").glob("*.ttf"))]
 SHARED_ASSET_FILES += FONT_FILES
@@ -264,7 +264,7 @@ def _shell(*, title, body, ver, mode, home_href, footer, scripts, rehearsal=Fals
             f'<header class="site"{edition_attrs(editions)}><div class="wrap"><a class="brand" href="{esc(home_href)}"><img class="brand-mark" src="{a}/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Macro Desk</span></a>{_site_nav(home_href)}{edition_select(editions)}'
             f'</div></header><main class="wrap">{body}</main>'
             + (f'<footer class="site"><div class="wrap">{footer}</div></footer>' if footer else '')
-            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions and editions.get("section") != "questions" else '') + f'{scripts}</body></html>')
+            + (f'<script src="{v}/d3-7.9.0.min.js"></script><script src="{v}/plot-0.6.16.umd.min.js"></script><script src="{a}/png-export.js"></script><script src="{a}/renderer.js"></script>' if libs else '') + (f'<script src="{a}/editions.js"></script>' if editions and editions.get("section") != "questions" else '') + f'{scripts}</body></html>')
 
 
 def _date(stamp):

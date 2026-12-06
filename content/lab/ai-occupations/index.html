@@ -66,6 +66,12 @@
     <svg id="scatter-svg" viewBox="0 0 960 405" role="img" aria-label="Occupation employment percent change versus AEI observed AI exposure"></svg>
     <div class="tooltip" id="scatter-tip"></div>
   </div>
+  <div class="fig-footer scatter-footer">
+    <p class="cap">IPUMS CPS Basic Monthly (trailing 12-month average) and Anthropic Economic Index observed exposure. Mike Konczal.</p>
+    <div class="fig-footer-tools">
+      <button type="button" class="fig-quiet-btn" id="dl-scatter-png">Download PNG</button>
+    </div>
+  </div>
 
   <section class="band-panel" aria-label="Occupation directory">
     <div class="band-head">
@@ -193,6 +199,7 @@
 </main>
 
 <script type="application/json" id="ai-occ-data"><!--lab-data:ai_occupations.json--></script>
+<script src="{{assets}}/png-export.js"></script>
 <script src="piece.js"></script>
 </body>
 </html>

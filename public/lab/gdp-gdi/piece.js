@@ -373,7 +373,7 @@ function svgText(svg,x,y,label,size,anchor='start') {
     .attr('fill','#25343a').attr('font-size',size).text(label);
 }
 function plotHistory(c,width,height,compact=false) {
-  const svg=d3.create('svg').attr('viewBox',`0 0 ${width} ${height}`).attr('font-family','Arial, sans-serif');
+  const svg=d3.create('svg').attr('viewBox',`0 0 ${width} ${height}`).attr('font-family',"'Jost', Arial, sans-serif");
   const left=compact?42:62,right=compact?12:18,top=compact?10:14,bottom=height-(compact?21:32);
   const x=d3.scaleLinear().domain([0,c.periods.length-1]).range([left,width-right]);
   const vals=c.series.flat().filter(Number.isFinite);
@@ -538,44 +538,82 @@ findInView('[name=csv]').onclick=()=>{
   const columns=c.series?['period',...c.rows.map(r=>r[0])]:['period','category','value'];
   saveChart(new Blob([d3.csvFormatRows([[...columns,'units','BEA table','note'],...rows.map(r=>[...r,c.description,sourceName(c.source),c.note||''])])+'\n'],{type:'text/csv;charset=utf-8'}),c,'csv');
 };
-const titleDialog=$('#chart-image-title');
 findInView('[name=png]').onclick=()=>{
-  titleDialog.querySelector('input').value=chart.title;titleDialog.showModal();titleDialog.querySelector('input').select();
-};
-titleDialog.querySelector('[name=cancel]').onclick=()=>titleDialog.close();
-titleDialog.querySelector('form').onsubmit=async e=>{
-  e.preventDefault();
-  const title=titleDialog.querySelector('input').value.trim();if(!title)return;
-  const c=visibleData(chart);titleDialog.close();
-  const png=findInView('[name=png]');png.disabled=true;
-  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
-  const width=960,height=c.series?560:220+c.rows.length*32;
-  canvas.width=2*width;canvas.height=2*height;g.scale(2,2);
-  try{
-    await document.fonts.ready;
-    g.fillStyle='#fffdf9';g.fillRect(0,0,width,height);g.fillStyle='#212d3b';g.font='600 28px Jost, sans-serif';g.fillText(title,28,43,width-56);
-    g.font='17px Jost, sans-serif';
-    const period=c.series?rangeLabel(c):formatPeriod(c.period);
-    g.fillText(period+' · '+c.description,28,75,width-56);
-    if(c.series){
-      const {svg}=plotHistory(c,900,320);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',900);svg.setAttribute('height',320);
-      const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));await img.decode();g.drawImage(img,26,95);
-      for(const [i,[name,v]] of c.rows.entries()){g.fillStyle=chartColors[i];g.fillText(name+'   '+metric(v,c.unit),30,443+21*i);}
-    }else{
-      const max=Math.max(...c.rows.map(r=>Math.abs(r[1])),1e-10),signed=c.rows.some(r=>r[1]<0)||c.changeUnit;
-      const zero=signed?635:360,scale=(signed?238:510)/max;
-      c.rows.forEach(([name,v],i)=>{
-        const y=112+32*i;g.fillStyle='#212d3b';g.fillText(name,28,y,320);
-        g.fillStyle=v<0?chartColors[1]:chartColors[0];g.fillRect(Math.min(zero,zero+v*scale),y-11,Math.abs(v*scale),10);
-        g.fillStyle='#212d3b';g.textAlign='right';g.fillText(metric(v,c.unit),932,y);g.textAlign='left';
-      });
+  const pngBtn=findInView('[name=png]');
+  MacroDeskPng.openTitleDialog({
+    defaultTitle:chart.title,
+    triggerBtn:pngBtn,
+    onDownload:async title=>{
+      const c=visibleData(chart);
+      pngBtn.disabled=true;
+      findInView('[role=status]').textContent='';
+      const subtitle=(c.series?rangeLabel(c):formatPeriod(c.period))+' · '+c.description;
+      const caption=[c.note,'BEA · '+sourceName(c.source)].filter(Boolean).join(' · ');
+      const filename=['gdp-gdi',c.id,c.periods?.[0],c.period].filter(Boolean).join('_')+'.png';
+      try{
+        if(c.series){
+          await MacroDeskPng.exportPng({
+            title,
+            subtitle,
+            caption,
+            legend:c.rows.map(([name,v],i)=>({label:name+' ('+metric(v,c.unit)+')',color:chartColors[i]})),
+            buildSvg:plotW=>{
+              const {svg}=plotHistory(c,plotW,390);
+              svg.setAttribute('width',String(plotW));
+              svg.setAttribute('height','390');
+              return svg;
+            },
+            scaleToPlotWidth:true,
+            filename
+          });
+        }else{
+          const rowStep=36;
+          const bodyH=Math.max(120,c.rows.length*rowStep+16);
+          await MacroDeskPng.exportPng({
+            title,
+            subtitle,
+            caption,
+            filename,
+            bodyHeight:bodyH,
+            drawBody:(g,x,y,plotW)=>{
+              const max=Math.max(...c.rows.map(r=>Math.abs(r[1])),1e-10);
+              const signed=c.rows.some(r=>r[1]<0)||c.changeUnit;
+              const labelW=Math.min(360,plotW*0.36);
+              const valW=130;
+              const barAreaW=plotW-labelW-valW-24;
+              const barStart=x+labelW+12;
+              const zero=signed?barStart+barAreaW/2:barStart;
+              const scale=(signed?barAreaW/2:barAreaW)/max;
+              if(signed){
+                g.strokeStyle='#8b95a0';
+                g.lineWidth=1;
+                g.beginPath();
+                g.moveTo(zero,y+4);
+                g.lineTo(zero,y+c.rows.length*rowStep);
+                g.stroke();
+              }
+              c.rows.forEach(([name,v],i)=>{
+                const ry=y+26+rowStep*i;
+                g.font='400 16px Jost, Arial, sans-serif';
+                g.fillStyle='#16191d';
+                g.textAlign='left';
+                g.fillText(name,x,ry,labelW-8);
+                g.fillStyle=v<0?chartColors[1]:chartColors[0];
+                const bw=Math.abs(v*scale);
+                g.fillRect(Math.min(zero,zero+v*scale),ry-12,Math.max(1,bw),12);
+                g.fillStyle='#16191d';
+                g.font='600 16px Jost, Arial, sans-serif';
+                g.textAlign='right';
+                g.fillText(metric(v,c.unit),x+plotW,ry,valW);
+              });
+              g.textAlign='left';
+            }
+          });
+        }
+      }catch{findInView('[role=status]').textContent='The image could not be created. Please try again.';}
+      finally{pngBtn.disabled=false;}
     }
-    g.font='15px Jost, sans-serif';g.fillStyle='#47555b';
-    if(c.note)g.fillText(c.note,28,height-45,width-56);
-    g.fillText('BEA · '+sourceName(c.source)+' · Mike Konczal',28,height-22,width-56);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve));if(!blob)throw new Error('Empty image');
-    saveChart(blob,c,'png');
-  }catch{findInView('[role=status]').textContent='The image could not be created. Please try again.';}finally{png.disabled=false;}
+  });
 };
 
 function unitBadge(c, changeUnit){

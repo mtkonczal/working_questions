@@ -180,7 +180,7 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
   .matrix button { padding-block:5px }
 }
 
-#history-dialog button, #history-png button { background:transparent; color:var(--ink); border:0; padding:5px 3px; text-decoration:underline; text-underline-offset:3px }
+#history-dialog button { background:transparent; color:var(--ink); border:0; padding:5px 3px; text-decoration:underline; text-underline-offset:3px }
 .tile.inspectable { cursor:pointer }
 .history-open { appearance:none; margin-top:8px; width:100%; border:0; padding:0; background:transparent; color:inherit; text-align:left }
 @media (hover:hover) {
@@ -190,23 +190,21 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
   .tile.inspectable { transition:background-color 140ms ease }
 }
 .history-tip { position:absolute; top:0; pointer-events:none; color:white; background:var(--ink); padding:3px 7px; font-size:13px }
-#history-dialog, #history-png { width:min(780px,95vw); max-height:92dvh; border:1px solid var(--rule); padding:clamp(14px,3vw,30px); color:var(--ink); font:inherit }
+#history-dialog { width:min(780px,95vw); max-height:92dvh; border:1px solid var(--rule); padding:clamp(14px,3vw,30px); color:var(--ink); font:inherit }
 #history-dialog[open] { position:fixed; inset:0; margin:auto }
-#history-dialog::backdrop, #history-png::backdrop { background:rgb(26 31 54 / .45) }
-.history-tools, #history-dialog footer, #history-dialog form, #history-png form { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+#history-dialog::backdrop { background:rgb(26 31 54 / .45) }
+.history-tools, #history-dialog footer, #history-dialog form { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
 .history-tools, #history-dialog footer { justify-content:space-between }
 #history-dialog footer button + button { margin-left:10px }
 #history-dialog h2 { margin:0; font-size:clamp(21px,3vw,30px) }
 .history-headline { font-size:36px }
 .history-unit, .history-month, .history-source {color:var(--sub)}
 .history-large { height:clamp(168px,32vh,300px); margin:16px 0 }
-#history-dialog label, #history-png label { display:grid; font-size:13px }
-#history-dialog input, #history-png input { font:inherit; font-size:16px; padding:4px; color:var(--ink); border:1px solid var(--sub); background:white }
+#history-dialog label { display:grid; font-size:13px }
+#history-dialog input { font:inherit; font-size:16px; padding:4px; color:var(--ink); border:1px solid var(--sub); background:white }
 #history-dialog footer { margin-top:14px; border-top:1px solid var(--rule); padding-top:8px; font-size:13px }
 .history-error:not(:empty) { margin-top:6px }
-.history-export { position:fixed; left:-10000px; top:0; width:852px; height:385px }
-#history-png { width:min(480px,95vw) }
-#history-png label { width:100% }
+.history-export { position:fixed; left:-10000px; top:0; width:1088px; height:420px }
 
 .chart-title-open { background:none; border:0; padding:0; font:inherit; color:inherit; text-align:left }
 #history-dialog form[hidden], #history-dialog label[hidden] { display:none }

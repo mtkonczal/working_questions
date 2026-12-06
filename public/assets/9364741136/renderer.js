@@ -485,121 +485,26 @@
     return Plot.plot(conf);
   }
 
-  // An SVG drawn through an <img> (the PNG path) cannot see the page's web fonts, so the chart text would fall back to a system
-  // font. This returns @font-face rules for the chart font family with their files inlined as data URIs, to put in the exported SVG.
-  var fontCssPromise = null;
   function embeddedFontCss() {
-    if (fontCssPromise) return fontCssPromise;
-    var family = FONT.split(",")[0].replace(/["']/g, "").trim(), jobs = [];
-    Array.prototype.forEach.call(document.styleSheets, function (sheet) {
-      var rules; try { rules = sheet.cssRules; } catch (e) { return; }
-      Array.prototype.forEach.call(rules || [], function (r) {
-        if (r.type !== 5 || r.style.getPropertyValue("font-family").replace(/["']/g, "").trim() !== family) return;
-        var m = /url\(["']?([^"')]+)["']?\)/.exec(r.style.getPropertyValue("src")); if (!m) return;
-        var url = new URL(m[1], sheet.href || document.baseURI).href, weight = r.style.getPropertyValue("font-weight") || "400";
-        jobs.push(fetch(url).then(function (res) { return res.blob(); }).then(function (blob) {
-          return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok("@font-face{font-family:'" + family + "';font-weight:" + weight + ";src:url(" + fr.result + ")}"); }; fr.readAsDataURL(blob); });
-        }).catch(function () { return ""; }));
-      });
-    });
-    fontCssPromise = Promise.all(jobs).then(function (parts) { return parts.join(""); });
-    return fontCssPromise;
+    return global.MacroDeskPng.embeddedFontCss(FONT);
   }
 
   // Social-ready PNG (1200px wide at 2x retina, 16:9-friendly Twitter/X margins, or natural height when png_layout === "natural"):
   // editorial Newsreader display title + Jost subtitle/axes + clean white canvas + Mike Konczal mark.
   function toPng(spec, svgNode, filename, container, exportPlot) {
-    var article = container.closest(".briefing");
-    var PAD = 56, TOP = 42, BOT = 32;
-    var w = exportPlot ? 1200 : Math.max(1080, (+svgNode.getAttribute("width") || 900) + PAD * 2);
-    var plotW = w - PAD * 2;
-    var displayFont = tok("--display", "'Newsreader', Georgia, serif");
-    var titleFont = "500 38px " + displayFont;
-    var titleStep = 44;
-    var subFont = "400 17px " + FONT;
-    var legFont = "500 15px " + FONT;
-    var capFont = "400 13.5px " + FONT;
-    var brandFont = "500 16px " + displayFont;
-    var S = 2, wrap = function (g, text, max) {
-      var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], cur = "";
-      words.forEach(function (wd) { var t = cur ? cur + " " + wd : wd; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = wd; } else cur = t; });
-      if (cur) lines.push(cur); return lines; };
-    var probe = document.createElement("canvas").getContext("2d");
-    probe.font = titleFont; var titleLines = wrap(probe, spec.title, plotW);
-    probe.font = subFont; var subLines = wrap(probe, spec.subtitle || "", plotW);
-    probe.font = brandFont; var brandText = "Mike Konczal"; var brandW = probe.measureText(brandText).width + 28;
-    var pngCaption = String(spec.caption || "").replace(/(?:^|\s+)(?:Calculations by\s+)?Mike Konczal\.?\s*$/i, "").replace(/\s*[·|]\s*$/, "").trim();
-    probe.font = capFont; var capLines = wrap(probe, pngCaption, Math.max(260, plotW - brandW));
-    // [G5 additive] legend entries wrap onto extra rows instead of running off the canvas.
-    var legendItems = (spec.series || []).concat(spec.overlay_lines || []).filter(function (q) { return !(q.opacity != null && q.opacity < 1); });
-    probe.font = legFont;
-    var legendRows = legendItems.length ? 1 : 0, lx = PAD;
-    legendItems.forEach(function (q) { var ww = 22 + probe.measureText(q.label).width + 24; if (lx + ww > w - PAD && lx > PAD) { legendRows++; lx = PAD; } lx += ww; });
-    var headH = TOP + titleLines.length * titleStep + (subLines.length ? 4 + subLines.length * 24 : 0) + (legendRows ? 16 + legendRows * 22 : 10) + 12;
-    var footH = 22 + Math.max(1, capLines.length) * 19 + BOT;
-    var h = +svgNode.getAttribute("height") || 420;
-    var svgW = +svgNode.getAttribute("width") || plotW;
-    if (exportPlot) {
-      var targetH = spec.png_layout === "natural" ? null : Math.max(360, Math.round(675 - headH - footH));
-      svgNode = exportPlot(plotW, targetH);
-      svgW = +svgNode.getAttribute("width") || plotW;
-      h = +svgNode.getAttribute("height") || targetH || 420;
-    }
-    var clone = svgNode.cloneNode(true);
-    if (article) clone.style.fontFamily = tok("--body", FONT);
-    clone.querySelectorAll('g[aria-label="tip"]').forEach(function (tip) { tip.remove(); });
-    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    var img = new Image();
-    img.onload = function () {
-      var drawW = exportPlot ? plotW : Math.min(plotW, svgW);
-      var drawH = exportPlot ? h : Math.round(h * (drawW / svgW));
-      var drawX = Math.round((w - drawW) / 2);
-      var totalH = headH + drawH + footH;
-      var c = document.createElement("canvas"); c.width = w * S; c.height = totalH * S;
-      var g = c.getContext("2d"); g.scale(S, S);
-      g.fillStyle = article ? tok("--bg", CREAM) : CREAM; g.fillRect(0, 0, w, totalH);
-      var y0 = TOP;
-      if (titleLines.length) {
-        g.fillStyle = NAVY; g.font = titleFont;
-        titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 10); });
-      }
-      if (subLines.length) {
-        y0 += 4; g.fillStyle = tok("--muted", "#4e5c5e"); g.font = subFont;
-        subLines.forEach(function (ln) { y0 += 24; g.fillText(ln, PAD, y0 - 6); });
-      }
-      if (legendItems.length) {
-        var x = PAD; g.font = legFont; y0 += 26;
-        legendItems.forEach(function (s) {
-          var ww = 22 + g.measureText(s.label).width + 24;
-          if (x + ww > w - PAD && x > PAD) { x = PAD; y0 += 22; }
-          g.save();
-          if (s.dash) {
-            g.strokeStyle = s.color; g.lineWidth = 3; g.setLineDash([4, 3]);
-            g.beginPath(); g.moveTo(x, y0 - 8); g.lineTo(x + 16, y0 - 8); g.stroke();
-          } else {
-            g.fillStyle = s.color;
-            if (s.mark === "bar") g.globalAlpha = 0.35;
-            g.fillRect(x, y0 - 10, 15, 4);
-          }
-          g.restore();
-          g.fillStyle = NAVY; g.fillText(s.label, x + 22, y0 - 3); x += ww;
-        });
-      }
-      g.drawImage(img, drawX, headH, drawW, drawH);
-      g.strokeStyle = tok("--rule", "#d2dfe0"); g.lineWidth = 1;
-      g.beginPath(); g.moveTo(PAD, headH + drawH + 10); g.lineTo(w - PAD, headH + drawH + 10); g.stroke();
-      g.fillStyle = tok("--muted", "#4e5c5e"); g.font = capFont;
-      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + drawH + 31 + i * 19); });
-      g.fillStyle = tok("--accent", C1); g.font = brandFont; g.textAlign = "right";
-      g.fillText(brandText, w - PAD, headH + drawH + 31);
-      g.textAlign = "left";
-      c.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b);
-        a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); });
-    };
-    embeddedFontCss().then(function (css) {
-      if (css) { var st = document.createElementNS("http://www.w3.org/2000/svg", "style"); st.textContent = css; clone.insertBefore(st, clone.firstChild); }
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    var legendItems = (spec.series || []).concat(spec.overlay_lines || []);
+    return global.MacroDeskPng.exportPng({
+      title: spec.title,
+      subtitle: spec.subtitle || "",
+      caption: spec.caption || "",
+      legend: legendItems,
+      svg: svgNode,
+      buildSvg: exportPlot || null,
+      png_layout: spec.png_layout,
+      filename: filename,
+      container: container,
+      preserveWidth: !exportPlot,
+      scaleToPlotWidth: Boolean(exportPlot)
     });
   }
 
@@ -611,33 +516,13 @@
   }
 
   function choosePngTitle(button, spec, download) {
-    button.addEventListener("click", function () {
-      var overrides = document.getElementById("png-titles");
-      var saved = overrides && JSON.parse(overrides.textContent)[spec.id];
-      var input = el("input", {type: "text"});
-      input.value = saved || spec.title || spec.png_title || "";
-      var kids = [el("label", {text: "PNG title"}, [input])];
-      var cancel = el("button", {type: "button", text: "Cancel"});
-      kids.push(el("div", {class: "title-actions"}, [cancel, el("button", {type: "submit", text: "Download PNG"})]));
-      var form = el("form", {}, kids);
-      var dialog = el("dialog", {class: "title-dialog", "aria-label": "Download PNG"}, [form]);
-      document.body.append(dialog);
-      dialog.showModal();
-      input.focus(); input.select();
-      cancel.onclick = function () { dialog.close(); };
-      dialog.onclose = function () { dialog.remove(); button.focus(); };
-      form.onsubmit = function (event) {
-        event.preventDefault();
-        dialog.close();
-        download(Object.assign({}, spec, {title: input.value.trim()}));
-      };
-    });
+    return global.MacroDeskPng.choosePngTitle(button, spec, download);
   }
 
   function addDownloads(bar, png, spec, getStart) {
     var items = [];
     if (spec.csv) {
-      var csv = el("a", { href: "#", download: "", text: "Download CSV", title: "Download data for the selected window" });
+      var csv = el("a", { href: "#", download: "", class: "csv", text: "Download CSV", title: "Download data for the selected window" });
       csv.addEventListener("click", function () {
         var rows = d3.csvParseRows(spec.csv);
         var header = rows.shift(), dateCol = header.indexOf("date");
@@ -2059,7 +1944,7 @@
     var presets = Array.prototype.slice.call(bar.querySelectorAll("button[data-w]"));
     var yearSel = bar.querySelector("select");
     var liftDd = bar.querySelector(".lift-dd");
-    var csvLink = bar.querySelector(".chart-downloads a");
+    var csvLink = bar.querySelector(".chart-downloads a.csv");
     var pngBtn = bar.querySelector("button.dl");
     if (!presets.length && !yearSel && !liftDd && !csvLink && !pngBtn) return;
 
