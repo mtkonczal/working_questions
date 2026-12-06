@@ -259,8 +259,8 @@ def archive_html(index: dict) -> str:
         row = f'<a class="result" href="{href}">{inner}</a>' if linked else f'<div class="result">{inner}</div>'
         items.append(f'<li class="q" data-text="{text}">{row}</li>')
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-            '<title>All questions · Working Questions</title><link rel="stylesheet" href="../site/theme.css?v=5"><link rel="stylesheet" href="../site/questions.css"></head>\n'
-            '<body><header class="site"><div class="wrap"><a class="brand" href="../index.html"><img class="brand-mark" src="../site/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Working Questions</span></a>'
+            '<title>All questions · Macro Desk</title><link rel="stylesheet" href="../site/theme.css?v=5"><link rel="stylesheet" href="../site/questions.css"></head>\n'
+            '<body><header class="site"><div class="wrap"><a class="brand" href="../index.html"><img class="brand-mark" src="../site/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Macro Desk</span></a>'
             '<nav class="site-nav" aria-label="Site"><a href="index.html" aria-current="page">Questions</a><a href="../index.html#t-monthly">Releases</a><a href="../index.html#t-lab">Data Viz</a><a href="../calendar/index.html">Calendar</a><a href="../about/index.html">About</a></nav></div></header>'
             '<main class="wrap archive"><h1>All questions</h1>'
             '<div class="search-field"><i aria-hidden="true"></i><input id="find" type="search" aria-label="Search questions" autocomplete="off" placeholder="Search questions"></div>'

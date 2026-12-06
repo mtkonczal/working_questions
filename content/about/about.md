@@ -2,7 +2,7 @@ I'm Mike Konczal. I'm Vice President of Policy and Research at the [Economic Sec
 
 I've been using AI a lot this past year to research new topics, and I realized my old system of random GitHub folders and batches of R scripts that I've used to keep myself informed felt very antiquated. More so, since AI was allowing me to track more things, it was hard to keep up with my old systems.
 
-In response, I've launched Working Questions, which is this website designed to try to automate the data analysis so I can focus more cleanly on the questions that truly matter for working people and what conclusions I can draw from them. So that's what this site is: an experiment where I try to match the vast amount of information AI has allowed me to see into a system that can process and make meaning of it.
+In response, I've launched Macro Desk, which is this website designed to try to automate the data analysis so I can focus more cleanly on the questions that truly matter for working people and what conclusions I can draw from them. So that's what this site is: an experiment where I try to match the vast amount of information AI has allowed me to see into a system that can process and make meaning of it.
 
 On one hand, we'll have the monthly data updates on jobs and inflation. In parallel, there'll be a list of questions that are animating the economic debates of the day. There are also some data visualizations to try to help people understand the nature of the labor market, output, and labor share. These are three ways I process what's happening in the economy, and I'm hoping this website will allow me to do more.
 

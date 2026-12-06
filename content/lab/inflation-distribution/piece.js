@@ -278,7 +278,7 @@ async function downloadPNG(){
   let y=50;
   function write(str,font,x=55){ctx.font=font;ctx.fillText(str,x,y);}
   ctx.fillStyle=c.surface;ctx.fillRect(0,0,W,cv.height);ctx.fillStyle=c.ink;
-  write('Working Questions','bold 26px "Bodoni Moda"');y+=65;
+  write('Macro Desk','bold 26px "Bodoni Moda"');y+=65;
   write($('chart-title').textContent,'bold 42px "Bodoni Moda"');y+=40;
   write($('subtitle').textContent,'24px Jost');y+=40;
   resultRows().forEach((r,i)=>{let x=55+i*230;ctx.strokeStyle=i?c.second:c.accent;ctx.setLineDash(i?[8,5]:[]);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+42,y-7);ctx.stroke();write(r.date,'24px Jost',x+55);});
@@ -502,7 +502,7 @@ $('history-download').onclick=async()=>{
   ctx.drawImage(image,22,155);
   ctx.font='17px Jost, sans-serif';
   ctx.fillText('Each eligible category counts equally. Short windows are annualized. Gaps indicate less than 90% basket coverage.',32,492);
-  ctx.fillText((measure==='CPI'?'BLS, CPI-U':'BEA, PCE')+' · Working Questions · Mike Konczal',32,525);
+  ctx.fillText((measure==='CPI'?'BLS, CPI-U':'BEA, PCE')+' · Mike Konczal',32,525);
   const link=document.createElement('a');link.href=canvas.toDataURL();link.download=filename;link.click();
   $('history-status').textContent='History chart downloaded.';
  }catch(error){$('history-status').textContent='Download failed. Please try again.';}

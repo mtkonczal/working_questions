@@ -776,7 +776,7 @@ def serve(port: int = 8767, open_page: str | None = None, open_browser: bool = F
     srv = ThreadingHTTPServer(("127.0.0.1", actual), Handler)
     srv.state = State(actual)
     url = f"http://127.0.0.1:{actual}/" + (f"p/{open_page}" if open_page else "")
-    print(f"Working Questions editor: {url}" + ("" if actual == port else f"  (port {port} was busy)"), flush=True)
+    print(f"Macro Desk editor: {url}" + ("" if actual == port else f"  (port {port} was busy)"), flush=True)
     WORK.mkdir(exist_ok=True); (WORK / "server.json").write_text(json.dumps({"pid": os.getpid(), "port": actual}))
     if open_browser:
         import webbrowser, threading

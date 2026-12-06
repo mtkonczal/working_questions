@@ -507,7 +507,7 @@
   }
 
   // Social-ready PNG (1200px wide at 2x retina, 16:9-friendly Twitter/X margins, or natural height when png_layout === "natural"):
-  // editorial Newsreader display title + Jost subtitle/axes + clean white canvas + Working Questions mark.
+  // editorial Newsreader display title + Jost subtitle/axes + clean white canvas + Mike Konczal mark.
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var article = container.closest(".briefing");
     var PAD = 56, TOP = 42, BOT = 32;
@@ -527,8 +527,9 @@
     var probe = document.createElement("canvas").getContext("2d");
     probe.font = titleFont; var titleLines = wrap(probe, spec.title, plotW);
     probe.font = subFont; var subLines = wrap(probe, spec.subtitle || "", plotW);
-    probe.font = brandFont; var brandText = "Working Questions"; var brandW = probe.measureText(brandText).width + 28;
-    probe.font = capFont; var capLines = wrap(probe, spec.caption, Math.max(260, plotW - brandW));
+    probe.font = brandFont; var brandText = "Mike Konczal"; var brandW = probe.measureText(brandText).width + 28;
+    var pngCaption = String(spec.caption || "").replace(/(?:^|\s+)(?:Calculations by\s+)?Mike Konczal\.?\s*$/i, "").replace(/\s*[·|]\s*$/, "").trim();
+    probe.font = capFont; var capLines = wrap(probe, pngCaption, Math.max(260, plotW - brandW));
     // [G5 additive] legend entries wrap onto extra rows instead of running off the canvas.
     var legendItems = (spec.series || []).concat(spec.overlay_lines || []).filter(function (q) { return !(q.opacity != null && q.opacity < 1); });
     probe.font = legFont;

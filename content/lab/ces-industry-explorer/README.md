@@ -1,6 +1,6 @@
 # CES Industry Explorer (`ces-industry-explorer`)
 
-Working Questions Data Visualization Lab piece comparing seasonally adjusted BLS payroll growth against trailing 3-month average hourly earnings across four CES industry levels (`Supersectors`, `3-digit`, `4-digit / Diffusion`, `5-digit`), with an optional **Anthropic Economic Index (AEI) Observed Exposure** overlay and threshold filter.
+Working Questions Data Visualization Lab piece comparing seasonally adjusted BLS payroll growth against all-employee hourly wage growth across four CES industry levels (`Supersectors`, `3-digit`, `4-digit / Diffusion`, `5-digit`), with an optional **Anthropic Economic Index (AEI) Observed Exposure** overlay and threshold filter.
 
 ## Bundle contents
 

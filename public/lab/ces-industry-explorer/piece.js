@@ -45,17 +45,11 @@
     return el;
   }
 
-  function calcWageStats(arr, t) {
+  function calcWageStats(arr, t, wMonths = 12) {
     if (!arr) return { lvl: null, pct: null };
     const lvl = arr[t] ?? null;
-    const pcts = [];
-    for (let k = 0; k < 3; k++) {
-      const i = t - k;
-      if (i >= 12 && arr[i] != null && arr[i - 12] != null && arr[i - 12] > 0) {
-        pcts.push(100 * (arr[i] / arr[i - 12] - 1));
-      }
-    }
-    const pct = pcts.length ? pcts.reduce((a, b) => a + b, 0) / pcts.length : null;
+    const base = (t - wMonths >= 0) ? arr[t - wMonths] : null;
+    const pct = (lvl != null && base != null && base > 0) ? 100 * (lvl / base - 1) : null;
     return { lvl, pct };
   }
 
@@ -69,8 +63,8 @@
     const empChgK = (emp != null && empBase != null) ? (emp - empBase) : null;
     const empChgPct = (emp != null && empBase != null && empBase > 0) ? (100 * (emp / empBase - 1)) : null;
 
-    const wAll = calcWageStats(aheArr, t);
-    const wPn  = calcWageStats(pnArr, t);
+    const wAll = calcWageStats(aheArr, t, wMonths);
+    const wPn  = calcWageStats(pnArr, t, wMonths);
 
     return {
       ...item,
@@ -78,6 +72,29 @@
       aheLvl: wAll.lvl, ahePct: wAll.pct,
       pnLvl: wPn.lvl, pnPct: wPn.pct
     };
+  }
+
+  function niceTicks(minVal, maxVal, maxTicks = 7) {
+    const steps = [1, 2, 2.5, 5, 10];
+    for (const step of steps) {
+      const lo = Math.floor(minVal / step) * step;
+      const hi = Math.ceil(maxVal / step) * step;
+      const count = Math.round((hi - lo) / step) + 1;
+      if (count <= maxTicks || step === steps[steps.length - 1]) {
+        const ticks = [];
+        for (let i = 0; i < count; i++) {
+          ticks.push(Number((lo + i * step).toFixed(4)));
+        }
+        return { min: lo, max: hi, step, ticks };
+      }
+    }
+    return { min: minVal, max: maxVal, step: 5, ticks: [minVal, maxVal] };
+  }
+
+  function fmtTickPct(v) {
+    if (Math.abs(v) < 1e-9) return "0%";
+    const txt = Number.isInteger(v) ? String(v) : v.toFixed(1);
+    return (v > 0 ? "+" : "") + txt + "%";
   }
 
   const st = {
@@ -171,10 +188,10 @@
   function renderScatter(items) {
     const svg = document.getElementById("scatter-svg");
     svg.innerHTML = "";
-    const W = 1000, H = 415;
+    const W = 1000, H = 435;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
-    const pad = { top: 26, right: 28, bottom: 44, left: 58 };
+    const pad = { top: 44, right: 24, bottom: 46, left: 48 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
@@ -210,65 +227,92 @@
 
     const xs = valid.map(d => d.empChgPct);
     const ys = valid.map(d => d.ahePct);
-    const xMin = Math.max(-25, Math.min(-8, Math.floor(Math.min(...xs) / 5) * 5));
-    const xMax = Math.min(20, Math.max(6, Math.ceil(Math.max(...xs) / 5) * 5));
-    const yMin = Math.max(-12, Math.min(-2, Math.floor(Math.min(...ys) / 2) * 2));
-    const yMax = Math.min(18, Math.max(8, Math.ceil(Math.max(...ys) / 2) * 2));
+    const xRawMin = Math.max(st.win === 24 ? -30 : -25, Math.min(-6, Math.min(...xs)));
+    const xRawMax = Math.min(st.win === 24 ? 25 : 20, Math.max(6, Math.max(...xs)));
+    const yRawMin = Math.max(st.win === 24 ? -15 : -12, Math.min(-2, Math.min(...ys) - 1.5));
+    const yRawMax = Math.min(st.win === 24 ? 24 : 18, Math.max(st.win === 6 ? 6 : 8, Math.max(...ys)));
+
+    const xGrid = niceTicks(xRawMin, xRawMax, 9);
+    const yGrid = niceTicks(yRawMin, yRawMax, 8);
+    const xMin = xGrid.min, xMax = xGrid.max;
+    const yMin = yGrid.min, yMax = yGrid.max;
 
     const sx = x => pad.left + ((Math.max(xMin, Math.min(xMax, x)) - xMin) / (xMax - xMin)) * plotW;
     const sy = y => pad.top + plotH - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * plotH;
     const sr = emp => Math.max(4, Math.min(24, 3.2 + Math.sqrt(emp / maxEmp) * 21));
 
-    for (let t = 0; t <= 4; t++) {
-      const val = yMin + (t / 4) * (yMax - yMin);
+    yGrid.ticks.forEach(val => {
       const py = sy(val);
       svg.appendChild(svgEl("line", { x1: pad.left, x2: W - pad.right, y1: py, y2: py, stroke: "#e6eeee", "stroke-width": 1, "pointer-events": "none" }));
-      svg.appendChild(svgEl("text", { x: pad.left - 8, y: py + 4, "text-anchor": "end", "font-family": "Jost, sans-serif", "font-size": "11.5", fill: "#4e5c5e", "pointer-events": "none" }, (val > 0 ? "+" : "") + val.toFixed(0) + "%"));
-    }
+      svg.appendChild(svgEl("text", { x: pad.left - 8, y: py + 4, "text-anchor": "end", "font-family": "Jost, sans-serif", "font-size": "11.5", fill: "#4e5c5e", "pointer-events": "none" }, fmtTickPct(val)));
+    });
 
-    for (let t = 0; t <= 6; t++) {
-      const val = xMin + (t / 6) * (xMax - xMin);
+    xGrid.ticks.forEach(val => {
       const px = sx(val);
-      if (px - pad.left < 24) continue;
       svg.appendChild(svgEl("line", { x1: px, x2: px, y1: H - pad.bottom, y2: H - pad.bottom + 4, stroke: "#4e5c5e", "stroke-width": 1, "pointer-events": "none" }));
-      svg.appendChild(svgEl("text", { x: px, y: H - pad.bottom + 18, "text-anchor": "middle", "font-family": "Jost, sans-serif", "font-size": "11.5", fill: "#4e5c5e", "pointer-events": "none" }, (val > 0 ? "+" : "") + val.toFixed(0) + "%"));
+      svg.appendChild(svgEl("text", { x: px, y: H - pad.bottom + 18, "text-anchor": "middle", "font-family": "Jost, sans-serif", "font-size": "11.5", fill: "#4e5c5e", "pointer-events": "none" }, fmtTickPct(val)));
+    });
+
+    // Horizontal y-axis title above top-left, x-axis title centered below
+    svg.appendChild(svgEl("text", {
+      x: 10, y: 20, "text-anchor": "start",
+      "font-family": "Jost, sans-serif", "font-size": "13", "font-weight": "600", fill: "#16191d", "pointer-events": "none"
+    }, `${st.win}-month hourly wage growth, all employees (%)`));
+    svg.appendChild(svgEl("text", {
+      x: pad.left + plotW / 2, y: H - 8, "text-anchor": "middle",
+      "font-family": "Jost, sans-serif", "font-size": "13", "font-weight": "600", fill: "#16191d", "pointer-events": "none"
+    }, `${st.win}-month job growth (%)`));
+
+    // Secondary 0% wage hairline when within bounds
+    if (yMin < 0 && yMax > 0) {
+      svg.appendChild(svgEl("line", { x1: pad.left, x2: W - pad.right, y1: sy(0), y2: sy(0), stroke: "#8b95a0", "stroke-width": 1.2, "pointer-events": "none" }));
     }
 
+    // Primary quadrant crosshairs: 0% job growth and private-sector average wage growth
     if (xMin < 0 && xMax > 0) {
       svg.appendChild(svgEl("line", { x1: sx(0), x2: sx(0), y1: pad.top, y2: H - pad.bottom, stroke: "#16191d", "stroke-width": 2.2, "pointer-events": "none" }));
     }
-    if (yMin < 0 && yMax > 0) {
-      svg.appendChild(svgEl("line", { x1: pad.left, x2: W - pad.right, y1: sy(0), y2: sy(0), stroke: "#16191d", "stroke-width": 2.2, "pointer-events": "none" }));
-    }
 
-    const qLabels = [
-      { x: pad.left + 8,      y: pad.top + 14,       a: "start", t: "Fewer jobs, higher pay" },
-      { x: W - pad.right - 8, y: pad.top + 14,       a: "end",   t: "More jobs, higher pay" },
-      { x: pad.left + 8,      y: H - pad.bottom - 8, a: "start", t: "Fewer jobs, lower pay" },
-      { x: W - pad.right - 8, y: H - pad.bottom - 8, a: "end",   t: "More jobs, lower pay" }
-    ];
-    qLabels.forEach(q => {
-      svg.appendChild(svgEl("text", {
-        x: q.x, y: q.y, "text-anchor": q.a,
-        "font-family": "Jost, sans-serif", "font-size": "12", "font-weight": "600",
-        fill: "#4e5c5e", "pointer-events": "none"
-      }, q.t));
-    });
-
-    const tpB = calcWageStats(DATA.ts.ahe["05000000"], END_IDX);
+    const tpB = calcWageStats(DATA.ts.ahe["05000000"], END_IDX, st.win);
     let yB = null;
+    let avgLblBox = null;
     if (tpB.pct != null && tpB.pct >= yMin && tpB.pct <= yMax) {
       yB = sy(tpB.pct);
-      svg.appendChild(svgEl("line", { x1: pad.left, x2: W - pad.right, y1: yB, y2: yB, stroke: "#8b95a0", "stroke-width": 1.2, "stroke-dasharray": "5,4", "pointer-events": "none" }));
-      svg.appendChild(svgEl("text", { x: pad.left + 6, y: yB - 5, "font-family": "Jost, sans-serif", "font-size": "11", fill: "#4e5c5e", "pointer-events": "none" }, `Total private AHE (${fmtPct(tpB.pct)})`));
+      svg.appendChild(svgEl("line", { x1: pad.left, x2: W - pad.right, y1: yB, y2: yB, stroke: "#16191d", "stroke-width": 2, "stroke-dasharray": "6,4", "pointer-events": "none" }));
+      const avgText = `Private-sector avg (${fmtPct(tpB.pct)})`;
+      const inLeftCornerBand = (yB - 22 < pad.top + 52) || (yB > H - pad.bottom - 54);
+      const lblX = inLeftCornerBand ? pad.left + 170 : pad.left + 8;
+      const lblY = (yB - 20 < pad.top + 4) ? yB + 16 : yB - 7;
+      const lblW = avgText.length * 6.3 + 10;
+      svg.appendChild(svgEl("rect", {
+        x: lblX - 4, y: lblY - 12, width: lblW, height: 16,
+        fill: "#ffffff", "fill-opacity": "0.88", "pointer-events": "none"
+      }));
+      svg.appendChild(svgEl("text", {
+        x: lblX, y: lblY, "text-anchor": "start",
+        "font-family": "Jost, sans-serif", "font-size": "11.5", "font-weight": "600", fill: "#16191d", "pointer-events": "none"
+      }, avgText));
+      avgLblBox = { x1: lblX - 6, y1: lblY - 14, x2: lblX + lblW + 2, y2: lblY + 4 };
     }
 
-    svg.appendChild(svgEl("text", { x: pad.left + plotW / 2, y: H - 6, "text-anchor": "middle", "font-family": "Jost, sans-serif", "font-size": "12", "font-weight": "500", fill: "#16191d", "pointer-events": "none" }, `${st.win}-month employment change through ${fmtDateShort(END_DATE)} (%, SA)`));
-    svg.appendChild(svgEl("text", {
-      x: 15, y: pad.top + plotH / 2, "text-anchor": "middle",
-      transform: `rotate(-90 15 ${pad.top + plotH / 2})`,
-      "font-family": "Jost, sans-serif", "font-size": "12", "font-weight": "500", fill: "#16191d", "pointer-events": "none"
-    }, "All-employee AHE YoY, 3m avg (%)"));
+    // Four bold corner quadrant labels (sentence case, white text halo over gridlines)
+    const boxW = 148, boxH = 44;
+    const corners = [
+      { x: pad.left + 8,              y: pad.top + 6,                a: "start", tx: pad.left + 8,       y1: pad.top + 18,             y2: pad.top + 36,             l1: "Fewer jobs", l2: "Faster wage growth" },
+      { x: W - pad.right - 8 - boxW,  y: pad.top + 6,                a: "end",   tx: W - pad.right - 8,  y1: pad.top + 18,             y2: pad.top + 36,             l1: "More jobs",  l2: "Faster wage growth" },
+      { x: pad.left + 8,              y: H - pad.bottom - 6 - boxH,  a: "start", tx: pad.left + 8,       y1: H - pad.bottom - 26,      y2: H - pad.bottom - 8,       l1: "Fewer jobs", l2: "Slower wage growth" },
+      { x: W - pad.right - 8 - boxW,  y: H - pad.bottom - 6 - boxH,  a: "end",   tx: W - pad.right - 8,  y1: H - pad.bottom - 26,      y2: H - pad.bottom - 8,       l1: "More jobs",  l2: "Slower wage growth" }
+    ];
+    corners.forEach(q => {
+      [ { y: q.y1, text: q.l1 }, { y: q.y2, text: q.l2 } ].forEach(row => {
+        svg.appendChild(svgEl("text", {
+          x: q.tx, y: row.y, "text-anchor": q.a,
+          "font-family": "Jost, sans-serif", "font-size": "14", "font-weight": "700",
+          fill: "#16191d", "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "4",
+          "stroke-linejoin": "round", "pointer-events": "none"
+        }, row.text));
+      });
+    });
 
     const isActiveDot = d => (st.sector === "all" || d.s2 === st.sector) && passesAiFilter(d, aiThresh);
 
@@ -289,14 +333,17 @@
     ]);
 
     const placed = [
-      ...(yB != null ? [{ x1: pad.left, y1: yB - 18, x2: W - pad.right, y2: yB + 4 }] : []),
-      { x1: pad.left, y1: pad.top, x2: pad.left + 165, y2: pad.top + 22 },
-      { x1: W - pad.right - 165, y1: pad.top, x2: W - pad.right, y2: pad.top + 22 },
-      { x1: pad.left, y1: H - pad.bottom - 24, x2: pad.left + 165, y2: H - pad.bottom },
-      { x1: W - pad.right - 165, y1: H - pad.bottom - 24, x2: W - pad.right, y2: H - pad.bottom }
+      ...(yB != null ? [{ x1: pad.left, y1: yB - 4, x2: W - pad.right, y2: yB + 4 }] : []),
+      ...(avgLblBox ? [avgLblBox] : []),
+      ...corners.map(q => ({ x1: q.x - 6, y1: q.y - 6, x2: q.x + boxW + 6, y2: q.y + boxH + 6 })),
+      ...(activeSet.length <= 15 ? activeSet.map(d => {
+        const bx = sx(d.empChgPct), by = sy(d.ahePct), br = sr(d.emp) + 2;
+        return { x1: bx - br, y1: by - br, x2: bx + br, y2: by + br };
+      }) : [])
     ];
     const hits = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
+    const labelQueue = [];
     ordered.forEach(d => {
       const active = isActiveDot(d);
       const isSel = d.code === st.selectedCode;
@@ -317,7 +364,7 @@
         tip.innerHTML =
           `<strong>${d.name}</strong><br>${d.s2_name}<br>` +
           `Jobs: ${fmtJobs(d.emp)} (${fmtJobsChg(d.empChgK)} / ${fmtPct(d.empChgPct)})<br>` +
-          `Pay: ${fmtDollars(d.aheLvl)}/hr (${fmtPct(d.ahePct)} YoY)<br>` +
+          `Pay: ${fmtDollars(d.aheLvl)}/hr (${fmtPct(d.ahePct)} over ${st.win}m)<br>` +
           `AEI exposure: ${d.ai_exp != null ? d.ai_exp.toFixed(1) + "%" + matchTag : "—"}`;
         const rc = wrap.getBoundingClientRect();
         let left = e.clientX - rc.left + 12, top = e.clientY - rc.top - 16;
@@ -342,33 +389,41 @@
       svg.appendChild(c);
 
       if (isSel || isHov || (active && (st.lvl === "2" || autoLbl.has(d.code)))) {
-        const txt = d.name.length > 26 ? d.name.slice(0, 24) + "…" : d.name;
-        const ew = txt.length * 6 + 6;
-        const offsets = [
-          { dx: r + 6, dy: 4, a: "start" },
-          { dx: -(r + 6), dy: 4, a: "end" },
-          { dx: 0, dy: -(r + 6), a: "middle" },
-          { dx: 0, dy: r + 14, a: "middle" }
-        ];
-        let chosen = null;
-        for (const o of offsets) {
-          const lx = cx + o.dx, ly = cy + o.dy;
-          const x1 = o.a === "start" ? lx : (o.a === "end" ? lx - ew : lx - ew / 2);
-          const box = { x1: x1 - 2, y1: ly - 12, x2: x1 + ew + 2, y2: ly + 3 };
-          if (x1 > pad.left && x1 + ew < W - pad.right && ly > pad.top + 10 && ly < H - pad.bottom - 6 && !placed.some(b => hits(box, b))) {
-            chosen = { lx, ly, a: o.a, box };
-            break;
-          }
+        labelQueue.push({ d, cx, cy, r, isSel, isHov });
+      }
+    });
+
+    // Place selected and hovered industry labels first so neighbors never crowd them out
+    labelQueue.sort((a, b) => (b.isSel ? 2 : (b.isHov ? 1 : 0)) - (a.isSel ? 2 : (a.isHov ? 1 : 0)));
+    labelQueue.forEach(({ d, cx, cy, r, isSel, isHov }) => {
+      const txt = d.name.length > 26 ? d.name.slice(0, 24) + "…" : d.name;
+      const ew = txt.length * 6 + 6;
+      const offsets = [
+        { dx: r + 6, dy: 4, a: "start" },
+        { dx: -(r + 6), dy: 4, a: "end" },
+        { dx: 0, dy: -(r + 6), a: "middle" },
+        { dx: 0, dy: r + 14, a: "middle" }
+      ];
+      let chosen = null;
+      for (const o of offsets) {
+        const lx = cx + o.dx, ly = cy + o.dy;
+        const x1 = o.a === "start" ? lx : (o.a === "end" ? lx - ew : lx - ew / 2);
+        const box = { x1: x1 - 2, y1: ly - 12, x2: x1 + ew + 2, y2: ly + 3 };
+        if (x1 > pad.left && x1 + ew < W - pad.right && ly > pad.top + 10 && ly < H - pad.bottom - 6 && !placed.some(b => hits(box, b))) {
+          chosen = { lx, ly, a: o.a, box };
+          break;
         }
-        if (chosen) {
-          placed.push(chosen.box);
-          svg.appendChild(svgEl("text", {
-            x: chosen.lx, y: chosen.ly, "text-anchor": chosen.a,
-            "font-family": "Jost, sans-serif", "font-size": "11",
-            "font-weight": (isSel || isHov) ? "600" : "400",
-            fill: "#16191d", "pointer-events": "none"
-          }, txt));
-        }
+      }
+      if (chosen) {
+        placed.push(chosen.box);
+        svg.appendChild(svgEl("text", {
+          x: chosen.lx, y: chosen.ly, "text-anchor": chosen.a,
+          "font-family": "Jost, sans-serif",
+          "font-size": (isSel || isHov) ? "11.5" : "11",
+          "font-weight": (isSel || isHov) ? "600" : "400",
+          fill: (isSel || isHov) ? "#16191d" : "#3a4547",
+          "pointer-events": "none"
+        }, txt));
       }
     });
   }
@@ -676,9 +731,9 @@
     document.getElementById("ins-kpis").innerHTML =
       `<div class="ins-kpi"><span>${fmtDateShort(END_DATE)} jobs</span><strong>${fmtJobs(d.emp)}</strong></div>` +
       `<div class="ins-kpi"><span>${st.win}m job chg</span><strong class="${d.empChgK < 0 ? "neg" : "pos"}">${fmtJobsChg(d.empChgK)} (${fmtPct(d.empChgPct)})</strong></div>` +
-      `<div class="ins-kpi"><span>Hourly pay</span><strong>${fmtDollars(d.aheLvl)}/hr (${fmtPct(d.ahePct)})</strong></div>` +
+      `<div class="ins-kpi"><span>Hourly pay (${st.win}m)</span><strong>${fmtDollars(d.aheLvl)}/hr (${fmtPct(d.ahePct)})</strong></div>` +
       `<div class="ins-kpi"><span>AEI exposure</span><strong>${d.ai_exp != null ? d.ai_exp.toFixed(1) + "%" : "—"}${matchTag}</strong></div>` +
-      `<div class="ins-kpi"><span>Prod/nonsup</span><strong>${d.pnLvl != null ? `${fmtDollars(d.pnLvl)} (${fmtPct(d.pnPct)})` : "—"}</strong></div>`;
+      `<div class="ins-kpi"><span>Prod/nonsup (${st.win}m)</span><strong>${d.pnLvl != null ? `${fmtDollars(d.pnLvl)} (${fmtPct(d.pnPct)})` : "—"}</strong></div>`;
 
     const empFull   = DATA.ts.emp[d.code] || [];
     const tpEmpFull = DATA.ts.emp["05000000"] || [];
@@ -924,7 +979,7 @@
 
   function init() {
     document.getElementById("viz-sub").textContent =
-      `Through ${DATA.meta.detail_label} (BLS detailed industries lag the headline jobs report by one month).`;
+      `Through ${DATA.meta.detail_label}, seasonally adjusted (BLS detailed industries lag the headline jobs report by one month).`;
 
     updateLevelCounts();
 

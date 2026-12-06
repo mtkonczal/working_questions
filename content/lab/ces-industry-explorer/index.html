@@ -14,7 +14,7 @@
   <div class="wrap">
     <a class="brand" href="../../index.html">
       <img class="brand-mark" src="../../site/mike-workbench.png" width="76" height="51" alt="">
-      <span class="brand-name">Working Questions</span>
+      <span class="brand-name">Macro Desk</span>
     </a>
     <nav class="site-nav" aria-label="Site">
       <a href="../../questions/index.html">Questions</a>
@@ -30,7 +30,7 @@
   <div class="viz-header">
     <div>
       <h1>Jobs and Wages Across Industries</h1>
-      <p class="viz-sub" id="viz-sub">Through October 2026 (BLS detailed industries lag the headline jobs report by one month).</p>
+      <p class="viz-sub" id="viz-sub">Through October 2026, seasonally adjusted (BLS detailed industries lag the headline jobs report by one month).</p>
     </div>
     <div class="header-controls">
       <label class="ctrl-label">Window
@@ -79,7 +79,7 @@
   </div>
 
   <div class="chart-wrap" id="scatter-wrap">
-    <svg id="scatter-svg" viewBox="0 0 1000 415" role="img" aria-label="Industry employment percent change versus trailing 3-month wage growth"></svg>
+    <svg id="scatter-svg" viewBox="0 0 1000 435" role="img" aria-label="Industry job growth versus hourly wage growth"></svg>
     <div class="tooltip" id="scatter-tip"></div>
   </div>
 
@@ -241,7 +241,7 @@
 
   <details class="methods-note">
     <summary>Sources and measurement notes</summary>
-    <p>All payroll and wage series come from BLS Current Employment Statistics (<code>ce.data.0.AllCESSeries</code>), seasonally adjusted. Detailed 4- to 6-digit industries are published with a one-month lag relative to headline supersectors. Circle area scales with industry employment (largest bubbles drawn underneath smaller ones). Scatter wage growth is the trailing 3-month average of YoY AHE change to smooth single-month sampling variance.</p>
+    <p>All payroll and wage series come from BLS Current Employment Statistics (<code>ce.data.0.AllCESSeries</code>), seasonally adjusted. Detailed 4- to 6-digit industries are published with a one-month lag relative to headline supersectors. Circle area scales with industry employment (largest bubbles drawn underneath smaller ones). Both axes show the percent change over the selected window (6, 12, or 24 months) for all-employee payrolls and average hourly earnings. The four quadrants split at 0% job growth and the all-private average hourly wage growth over that window.</p>
     <p>AI-task exposure uses the <strong>Anthropic Economic Index (AEI)</strong> Observed Exposure metric (<code>Anthropic/EconomicIndex</code>, <code>labor_market_impacts/job_exposure.csv</code>, 756 6-digit SOC occupations), weighted to CES NAICS industries using the <strong>May 2025 BLS OEWS</strong> private-sector industry-by-occupation employment matrix (median 94.1% SOC employment coverage across matched industries). Where BLS OEWS does not publish separate 5-digit occupation mixes (75 of 145 5-digit CES industries, such as Graphic Design vs. Interior Design), the industry inherits its parent 4-digit OEWS score and is tagged accordingly in tooltips.</p>
   </details>
 </main>

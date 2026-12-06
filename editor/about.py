@@ -53,7 +53,7 @@ def render(markdown_text: str, title: str | None = None) -> str:
         '<meta name="robots" content="noindex">'
         f'<title>{html.escape(heading)}</title>'
         '<link rel="stylesheet" href="../site/theme.css?v=5"><link rel="stylesheet" href="../site/about.css"></head>\n'
-        '<body><header class="site"><div class="wrap"><a class="brand" href="../index.html"><img class="brand-mark" src="../site/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Working Questions</span></a>'
+        '<body><header class="site"><div class="wrap"><a class="brand" href="../index.html"><img class="brand-mark" src="../site/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Macro Desk</span></a>'
         '<nav class="site-nav" aria-label="Site"><a href="../questions/index.html">Questions</a><a href="../index.html#t-monthly">Releases</a><a href="../index.html#t-lab">Data Viz</a><a href="../calendar/index.html">Calendar</a><a href="index.html" aria-current="page">About</a></nav></div></header>'
         '<main class="about">'
         f'<h1>{html.escape(heading)}</h1>'

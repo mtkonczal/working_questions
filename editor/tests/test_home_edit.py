@@ -39,7 +39,7 @@ class SpansTest(unittest.TestCase):
     def test_real_homepage_parses_and_skips_the_question_list(self):
         src = (Path(__file__).resolve().parents[2] / "public" / "index.html").read_text()
         found = texts(src)
-        self.assertIn("Working Questions", found)
+        self.assertIn("Macro Desk", found)
         self.assertIn("The Big Questions", found)
         q = src[src.index('<ul class="question-list">'):src.index("</ul>", src.index('<ul class="question-list">'))]
         for (a, b) in homeedit.spans(src):

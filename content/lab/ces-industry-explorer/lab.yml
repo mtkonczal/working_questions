@@ -5,7 +5,7 @@
 #   (or pass --refresh to pull fresh BLS CES flat files via tidyusmacro::getBLSFiles("ces"))
 title: Jobs and Wages Across Industries
 description: Seasonally adjusted BLS payroll growth versus hourly earnings across industry levels, with Anthropic Economic Index observed AI exposure.
-status: draft
+status: published
 listed: false
 versions: single
 thumbnail: thumb.png
