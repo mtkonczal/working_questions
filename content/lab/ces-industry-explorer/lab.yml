@@ -1,0 +1,15 @@
+# One Data Visualization Lab piece. Edit by hand; publish with:
+#   python3 -m editor lab publish ces-industry-explorer
+# Monthly data rebuild (from Working Questions repo root):
+#   Rscript content/lab/ces-industry-explorer/scripts/build_data.R --ces-rds <path-to-ces-rds>
+#   (or pass --refresh to pull fresh BLS CES flat files via tidyusmacro::getBLSFiles("ces"))
+title: Jobs and Wages Across Industries
+description: Seasonally adjusted BLS payroll growth versus hourly earnings across industry levels, with Anthropic Economic Index observed AI exposure.
+status: draft
+listed: false
+versions: single
+thumbnail: thumb.png
+data:
+  mode: static
+  files:
+    - ces_explorer.json

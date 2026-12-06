@@ -1,0 +1,341 @@
+code,name,lvl,in_diff,s2,s2_name,broad,naics_code,ai_exp,ai_high25,soc_cov,match_level
+10000000,Mining and logging,2,FALSE,10,Mining & logging,Goods-producing,-,5.8,9.2,95.9,sector_2d
+20000000,Construction,2,FALSE,20,Construction,Goods-producing,23,6.75,10.2,94.3,sector_2d
+30000000,Manufacturing,2,FALSE,30,Manufacturing,Goods-producing,-,8.31,13.9,85.9,sector_2d
+40000000,"Trade, transportation, and utilities",2,FALSE,40,"Trade, trans. & utilities",Consumer & care services,-,14.15,29.2,95.8,sector_2d
+50000000,Information,2,FALSE,50,Information,White-collar services,51,25.4,48,90,sector_2d
+55000000,Financial activities,2,FALSE,55,Financial activities,White-collar services,-,26.2,48.1,97.3,sector_2d
+60000000,Professional and business services,2,FALSE,60,Prof. & business services,White-collar services,-,19.52,36.5,92.1,sector_2d
+65000000,Private education and health services,2,FALSE,65,Education & health,Consumer & care services,-,12.6,23.3,79,sector_2d
+70000000,Leisure and hospitality,2,FALSE,70,Leisure & hospitality,Consumer & care services,-,3.65,4,98.3,sector_2d
+80000000,Other services,2,FALSE,80,Other services,Consumer & care services,81,10.64,17,94.8,sector_2d
+60550000,Management of companies and enterprises,3,TRUE,60,Prof. & business services,White-collar services,55,19.52,36.5,92.1,fallback_2d
+10213000,Support activities for mining,4,TRUE,10,Mining & logging,Goods-producing,213,5.01,7.1,95.6,exact_3d
+10212000,Mining (except oil and gas),4,FALSE,10,Mining & logging,Goods-producing,212,4.21,6.2,96.5,exact_3d
+10211000,Oil and gas extraction,4,TRUE,10,Mining & logging,Goods-producing,211,10.63,18.3,96.8,exact_3d
+20238000,Specialty trade contractors,4,FALSE,20,Construction,Goods-producing,238,6.32,9.8,95.1,exact_3d
+20236000,Construction of buildings,4,FALSE,20,Construction,Goods-producing,236,8.96,13.6,90.9,exact_3d
+20237000,Heavy and civil engineering construction,4,FALSE,20,Construction,Goods-producing,237,5.41,7.1,96.2,exact_3d
+31336000,Transportation equipment manufacturing,4,FALSE,30,Manufacturing,Goods-producing,336,7.58,11.1,74.3,exact_3d
+32311000,Food manufacturing,4,FALSE,30,Manufacturing,Goods-producing,311,4.48,7.4,94.6,exact_3d
+31332000,Fabricated metal product manufacturing,4,FALSE,30,Manufacturing,Goods-producing,332,6.99,11.1,87.9,exact_3d
+31333000,Machinery manufacturing,4,FALSE,30,Manufacturing,Goods-producing,333,10.09,16.3,81.1,exact_3d
+31334000,Computer and electronic product manufacturing,4,FALSE,30,Manufacturing,Goods-producing,334,16.01,30.5,81.6,exact_3d
+32325000,Chemical manufacturing,4,FALSE,30,Manufacturing,Goods-producing,325,9.8,18.2,95,exact_3d
+32326000,Plastics and rubber products manufacturing,4,FALSE,30,Manufacturing,Goods-producing,326,6.1,9.6,86.7,exact_3d
+31339000,Miscellaneous manufacturing,4,FALSE,30,Manufacturing,Goods-producing,339,13.25,23.2,79.7,exact_3d
+31335000,"Electrical equipment, appliance, and component manufacturing",4,FALSE,30,Manufacturing,Goods-producing,335,11.42,18.3,66.3,exact_3d
+31327000,Nonmetallic mineral product manufacturing,4,FALSE,30,Manufacturing,Goods-producing,327,6.62,10.2,92.4,exact_3d
+31321000,Wood product manufacturing,4,FALSE,30,Manufacturing,Goods-producing,321,5.91,9.8,77.7,exact_3d
+31331000,Primary metal manufacturing,4,FALSE,30,Manufacturing,Goods-producing,331,4.91,7.5,94.5,exact_3d
+32322000,Paper manufacturing,4,FALSE,30,Manufacturing,Goods-producing,322,6.11,9.3,95.2,exact_3d
+32323000,Printing and related support activities,4,TRUE,30,Manufacturing,Goods-producing,323,13.45,23.3,96,exact_3d
+31337000,Furniture and related product manufacturing,4,FALSE,30,Manufacturing,Goods-producing,337,7.47,12.6,84,exact_3d
+32314000,Textile product mills,4,FALSE,30,Manufacturing,Goods-producing,314,8.73,14.8,91.4,exact_3d
+32313000,Textile mills,4,TRUE,30,Manufacturing,Goods-producing,313,5.24,8.1,97.3,exact_3d
+32315000,Apparel manufacturing,4,TRUE,30,Manufacturing,Goods-producing,315,10.03,16.9,93.6,exact_3d
+50513000,Publishing industries,4,FALSE,50,Information,White-collar services,513,30.21,61.8,91.1,exact_3d
+50517000,Telecommunications,4,FALSE,50,Information,White-collar services,517,21.27,35.2,84.2,exact_3d
+50518000,"Computing infrastructure providers, data processing, web hosting, and related services",4,TRUE,50,Information,White-collar services,518,33.01,70.2,90,exact_3d
+50512000,Motion picture and sound recording industries,4,TRUE,50,Information,White-collar services,512,12.5,14.7,93.6,exact_3d
+50516000,Broadcasting and content providers,4,FALSE,50,Information,White-collar services,516,22.2,32.3,93.2,exact_3d
+50519000,"Web search portals, libraries, archives, and other information services",4,TRUE,50,Information,White-collar services,519,27.75,59,90.3,exact_3d
+55524000,Insurance carriers and related activities,4,FALSE,55,Financial activities,White-collar services,524,28.85,53.9,98,exact_3d
+55522000,Credit intermediation and related activities,4,FALSE,55,Financial activities,White-collar services,522,27.6,47.4,97,exact_3d
+55531000,Real estate,4,FALSE,55,Financial activities,White-collar services,531,18.32,33.4,97.5,exact_3d
+55523000,"Securities, commodity contracts, funds, trusts, and other financial vehicles, investments, and related activities",4,FALSE,55,Financial activities,White-collar services,"523,5",35.63,74.2,98.4,exact_combined
+55532000,Rental and leasing services,4,FALSE,55,Financial activities,White-collar services,532,13.59,17.7,93,exact_3d
+60561000,Administrative and support services,4,FALSE,60,Prof. & business services,White-collar services,561,12.78,22.3,90.3,exact_3d
+60562000,Waste management and remediation services,4,FALSE,60,Prof. & business services,White-collar services,562,6.77,10.7,93.7,exact_3d
+65620001,Health care,4,FALSE,65,Education & health,Consumer & care services,"621,2,3",10.06,16,86.1,exact_combined
+65621000,Ambulatory health care services,4,FALSE,65,Education & health,Consumer & care services,621,12.61,22,82.4,exact_3d
+65622000,Hospitals,4,FALSE,65,Education & health,Consumer & care services,622,9.11,12.6,95.6,exact_3d
+65624000,Social assistance,4,FALSE,65,Education & health,Consumer & care services,624,8.64,14.1,44.7,exact_3d
+65623000,Nursing and residential care facilities,4,FALSE,65,Education & health,Consumer & care services,623,5.18,7.4,76.9,exact_3d
+70722000,Food services and drinking places,4,FALSE,70,Leisure & hospitality,Consumer & care services,722,1.97,1.5,99.3,exact_3d
+70721000,Accommodation,4,FALSE,70,Leisure & hospitality,Consumer & care services,721,6.12,5,97.2,exact_3d
+70713000,"Amusement, gambling, and recreation industries",4,FALSE,70,Leisure & hospitality,Consumer & care services,713,8.32,12.7,95.7,exact_3d
+70711000,"Performing arts, spectator sports, and related industries",4,FALSE,70,Leisure & hospitality,Consumer & care services,711,11.89,17.6,92.9,exact_3d
+70712000,"Museums, historical sites, and similar institutions",4,TRUE,70,Leisure & hospitality,Consumer & care services,712,17.33,29.8,86.4,exact_3d
+80813000,"Religious, grantmaking, civic, professional, and similar organizations",4,FALSE,80,Other services,Consumer & care services,813,17.01,28.1,92.7,exact_3d
+80812000,Personal and laundry services,4,FALSE,80,Other services,Consumer & care services,812,7.79,12.3,96.1,exact_3d
+80811000,Repair and maintenance,4,FALSE,80,Other services,Consumer & care services,811,7.74,11.8,95.6,exact_3d
+10212300,Nonmetallic mineral mining and quarrying,5,TRUE,10,Mining & logging,Goods-producing,2123,4.98,7.6,97.6,exact_4d
+10113300,Logging,5,TRUE,10,Mining & logging,Goods-producing,1133,4.32,9.6,95.7,exact_4d
+20238200,Building equipment contractors,5,TRUE,20,Construction,Goods-producing,2382,6.87,10.6,95.3,exact_4d
+20238100,"Foundation, structure, and building exterior contractors",5,TRUE,20,Construction,Goods-producing,2381,5.7,8.4,95.2,exact_4d
+20236200,Nonresidential building construction,5,TRUE,20,Construction,Goods-producing,2362,7.87,10.6,90.6,exact_4d
+20236100,Residential building construction,5,TRUE,20,Construction,Goods-producing,2361,10.1,16.6,91.2,exact_4d
+20238900,Other specialty trade contractors,5,TRUE,20,Construction,Goods-producing,2389,5.85,8.9,95.5,exact_4d
+20238300,Building finishing contractors,5,TRUE,20,Construction,Goods-producing,2383,5.82,9.7,94.1,exact_4d
+20237100,Utility system construction,5,TRUE,20,Construction,Goods-producing,2371,5.38,6.7,96.3,exact_4d
+20237300,"Highway, street, and bridge construction",5,TRUE,20,Construction,Goods-producing,2373,4.43,5.7,97.1,exact_4d
+20237900,Other heavy and civil engineering construction,5,TRUE,20,Construction,Goods-producing,2379,5.54,7.1,95.4,exact_4d
+20237200,Land subdivision,5,TRUE,20,Construction,Goods-producing,2372,17.62,30.9,93.1,exact_4d
+31336400,Aerospace product and parts manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3364,10.05,14.6,90.1,exact_4d
+32311600,Animal slaughtering and processing,5,TRUE,30,Manufacturing,Goods-producing,3116,2.54,4,93.4,exact_4d
+31336300,Motor vehicle parts manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3363,5.79,8.7,70.8,exact_4d
+31332300,Architectural and structural metals manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3323,6.99,11.1,87.9,parent_3d
+31334500,"Navigational, measuring, electromedical, and control instruments manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3345,16.82,32.3,80.6,exact_4d
+31334400,Semiconductor and other electronic component manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3344,12.1,20.6,81,exact_4d
+32325400,Pharmaceutical and medicine manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3254,10.73,19.5,94.6,exact_4d
+32311800,Bakeries and tortilla manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3118,4.92,8.5,97.1,exact_4d
+31332700,"Machine shops; turned product; and screw, nut, and bolt manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3327,6.43,9.9,93.8,exact_4d
+31332900,"Cutlery, handtool, and other fabricated metal product manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3329,6.99,11.1,87.9,parent_3d
+31339100,Medical equipment and supplies manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3391,11.69,19.7,82.3,exact_4d
+31336100,Motor vehicle manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3361,6.6,9.1,43,exact_4d
+31333900,Other general purpose machinery manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3339,10.09,16.3,81.1,parent_3d
+31339900,Other miscellaneous manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3399,15.31,27.8,76.5,exact_4d
+32311900,Other food manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3119,5.3,8.3,93.4,exact_4d
+31321900,Other wood product manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3219,6.91,11.5,71.9,exact_4d
+31327300,Cement and concrete product manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3273,6.62,10.2,92.4,parent_3d
+31337100,Household and institutional furniture and kitchen cabinet manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3371,7.47,12.6,84,parent_3d
+31333100,"Agriculture, construction, and mining machinery manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3331,10.09,16.3,81.1,parent_3d
+31335900,Other electrical equipment and component manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3359,10.91,18.1,67.7,exact_4d
+32311500,Dairy product manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3115,4.69,7.4,96.4,exact_4d
+31335300,Electrical equipment manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3353,11.28,18,65.7,exact_4d
+32311400,Fruit and vegetable preserving and specialty food manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3114,4.66,7.2,93.2,exact_4d
+31333400,"Ventilation, heating, air-conditioning, and commercial refrigeration equipment manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3334,10.09,16.3,81.1,parent_3d
+31336200,Motor vehicle body and trailer manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3362,7.01,11.1,66.7,exact_4d
+32325100,Basic chemical manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3251,9.8,18.2,95,parent_3d
+31333500,Metalworking machinery manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3335,7.95,12.5,91.1,exact_4d
+31332800,"Coating, engraving, heat treating, and allied activities",5,TRUE,30,Manufacturing,Goods-producing,3328,5.47,8.9,94.8,exact_4d
+31333200,Industrial machinery manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3332,10.09,16.3,81.1,parent_3d
+32325600,"Soap, cleaning compound, and toilet preparation manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3256,9.8,18.2,95,parent_3d
+31331500,Foundries,5,TRUE,30,Manufacturing,Goods-producing,3315,3.96,6,94.4,exact_4d
+31327900,"Lime, gypsum, and other nonmetallic mineral product manufacturing",5,TRUE,30,Manufacturing,Goods-producing,"3274,9",6.62,10.2,92.4,parent_3d
+31332400,"Boiler, tank, and shipping container manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3324,6.99,11.1,87.9,parent_3d
+31333600,"Engine, turbine, and power transmission equipment manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3336,8.21,12.6,84.3,exact_4d
+31332100,Forging and stamping,5,TRUE,30,Manufacturing,Goods-producing,3321,6.99,11.1,87.9,parent_3d
+31334200,Communications equipment manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3342,20.07,40.7,82.4,exact_4d
+31333300,Commercial and service industry machinery manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3333,15.53,28.4,77.7,exact_4d
+31321100,Sawmills and wood preservation,5,TRUE,30,Manufacturing,Goods-producing,3211,3.78,6.4,95.9,exact_4d
+31321200,"Veneer, plywood, and engineered wood product manufacturing",5,TRUE,30,Manufacturing,Goods-producing,3212,5.69,9.1,75.7,exact_4d
+32311300,Sugar and confectionery product manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3113,7.38,15.8,96.2,exact_4d
+32325900,Other chemical product and preparation manufacturing,5,TRUE,30,Manufacturing,Goods-producing,3259,9.8,18.2,95,parent_3d
+32311700,Seafood product preparation and packaging,5,TRUE,30,Manufacturing,Goods-producing,3117,4.28,6.6,89.8,exact_4d
+50513200,Software publishers,5,TRUE,50,Information,White-collar services,5132,31.68,71.8,90,exact_4d
+50517100,Wired and wireless telecommunications (except satellite),5,TRUE,50,Information,White-collar services,5171,21.27,35.2,84.2,parent_3d
+50513100,"Newspaper, periodical, book, and directory publishers",5,TRUE,50,Information,White-collar services,5131,26.71,36.9,93.8,exact_4d
+50516200,"Media streaming distribution services, social networks, and other media networks and content providers",5,TRUE,50,Information,White-collar services,5162,24.84,40.6,91.9,exact_4d
+50516100,Radio and television broadcasting stations,5,TRUE,50,Information,White-collar services,5161,17.33,16.5,95.7,exact_4d
+50517800,All other telecommunications,5,TRUE,50,Information,White-collar services,"5174,8",21.27,35.2,84.2,parent_3d
+55522100,Depository credit intermediation,5,TRUE,55,Financial activities,White-collar services,5221,27.6,47.4,97,parent_3d
+55524100,Insurance carriers,5,TRUE,55,Financial activities,White-collar services,5241,26.62,45.1,97.4,exact_4d
+55524200,"Agencies, brokerages, and other insurance related activities",5,TRUE,55,Financial activities,White-collar services,5242,30.81,61.5,98.6,exact_4d
+55531300,Activities related to real estate,5,TRUE,55,Financial activities,White-collar services,5313,18.32,33.4,97.5,parent_3d
+55523900,"Funds, trusts, and other financial vehicles and investment activities",5,TRUE,55,Financial activities,White-collar services,"5239,50",30.45,58.4,96.2,exact_combined
+55531100,Lessors of real estate,5,TRUE,55,Financial activities,White-collar services,5311,18.32,33.4,97.5,parent_3d
+55523200,"Securities and commodity contracts brokerage, intermediation, and exchanges",5,TRUE,55,Financial activities,White-collar services,"5231,2",35.78,74.6,98.5,parent_3d
+55522200,Nondepository credit intermediation,5,TRUE,55,Financial activities,White-collar services,5222,29.3,46.5,95.4,exact_4d
+55531200,Offices of real estate agents and brokers,5,TRUE,55,Financial activities,White-collar services,5312,18.32,33.4,97.5,parent_3d
+55522300,Activities related to credit intermediation,5,TRUE,55,Financial activities,White-collar services,5223,27.6,47.4,97,parent_3d
+55532400,Commercial and industrial machinery and equipment rental and leasing,5,TRUE,55,Financial activities,White-collar services,5324,13.59,17.7,93,parent_3d
+55532100,Automotive equipment rental and leasing,5,TRUE,55,Financial activities,White-collar services,5321,13.63,14.1,93.5,exact_4d
+60561300,Employment services,5,TRUE,60,Prof. & business services,White-collar services,5613,13.02,24.3,82.8,exact_4d
+60541500,Computer systems design and related services,5,TRUE,60,Prof. & business services,White-collar services,5415,31.03,70.3,91.2,exact_4d
+60561700,Services to buildings and dwellings,5,TRUE,60,Prof. & business services,White-collar services,5617,4.16,5.9,96.9,exact_4d
+60541600,"Management, scientific, and technical consulting services",5,TRUE,60,Prof. & business services,White-collar services,5416,27.04,42.3,90.3,exact_4d
+60541300,"Architectural, engineering, and related services",5,TRUE,60,Prof. & business services,White-collar services,5413,12.05,19.9,91.6,exact_4d
+60541100,Legal services,5,TRUE,60,Prof. & business services,White-collar services,5411,21.57,40.2,98.4,exact_4d
+60541200,"Accounting, tax preparation, bookkeeping, and payroll services",5,TRUE,60,Prof. & business services,White-collar services,5412,30.6,69.2,96.2,exact_4d
+60561600,Investigation and security services,5,TRUE,60,Prof. & business services,White-collar services,5616,3.42,5.2,93.5,exact_4d
+60541700,Scientific research and development services,5,TRUE,60,Prof. & business services,White-collar services,5417,17.79,31.3,93.5,exact_4d
+60541900,"Other professional, scientific, and technical services",5,TRUE,60,Prof. & business services,White-collar services,5419,19.17,32.1,95.9,exact_4d
+60561100,Office administrative services,5,TRUE,60,Prof. & business services,White-collar services,5611,29.28,52.9,94.1,exact_4d
+60561400,Business support services,5,TRUE,60,Prof. & business services,White-collar services,5614,42.12,72.1,94.5,exact_4d
+60541800,"Advertising, public relations, and related services",5,TRUE,60,Prof. & business services,White-collar services,5418,27.25,43.6,91.6,exact_4d
+60561900,Other support services,5,TRUE,60,Prof. & business services,White-collar services,5619,10.33,16.6,90.3,exact_4d
+60562100,Waste collection,5,TRUE,60,Prof. & business services,White-collar services,5621,6.12,10,94.2,exact_4d
+60562900,Remediation and other waste management services,5,TRUE,60,Prof. & business services,White-collar services,5629,7.36,11.4,93,exact_4d
+60561500,Travel arrangement and reservation services,5,TRUE,60,Prof. & business services,White-collar services,5615,34.08,62.9,91,exact_4d
+60561200,Facilities support services,5,TRUE,60,Prof. & business services,White-collar services,5612,6.34,9.6,96.4,exact_4d
+60541400,Specialized design services,5,TRUE,60,Prof. & business services,White-collar services,5414,18.34,37.4,88.7,exact_4d
+60562200,Waste treatment and disposal,5,TRUE,60,Prof. & business services,White-collar services,5622,6.93,10.9,93.9,exact_4d
+65622100,General medical and surgical hospitals,5,TRUE,65,Education & health,Consumer & care services,6221,9.17,12.7,95.7,exact_4d
+65624100,Individual and family services,5,TRUE,65,Education & health,Consumer & care services,6241,11.88,19.2,28.1,exact_4d
+65621100,Offices of physicians,5,TRUE,65,Education & health,Consumer & care services,6211,14.57,25,96.2,exact_4d
+65621600,Home health care services,5,TRUE,65,Education & health,Consumer & care services,6216,10.71,15.2,38.6,exact_4d
+65623100,Skilled nursing care facilities,5,TRUE,65,Education & health,Consumer & care services,6231,3.96,5.4,96,exact_4d
+65621300,Offices of other health practitioners,5,TRUE,65,Education & health,Consumer & care services,6213,11.28,21.1,90.4,exact_4d
+65621400,Outpatient care centers,5,TRUE,65,Education & health,Consumer & care services,6214,11.97,18.7,88.4,exact_4d
+65624400,Child care services,5,TRUE,65,Education & health,Consumer & care services,6244,3.31,5.1,83.8,exact_4d
+65621200,Offices of dentists,5,TRUE,65,Education & health,Consumer & care services,6212,11.24,24.3,99.5,exact_4d
+65623300,Continuing care retirement communities and assisted living facilities for the elderly,5,TRUE,65,Education & health,Consumer & care services,6233,5.35,8,72.5,exact_4d
+65623200,"Residential intellectual and developmental disability, mental health, and substance abuse facilities",5,TRUE,65,Education & health,Consumer & care services,6232,9.52,14.1,44.5,exact_4d
+65621900,Other ambulatory health care services,5,TRUE,65,Education & health,Consumer & care services,6219,9.69,15.5,94.2,exact_4d
+65622300,"Specialty, except psychiatric and substance abuse, hospitals",5,TRUE,65,Education & health,Consumer & care services,6223,9.28,13.4,96.8,exact_4d
+65621500,Medical and diagnostic laboratories,5,TRUE,65,Education & health,Consumer & care services,6215,14.89,25.1,75.6,exact_4d
+65624300,Vocational rehabilitation services,5,TRUE,65,Education & health,Consumer & care services,6243,11.6,21.7,71.4,exact_4d
+65624200,"Community food and housing, and emergency and other relief services",5,TRUE,65,Education & health,Consumer & care services,6242,11.91,18.6,89.4,exact_4d
+65623900,Other residential care facilities,5,TRUE,65,Education & health,Consumer & care services,6239,8.57,12.4,59.9,exact_4d
+65622200,Psychiatric and substance abuse hospitals,5,TRUE,65,Education & health,Consumer & care services,6222,7.52,10.6,90.3,exact_4d
+70722500,Restaurants and other eating places,5,TRUE,70,Leisure & hospitality,Consumer & care services,7225,1.87,1.3,99.4,exact_4d
+70721100,Traveler accommodation,5,TRUE,70,Leisure & hospitality,Consumer & care services,7211,5.94,4.7,97.3,exact_4d
+70713900,Other amusement and recreation industries,5,TRUE,70,Leisure & hospitality,Consumer & care services,7139,8.38,13,96,exact_4d
+70722300,Special food services,5,TRUE,70,Leisure & hospitality,Consumer & care services,7223,3.21,3.8,97.7,exact_4d
+70722400,"Drinking places, alcoholic beverages",5,TRUE,70,Leisure & hospitality,Consumer & care services,7224,1.91,1.9,99.1,exact_4d
+70713100,Amusement parks and arcades,5,TRUE,70,Leisure & hospitality,Consumer & care services,7131,7.28,9.2,95.1,exact_4d
+70711300,Arts and sports promoters and agents and managers for public figures,5,TRUE,70,Leisure & hospitality,Consumer & care services,"7113,4",11.96,17.4,94.6,exact_combined
+70711200,Spectator sports,5,TRUE,70,Leisure & hospitality,Consumer & care services,7112,10.7,16.8,92.7,exact_4d
+70711100,Performing arts companies,5,TRUE,70,Leisure & hospitality,Consumer & care services,7111,10.36,14.3,94.5,exact_4d
+70713200,Gambling industries,5,TRUE,70,Leisure & hospitality,Consumer & care services,7132,7.38,12.1,94.7,exact_4d
+70721200,Recreational vehicle (RV) parks and recreational camps,5,TRUE,70,Leisure & hospitality,Consumer & care services,7212,11.21,15.8,96.2,exact_4d
+70711500,"Independent artists, writers, and performers",5,TRUE,70,Leisure & hospitality,Consumer & care services,7115,18.56,23.5,84,exact_4d
+80811100,Automotive repair and maintenance,5,TRUE,80,Other services,Consumer & care services,8111,6.88,10.2,96.5,exact_4d
+80812100,Personal care services,5,TRUE,80,Other services,Consumer & care services,8121,8.01,13.4,97.2,exact_4d
+80813900,"Business, professional, labor, political, and similar organizations",5,TRUE,80,Other services,Consumer & care services,8139,21.08,35.7,96.4,exact_4d
+80812900,Other personal services,5,TRUE,80,Other services,Consumer & care services,8129,7.58,11.3,94.9,exact_4d
+80813400,Civic and social organizations,5,TRUE,80,Other services,Consumer & care services,8134,9.94,16.6,95.1,exact_4d
+80813300,Social advocacy organizations,5,TRUE,80,Other services,Consumer & care services,8133,18.04,28.7,89.3,exact_4d
+80812300,Drycleaning and laundry services,5,TRUE,80,Other services,Consumer & care services,8123,6.56,7.3,96.1,exact_4d
+80811300,Commercial and industrial machinery and equipment (except automotive and electronic) repair and maintenance,5,TRUE,80,Other services,Consumer & care services,8113,8.28,12.5,94.3,exact_4d
+80813200,Grantmaking and giving services,5,TRUE,80,Other services,Consumer & care services,8132,22.06,36.2,90.3,exact_4d
+80812200,Death care services,5,TRUE,80,Other services,Consumer & care services,8122,9.3,18.5,94.4,exact_4d
+80811200,Electronic and precision equipment repair and maintenance,5,TRUE,80,Other services,Consumer & care services,8112,15.37,25.3,89.4,exact_4d
+80811400,Personal and household goods repair and maintenance,5,TRUE,80,Other services,Consumer & care services,8114,8.86,15.1,97.3,exact_4d
+10212310,Stone mining and quarrying,6,FALSE,10,Mining & logging,Goods-producing,21231,4.98,7.6,97.6,parent_4d
+10212390,Other nonmetallic mineral mining and quarrying,6,FALSE,10,Mining & logging,Goods-producing,21239,4.98,7.6,97.6,parent_4d
+20238220,"Plumbing, heating, and air-conditioning contractors",6,FALSE,20,Construction,Goods-producing,23822,7.91,11.8,95.6,exact_5d
+20238210,Electrical contractors and other wiring installation contractors,6,FALSE,20,Construction,Goods-producing,23821,5.45,8.9,95.2,exact_5d
+20236220,Commercial and institutional building construction,6,FALSE,20,Construction,Goods-producing,23622,7.87,10.6,90.6,parent_4d
+20238910,Site preparation contractors,6,FALSE,20,Construction,Goods-producing,23891,5.85,8.9,95.5,parent_4d
+20238990,All other specialty trade contractors,6,FALSE,20,Construction,Goods-producing,23899,5.85,8.9,95.5,parent_4d
+20238110,Poured concrete foundation and structure contractors,6,FALSE,20,Construction,Goods-producing,23811,4.27,5.9,97.5,exact_5d
+20237130,Power and communication line and related structures construction,6,FALSE,20,Construction,Goods-producing,23713,5.77,7.1,96.2,exact_5d
+20238310,Drywall and insulation contractors,6,FALSE,20,Construction,Goods-producing,23831,4.01,6.4,95.5,exact_5d
+20238160,Roofing contractors,6,FALSE,20,Construction,Goods-producing,23816,7.33,10.7,92.9,exact_5d
+20237110,Water and sewer line and related structures construction,6,FALSE,20,Construction,Goods-producing,23711,5.38,6.7,96.3,parent_4d
+20238320,Painting and wall covering contractors,6,FALSE,20,Construction,Goods-producing,23832,3.86,6.7,97.6,exact_5d
+20238290,Other building equipment contractors,6,FALSE,20,Construction,Goods-producing,23829,7.03,10,93.4,exact_5d
+20236210,Industrial building construction,6,FALSE,20,Construction,Goods-producing,23621,7.87,10.6,90.6,parent_4d
+20238350,Finish carpentry contractors,6,FALSE,20,Construction,Goods-producing,23835,5.82,9.7,94.1,parent_4d
+20237120,Oil and gas pipeline and related structures construction,6,FALSE,20,Construction,Goods-producing,23712,5.38,6.7,96.3,parent_4d
+20238140,Masonry contractors,6,FALSE,20,Construction,Goods-producing,23814,4.22,6.3,97.8,exact_5d
+20238390,Other building finishing contractors,6,FALSE,20,Construction,Goods-producing,23839,5.82,9.7,94.1,parent_4d
+20238120,Structural steel and precast concrete contractors,6,FALSE,20,Construction,Goods-producing,23812,5.7,8.4,95.2,parent_4d
+20238330,Flooring contractors,6,FALSE,20,Construction,Goods-producing,23833,5.82,9.7,94.1,parent_4d
+20238130,Framing contractors,6,FALSE,20,Construction,Goods-producing,23813,5.7,8.4,95.2,parent_4d
+20238150,Glass and glazing contractors,6,FALSE,20,Construction,Goods-producing,23815,5.7,8.4,95.2,parent_4d
+20238340,Tile and terrazzo contractors,6,FALSE,20,Construction,Goods-producing,23834,5.82,9.7,94.1,parent_4d
+32326190,Other plastics product manufacturing,6,FALSE,30,Manufacturing,Goods-producing,32619,6.19,9.7,85.8,parent_4d
+31332710,Machine shops,6,FALSE,30,Manufacturing,Goods-producing,33271,6.42,9.9,94,exact_5d
+31332320,Ornamental and architectural metal products manufacturing,6,FALSE,30,Manufacturing,Goods-producing,33232,6.99,11.1,87.9,parent_3d
+31332310,Plate work and fabricated structural product manufacturing,6,FALSE,30,Manufacturing,Goods-producing,33231,6.99,11.1,87.9,parent_3d
+32322210,Paperboard container manufacturing,6,FALSE,30,Manufacturing,Goods-producing,32221,6.58,10.1,95,parent_4d
+31339990,"Doll, toy, game, office supplies (except paper), and all other miscellaneous manufacturing",6,FALSE,30,Manufacturing,Goods-producing,"33993,4,9",15.31,27.8,76.5,parent_4d
+31327320,Ready-mix concrete manufacturing,6,FALSE,30,Manufacturing,Goods-producing,32732,6.62,10.2,92.4,parent_3d
+31337110,Wood kitchen cabinet and countertop manufacturing,6,FALSE,30,Manufacturing,Goods-producing,33711,7.47,12.6,84,parent_3d
+31327390,"Cement and concrete pipe, brick, block, and other concrete product manufacturing",6,FALSE,30,Manufacturing,Goods-producing,"32731,3,9",6.62,10.2,92.4,parent_3d
+31337120,Household and institutional furniture manufacturing,6,FALSE,30,Manufacturing,Goods-producing,33712,7.47,12.6,84,parent_3d
+31321910,Millwork,6,FALSE,30,Manufacturing,Goods-producing,32191,6.91,11.5,71.9,parent_4d
+31333920,Material handling equipment manufacturing,6,FALSE,30,Manufacturing,Goods-producing,33392,10.09,16.3,81.1,parent_3d
+32311410,Frozen food manufacturing,6,FALSE,30,Manufacturing,Goods-producing,31141,4.66,7.2,93.2,parent_4d
+32311420,"Fruit and vegetable canning, pickling, and drying",6,FALSE,30,Manufacturing,Goods-producing,31142,4.66,7.2,93.2,parent_4d
+31321990,All other wood product manufacturing,6,FALSE,30,Manufacturing,Goods-producing,32199,6.91,11.5,71.9,parent_4d
+31339950,Sign manufacturing,6,FALSE,30,Manufacturing,Goods-producing,33995,15.31,27.8,76.5,parent_4d
+31332720,"Turned product and screw, nut, and bolt manufacturing",6,FALSE,30,Manufacturing,Goods-producing,33272,6.34,9.5,93.2,exact_5d
+31321920,Wood container and pallet manufacturing,6,FALSE,30,Manufacturing,Goods-producing,32192,6.91,11.5,71.9,parent_4d
+31336320,Motor vehicle electrical and electronic equipment manufacturing,6,FALSE,30,Manufacturing,Goods-producing,33632,5.79,8.7,70.8,parent_4d
+50517110,Wired and wireless telecommunications carriers (except satellite),6,FALSE,50,Information,White-collar services,51711,21.27,35.2,84.2,parent_3d
+50513110,Newspaper publishers,6,FALSE,50,Information,White-collar services,51311,22.58,22.9,96.7,exact_5d
+50513120,Periodical publishers,6,FALSE,50,Information,White-collar services,51312,26.71,36.9,93.8,parent_4d
+50513130,Book publishers,6,FALSE,50,Information,White-collar services,51313,26.71,36.9,93.8,parent_4d
+50517120,Telecommunications resellers,6,FALSE,50,Information,White-collar services,51712,21.27,35.2,84.2,parent_3d
+55522110,Commercial banking,6,FALSE,55,Financial activities,White-collar services,52211,27.6,47.4,97,parent_3d
+55524210,Insurance agencies and brokerages,6,FALSE,55,Financial activities,White-collar services,52421,32.44,68.8,99.3,exact_5d
+55531310,Real estate property managers,6,FALSE,55,Financial activities,White-collar services,53131,18.32,33.4,97.5,parent_3d
+55524120,"Direct insurance (except life, health, and medical) carriers",6,FALSE,55,Financial activities,White-collar services,52412,22.38,37.3,98.5,exact_5d
+55523940,Portfolio management and investment advice,6,FALSE,55,Financial activities,White-collar services,52394,35.78,74.6,98.5,parent_3d
+55523150,Investment banking and securities intermediation,6,FALSE,55,Financial activities,White-collar services,52315,35.78,74.6,98.5,parent_3d
+55524290,Other insurance related activities,6,FALSE,55,Financial activities,White-collar services,52429,26.69,42.7,97.5,exact_5d
+55531110,Lessors of residential buildings and dwellings,6,FALSE,55,Financial activities,White-collar services,53111,18.32,33.4,97.5,parent_3d
+55522290,Other nondepository credit intermediation,6,FALSE,55,Financial activities,White-collar services,52229,27.9,41.2,95.2,exact_5d
+55522130,Credit unions,6,FALSE,55,Financial activities,White-collar services,52213,27.6,47.4,97,parent_3d
+55531120,Lessors of nonresidential buildings (except miniwarehouses),6,FALSE,55,Financial activities,White-collar services,53112,18.32,33.4,97.5,parent_3d
+55522320,"Financial transactions processing, reserve, and clearinghouse activities",6,FALSE,55,Financial activities,White-collar services,52232,27.6,47.4,97,parent_3d
+55532410,"Construction, transportation, mining, and forestry machinery and equipment rental and leasing",6,FALSE,55,Financial activities,White-collar services,53241,13.59,17.7,93,parent_3d
+55523990,All other financial investment activities,6,FALSE,55,Financial activities,White-collar services,"52399,500",30.45,58.4,96.2,exact_combined
+55532490,"Office, commercial, and industrial machinery and equipment rental and leasing",6,FALSE,55,Financial activities,White-collar services,"53242,9",13.59,17.7,93,parent_3d
+55531390,Other activities related to real estate,6,FALSE,55,Financial activities,White-collar services,53139,18.32,33.4,97.5,parent_3d
+55522180,Savings institutions and other depository credit intermediation,6,FALSE,55,Financial activities,White-collar services,52218,27.6,47.4,97,parent_3d
+55522310,Mortgage and nonmortgage loan brokers,6,FALSE,55,Financial activities,White-collar services,52231,27.6,47.4,97,parent_3d
+55522390,Other activities related to credit intermediation,6,FALSE,55,Financial activities,White-collar services,52239,27.6,47.4,97,parent_3d
+55531130,Lessors of miniwarehouses and self-storage units,6,FALSE,55,Financial activities,White-collar services,53113,18.32,33.4,97.5,parent_3d
+55531190,Lessors of other real estate property,6,FALSE,55,Financial activities,White-collar services,53119,18.32,33.4,97.5,parent_3d
+55523910,Miscellaneous intermediation,6,FALSE,55,Financial activities,White-collar services,52391,35.78,74.6,98.5,parent_3d
+55531320,Offices of real estate appraisers,6,FALSE,55,Financial activities,White-collar services,53132,18.32,33.4,97.5,parent_3d
+60561320,Temporary help services,6,FALSE,60,Prof. & business services,White-collar services,56132,11.65,21.6,81.6,exact_5d
+60541610,Management consulting services,6,FALSE,60,Prof. & business services,White-collar services,54161,27.04,42.3,90.3,parent_4d
+60541340,Engineering and drafting services,6,FALSE,60,Prof. & business services,White-collar services,"54133,4",12.07,20.1,91.6,exact_combined
+60541110,Offices of lawyers,6,FALSE,60,Prof. & business services,White-collar services,54111,21.57,40.2,98.4,parent_4d
+60561720,Janitorial services,6,FALSE,60,Prof. & business services,White-collar services,56172,4.16,5.9,96.9,parent_4d
+60561730,Landscaping services,6,FALSE,60,Prof. & business services,White-collar services,56173,4.85,6.8,96.8,exact_5d
+60561610,"Investigation, guard, and armored car services",6,FALSE,60,Prof. & business services,White-collar services,56161,1.36,2.2,94.2,exact_5d
+60541710,"Research and development in the physical, engineering, and life sciences",6,FALSE,60,Prof. & business services,White-collar services,54171,17.13,29.2,93.7,exact_5d
+60541940,Veterinary services,6,FALSE,60,Prof. & business services,White-collar services,54194,12.53,20.3,99.7,exact_5d
+60561330,Professional employer organizations,6,FALSE,60,Prof. & business services,White-collar services,56133,13.02,24.3,82.8,parent_4d
+60561420,Telephone call centers,6,FALSE,60,Prof. & business services,White-collar services,56142,42.12,72.1,94.5,parent_4d
+60561310,Employment placement agencies and executive search services,6,FALSE,60,Prof. & business services,White-collar services,56131,13.02,24.3,82.8,parent_4d
+60561990,All other support services,6,FALSE,60,Prof. & business services,White-collar services,56199,10.33,16.6,90.3,parent_4d
+60541310,Architectural services,6,FALSE,60,Prof. & business services,White-collar services,54131,12.05,19.9,91.6,parent_4d
+60541810,Advertising agencies,6,FALSE,60,Prof. & business services,White-collar services,54181,27.25,43.6,91.6,parent_4d
+60541380,Testing laboratories and services,6,FALSE,60,Prof. & business services,White-collar services,54138,14.97,28.1,92.1,exact_5d
+60561620,Security systems services,6,FALSE,60,Prof. & business services,White-collar services,56162,15.2,21.9,89.4,exact_5d
+60561710,Exterminating and pest control services,6,FALSE,60,Prof. & business services,White-collar services,56171,12.35,15.6,94.5,exact_5d
+60541890,Advertising material distribution and other services related to advertising,6,FALSE,60,Prof. & business services,White-collar services,"54187,9",27.25,43.6,91.6,parent_4d
+60541190,Other legal services,6,FALSE,60,Prof. & business services,White-collar services,54119,21.57,40.2,98.4,parent_4d
+60541370,"Building inspection, surveying, and mapping services",6,FALSE,60,Prof. & business services,White-collar services,"54135,6,7",12.05,19.9,91.6,parent_4d
+60561430,Business service centers,6,FALSE,60,Prof. & business services,White-collar services,56143,42.12,72.1,94.5,parent_4d
+60561440,Collection agencies,6,FALSE,60,Prof. & business services,White-collar services,56144,42.12,72.1,94.5,parent_4d
+60561510,Travel agencies,6,FALSE,60,Prof. & business services,White-collar services,56151,34.08,62.9,91,parent_4d
+60541720,Research and development in the social sciences and humanities,6,FALSE,60,Prof. & business services,White-collar services,54172,26.26,47.6,88.8,exact_5d
+60541910,Marketing research and public opinion polling,6,FALSE,60,Prof. & business services,White-collar services,54191,19.17,32.1,95.9,parent_4d
+60561910,Packaging and labeling services,6,FALSE,60,Prof. & business services,White-collar services,56191,10.33,16.6,90.3,parent_4d
+60561920,Convention and trade show organizers,6,FALSE,60,Prof. & business services,White-collar services,56192,10.33,16.6,90.3,parent_4d
+60541410,Interior design services,6,FALSE,60,Prof. & business services,White-collar services,54141,18.34,37.4,88.7,parent_4d
+60541820,Public relations agencies,6,FALSE,60,Prof. & business services,White-collar services,54182,27.25,43.6,91.6,parent_4d
+60541430,Graphic design services,6,FALSE,60,Prof. & business services,White-collar services,54143,18.34,37.4,88.7,parent_4d
+60541320,Landscape architectural services,6,FALSE,60,Prof. & business services,White-collar services,54132,12.05,19.9,91.6,parent_4d
+60561410,Document preparation services,6,FALSE,60,Prof. & business services,White-collar services,56141,42.12,72.1,94.5,parent_4d
+65624120,Services for the elderly and persons with disabilities,6,FALSE,65,Education & health,Consumer & care services,62412,12.25,19.8,13.4,exact_5d
+65621490,Other outpatient care centers,6,FALSE,65,Education & health,Consumer & care services,"62141,9",11.97,18.7,88.4,parent_4d
+65624190,Other individual and family services,6,FALSE,65,Education & health,Consumer & care services,62419,11.88,19.2,28.1,parent_4d
+65621340,"Offices of physical, occupational and speech therapists, and audiologists",6,FALSE,65,Education & health,Consumer & care services,62134,8.07,15.1,96.8,exact_5d
+65623210,Residential intellectual and developmental disability facilities,6,FALSE,65,Education & health,Consumer & care services,62321,10.35,14.4,29.3,exact_5d
+65621420,Outpatient mental health and substance abuse centers,6,FALSE,65,Education & health,Consumer & care services,62142,12.59,21.2,68.7,exact_5d
+65621330,Offices of mental health practitioners (except physicians),6,FALSE,65,Education & health,Consumer & care services,62133,10.06,16.4,65,exact_5d
+65623220,Residential mental health and substance abuse facilities,6,FALSE,65,Education & health,Consumer & care services,62322,8.99,13.9,67.5,exact_5d
+65624110,Child and youth services,6,FALSE,65,Education & health,Consumer & care services,62411,11.88,19.2,28.1,parent_4d
+65621390,Offices of all other health practitioners,6,FALSE,65,Education & health,Consumer & care services,62139,15.11,26.4,97.3,exact_5d
+65621990,All other ambulatory health care services,6,FALSE,65,Education & health,Consumer & care services,62199,16.68,27.7,89.3,exact_5d
+65624230,"Community housing, emergency, and relief services",6,FALSE,65,Education & health,Consumer & care services,"62422,3",11.91,18.6,89.4,parent_4d
+65621910,Ambulance services,6,FALSE,65,Education & health,Consumer & care services,62191,3.05,3.9,99.5,exact_5d
+65621320,Offices of optometrists,6,FALSE,65,Education & health,Consumer & care services,62132,12.64,26.2,99.7,exact_5d
+65621310,Offices of chiropractors,6,FALSE,65,Education & health,Consumer & care services,62131,17.24,35.2,99.9,exact_5d
+65624210,Community food services,6,FALSE,65,Education & health,Consumer & care services,62421,11.91,18.6,89.4,parent_4d
+70721110,Hotels (except casino hotels) and motels,6,FALSE,70,Leisure & hospitality,Consumer & care services,72111,5.94,4.7,97.3,parent_4d
+70713940,Fitness and recreational sports centers,6,FALSE,70,Leisure & hospitality,Consumer & care services,71394,10.39,17.2,95.5,exact_5d
+70722310,Food service contractors,6,FALSE,70,Leisure & hospitality,Consumer & care services,72231,3.21,3.8,97.7,parent_4d
+70713910,Golf courses and country clubs,6,FALSE,70,Leisure & hospitality,Consumer & care services,71391,8.38,13,96,parent_4d
+70713990,All other amusement and recreation industries,6,FALSE,70,Leisure & hospitality,Consumer & care services,71399,8.38,13,96,parent_4d
+70722330,Caterers and mobile food services,6,FALSE,70,Leisure & hospitality,Consumer & care services,"72232,3",3.21,3.8,97.7,parent_4d
+70712110,Museums,6,FALSE,70,Leisure & hospitality,Consumer & care services,71211,17.33,29.8,86.4,parent_4d
+70712190,"Historical sites, zoos, botanical gardens, nature parks, and other similar institutions",6,FALSE,70,Leisure & hospitality,Consumer & care services,"71212,3,9",17.33,29.8,86.4,parent_4d
+70713950,Bowling centers,6,FALSE,70,Leisure & hospitality,Consumer & care services,71395,8.38,13,96,parent_4d
+70713210,"Casinos, except casino hotels",6,FALSE,70,Leisure & hospitality,Consumer & care services,71321,7.38,12.1,94.7,parent_4d
+70713290,Other gambling industries,6,FALSE,70,Leisure & hospitality,Consumer & care services,71329,7.38,12.1,94.7,parent_4d
+70713930,Marinas,6,FALSE,70,Leisure & hospitality,Consumer & care services,71393,8.38,13,96,parent_4d
+70713920,Skiing facilities,6,FALSE,70,Leisure & hospitality,Consumer & care services,71392,8.38,13,96,parent_4d
+80812110,"Hair, nail, and skin care services",6,FALSE,80,Other services,Consumer & care services,81211,8.01,13.4,97.2,parent_4d
+80811110,Automotive mechanical and electrical repair and maintenance,6,FALSE,80,Other services,Consumer & care services,81111,7.73,11.5,98.9,exact_5d
+80811190,Other automotive repair and maintenance,6,FALSE,80,Other services,Consumer & care services,81119,4.15,5.5,91.1,exact_5d
+80811120,"Automotive body, paint, interior, and glass repair",6,FALSE,80,Other services,Consumer & care services,81112,8.04,12.8,98.3,exact_5d
+80812910,Pet care (except veterinary) services,6,FALSE,80,Other services,Consumer & care services,81291,7.58,11.3,94.9,parent_4d
+80812190,Other personal care services,6,FALSE,80,Other services,Consumer & care services,81219,8.01,13.4,97.2,parent_4d
+80813990,"Political and other similar organizations (except business, professional, and labor organizations)",6,FALSE,80,Other services,Consumer & care services,"81394,9",21.08,35.7,96.4,parent_4d
+80812930,Parking lots and garages,6,FALSE,80,Other services,Consumer & care services,81293,7.58,11.3,94.9,parent_4d
+80813910,Business associations,6,FALSE,80,Other services,Consumer & care services,81391,21.08,35.7,96.4,parent_4d
+80813930,Labor unions and similar labor organizations,6,FALSE,80,Other services,Consumer & care services,81393,14.74,27.6,99.1,exact_5d
+80813920,Professional organizations,6,FALSE,80,Other services,Consumer & care services,81392,21.08,35.7,96.4,parent_4d
+80812320,"Drycleaning and laundry services, except coin-operated",6,FALSE,80,Other services,Consumer & care services,81232,6.56,7.3,96.1,parent_4d

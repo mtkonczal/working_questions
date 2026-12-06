@@ -39,8 +39,27 @@ flat_step() {   # flat_step "<name>" <command...>
 }
 
 # ---- STEPS (each needs the CES flat files) ----
+# Save a shared 2018+ CES flat-file RDS (under gitignored collections/jobs/scratch/) so downstream flat-file steps reuse the download.
+CES_RDS="collections/jobs/scratch/ces_${REF}.rds"
+
 # Immigration and jobs question: flat-file pull, payroll cross-check against the jobs run (exit 3 = mismatch, nothing built), build.
-flat_step "Immigration collection" collections/immigration/scripts/release.sh "$REF"
+flat_step "Immigration collection" env CES_RDS_OUT="$CES_RDS" collections/immigration/scripts/release.sh "$REF"
+
+# CES Industry Explorer Lab: rebuild ces_explorer.json from the shared CES flat-file RDS (or --refresh fallback) and republish when status is published.
+update_ces_industry_lab() {
+  if [[ -f "$CES_RDS" ]]; then
+    Rscript content/lab/ces-industry-explorer/scripts/build_data.R --ces-rds "$CES_RDS" || return $?
+  else
+    echo "Shared CES RDS not found at $CES_RDS; falling back to --refresh."
+    Rscript content/lab/ces-industry-explorer/scripts/build_data.R --refresh || return $?
+  fi
+  if grep -Eq '^status:[[:space:]]*published' content/lab/ces-industry-explorer/lab.yml; then
+    python3 -m editor lab publish ces-industry-explorer
+  else
+    echo "Skipping lab publish for ces-industry-explorer (status is not 'published' in lab.yml)."
+  fi
+}
+flat_step "CES Industry Explorer Lab" update_ces_industry_lab
 # Add further flat-file steps here.
 # -----------------------------------------------
 

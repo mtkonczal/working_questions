@@ -56,7 +56,7 @@ Right after `jobs` Pass 1 finishes, start Pass 2 in the background (3–10 min f
 collections/jobs/scripts/release_flatfiles.sh <YYYY-MM>
 ```
 
-Do **not** wait for Pass 2 before committing and pushing Pass 1. When Pass 2 completes, it builds `immigration`, verifies `CROSS-CHECK PASSED`, and automatically runs `python3 -m editor questions refresh --all-stale`. Commit and push those updated question files as a second commit once notified (do not poll).
+Do **not** wait for Pass 2 before committing and pushing Pass 1. When Pass 2 completes, it builds `immigration` (verifying `CROSS-CHECK PASSED`), rebuilds `content/lab/ces-industry-explorer/data/ces_explorer.json` (reusing the Pass 2 CES flat-file RDS or falling back to `--refresh`) and republishes `ces-industry-explorer` when `status: published`, and automatically runs `python3 -m editor questions refresh --all-stale`. Commit and push those updated question and Lab files as a second commit once notified (do not poll).
 
 ## 3. Check the data (no browser check needed)
 

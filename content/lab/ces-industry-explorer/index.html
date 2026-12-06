@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{description}}">
+<title>{{title}} | Data Visualization Lab</title>
+<link rel="stylesheet" href="{{assets}}/theme.css">
+<link rel="stylesheet" href="piece.css">
+<script>if(location.search.indexOf("embed=1")>=0){document.documentElement.classList.add("embedded");function wqPost(){parent.postMessage({wqEmbedHeight:document.documentElement.getBoundingClientRect().height},"*")}addEventListener("load",function(){wqPost();if(window.ResizeObserver)new ResizeObserver(wqPost).observe(document.body)})}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../index.html">
+      <img class="brand-mark" src="../../site/mike-workbench.png" width="76" height="51" alt="">
+      <span class="brand-name">Working Questions</span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../questions/index.html">Questions</a>
+      <a href="../../index.html#t-monthly">Releases</a>
+      <a href="../../index.html#t-lab" aria-current="page">Data Viz</a>
+      <a href="../../calendar/index.html">Calendar</a>
+      <a href="../../about/index.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-shell">
+  <div class="viz-header">
+    <div>
+      <h1>Jobs and Wages Across Industries</h1>
+      <p class="viz-sub" id="viz-sub">Through October 2026 (BLS detailed industries lag the headline jobs report by one month).</p>
+    </div>
+    <div class="header-controls">
+      <label class="ctrl-label">Window
+        <select class="wq-select" id="win-sel" aria-label="Change window">
+          <option value="12">12 months</option>
+          <option value="6">6 months</option>
+          <option value="24">24 months</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="control-bar">
+    <div class="view-segmented" id="level-seg" role="group" aria-label="Industry level">
+      <button type="button" data-lvl="2" aria-pressed="false">Supersectors</button>
+      <button type="button" data-lvl="4" aria-pressed="true">3-digit</button>
+      <button type="button" data-lvl="diff" aria-pressed="false">4-digit / Diffusion</button>
+      <button type="button" data-lvl="6" aria-pressed="false">5-digit</button>
+    </div>
+
+    <div class="control-group">
+      <label class="ctrl-label">Highlight sector
+        <select class="wq-select" id="sector-sel" aria-label="Highlight 2-digit sector"></select>
+      </label>
+      <button type="button" class="toggle-btn" id="ai-toggle-btn" aria-pressed="false">AI exposure</button>
+    </div>
+  </div>
+
+  <div class="ai-bar" id="ai-bar" hidden>
+    <div class="ai-bar-left">
+      <span class="ctrl-label">AEI observed exposure:</span>
+      <div class="view-segmented" id="ai-cut-seg" role="group" aria-label="AI exposure threshold">
+        <button type="button" data-cut="all" aria-pressed="true">All</button>
+        <button type="button" data-cut="15" aria-pressed="false">&ge; 15%</button>
+        <button type="button" data-cut="20" aria-pressed="false">&ge; 20%</button>
+        <button type="button" data-cut="25" aria-pressed="false">&ge; 25%</button>
+        <button type="button" data-cut="top25" aria-pressed="false">Top 25%</button>
+      </div>
+    </div>
+    <div class="ai-bar-stat" id="ai-bar-stat" aria-live="polite"></div>
+  </div>
+
+  <div class="meta-strip">
+    <div class="legend-row" id="color-legend"></div>
+    <div class="size-key" id="size-key"></div>
+  </div>
+
+  <div class="chart-wrap" id="scatter-wrap">
+    <svg id="scatter-svg" viewBox="0 0 1000 415" role="img" aria-label="Industry employment percent change versus trailing 3-month wage growth"></svg>
+    <div class="tooltip" id="scatter-tip"></div>
+  </div>
+
+  <section class="band-panel" aria-label="Industry directory">
+    <div class="band-head">
+      <div>
+        <div class="band-title" id="band-title">Industries</div>
+        <div class="band-sub" id="band-sub">Hover to locate on scatter, click to inspect jobs &amp; pay below</div>
+      </div>
+      <div class="band-tools">
+        <input type="search" class="band-search" id="band-search" placeholder="Filter industry..." aria-label="Filter industry directory">
+        <select class="band-sort" id="band-sort" aria-label="Sort industry directory">
+          <option value="pct_asc">Steepest % drop</option>
+          <option value="k_asc">Most jobs lost (k)</option>
+          <option value="k_desc">Most jobs added (k)</option>
+          <option value="ai_desc">Highest AI exposure</option>
+          <option value="emp_desc">Most workers</option>
+          <option value="pay_desc">Highest pay ($/hr)</option>
+          <option value="name">A to Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="band-grid" id="band-grid"></div>
+  </section>
+
+  <section class="inspector-band" aria-label="Selected industry jobs and wages">
+    <div class="ins-head">
+      <div>
+        <div class="ins-name" id="ins-name">—</div>
+        <div class="ins-meta" id="ins-meta">—</div>
+      </div>
+      <div class="ins-kpis" id="ins-kpis"></div>
+    </div>
+    <div class="dual-charts">
+      <figure class="briefing-figure" id="fig-jobs">
+        <figcaption>
+          <h3 id="jobs-title">Total jobs</h3>
+          <p class="sub" id="jobs-sub">Monthly payroll employment, thousands, seasonally adjusted.</p>
+        </figcaption>
+        <div class="ts-plot">
+          <svg id="ts-jobs-svg" viewBox="0 0 460 198" role="img" aria-label="Total jobs time series"></svg>
+          <div class="tooltip" id="jobs-tip"></div>
+        </div>
+        <div class="fig-footer">
+          <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
+          <div class="fig-footer-tools">
+            <span class="fig-filter-note" id="jobs-filter-note" hidden></span>
+            <button type="button" class="fig-quiet-btn" id="jobs-reset-btn" hidden>Reset</button>
+            <button type="button" class="fig-quiet-btn" id="jobs-drawer-toggle" aria-expanded="false" aria-controls="jobs-drawer">Adjust &amp; download</button>
+          </div>
+        </div>
+        <div class="fig-drawer" id="jobs-drawer" hidden>
+          <div class="fig-drawer-group" id="jobs-range-group" role="group" aria-label="Total jobs time range">
+            <button type="button" class="fig-drawer-btn" data-range="24">2Y</button>
+            <button type="button" class="fig-drawer-btn on" data-range="48">4Y</button>
+            <button type="button" class="fig-drawer-btn" data-range="all">All</button>
+          </div>
+          <div class="fig-drawer-group">
+            <button type="button" class="fig-drawer-dl" id="dl-jobs-csv">Download CSV</button>
+            <button type="button" class="fig-drawer-dl" id="dl-jobs-png">Download PNG</button>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="briefing-figure" id="fig-jobspct">
+        <figcaption>
+          <h3 id="jobspct-title">12-month job growth</h3>
+          <p class="sub" id="jobspct-sub">Year-over-year percent change in payroll employment, seasonally adjusted.</p>
+        </figcaption>
+        <div class="chart-legend interactive" id="jobspct-legend" aria-label="Toggle job growth series"></div>
+        <div class="ts-plot">
+          <svg id="ts-jobspct-svg" viewBox="0 0 460 198" role="img" aria-label="12-month job growth time series"></svg>
+          <div class="tooltip" id="jobspct-tip"></div>
+        </div>
+        <div class="fig-footer">
+          <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
+          <div class="fig-footer-tools">
+            <span class="fig-filter-note" id="jobspct-filter-note" hidden></span>
+            <button type="button" class="fig-quiet-btn" id="jobspct-reset-btn" hidden>Reset</button>
+            <button type="button" class="fig-quiet-btn" id="jobspct-drawer-toggle" aria-expanded="false" aria-controls="jobspct-drawer">Adjust &amp; download</button>
+          </div>
+        </div>
+        <div class="fig-drawer" id="jobspct-drawer" hidden>
+          <div class="fig-drawer-group" id="jobspct-range-group" role="group" aria-label="Job growth time range">
+            <button type="button" class="fig-drawer-btn" data-range="24">2Y</button>
+            <button type="button" class="fig-drawer-btn on" data-range="48">4Y</button>
+            <button type="button" class="fig-drawer-btn" data-range="all">All</button>
+          </div>
+          <div class="fig-drawer-group">
+            <button type="button" class="fig-drawer-dl" id="dl-jobspct-csv">Download CSV</button>
+            <button type="button" class="fig-drawer-dl" id="dl-jobspct-png">Download PNG</button>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="briefing-figure" id="fig-wagelvl">
+        <figcaption>
+          <h3 id="wagelvl-title">Average hourly earnings</h3>
+          <p class="sub" id="wagelvl-sub">Dollars per hour, seasonally adjusted.</p>
+        </figcaption>
+        <div class="chart-legend interactive" id="wagelvl-legend" aria-label="Toggle hourly earnings level series"></div>
+        <div class="ts-plot">
+          <svg id="ts-wagelvl-svg" viewBox="0 0 460 198" role="img" aria-label="Average hourly earnings time series"></svg>
+          <div class="tooltip" id="wagelvl-tip"></div>
+        </div>
+        <div class="fig-footer">
+          <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
+          <div class="fig-footer-tools">
+            <span class="fig-filter-note" id="wagelvl-filter-note" hidden></span>
+            <button type="button" class="fig-quiet-btn" id="wagelvl-reset-btn" hidden>Reset</button>
+            <button type="button" class="fig-quiet-btn" id="wagelvl-drawer-toggle" aria-expanded="false" aria-controls="wagelvl-drawer">Adjust &amp; download</button>
+          </div>
+        </div>
+        <div class="fig-drawer" id="wagelvl-drawer" hidden>
+          <div class="fig-drawer-group" id="wagelvl-range-group" role="group" aria-label="Hourly earnings level time range">
+            <button type="button" class="fig-drawer-btn" data-range="24">2Y</button>
+            <button type="button" class="fig-drawer-btn on" data-range="48">4Y</button>
+            <button type="button" class="fig-drawer-btn" data-range="all">All</button>
+          </div>
+          <div class="fig-drawer-group">
+            <button type="button" class="fig-drawer-dl" id="dl-wagelvl-csv">Download CSV</button>
+            <button type="button" class="fig-drawer-dl" id="dl-wagelvl-png">Download PNG</button>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="briefing-figure" id="fig-wagepct">
+        <figcaption>
+          <h3 id="wagepct-title">Hourly earnings growth</h3>
+          <p class="sub" id="wagepct-sub">Year-over-year percent change, seasonally adjusted.</p>
+        </figcaption>
+        <div class="chart-legend interactive" id="wagepct-legend" aria-label="Toggle hourly earnings growth series"></div>
+        <div class="ts-plot">
+          <svg id="ts-wagepct-svg" viewBox="0 0 460 198" role="img" aria-label="Hourly earnings growth time series"></svg>
+          <div class="tooltip" id="wagepct-tip"></div>
+        </div>
+        <div class="fig-footer">
+          <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
+          <div class="fig-footer-tools">
+            <span class="fig-filter-note" id="wagepct-filter-note" hidden></span>
+            <button type="button" class="fig-quiet-btn" id="wagepct-reset-btn" hidden>Reset</button>
+            <button type="button" class="fig-quiet-btn" id="wagepct-drawer-toggle" aria-expanded="false" aria-controls="wagepct-drawer">Adjust &amp; download</button>
+          </div>
+        </div>
+        <div class="fig-drawer" id="wagepct-drawer" hidden>
+          <div class="fig-drawer-group" id="wagepct-range-group" role="group" aria-label="Hourly earnings growth time range">
+            <button type="button" class="fig-drawer-btn" data-range="24">2Y</button>
+            <button type="button" class="fig-drawer-btn on" data-range="48">4Y</button>
+            <button type="button" class="fig-drawer-btn" data-range="all">All</button>
+          </div>
+          <div class="fig-drawer-group">
+            <button type="button" class="fig-drawer-dl" id="dl-wagepct-csv">Download CSV</button>
+            <button type="button" class="fig-drawer-dl" id="dl-wagepct-png">Download PNG</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <details class="methods-note">
+    <summary>Sources and measurement notes</summary>
+    <p>All payroll and wage series come from BLS Current Employment Statistics (<code>ce.data.0.AllCESSeries</code>), seasonally adjusted. Detailed 4- to 6-digit industries are published with a one-month lag relative to headline supersectors. Circle area scales with industry employment (largest bubbles drawn underneath smaller ones). Scatter wage growth is the trailing 3-month average of YoY AHE change to smooth single-month sampling variance.</p>
+    <p>AI-task exposure uses the <strong>Anthropic Economic Index (AEI)</strong> Observed Exposure metric (<code>Anthropic/EconomicIndex</code>, <code>labor_market_impacts/job_exposure.csv</code>, 756 6-digit SOC occupations), weighted to CES NAICS industries using the <strong>May 2025 BLS OEWS</strong> private-sector industry-by-occupation employment matrix (median 94.1% SOC employment coverage across matched industries). Where BLS OEWS does not publish separate 5-digit occupation mixes (75 of 145 5-digit CES industries, such as Graphic Design vs. Interior Design), the industry inherits its parent 4-digit OEWS score and is tagged accordingly in tooltips.</p>
+  </details>
+</main>
+
+<script type="application/json" id="ces-explorer-data"><!--lab-data:ces_explorer.json--></script>
+<script src="piece.js"></script>
+</body>
+</html>

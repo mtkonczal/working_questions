@@ -17,6 +17,14 @@ shares <- load_shares(file.path(root, "collections/immigration", cfg$shares$file
 t0 <- Sys.time(); message("Downloading the CES flat files (large) ...")
 ces <- tidyusmacro::getBLSFiles("ces", email)
 fetch_secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
+ces_rds_out <- Sys.getenv("CES_RDS_OUT")
+if (nzchar(ces_rds_out)) {
+  dir.create(dirname(ces_rds_out), recursive = TRUE, showWarnings = FALSE)
+  ces_sub <- dplyr::filter(ces, year >= 2018L, period != "M13")
+  tmp_rds <- paste0(ces_rds_out, ".tmp")
+  saveRDS(ces_sub, tmp_rds); file.rename(tmp_rds, ces_rds_out); rm(ces_sub)
+  message("Saved shared CES flat-file RDS to ", ces_rds_out)
+}
 tables <- extract_ces_tables(ces, cfg, tidyusmacro::cesDiffusionIndex$industry_code); rm(ces); invisible(gc())
 findings <- check_run(tables, shares, cfg, refm)
 run_id <- new_id("run"); runs <- file.path(root, "collections/immigration/data/runs"); dir.create(runs, recursive = TRUE, showWarnings = FALSE)
