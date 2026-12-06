@@ -2,11 +2,11 @@
   "slug": "ces-industry-explorer",
   "title": "Jobs and Wages Across Industries",
   "description": "Seasonally adjusted BLS payroll growth versus hourly earnings across industry levels, with Anthropic Economic Index observed AI exposure.",
-  "date": "2026-12-05",
-  "published_at": "2026-12-05T23:42:38-05:00",
+  "date": "2026-12-06",
+  "published_at": "2026-12-06T06:59:24-05:00",
   "data_mode": "static",
   "thumbnail": "thumb.png",
-  "assets": "fdba3e3652",
+  "assets": "489cb4facd",
   "data": {
     "ces_explorer.json": "284f9399de55aa4f4f94c3743f65b3334a5e9fd0d715aca89262b8e681270cfd"
   },

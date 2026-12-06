@@ -40,6 +40,18 @@ ul.findings{margin:0 0 28px;padding-left:20px;max-width:46em}
 .chart-table.banded tr.total th,.chart-table.banded tr.total td{font-weight:700;border-bottom:2px solid var(--ink)}
 .table-key{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:400 12px/1 var(--body);color:var(--muted)}
 .table-key i{display:block;width:120px;height:8px;border:1px solid var(--rule)}
+/* Standard regression tables (Style 4A: Booktabs + 95% CI Forest Strip; Style 1A: Classic Booktabs) */
+.reg-table{border-collapse:collapse;width:100%;font:400 14px/1.38 var(--body);font-variant-numeric:tabular-nums;color:var(--ink);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.reg-table thead th{padding:9px 10px 8px;border-bottom:1.5px solid var(--ink);font-weight:600;text-align:left;vertical-align:bottom}
+.reg-table thead th.num,.reg-table tbody td.num{text-align:right;white-space:nowrap}
+.reg-table tbody th,.reg-table tbody td{padding:8px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid #eef2f3}
+.reg-table tbody tr.pref-row,.reg-table .pref-col{background:var(--wash)}
+.reg-table tbody tr.pref-row td:first-child{font-weight:600}
+.reg-table tbody tr.sep-row td,.reg-table tr.rule-above th,.reg-table tr.rule-above td{border-top:1.5px solid var(--rule)}
+.reg-table .sig{color:var(--accent);font-weight:600}
+.reg-table .se{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
+.reg-table .ci-cell{width:235px;padding-top:4px;padding-bottom:4px}
+.reg-table .ci-cell svg{display:block;width:225px;height:28px;overflow:visible}
 .pending{border-style:dashed}
 .pending p{margin:6px 0 0;color:var(--muted)}
 .library-filters{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}

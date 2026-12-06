@@ -331,6 +331,7 @@
       c.addEventListener("click", evt => {
         evt.stopPropagation();
         st.selectedCode = d.code;
+        st.scrollToSelected = true;
         // Clicking an industry outside the currently highlighted sector frees the sector filter to All private
         if (st.sector !== "all" && d.s2 !== st.sector) {
           st.sector = "all";
@@ -396,19 +397,39 @@
 
     const showK = st.sort === "k_asc" || st.sort === "k_desc";
     const showAi = st.sort === "ai_desc";
+    const sel = validAll.find(x => x.code === st.selectedCode);
     document.getElementById("band-title").textContent = `${secName} (${filtered.length} ${lvlName})`;
-    document.getElementById("band-sub").textContent = showAi
-      ? `Showing ${st.win}m job change (%) and AEI observed exposure (%) — hover to locate, click to inspect`
-      : (showK
-        ? `Showing ${st.win}m job change (k) and hourly pay ($/hr) — hover to locate, click to inspect below`
-        : `Showing ${st.win}m job change (%) and hourly pay ($/hr) — hover to locate, click to inspect below`);
+    const bandSub = document.getElementById("band-sub");
+    if (sel && st.lvl !== "2") {
+      const inSec = st.sector === sel.s2;
+      bandSub.innerHTML =
+        `Selected: <strong>${sel.name}</strong> (Sector: ${sel.s2_name}) — ` +
+        `<button type="button" class="peer-jump" id="band-peer-btn">${inSec ? "Show all private industries" : `Filter to ${sel.s2_name} peers`}</button>`;
+      const pbtn = document.getElementById("band-peer-btn");
+      if (pbtn) {
+        pbtn.addEventListener("click", () => {
+          st.sector = inSec ? "all" : sel.s2;
+          document.getElementById("sector-sel").value = st.sector;
+          renderAll();
+        });
+      }
+    } else {
+      bandSub.textContent = showAi
+        ? `Showing ${st.win}m job change (%) and AEI observed exposure (%) — hover to locate, click to inspect`
+        : (showK
+          ? `Showing ${st.win}m job change (k) and hourly pay ($/hr) — hover to locate, click to inspect below`
+          : `Showing ${st.win}m job change (%) and hourly pay ($/hr) — hover to locate, click to inspect below`);
+    }
 
     const grid = document.getElementById("band-grid");
     grid.innerHTML = "";
+    let selectedEl = null;
     filtered.forEach(d => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "band-item" + (d.code === st.selectedCode ? " is-selected" : "");
+      const isSel = d.code === st.selectedCode;
+      btn.className = "band-item" + (isSel ? " is-selected" : "");
+      if (isSel) selectedEl = btn;
       const cls = d.empChgPct < 0 ? "neg" : (d.empChgPct > 0 ? "pos" : "");
       const v1 = showK ? fmtJobsChg(d.empChgK) : fmtPct(d.empChgPct);
       const v2 = showAi ? (d.ai_exp != null ? `AEI ${d.ai_exp.toFixed(1)}%` : "—") : `${fmtDollars(d.aheLvl)}/hr`;
@@ -420,6 +441,10 @@
       btn.addEventListener("click", () => { st.selectedCode = d.code; renderAll(); });
       grid.appendChild(btn);
     });
+    if (st.scrollToSelected && selectedEl) {
+      selectedEl.scrollIntoView({ block: "nearest" });
+      st.scrollToSelected = false;
+    }
   }
 
   function rangeStartIdx(rangeKey, minIdx = 0) {
@@ -633,7 +658,21 @@
 
     const matchTag = (d.ai_match && d.ai_match.startsWith("parent_")) ? ` (${d.ai_match.replace("parent_", "parent ")})` : "";
     document.getElementById("ins-name").textContent = d.name;
-    document.getElementById("ins-meta").textContent = `${d.s2_name} | CES ${d.code} | Through ${fmtDateShort(END_DATE)}`;
+    const insMeta = document.getElementById("ins-meta");
+    const inSec = st.sector === d.s2;
+    insMeta.innerHTML =
+      `<span>Sector: ${d.s2_name} | CES ${d.code} | Through ${fmtDateShort(END_DATE)}</span>` +
+      (st.lvl !== "2"
+        ? `<button type="button" class="peer-jump" id="ins-peer-btn">${inSec ? "Show all private" : `Highlight ${d.s2_name} peers`}</button>`
+        : "");
+    const insPeerBtn = document.getElementById("ins-peer-btn");
+    if (insPeerBtn) {
+      insPeerBtn.addEventListener("click", () => {
+        st.sector = inSec ? "all" : d.s2;
+        document.getElementById("sector-sel").value = st.sector;
+        renderAll();
+      });
+    }
     document.getElementById("ins-kpis").innerHTML =
       `<div class="ins-kpi"><span>${fmtDateShort(END_DATE)} jobs</span><strong>${fmtJobs(d.emp)}</strong></div>` +
       `<div class="ins-kpi"><span>${st.win}m job chg</span><strong class="${d.empChgK < 0 ? "neg" : "pos"}">${fmtJobsChg(d.empChgK)} (${fmtPct(d.empChgPct)})</strong></div>` +

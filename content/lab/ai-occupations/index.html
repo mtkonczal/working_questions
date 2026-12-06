@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{description}}">
+<title>{{title}} | Data Visualization Lab</title>
+<link rel="stylesheet" href="{{assets}}/theme.css">
+<link rel="stylesheet" href="piece.css">
+<script>if(location.search.indexOf("embed=1")>=0){document.documentElement.classList.add("embedded");function wqPost(){parent.postMessage({wqEmbedHeight:document.documentElement.getBoundingClientRect().height},"*")}addEventListener("load",function(){wqPost();if(window.ResizeObserver)new ResizeObserver(wqPost).observe(document.body)})}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../index.html">
+      <img class="brand-mark" src="../../site/mike-workbench.png" width="76" height="51" alt="">
+      <span class="brand-name">Working Questions</span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../questions/index.html">Questions</a>
+      <a href="../../index.html#t-monthly">Releases</a>
+      <a href="../../index.html#t-lab" aria-current="page">Data Viz</a>
+      <a href="../../calendar/index.html">Calendar</a>
+      <a href="../../about/index.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-shell">
+  <div class="viz-header">
+    <div>
+      <h1>AI Exposure and Occupation Employment</h1>
+      <p class="viz-sub" id="viz-sub">Trailing 12-month CPS employment change through October 2026 versus Anthropic Economic Index observed AI exposure.</p>
+    </div>
+    <div class="header-controls">
+      <label class="ctrl-label">Change window
+        <select class="wq-select" id="win-sel" aria-label="Employment change window">
+          <option value="12">Past 12 months</option>
+          <option value="24">Past 24 months</option>
+          <option value="chatgpt">Since Nov 2022</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="control-bar">
+    <div class="view-segmented" id="level-seg" role="group" aria-label="Occupation level">
+      <button type="button" data-lvl="2" aria-pressed="false">Major groups</button>
+      <button type="button" data-lvl="3" aria-pressed="true">Minor groups</button>
+      <button type="button" data-lvl="4" aria-pressed="false">Detailed</button>
+    </div>
+
+    <div class="control-group">
+      <label class="ctrl-label">Highlight group
+        <select class="wq-select" id="major-sel" aria-label="Highlight major occupation group"></select>
+      </label>
+    </div>
+  </div>
+
+  <div class="meta-strip">
+    <div class="legend-row" id="color-legend"></div>
+    <div class="size-key" id="size-key"></div>
+  </div>
+
+  <div class="chart-wrap" id="scatter-wrap">
+    <svg id="scatter-svg" viewBox="0 0 960 405" role="img" aria-label="Occupation employment percent change versus AEI observed AI exposure"></svg>
+    <div class="tooltip" id="scatter-tip"></div>
+  </div>
+
+  <section class="band-panel" aria-label="Occupation directory">
+    <div class="band-head">
+      <div>
+        <div class="band-title" id="band-title">Occupations</div>
+        <div class="band-sub" id="band-sub">Hover to locate on scatter, click to inspect 12-month average levels and YoY growth below</div>
+      </div>
+      <div class="band-tools">
+        <input type="search" class="band-search" id="band-search" placeholder="Filter occupation..." aria-label="Filter occupation directory">
+        <select class="band-sort" id="band-sort" aria-label="Sort occupation directory">
+          <option value="ai_desc">Highest AI exposure</option>
+          <option value="pct_asc">Steepest % drop</option>
+          <option value="k_asc">Most jobs lost (k)</option>
+          <option value="k_desc">Most jobs added (k)</option>
+          <option value="emp_desc">Most workers</option>
+          <option value="ur_desc">Highest unemp. rate</option>
+          <option value="name">A to Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="band-grid" id="band-grid"></div>
+  </section>
+
+  <section class="inspector-band" aria-label="Selected occupation employment levels and growth">
+    <div class="ins-head">
+      <div>
+        <div class="ins-name" id="ins-name">—</div>
+        <div class="ins-meta" id="ins-meta">—</div>
+      </div>
+      <div class="ins-kpis" id="ins-kpis"></div>
+    </div>
+    <div class="dual-charts">
+      <figure class="briefing-figure" id="fig-jobs">
+        <figcaption>
+          <h3 id="jobs-title">Total employment (12-month average)</h3>
+          <p class="sub" id="jobs-sub">Trailing 12-month average civilian employment, thousands.</p>
+        </figcaption>
+        <div class="ts-plot">
+          <svg id="ts-jobs-svg" viewBox="0 0 460 198" role="img" aria-label="Total employment 12-month average time series"></svg>
+          <div class="tooltip" id="jobs-tip"></div>
+        </div>
+        <div class="fig-footer">
+          <p class="cap">IPUMS CPS Basic Monthly, trailing 12-month average. Mike Konczal.</p>
+          <div class="fig-footer-tools">
+            <span class="fig-filter-note" id="jobs-filter-note" hidden></span>
+            <button type="button" class="fig-quiet-btn" id="jobs-reset-btn" hidden>Reset</button>
+            <button type="button" class="fig-quiet-btn" id="jobs-drawer-toggle" aria-expanded="false" aria-controls="jobs-drawer">Adjust &amp; download</button>
+          </div>
+        </div>
+        <div class="fig-drawer" id="jobs-drawer" hidden>
+          <div class="fig-drawer-group" id="jobs-range-group" role="group" aria-label="Employment level time range">
+            <button type="button" class="fig-drawer-btn" data-range="24">2Y</button>
+            <button type="button" class="fig-drawer-btn on" data-range="48">4Y</button>
+            <button type="button" class="fig-drawer-btn" data-range="all">All</button>
+          </div>
+          <div class="fig-drawer-group">
+            <button type="button" class="fig-drawer-dl" id="dl-jobs-csv">Download CSV</button>
+            <button type="button" class="fig-drawer-dl" id="dl-jobs-png">Download PNG</button>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="briefing-figure" id="fig-jobspct">
+        <figcaption>
+          <h3 id="jobspct-title">12-month job growth</h3>
+          <p class="sub" id="jobspct-sub">Trailing 12-month average employment versus prior 12 months (%).</p>
+        </figcaption>
+        <div class="chart-legend interactive" id="jobspct-legend" aria-label="Toggle job growth series"></div>
+        <div class="ts-plot">
+          <svg id="ts-jobspct-svg" viewBox="0 0 460 198" role="img" aria-label="12-month occupation job growth time series"></svg>
+          <div class="tooltip" id="jobspct-tip"></div>
+        </div>
+        <div class="fig-footer">
+          <p class="cap">IPUMS CPS Basic Monthly, trailing 12-month average vs. prior 12 months. Mike Konczal.</p>
+          <div class="fig-footer-tools">
+            <span class="fig-filter-note" id="jobspct-filter-note" hidden></span>
+            <button type="button" class="fig-quiet-btn" id="jobspct-reset-btn" hidden>Reset</button>
+            <button type="button" class="fig-quiet-btn" id="jobspct-drawer-toggle" aria-expanded="false" aria-controls="jobspct-drawer">Adjust &amp; download</button>
+          </div>
+        </div>
+        <div class="fig-drawer" id="jobspct-drawer" hidden>
+          <div class="fig-drawer-group" id="jobspct-range-group" role="group" aria-label="Job growth time range">
+            <button type="button" class="fig-drawer-btn" data-range="24">2Y</button>
+            <button type="button" class="fig-drawer-btn on" data-range="48">4Y</button>
+            <button type="button" class="fig-drawer-btn" data-range="all">All</button>
+          </div>
+          <div class="fig-drawer-group">
+            <button type="button" class="fig-drawer-dl" id="dl-jobspct-csv">Download CSV</button>
+            <button type="button" class="fig-drawer-dl" id="dl-jobspct-png">Download PNG</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="reg-section" aria-label="Occupation-level AI exposure regressions">
+    <figure class="reg-fig">
+      <figcaption>
+        <h3>AI exposure and 12-month occupation employment growth</h3>
+        <p class="sub" id="reg-sub">Estimated pp change in employment per +10 pp AEI exposure, SOC minor groups (N=79), with 95% confidence intervals.</p>
+      </figcaption>
+      <div class="reg-table-wrap">
+        <table class="t-forest">
+          <thead>
+            <tr>
+              <th>Specification</th>
+              <th class="num">Est. (SE)</th>
+              <th class="num">p-val</th>
+              <th>95% confidence interval (pp)</th>
+            </tr>
+          </thead>
+          <tbody id="reg-forest-body"></tbody>
+        </table>
+      </div>
+      <p class="reg-note" id="reg-note"></p>
+    </figure>
+  </section>
+
+  <details class="methods-note">
+    <summary>Sources and measurement notes</summary>
+    <p>Occupation employment comes from IPUMS CPS Basic Monthly microdata (civilian ages 16+, weighted by <code>WTFINL</code>, native 2018 Census occupation codes from January 2020 onward; military occupations excluded). To remove seasonality without seasonal-adjustment modeling, each monthly point averages weighted employment over the trailing 12 calendar months (dividing by 11 observed months for windows spanning the missing October 2025 CPS survey). CPS resets population controls each January, which can introduce small level steps across years.</p>
+    <p>AI exposure uses the <strong>Anthropic Economic Index (AEI)</strong> Observed Exposure metric (<code>Anthropic/EconomicIndex</code>, <code>labor_market_impacts/job_exposure.csv</code>, 756 6-digit SOC occupations), matched directly to 2018 Census occupation codes via the official Census 2018 crosswalk (using May 2025 BLS OEWS national employment weights where a Census code combines multiple 6-digit SOCs). Minor (3-digit) and Major (2-digit) SOC group scores are CPS-employment-weighted averages of their matched constituent occupations. To limit household-survey sampling noise, Minor groups require at least 150k latest 12-month average workers and Detailed occupations require at least 250k.</p>
+  </details>
+</main>
+
+<script type="application/json" id="ai-occ-data"><!--lab-data:ai_occupations.json--></script>
+<script src="piece.js"></script>
+</body>
+</html>

@@ -2,7 +2,17 @@
 title: Can We See the Effects of AI?
 answer: Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.
 ---
-If AI is reshaping the job market, the first question is whether it shows up in the broad numbers at all. Across major OpenAI and Anthropic model launches since late 2022, prime-age employment and participation have barely budged.
+If AI is reshaping the job market, the place to look first is directly at the occupations most exposed to it—and then at whether any shift shows up in the broader employment numbers or among young college graduates.
+
+## Are AI-exposed occupations losing jobs?
+
+Using trailing 12-month averages from IPUMS CPS microdata through October 2026, the interactive scatter below plots occupation-level employment growth against the Anthropic Economic Index observed AI exposure score. Click any occupation bubble or row to see which major group it belongs to and inspect its longer-term 12-month average employment level alongside its year-over-year growth rate.
+
+{{embed lab/ai-occupations}}
+
+Taken across all occupations at once, employment-weighted regressions show no statistically significant relationship between AI exposure and job growth over the past year (-0.17 percentage points per 10 points of exposure, p = 0.61). Broad sectoral shifts—such as healthcare growth and slower blue-collar production—swamp cross-occupation differences when every job category is pooled together. Adding industry controls alone produces the same flat zero.
+
+Comparing occupations within the same major job category changes the picture. Adding major-occupation fixed effects produces a statistically significant negative slope of -1.51 percentage points per 10 points of AI exposure from October 2025 to October 2026 (p < 0.001; -1.53, p = 0.03 for detailed occupations), and controlling for each occupation’s pre-2025 growth trend leaves the estimate unchanged (-1.57, p < 0.001). That within-group drop also holds when adding industry-sector controls, and it does not appear in a pre-ChatGPT placebo over December 2020 to November 2022 (-0.73, p = 0.29). While point estimates sit near -2.0 across Tech, Business and Finance, Sales, and Office and Administrative Support, statistical significance leans heavily on Sales and Office/Admin.
 
 ## Does the aggregate labor market move around AI launches?
 
