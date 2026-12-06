@@ -16,6 +16,8 @@ collections:
   labormarket: {}
   aieffects: {}
   immigration: {}                 # frozen builds for question pages only (no briefing page, no release route)
+  genderjobs: {}                  # frozen CES gender shift-share builds for the gender-jobs question page
+  deportations: {}                # frozen CPS/IPUMS native-born tests for the deportations-native-workers question page
 pages:
   - id: jobs
     title: Job Reports Briefing
@@ -114,7 +116,7 @@ pages:
     kind: question
     route: questions/affordability
     story: content/questions/affordability/story.md
-    collections: [affordability, ipums, rates]
+    collections: [affordability, ipums, rates, eci]
   - id: inflation-distribution
     kind: question
     route: questions/inflation-distribution
@@ -125,3 +127,13 @@ pages:
     route: questions/completed-fertility
     story: content/questions/completed-fertility/story.md
     collections: [ipums]               # the embedded piece uses the IPUMS CPS Fertility Supplement (content/lab/completed-fertility/data/PROVENANCE.md)
+  - id: gender-jobs
+    kind: question
+    route: questions/gender-jobs
+    story: content/questions/gender-jobs/story.md
+    collections: [jobs, genderjobs]
+  - id: deportations-native-workers
+    kind: question
+    route: questions/deportations-native-workers
+    story: content/questions/deportations-native-workers/story.md
+    collections: [jobs, deportations]

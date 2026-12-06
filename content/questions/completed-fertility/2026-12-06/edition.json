@@ -1,0 +1,25 @@
+{
+  "page": "completed-fertility",
+  "kind": "question",
+  "state": "published",
+  "snapshot_date": "2026-12-06",
+  "first_published_at": "2026-12-06T13:17:38Z",
+  "published_at": "2026-12-06T13:17:38Z",
+  "sources": [
+    {
+      "collection": "ipums",
+      "reference_month": "2026-09",
+      "run_id": "run-20261123T013938Z-ae5f",
+      "build_id": "build-20261123T014930Z-c0e6",
+      "built_at": "2026-11-23T01:49:31Z",
+      "retrieved_at": null,
+      "edition_id": null
+    }
+  ],
+  "story_revision": "89c23497487b909",
+  "story_sha256": "89c23497487b9099a892fd7b79c07a251d19b6c6f771905eaba444531e452be4",
+  "graphics_updated_at": "2026-12-06T13:17:38Z",
+  "text_updated_at": "2026-12-06T13:17:38Z",
+  "assets": "489cb4facd",
+  "content_hash": "921009fddde4df7db7edbe094d09a68279eb05bc3b69af24b83a20925f05e73d"
+}

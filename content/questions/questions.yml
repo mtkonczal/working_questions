@@ -47,3 +47,12 @@ questions:
   status: archived
   summary: Interactive comparison of children ever born to women by age, survey year, and birth cohort from the CPS Fertility
     Supplement.
+- slug: gender-jobs
+  first_published: '2026-12-05'
+  status: archived
+  summary: Cumulative payroll gains by gender and a shift-share decomposition across historical windows since 2015.
+- slug: deportations-native-workers
+  first_published: '2026-12-05'
+  status: archived
+  summary: Unemployment, prime-age employment, education groups, state exposure, bottom-half wages, and job-finding rates
+    for native-born workers.

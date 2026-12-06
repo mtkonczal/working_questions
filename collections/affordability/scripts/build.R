@@ -151,6 +151,94 @@ emit("drivers", "line", "Three costs that have climbed.",
                  windows = list(list(id = "recent", label = "Since 2020", start = "2020-01-01")), default_window = "recent",
                  series = list(list(key = "elec", label = "Electricity ($ per kWh)", color = "#0f5c66"))))),
      chart = "cost-drivers")
+# ---- Essentials vs. overall PCE price index (Törnqvist-chained, Dec 2019 = 100) from frozen BEA PCE run.
+pce_run_dir <- "collections/pce/data/runs/run-20261125T134949Z-219e"
+pce_raw_path <- file.path(pce_run_dir, "pce_tables.csv.gz")
+pce_sums <- readLines(file.path(pce_run_dir, "SHA256SUMS"))
+pce_expected <- sub(" .*", "", pce_sums[grepl(" pce_tables\\.csv\\.gz$", pce_sums)])
+stopifnot(length(pce_expected) == 1L, identical(sha256_file(pce_raw_path), pce_expected))
+ess_items_core <- c("Housing and utilities", "Food and beverages purchased for off-premises consumption")
+ess_items_all <- c(ess_items_core, "Health care", "Transportation services", "Motor vehicles and parts")
+pce_ess_raw <- read_csv(pce_raw_path, show_col_types = FALSE) |>
+  filter(TableId %in% c("U20404", "U20405"),
+         SeriesLabel %in% c("Personal consumption expenditures", ess_items_all),
+         date >= as.Date("2010-01-01")) |>
+  select(date, TableId, SeriesLabel, Value) |>
+  distinct(date, TableId, SeriesLabel, .keep_all = TRUE) |>
+  pivot_wider(names_from = TableId, values_from = Value) |>
+  rename(price = U20404, spend = U20405) |>
+  arrange(SeriesLabel, date)
+chain_bundle <- function(items, key_name) {
+  pce_ess_raw |>
+    filter(SeriesLabel %in% items) |>
+    group_by(date) |>
+    mutate(share = spend / sum(spend, na.rm = TRUE)) |>
+    ungroup() |>
+    arrange(SeriesLabel, date) |>
+    group_by(SeriesLabel) |>
+    mutate(contrib = ((share + lag(share)) / 2) * (log(price) - log(lag(price)))) |>
+    ungroup() |>
+    group_by(date) |>
+    summarise(dln = sum(contrib, na.rm = TRUE), .groups = "drop") |>
+    arrange(date) |>
+    mutate(raw = exp(cumsum(replace_na(dln, 0))),
+           val = round(raw / raw[date == as.Date("2019-12-01")][1] * 100, 1)) |>
+    select(date, !!key_name := val)
+}
+norm_item <- function(label, key_name) {
+  pce_ess_raw |>
+    filter(SeriesLabel == label) |>
+    arrange(date) |>
+    mutate(val = round(price / price[date == as.Date("2019-12-01")][1] * 100, 1)) |>
+    select(date, !!key_name := val)
+}
+ess_rows <- Reduce(
+  function(a, b) full_join(a, b, by = "date"),
+  list(
+    chain_bundle(ess_items_core, "core_essentials"),
+    chain_bundle(ess_items_all, "all_essentials"),
+    norm_item("Personal consumption expenditures", "overall_pce"),
+    norm_item("Housing and utilities", "housing"),
+    norm_item("Food and beverages purchased for off-premises consumption", "groceries"),
+    norm_item("Transportation services", "transport"),
+    norm_item("Motor vehicles and parts", "vehicles"),
+    norm_item("Health care", "healthcare")
+  )
+) |> arrange(date)
+stopifnot(!anyNA(ess_rows), !anyDuplicated(ess_rows$date))
+ess_windows <- list(
+  list(id = "2019", label = "Since 2019", start = "2019-01-01"),
+  list(id = "2010", label = "Since 2010", start = "2010-01-01")
+)
+ess_main_s <- list(
+  list(key = "core_essentials", label = "Core essentials (housing & groceries)", color = "#0f5c66"),
+  list(key = "all_essentials", label = "All essentials", color = "#d55e00"),
+  list(key = "overall_pce", label = "Overall PCE", color = "#8b95a0")
+)
+ess_cat_s <- list(
+  list(key = "transport", label = "Transportation services", color = "#0f5c66"),
+  list(key = "housing", label = "Housing and utilities", color = "#d55e00"),
+  list(key = "groceries", label = "Groceries", color = "#e0a81e"),
+  list(key = "vehicles", label = "Motor vehicles", color = "#2f7eb2"),
+  list(key = "healthcare", label = "Health care", color = "#7c4d8b")
+)
+emit("essentials", "line",
+     "Törnqvist-chained PCE price index for essentials vs. overall PCE, December 2019 = 100.",
+     "BEA NIPA Tables U20404 and U20405, seasonally adjusted. Mike Konczal.",
+     ess_rows, max(ess_rows$date),
+     list(data = ess_rows, y = list(suffix = "", decimals = 1L), show_latest = TRUE,
+          series = ess_main_s, windows = ess_windows, default_window = "2019",
+          ref_lines = list(list(value = 100, label = "Dec 2019 = 100", color = "#8b95a0")),
+          views = list(
+            list(label = "Essentials vs. overall",
+                 subtitle = "Törnqvist-chained PCE price index for essentials vs. overall PCE, December 2019 = 100.",
+                 windows = ess_windows, default_window = "2019", series = ess_main_s,
+                 ref_lines = list(list(value = 100, label = "Dec 2019 = 100", color = "#8b95a0"))),
+            list(label = "By category",
+                 subtitle = "PCE price indexes for five major household essential categories, December 2019 = 100.",
+                 windows = ess_windows, default_window = "2019", series = ess_cat_s,
+                 ref_lines = list(list(value = 100, label = "Dec 2019 = 100", color = "#8b95a0"))))),
+     chart = "essentials-prices")
 stamp <- unique(sources$retrieved_utc)
 stopifnot(length(stamp) == 1L, setequal(names(results), names(registry)))
 retrieved <- format(as.POSIXct(stamp, format="%Y%m%dT%H%M%SZ", tz="UTC"), "%Y-%m-%dT%H:%M:%SZ", tz="UTC")

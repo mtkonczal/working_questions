@@ -38,7 +38,7 @@ Switch to employment to include people who have stopped looking. Among the out-o
 
 {{chart aieffects/aieffects-young-college-predicted}}
 
-Using pre-pandemic log-log relationships (1992–2019) to predict group unemployment from the overall rate makes the divergence concrete. For college graduates ages 22–27, the trailing 12-month unemployment rate stood at 5.6% through September 2026 against a predicted 3.4%, a gap of 2.3 percentage points that began opening up well before recent model releases.
+Using pre-pandemic log-log relationships (1992–2019) to predict group unemployment from the overall rate makes the divergence concrete. For college graduates ages 22–27, the trailing 12-month unemployment rate stood at 5.6% through September 2026 against a predicted 3.4%, a gap of 2.3 percentage points that began opening up well before recent model releases. I first introduced this regression-miss approach for young college graduates on my Substack in [Young College Graduate Unemployment Is Worse Than the Slowdown Explains](https://newsletter.mikekonczal.com/p/young-college-graduate-unemployment) (January 2026).
 
 {{chart aieffects/aieffects-unrate-misses}}
 

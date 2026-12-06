@@ -4,7 +4,7 @@ answer: Women are having children later, not yet fewer. At 44, women averaged 2.
 ---
 Headline fertility measures like the total fertility rate have dropped, but they can fall because women are having children later rather than having fewer of them. Separating timing (the "tempo" effect) from how many children people ultimately have (the "quantum" effect) is one of the central debates in demographic research.
 
-The chart uses the Census Bureau's Fertility Supplement to the Current Population Survey, which asks women how many children they have ever had.
+The chart uses the Census Bureau's Fertility Supplement to the Current Population Survey, which asks women how many children they have ever had. I first explored these cohort fertility patterns on my Substack in [The Eldest Millennials Had the Same Fertility as the Youngest Baby Boomers](https://newsletter.mikekonczal.com/p/the-eldest-millennials-had-the-same) (December 2025).
 
 {{embed lab/completed-fertility}}
 

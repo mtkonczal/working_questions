@@ -274,6 +274,110 @@ emit("breadth", "inflation_breadth",
          )
        )
      ))
+# Core CPI vs. core PCE divergence: 12-month rates, long-run spread (CPI - PCE),
+# market-based core PCE, and computer software & accessories (AI proxy) from the
+# frozen BEA PCE run + FRED CPILFESL.
+pce_run_dir <- "collections/pce/data/runs/run-20261125T134949Z-219e"
+pce_raw_path <- file.path(pce_run_dir, "pce_tables.csv.gz")
+pce_sums <- readLines(file.path(pce_run_dir, "SHA256SUMS"))
+pce_expected <- sub(" .*", "", pce_sums[grepl(" pce_tables\\.csv\\.gz$", pce_sums)])
+stopifnot(length(pce_expected) == 1L, identical(sha256_file(pce_raw_path), pce_expected))
+pce_div <- read_csv(pce_raw_path, show_col_types = FALSE) |>
+  filter(TableId == "U20404",
+         SeriesCode %in% c("DPCCRG", "DPCXRG", "DCPSRG"),
+         MetricName == "Fisher Price Index") |>
+  select(date, SeriesCode, Value) |>
+  pivot_wider(names_from = SeriesCode, values_from = Value) |>
+  arrange(date) |>
+  transmute(
+    date,
+    core_pce = round(pct(DPCCRG, 12), 2),
+    mkt_core_pce = round(pct(DPCXRG, 12), 2),
+    software_pce = round(pct(DCPSRG, 12), 2)
+  )
+cpi_div <- m |>
+  arrange(date) |>
+  transmute(date, core_cpi = round(pct(CPILFESL, 12), 2))
+cpi_pce_gap <- full_join(pce_div, cpi_div, by = "date") |>
+  arrange(date) |>
+  mutate(spread = round(core_cpi - core_pce, 2)) |>
+  filter(date >= as.Date("1960-01-01"))
+avg_spread_11_19 <- round(mean(
+  cpi_pce_gap$spread[cpi_pce_gap$date >= as.Date("2011-01-01") &
+                     cpi_pce_gap$date <= as.Date("2019-12-01")],
+  na.rm = TRUE
+), 2)
+emit("cpi-pce-gap", "line",
+     "Twelve-month percent change in core CPI, core PCE, and market-based core PCE.",
+     "BEA (U20404) and BLS via FRED (CPILFESL), seasonally adjusted. October 2025 CPI omitted. Mike Konczal.",
+     cpi_pce_gap, max(cpi_pce_gap$date[!is.na(cpi_pce_gap$core_pce)]),
+     list(
+       data = cpi_pce_gap,
+       show_latest = TRUE,
+       y = list(suffix = "%", decimals = 1L),
+       series = list(
+         list(key = "core_pce", label = "Core PCE", color = "#0f5c66"),
+         list(key = "core_cpi", label = "Core CPI", color = "#d55e00"),
+         list(key = "mkt_core_pce", label = "Market-based core PCE", color = "#e0a81e")
+       ),
+       windows = list(
+         list(id = "2019", label = "Since 2019", start = "2019-01-01"),
+         list(id = "2010", label = "Since 2010", start = "2010-01-01"),
+         list(id = "1988", label = "Since 1988", start = "1988-01-01")
+       ),
+       default_window = "2019",
+       ref_lines = list(list(value = 2, label = "2% Fed target", color = "#8b95a0")),
+       views = list(
+         list(
+           label = "Core CPI vs. PCE",
+           subtitle = "Twelve-month percent change in core CPI, core PCE, and market-based core PCE.",
+           y = list(suffix = "%", decimals = 1L),
+           windows = list(
+             list(id = "2019", label = "Since 2019", start = "2019-01-01"),
+             list(id = "2010", label = "Since 2010", start = "2010-01-01"),
+             list(id = "1988", label = "Since 1988", start = "1988-01-01")
+           ),
+           default_window = "2019",
+           ref_lines = list(list(value = 2, label = "2% Fed target", color = "#8b95a0")),
+           series = list(
+             list(key = "core_pce", label = "Core PCE", color = "#0f5c66"),
+             list(key = "core_cpi", label = "Core CPI", color = "#d55e00"),
+             list(key = "mkt_core_pce", label = "Market-based core PCE", color = "#e0a81e")
+           )
+         ),
+         list(
+           label = "CPI − PCE spread",
+           subtitle = "Core CPI minus core PCE 12-month inflation rate, percentage points.",
+           y = list(suffix = " pp", decimals = 2L, signed = TRUE),
+           windows = list(
+             list(id = "2010", label = "Since 2010", start = "2010-01-01"),
+             list(id = "1960", label = "Since 1960", start = "1960-01-01")
+           ),
+           default_window = "2010",
+           ref_lines = list(
+             list(value = 0, label = "", color = "#16191d", solid = TRUE),
+             list(value = avg_spread_11_19, label = paste0("2011–19 avg (+", avg_spread_11_19, " pp)"), color = "#8b95a0")
+           ),
+           series = list(
+             list(key = "spread", label = "Core CPI minus core PCE", color = "#0f5c66")
+           )
+         ),
+         list(
+           label = "Software & AI spike",
+           subtitle = "Twelve-month percent change in PCE computer software and accessories prices.",
+           y = list(suffix = "%", decimals = 1L, signed = TRUE),
+           windows = list(
+             list(id = "2019", label = "Since 2019", start = "2019-01-01"),
+             list(id = "2010", label = "Since 2010", start = "2010-01-01")
+           ),
+           default_window = "2019",
+           ref_lines = list(list(value = 0, label = "", color = "#16191d", solid = TRUE)),
+           series = list(
+             list(key = "software_pce", label = "Computer software & accessories (PCE)", color = "#0f5c66")
+           )
+         )
+       )
+     ))
 run <- file.path(root,"data/runs",run_id)
 create_immutable_dir(run)
 files <- list.files(inputs,full.names=TRUE)

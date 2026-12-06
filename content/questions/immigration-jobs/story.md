@@ -4,6 +4,8 @@ answer: The 2025 jobs slowdown was concentrated in industries with the largest s
 ---
 The 2025 jobs slowdown was concentrated in industries with the largest shares of non-citizen workers. Through September 2026, the rebound looks more uneven.
 
+I first built this industry-level breakdown on my Substack in [The Cross-Section of Non-Citizens and the Job Slowdown](https://newsletter.mikekonczal.com/p/the-cross-section-of-non-citizens) (April 2026); this page tracks the same quintiles as new payroll and household data come in.
+
 ## Where did job growth fall most?
 
 {{chart immigration/imm-growth-by-quintile}}

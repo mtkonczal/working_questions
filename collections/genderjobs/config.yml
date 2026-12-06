@@ -1,0 +1,7 @@
+release: genderjobs
+timezone: America/New_York
+editor:
+  library_title: All gender and jobs graphics
+  allow_rehearsal_preview: false
+  data_source: "BLS Current Employment Statistics"
+  header_source: "BLS CES through {period}"

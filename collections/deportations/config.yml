@@ -1,0 +1,7 @@
+release: deportations
+timezone: America/New_York
+editor:
+  library_title: All deportations and native-born workers graphics
+  allow_rehearsal_preview: false
+  data_source: "BLS CPS and IPUMS CPS"
+  header_source: "BLS and IPUMS CPS through {period}"

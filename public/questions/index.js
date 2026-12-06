@@ -25,9 +25,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Young graduates’ employment, historical benchmarks, and unemployment misses by age.",
       "answer": "Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.",
       "href": null,
-      "latest": "2026-12-04",
-      "last_published_at": "2026-12-04T19:28:20Z",
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:17:39Z",
       "snapshots": [
+        "2026-12-06",
         "2026-12-04",
         "2026-11-22"
       ]
@@ -41,9 +42,11 @@ window.QUESTIONS_INDEX = {
       "summary": "Price breadth, wage pressure, bond markets, and an interactive Taylor rule.",
       "answer": "Inflation is closer to 3% than 2% on key metrics and is broader than what is consistent with specific supply shocks.",
       "href": null,
-      "latest": "2026-12-03",
-      "last_published_at": "2026-12-04T01:29:57Z",
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:00:14Z",
       "snapshots": [
+        "2026-12-06",
+        "2026-12-05",
         "2026-12-03",
         "2026-12-01",
         "2026-11-30",
@@ -60,9 +63,11 @@ window.QUESTIONS_INDEX = {
       "summary": "Consumer sentiment by party and age, the shift to web interviews, and the bills households face.",
       "answer": "Real wages have fallen over the past year, but even before that, some key elements of modern life have gotten quite unaffordable.",
       "href": null,
-      "latest": "2026-12-04",
-      "last_published_at": "2026-12-04T15:31:22Z",
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:00:27Z",
       "snapshots": [
+        "2026-12-06",
+        "2026-12-05",
         "2026-12-04",
         "2026-12-01",
         "2026-11-30",
@@ -78,9 +83,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Industry payrolls, construction employment by birthplace, wages, and hours.",
       "answer": "The 2025 jobs slowdown was concentrated in industries with the largest shares of non-citizen workers, and the rebound since then has been more uneven.",
       "href": null,
-      "latest": "2026-12-04",
-      "last_published_at": "2026-12-04T15:31:19Z",
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:17:37Z",
       "snapshots": [
+        "2026-12-06",
         "2026-12-04",
         "2026-11-22",
         "2026-11-11"
@@ -95,9 +101,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Food spending before the pandemic and in 2025, by age and income quintile.",
       "answer": "No. Households headed by someone under 25 spent 6.6% of their budgets on food away from home in 2025, down from 7.2% in 2015–2019.",
       "href": null,
-      "latest": "2026-11-29",
-      "last_published_at": "2026-11-30T01:49:20Z",
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:17:38Z",
       "snapshots": [
+        "2026-12-06",
         "2026-11-29",
         "2026-11-14"
       ]
@@ -160,10 +167,43 @@ window.QUESTIONS_INDEX = {
       "summary": "Interactive comparison of children ever born to women by age, survey year, and birth cohort from the CPS Fertility Supplement.",
       "answer": "Women are having children later, not yet fewer. At 44, women averaged 2.0 children in 2024, against 1.9 in 2000, while the average at 30 fell from 1.4 to 1.0.",
       "href": null,
-      "latest": "2026-12-01",
-      "last_published_at": "2026-12-01T05:11:33Z",
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:17:38Z",
       "snapshots": [
+        "2026-12-06",
         "2026-12-01"
+      ]
+    },
+    {
+      "slug": "gender-jobs",
+      "title": "What Is Going on with the Gender Split of Jobs?",
+      "first_published": "2026-12-05",
+      "status": "archived",
+      "order": null,
+      "summary": "Cumulative payroll gains by gender and a shift-share decomposition across historical windows since 2015.",
+      "answer": "Women have accounted for 91.7% of net payroll gains since December 2024, driven overwhelmingly by faster growth in female-heavy industries such as health care rather than shifts within industries.",
+      "href": null,
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:00:28Z",
+      "snapshots": [
+        "2026-12-06",
+        "2026-12-05"
+      ]
+    },
+    {
+      "slug": "deportations-native-workers",
+      "title": "Are Deportations Helping Native-Born Workers?",
+      "first_published": "2026-12-05",
+      "status": "archived",
+      "order": null,
+      "summary": "Unemployment, prime-age employment, education groups, state exposure, bottom-half wages, and job-finding rates for native-born workers.",
+      "answer": "Across unemployment, prime-age employment, non-college workers, state comparisons, bottom-half wages, and job-finding rates, the data show no broad employment or wage payoff for native-born workers.",
+      "href": null,
+      "latest": "2026-12-06",
+      "last_published_at": "2026-12-06T13:00:29Z",
+      "snapshots": [
+        "2026-12-06",
+        "2026-12-05"
       ]
     }
   ],
