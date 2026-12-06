@@ -813,7 +813,7 @@
 
   function init() {
     document.getElementById("viz-sub").textContent =
-      `Trailing 12-month CPS employment change through ${DATA.meta.latest_label} versus Anthropic Economic Index observed AI exposure.`;
+      `Trailing 12-month CPS employment change through ${DATA.meta.latest_label} versus Anthropic Economic Index observed AI exposure (occupations > ${DATA.meta.min_detail_emp_k}k).`;
     updateLevelCounts();
 
     const majSel = document.getElementById("major-sel");

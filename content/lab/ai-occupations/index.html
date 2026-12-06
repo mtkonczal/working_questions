@@ -30,7 +30,7 @@
   <div class="viz-header">
     <div>
       <h1>AI Exposure and Occupation Employment</h1>
-      <p class="viz-sub" id="viz-sub">Trailing 12-month CPS employment change through October 2026 versus Anthropic Economic Index observed AI exposure.</p>
+      <p class="viz-sub" id="viz-sub">Trailing 12-month CPS employment change through October 2026 versus Anthropic Economic Index observed AI exposure (occupations &gt; 150k).</p>
     </div>
     <div class="header-controls">
       <label class="ctrl-label">Change window
@@ -162,6 +162,7 @@
   </section>
 
   <section class="reg-section" aria-label="Occupation-level AI exposure regressions">
+    <p class="reg-intro">To test whether higher AI exposure lines up with slower job growth systematically, the table below runs employment-weighted regressions of 12-month log employment growth on AEI observed exposure across the 79 SOC minor groups. Taken across all occupations at once, the relationship is flat (-0.17 percentage points per 10 points of exposure, p = 0.61). Broad sectoral shifts, like healthcare expansion and slower blue-collar production, swamp cross-occupation differences when every job category is pooled together; adding industry controls alone produces the same zero.</p>
     <figure class="reg-fig">
       <figcaption>
         <h3>AI exposure and 12-month occupation employment growth</h3>
@@ -187,7 +188,7 @@
   <details class="methods-note">
     <summary>Sources and measurement notes</summary>
     <p>Occupation employment comes from IPUMS CPS Basic Monthly microdata (civilian ages 16+, weighted by <code>WTFINL</code>, native 2018 Census occupation codes from January 2020 onward; military occupations excluded). To remove seasonality without seasonal-adjustment modeling, each monthly point averages weighted employment over the trailing 12 calendar months (dividing by 11 observed months for windows spanning the missing October 2025 CPS survey). CPS resets population controls each January, which can introduce small level steps across years.</p>
-    <p>AI exposure uses the <strong>Anthropic Economic Index (AEI)</strong> Observed Exposure metric (<code>Anthropic/EconomicIndex</code>, <code>labor_market_impacts/job_exposure.csv</code>, 756 6-digit SOC occupations), matched directly to 2018 Census occupation codes via the official Census 2018 crosswalk (using May 2025 BLS OEWS national employment weights where a Census code combines multiple 6-digit SOCs). Minor (3-digit) and Major (2-digit) SOC group scores are CPS-employment-weighted averages of their matched constituent occupations. To limit household-survey sampling noise, Minor groups require at least 150k latest 12-month average workers and Detailed occupations require at least 250k.</p>
+    <p>AI exposure uses the <strong>Anthropic Economic Index (AEI)</strong> Observed Exposure metric (<code>Anthropic/EconomicIndex</code>, <code>labor_market_impacts/job_exposure.csv</code>, 756 6-digit SOC occupations), matched directly to 2018 Census occupation codes via the official Census 2018 crosswalk (using May 2025 BLS OEWS national employment weights where a Census code combines multiple 6-digit SOCs). Minor (3-digit) and Major (2-digit) SOC group scores are CPS-employment-weighted averages of their matched constituent occupations. To limit household-survey sampling noise, both Minor groups and Detailed occupations require at least 150k latest 12-month average workers.</p>
   </details>
 </main>
 

@@ -45,7 +45,7 @@ build_ai_occupations_data <- function(
   oews_xlsx = "/Users/mtkonczal/Documents/command_line_AI_projects/ces_some_ai_exploration/data/external/oesm25in4/natsector_M2025_dl.xlsx",
   lab_dir = normalizePath(file.path(get_script_dir(), ".."), mustWork = FALSE),
   min_minor_emp_k = 150,
-  min_detail_emp_k = 250
+  min_detail_emp_k = 150
 ) {
   ref_dir  <- file.path(lab_dir, "scripts", "ref")
   xwalk_xl <- file.path(ref_dir, "census_2018_occ_soc.xlsx")
