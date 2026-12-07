@@ -1,0 +1,258 @@
+"""Tests for client-side chart video export (MacroDeskVideo / mediabunny)."""
+from __future__ import annotations
+
+import functools
+import hashlib
+import http.server
+import json
+import os
+import shutil
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from editor import assemble
+
+PUBLIC = ROOT / "public"
+SITE = PUBLIC / "site"
+
+PLAYWRIGHT_E2E_SCRIPT = r"""
+import json, sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+base_url = sys.argv[1]
+out_dir = Path(sys.argv[2])
+errors = []
+
+def run():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(accept_downloads=True, viewport={"width": 1280, "height": 900})
+        page = context.new_page()
+        page.on("pageerror", lambda err: errors.append(f"pageerror: {err}"))
+        page.on("console", lambda msg: errors.append(f"console.{msg.type}: {msg.text}") if msg.type == "error" else None)
+
+        # 1. Line chart test on releases/jobs/index.html
+        page.goto(f"{base_url}/releases/jobs/index.html", wait_until="networkidle")
+        vid_btns = page.locator('button.fig-act-btn[data-fig-action="video"]')
+        line_count = vid_btns.count()
+        assert line_count >= 1, f"Expected >= 1 Video buttons on jobs release, got {line_count}"
+
+        vid_btns.first.click()
+        dlg = page.locator("dialog.video-dialog[open]")
+        dlg.wait_for(state="visible", timeout=5000)
+
+        # Default horizontal 16:9 (1920x1080) and credit checked
+        horiz = dlg.locator('input[name="vd-fmt"][value="horizontal"]')
+        assert horiz.is_checked(), "Horizontal 16:9 should be checked by default"
+        dims = dlg.evaluate('''d => {
+            const c = d.querySelector('canvas.vd-canvas');
+            return { w: c.width, h: c.height };
+        }''')
+        assert dims == {"w": 1920, "h": 1080}, f"Unexpected default dims: {dims}"
+
+        credit_cb = dlg.locator("label.vd-check input[type='checkbox']").first
+        assert credit_cb.is_checked(), "Mike Konczal credit should be checked by default"
+        before_credit = dlg.evaluate("d => d.querySelector('canvas.vd-canvas').toDataURL()")
+        credit_cb.uncheck()
+        after_credit = dlg.evaluate("d => d.querySelector('canvas.vd-canvas').toDataURL()")
+        assert before_credit != after_credit, "Unchecking credit did not update canvas"
+        credit_cb.check()
+
+        # Vertical 9:16 app-safe + safe-zone checkbox visibility
+        v_room = dlg.locator('input[name="vd-fmt"][value="vertical-room"]')
+        v_room.check()
+        vdims = dlg.evaluate('''d => {
+            const c = d.querySelector('canvas.vd-canvas');
+            return { w: c.width, h: c.height };
+        }''')
+        assert vdims == {"w": 1080, "h": 1920}, f"Unexpected vertical dims: {vdims}"
+        safe_cb = dlg.locator("label.vd-check").nth(1)
+        assert not safe_cb.is_hidden(), "Safe-zone toggle should be visible for vertical-room"
+        safe_cb.locator("input[type='checkbox']").check()
+        safe_cb.locator("input[type='checkbox']").uncheck()
+
+        # Duration toggle (6s -> 10s -> 6s)
+        dur10 = dlg.get_by_role("button", name="10 seconds")
+        dur6 = dlg.get_by_role("button", name="6 seconds")
+        dur10.click()
+        assert dur10.get_attribute("aria-pressed") == "true"
+        assert dlg.locator('input[type="range"]').get_attribute("max") == "10"
+        dur6.click()
+        assert dur6.get_attribute("aria-pressed") == "true"
+
+        # Back to horizontal + custom color picker
+        horiz.check()
+        before_color = dlg.evaluate("d => d.querySelector('canvas.vd-canvas').toDataURL()")
+        dlg.locator('input[type="color"]').fill("#102a43")
+        dlg.locator('input[type="color"]').dispatch_event("input")
+        after_color = dlg.evaluate("d => d.querySelector('canvas.vd-canvas').toDataURL()")
+        assert before_color != after_color, "Custom color picker did not update canvas"
+        checked_swatches = dlg.locator('input[name="vd-bg"]:checked').count()
+        assert checked_swatches == 0, f"Expected preset swatches unchecked after custom color, got {checked_swatches}"
+
+        # Export MP4 for line chart
+        with page.expect_download(timeout=45000) as dl_info:
+            dlg.locator("button.vd-primary").click()
+        dl = dl_info.value
+        assert dl.suggested_filename.endswith(".mp4"), f"Expected .mp4 download, got {dl.suggested_filename}"
+        line_mp4 = out_dir / "line.mp4"
+        dl.save_as(str(line_mp4))
+        line_bytes = line_mp4.read_bytes()
+        assert len(line_bytes) > 4096, f"Line MP4 too small: {len(line_bytes)}"
+        assert line_bytes[4:8] == b"ftyp", f"Line MP4 missing ftyp header: {line_bytes[:16]!r}"
+
+        dlg.locator("button.vd-close").click()
+        dlg.wait_for(state="hidden", timeout=3000)
+
+        # 2. Non-eligible charts (tables) omit Video on questions/inflation-control/index.html
+        page.goto(f"{base_url}/questions/inflation-control/index.html", wait_until="networkidle")
+        bad_table_videos = page.evaluate('''() => {
+            let count = 0;
+            document.querySelectorAll('figure').forEach(fig => {
+                if (fig.querySelector('table') && fig.querySelector('button.fig-act-btn[data-fig-action="video"]')) {
+                    count++;
+                }
+            });
+            return count;
+        }''')
+        assert bad_table_videos == 0, f"Found {bad_table_videos} table figure(s) with Video button"
+
+        # 3. Stacked column chart MP4 export on releases/cpi/library.html
+        page.goto(f"{base_url}/releases/cpi/library.html", wait_until="networkidle")
+        found_stacked = page.evaluate('''() => {
+            const btns = Array.from(document.querySelectorAll('button.fig-act-btn[data-fig-action="video"]'));
+            for (let i = 0; i < btns.length; i++) {
+                const fig = btns[i].closest('figure');
+                const dlBtn = fig && fig.querySelector('button.dl');
+                const spec = dlBtn && typeof dlBtn._wqVideoSpec === 'function' ? dlBtn._wqVideoSpec() : null;
+                if (spec && spec.type === 'stacked_column') {
+                    btns[i].setAttribute('data-test-stacked', '1');
+                    return spec.id;
+                }
+            }
+            return null;
+        }''')
+        assert found_stacked, "Could not locate an eligible stacked_column chart on releases/cpi/library.html"
+        page.locator('button[data-test-stacked="1"]').click()
+        sdlg = page.locator("dialog.video-dialog[open]")
+        sdlg.wait_for(state="visible", timeout=5000)
+
+        with page.expect_download(timeout=45000) as sdl_info:
+            sdlg.locator("button.vd-primary").click()
+        sdl = sdl_info.value
+        assert sdl.suggested_filename.endswith(".mp4"), f"Expected .mp4 download, got {sdl.suggested_filename}"
+        stack_mp4 = out_dir / "stacked.mp4"
+        sdl.save_as(str(stack_mp4))
+        stack_bytes = stack_mp4.read_bytes()
+        assert len(stack_bytes) > 4096, f"Stacked MP4 too small: {len(stack_bytes)}"
+        assert stack_bytes[4:8] == b"ftyp", f"Stacked MP4 missing ftyp header: {stack_bytes[:16]!r}"
+
+        assert not errors, f"Browser console/page errors: {errors}"
+        browser.close()
+        print(json.dumps({
+            "line_buttons": line_count,
+            "line_mp4_bytes": len(line_bytes),
+            "stacked_id": found_stacked,
+            "stacked_mp4_bytes": len(stack_bytes),
+        }))
+
+run()
+"""
+
+
+class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".mjs": "text/javascript",
+    }
+
+    def log_message(self, format, *args):
+        return
+
+
+class _ThreadingTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+
+
+class VideoExportStaticTests(unittest.TestCase):
+    def test_video_script_and_vendored_mediabunny_exist_and_match_sha256(self):
+        self.assertTrue((SITE / "video-export.js").is_file(), "Missing public/site/video-export.js")
+        mb = SITE / "vendor" / "mediabunny.min.mjs"
+        self.assertTrue(mb.is_file(), "Missing public/site/vendor/mediabunny.min.mjs")
+        self.assertTrue((SITE / "vendor" / "MEDIABUNNY-LICENSE").is_file(), "Missing MEDIABUNNY-LICENSE")
+
+        sums_text = (SITE / "vendor" / "SHA256SUMS").read_text(encoding="utf-8")
+        digest = hashlib.sha256(mb.read_bytes()).hexdigest()
+        expected_line = f"{digest}  site/vendor/mediabunny.min.mjs"
+        self.assertIn(expected_line, sums_text, "mediabunny.min.mjs digest missing or mismatched in SHA256SUMS")
+
+    def test_assemble_wires_video_export_and_vendor(self):
+        shared_names = [name for name, _ in assemble.SHARED_ASSET_FILES]
+        vendor_names = [name for name, _ in assemble.VENDOR_FILES]
+        self.assertIn("video-export.js", shared_names)
+        self.assertIn("mediabunny.min.mjs", vendor_names)
+
+    def test_rebuilt_pages_and_hashed_assets_include_video_export(self):
+        for rel in (
+            "releases/jobs/index.html",
+            "releases/cpi/index.html",
+            "questions/inflation-control/index.html",
+        ):
+            p = PUBLIC / rel
+            self.assertTrue(p.is_file(), f"Missing published page {rel}")
+            self.assertIn("video-export.js", p.read_text(encoding="utf-8"), f"{rel} missing video-export.js")
+
+        ve_copies = list((PUBLIC / "assets").glob("*/video-export.js"))
+        self.assertTrue(ve_copies, "No public/assets/*/video-export.js found after rebuild-site")
+
+
+class VideoExportBrowserTests(unittest.TestCase):
+    def setUp(self):
+        handler = functools.partial(_QuietHandler, directory=str(PUBLIC))
+        self.server = _ThreadingTCPServer(("127.0.0.1", 0), handler)
+        self.port = self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def test_end_to_end_video_dialog_controls_and_mp4_exports(self):
+        py_bin = sys.executable
+        check = subprocess.run([py_bin, "-c", "import playwright"], capture_output=True)
+        if check.returncode != 0:
+            py_bin = shutil.which("python3") or ""
+            if not py_bin or subprocess.run([py_bin, "-c", "import playwright"], capture_output=True).returncode != 0:
+                raise unittest.SkipTest("Playwright not installed in .venv or python3")
+
+        base_url = f"http://127.0.0.1:{self.port}"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            res = subprocess.run(
+                [py_bin, "-c", PLAYWRIGHT_E2E_SCRIPT, base_url, tmpdir],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(
+                res.returncode,
+                0,
+                f"Playwright video export test failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}",
+            )
+            info = json.loads(res.stdout.strip().splitlines()[-1])
+            self.assertGreaterEqual(info["line_buttons"], 1)
+            self.assertGreater(info["line_mp4_bytes"], 4096)
+            self.assertGreater(info["stacked_mp4_bytes"], 4096)
+
+
+if __name__ == "__main__":
+    unittest.main()

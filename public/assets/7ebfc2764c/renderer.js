@@ -2026,8 +2026,13 @@
 
         var copyBtn = el("button", { type: "button", class: "fig-act-btn", "data-fig-action": "copy", "aria-expanded": "false", text: "Copy" });
         var pngActBtn = el("button", { type: "button", class: "fig-act-btn", "data-fig-action": "png", "aria-expanded": "false", text: "PNG" });
+        var vidSpec0 = (pngBtn && typeof pngBtn._wqVideoSpec === "function" && global.MacroDeskVideo) ? pngBtn._wqVideoSpec() : null;
+        var vidActBtn = (vidSpec0 && global.MacroDeskVideo.isEligible(vidSpec0))
+          ? el("button", { type: "button", class: "fig-act-btn", "data-fig-action": "video", text: "Video" })
+          : null;
         actGroup.appendChild(copyBtn);
         actGroup.appendChild(pngActBtn);
+        if (vidActBtn) actGroup.appendChild(vidActBtn);
 
         var titlePop = el("div", { class: "fig-title-pop", role: "dialog", "aria-label": "Confirm or edit chart title" });
         titlePop.hidden = true;
@@ -2126,6 +2131,22 @@
 
         copyBtn.addEventListener("click", function (ev) { ev.stopPropagation(); arm("copy"); });
         pngActBtn.addEventListener("click", function (ev) { ev.stopPropagation(); arm("png"); });
+        if (vidActBtn) {
+          vidActBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            closeAllFigPopovers(false);
+            var vspec = pngBtn._wqVideoSpec();
+            global.MacroDeskVideo.openVideoDialog(vspec, {
+              title: customTitle || defaultTitle,
+              triggerBtn: vidActBtn,
+              onTitleChange: function (t) {
+                customTitle = t;
+                titleInput.value = t;
+                syncTitleReset();
+              }
+            });
+          });
+        }
         popForm.addEventListener("submit", function (ev) {
           ev.preventDefault();
           if (armed === "copy" || armed === "png") runExport(armed);
@@ -2526,6 +2547,34 @@
         container.closest(".briefing") ? function (width, height) {
           return buildPlot(exp, rows, windowStart(spec, rows, current), width, {height: height});
         } : null); });
+    dl._wqVideoSpec = function () {
+      var exp = activeSpec();
+      var s0 = windowStart(spec, rows, current);
+      var filteredRows = rows.filter(function (r) { return r.date >= s0; }).map(function (r) {
+        var copy = Object.assign({}, r);
+        copy.date = r.date.toISOString().slice(0, 10);
+        return copy;
+      });
+      return {
+        type: spec.type || "line",
+        id: spec.id,
+        title: spec.title,
+        subtitle: spec.subtitle,
+        caption: spec.caption,
+        series: exp.series,
+        overlay_lines: spec.overlay_lines,
+        y: spec.y,
+        ref_lines: spec.ref_lines,
+        bands: spec.bands,
+        vlines: spec.vlines,
+        mark_dates: spec.mark_dates,
+        bridge_dates: spec.bridge_dates,
+        bridge_gaps: spec.bridge_gaps,
+        annual: spec.annual,
+        diverging_colors: spec.diverging_colors,
+        data: filteredRows
+      };
+    };
     return responsiveChart(draw);
   }
 

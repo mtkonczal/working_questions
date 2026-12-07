@@ -10,6 +10,7 @@ import hashlib
 import html
 import json
 import mimetypes
+mimetypes.add_type("text/javascript", ".mjs")
 import os
 import re
 import secrets
