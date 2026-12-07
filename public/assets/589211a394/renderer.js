@@ -493,7 +493,7 @@
   // editorial Newsreader display title + Jost subtitle/axes + clean white canvas + Mike Konczal mark.
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var legendItems = (spec.series || []).concat(spec.overlay_lines || []);
-    return global.MacroDeskPng.exportPng({
+    var opts = {
       title: spec.title,
       subtitle: spec.subtitle || "",
       caption: spec.caption || "",
@@ -505,7 +505,11 @@
       container: container,
       preserveWidth: !exportPlot,
       scaleToPlotWidth: Boolean(exportPlot)
-    });
+    };
+    if (spec._action === "copy" && global.MacroDeskPng.copyPng) {
+      return global.MacroDeskPng.copyPng(opts);
+    }
+    return global.MacroDeskPng.exportPng(opts);
   }
 
   function el(tag, attrs, children) {
@@ -611,7 +615,7 @@
         // a live hover tooltip must never be baked into the image
         c.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
         c.setAttribute("x", r.left - gr.left + PADX); c.setAttribute("y", r.top - gr.top); outer.appendChild(c); });
-      toPng(exportSpec, outer, spec.id + ".png", container);
+      return toPng(exportSpec, outer, spec.id + ".png", container);
     });
     return responsiveChart(draw);
   }
@@ -653,7 +657,7 @@
         marks: marks });
       fig.replaceChildren(svg);
     }
-    choosePngTitle(dl, spec, function (exportSpec) { toPng(exportSpec, svg, spec.id + ".png", container); });
+    choosePngTitle(dl, spec, function (exportSpec) { return toPng(exportSpec, svg, spec.id + ".png", container); });
     return responsiveChart(draw);
   }
 
@@ -727,7 +731,7 @@
     }
     // toPng draws its legend from spec.series; a scatter has groups (and a fit line), so build the legend entries here. Without this the export threw.
     var pngSeries = groups.map(function (g) { return { label: g.label, color: g.color }; }).concat(spec.fit ? [{ label: spec.fit_label || "Linear fit", color: NAVY }] : []);
-    choosePngTitle(dl, spec, function (exportSpec) { toPng(Object.assign({}, exportSpec, { series: pngSeries }), svg, spec.id + ".png", container); });
+    choosePngTitle(dl, spec, function (exportSpec) { return toPng(Object.assign({}, exportSpec, { series: pngSeries }), svg, spec.id + ".png", container); });
     return responsiveChart(draw);
   }
 
@@ -805,7 +809,7 @@
       var nrows = Math.ceil(spec.facets.length / Math.max(1, cols));
       // Tall facet grids (>2 rows) or specs with png_layout: "natural" export at full 1200px width with natural panel heights instead of squashing into 16:9.
       var pngLayout = spec.png_layout || (nrows > 2 ? "natural" : undefined);
-      toPng({ id: spec.id, title: exportSpec.title, subtitle: spec.subtitle, caption: spec.caption, series: facetLegend, png_layout: pngLayout },
+      return toPng({ id: spec.id, title: exportSpec.title, subtitle: spec.subtitle, caption: spec.caption, series: facetLegend, png_layout: pngLayout, _action: exportSpec._action },
             outer, spec.id + "_" + current.id + ".png", container, container.closest(".briefing") ? panelPlot : null); });
     return responsiveChart(draw);
   }
@@ -957,7 +961,7 @@
     container.replaceChildren.apply(container, [bar].concat(fig));
     choosePngTitle(dl, spec, function (exportSpec) {
       var shown = lift ? lift.visible() : null, out = shown ? Object.assign({}, spec, { rows: (spec.rows || []).filter(function (r) { return shown.indexOf(r[rowKey]) >= 0; }) }) : spec;
-      toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(out, 900), spec.id + ".png", container); });
+      return toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(out, 900), spec.id + ".png", container); });
     return lift ? { redraw: lift.close, destroy: lift.destroy } : { redraw: function () {}, destroy: function () {} };
   }
 
@@ -1922,7 +1926,31 @@
     return {redraw:function () {}, destroy:function () {}};
   }
 
-  // Style B + Caption Toggle enhancement for briefing figures (applies cleanly to both new and frozen pages).
+  var activeFigPopovers = [];
+  function closeAllFigPopovers(restoreFocus) {
+    activeFigPopovers.slice().forEach(function (entry) {
+      if (!entry.root.isConnected) return;
+      entry.close(restoreFocus);
+    });
+    activeFigPopovers = activeFigPopovers.filter(function (entry) { return entry.root.isConnected; });
+  }
+  if (typeof document !== "undefined") {
+    document.addEventListener("click", function (ev) {
+      if (!ev.target || !ev.target.closest || !ev.target.closest(".fig-footer-tools")) closeAllFigPopovers(false);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") closeAllFigPopovers(true);
+    });
+  }
+
+  function savedPngTitle(specId) {
+    if (!specId || typeof document === "undefined") return "";
+    var node = document.getElementById("png-titles");
+    if (!node) return "";
+    try { return JSON.parse(node.textContent)[specId] || ""; } catch (e) { return ""; }
+  }
+
+  // Style 1D export bar (Copy, PNG, Dates / CSV) for briefing figures (applies cleanly to both new and frozen pages).
   function enhanceBriefingFigure(container, spec) {
     if (!container || !container.classList || !container.classList.contains("mount")) return;
     var fig = container.closest(".briefing-figure");
@@ -1935,7 +1963,7 @@
       fc.insertBefore(h3, fc.firstChild);
     }
 
-    // 2. Wire Caption Toggle drawer to the native .chart-controls bar (skipping <label> view switchers & primary interactive controls).
+    // 2. Wire Style 1D footer actions + Dates / CSV drawer to the native .chart-controls bar.
     var bars = Array.prototype.slice.call(container.querySelectorAll(".chart-controls"))
       .filter(function (n) { return n.tagName !== "LABEL" && !n.classList.contains("chart-primary-controls"); });
     var bar = bars.length ? bars[bars.length - 1] : null;
@@ -1945,14 +1973,16 @@
     var yearSel = bar.querySelector("select");
     var liftDd = bar.querySelector(".lift-dd");
     var csvLink = bar.querySelector(".chart-downloads a.csv");
-    var pngBtn = bar.querySelector("button.dl");
+    var pngBtn = bar.querySelector("button.dl") || bar.querySelector("a[download]:not(.csv)");
     if (!presets.length && !yearSel && !liftDd && !csvLink && !pngBtn) return;
 
-    // Clean up any previous drawer/tools (e.g. if views switcher re-rendered).
+    // Clean up any previous tools, drawer, or status (e.g. if views switcher re-rendered).
     var oldTools = fig.querySelector(".fig-footer-tools");
     if (oldTools) oldTools.remove();
     var oldDrawer = fig.querySelector(".fig-drawer");
     if (oldDrawer) oldDrawer.remove();
+    var oldStatus = fig.querySelector(".fig-action-status");
+    if (oldStatus) oldStatus.remove();
 
     var footer = fig.querySelector(".fig-footer");
     if (!footer) {
@@ -1973,98 +2003,240 @@
     filterNote.hidden = true;
     var resetLink = el("button", { type: "button", class: "fig-quiet-btn", text: "Reset" });
     resetLink.hidden = true;
-    var idleLabel = (presets.length || yearSel || liftDd) ? "Adjust & download" : "Download";   // a figure whose pickers are always shown only has downloads to reveal
-    var toggle = el("button", { type: "button", class: "fig-quiet-btn", text: idleLabel, "aria-expanded": "false" });
-    var tools = el("div", { class: "fig-footer-tools" }, [filterNote, resetLink, toggle]);
-    footer.appendChild(tools);
 
-    var drawer = el("div", { class: "fig-drawer" });
-    drawer.hidden = true;
-    footer.insertAdjacentElement("afterend", drawer);
-
-    toggle.addEventListener("click", function () {
-      var open = drawer.hidden;
-      drawer.hidden = !open;
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.textContent = open ? (idleLabel === "Download" ? "Hide downloads" : "Hide options") : idleLabel;
-    });
-
-    var leftGroup = el("div", { class: "fig-drawer-group" });
-    var defaultBtn = presets.find(function (b) { return b.classList.contains("on"); }) || presets[0] || null;
-    var drawerBtns = [];
-    var ySel = null;
-
-    function syncFilterState(customLabel) {
-      if (customLabel) {
-        filterNote.textContent = customLabel;
-        filterNote.hidden = false;
-        resetLink.hidden = false;
-      } else {
-        filterNote.hidden = true;
-        resetLink.hidden = true;
+    var tools = el("div", { class: "fig-footer-tools" }, [filterNote, resetLink]);
+    var actionStatus = el("p", { class: "fig-action-status", role: "status", "aria-live": "polite" });
+    var statusTimer = null;
+    function setStatus(msg, ms) {
+      if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+      actionStatus.textContent = msg;
+      if (msg && ms) {
+        statusTimer = setTimeout(function () { actionStatus.textContent = ""; }, ms);
       }
     }
 
-    if (liftDd) leftGroup.appendChild(liftDd);
-
-    presets.forEach(function (b) {
-      var db = el("button", { type: "button", class: "fig-drawer-btn" + (b.classList.contains("on") ? " on" : ""), text: b.textContent });
-      db.addEventListener("click", function () {
-        b.click();
-        drawerBtns.forEach(function (x) { x.classList.remove("on"); });
-        db.classList.add("on");
-        if (ySel) ySel.value = "";
-        syncFilterState(b === defaultBtn ? "" : b.textContent);
-      });
-      drawerBtns.push(db);
-      leftGroup.appendChild(db);
-    });
-
-    if (yearSel) {
-      ySel = el("select", { class: "fig-drawer-select", "aria-label": yearSel.getAttribute("aria-label") || "Start year" });
-      Array.prototype.slice.call(yearSel.options).forEach(function (opt) {
-        var o = el("option", { value: opt.value, text: opt.value ? "Since " + opt.value : "Start year…" });
-        if (opt.value && yearSel.value === opt.value) o.selected = true;
-        ySel.appendChild(o);
-      });
-      ySel.addEventListener("change", function () {
-        yearSel.value = ySel.value;
-        yearSel.dispatchEvent(new Event("change", { bubbles: true }));
-        drawerBtns.forEach(function (x) { x.classList.remove("on"); });
-        if (!ySel.value && defaultBtn) {
-          var idx = presets.indexOf(defaultBtn);
-          if (idx >= 0) drawerBtns[idx].classList.add("on");
-          syncFilterState("");
-        } else {
-          syncFilterState("Since " + ySel.value);
-        }
-      });
-      leftGroup.appendChild(ySel);
-    }
-
-    resetLink.addEventListener("click", function () {
-      if (defaultBtn) {
-        defaultBtn.click();
-        drawerBtns.forEach(function (x, i) { x.classList.toggle("on", presets[i] === defaultBtn); });
-      }
-      if (ySel) ySel.value = "";
-      syncFilterState("");
-    });
-
-    var rightGroup = el("div", { class: "fig-drawer-group" });
-    if (csvLink) {
-      var cBtn = el("button", { type: "button", class: "fig-drawer-dl", text: "Download CSV" });
-      cBtn.addEventListener("click", function () { csvLink.click(); });
-      rightGroup.appendChild(cBtn);
-    }
+    // Copy + PNG actions (click once to arm/title, click again or press Enter to run)
+    var pngHandler = pngBtn && pngBtn._wqPngHandler;
     if (pngBtn) {
-      var pBtn = el("button", { type: "button", class: "fig-drawer-dl", text: "Download PNG" });
-      pBtn.addEventListener("click", function () { pngBtn.click(); });
-      rightGroup.appendChild(pBtn);
+      var actGroup = el("div", { class: "fig-act-group" });
+      if (pngHandler) {
+        var defaultTitle = (spec && spec.id && savedPngTitle(spec.id)) || (pngHandler.spec && (pngHandler.spec.title || pngHandler.spec.png_title)) || (spec && spec.title) || "";
+        var customTitle = defaultTitle;
+        var armed = null;
+
+        var copyBtn = el("button", { type: "button", class: "fig-act-btn", "data-fig-action": "copy", "aria-expanded": "false", text: "Copy" });
+        var pngActBtn = el("button", { type: "button", class: "fig-act-btn", "data-fig-action": "png", "aria-expanded": "false", text: "PNG" });
+        actGroup.appendChild(copyBtn);
+        actGroup.appendChild(pngActBtn);
+
+        var titlePop = el("div", { class: "fig-title-pop", role: "dialog", "aria-label": "Confirm or edit chart title" });
+        titlePop.hidden = true;
+        var popPrompt = el("p", { class: "fig-pop-prompt" });
+        var titleInputId = "fig-title-" + Math.random().toString(36).slice(2, 9);
+        var titleLabel = el("label", { "for": titleInputId, text: "Chart title" });
+        var titleReset = el("button", { type: "button", class: "fig-pop-reset", text: "Reset" });
+        titleReset.hidden = true;
+        var titleInput = el("input", { id: titleInputId, type: "text", class: "fig-pop-input" });
+        titleInput.value = customTitle;
+        var popSubmit = el("button", { type: "submit", class: "fig-pop-submit" });
+        var popForm = el("form", {}, [
+          popPrompt,
+          el("div", { class: "fig-pop-head" }, [titleLabel, titleReset]),
+          titleInput,
+          el("div", { class: "fig-pop-actions" }, [
+            el("span", { class: "fig-pop-hint", text: "Press Enter or click again" }),
+            popSubmit
+          ])
+        ]);
+        titlePop.appendChild(popForm);
+
+        function syncTitleReset() {
+          var cur = titleInput.value.trim() || defaultTitle;
+          titleReset.hidden = cur === defaultTitle;
+        }
+        titleInput.addEventListener("input", function () {
+          customTitle = titleInput.value;
+          syncTitleReset();
+        });
+        titleReset.addEventListener("click", function () {
+          customTitle = defaultTitle;
+          titleInput.value = defaultTitle;
+          syncTitleReset();
+          if (global.matchMedia && global.matchMedia("(pointer: fine)").matches) {
+            titleInput.focus();
+            titleInput.select();
+          }
+        });
+
+        function closePop(restoreFocus) {
+          var prev = armed;
+          armed = null;
+          titlePop.hidden = true;
+          copyBtn.setAttribute("aria-expanded", "false");
+          pngActBtn.setAttribute("aria-expanded", "false");
+          if (restoreFocus && prev) {
+            (prev === "copy" ? copyBtn : pngActBtn).focus();
+          }
+        }
+        activeFigPopovers.push({ root: tools, close: closePop });
+
+        function runExport(mode) {
+          var chosen = titleInput.value.trim() || defaultTitle;
+          customTitle = chosen;
+          closePop(false);
+          var handler = (pngBtn && pngBtn._wqPngHandler) || pngHandler;
+          try {
+            var res = handler.run(Object.assign({}, handler.spec, { title: chosen, _action: mode }));
+            Promise.resolve(res).then(function () {
+              setStatus(mode === "copy" ? "Copied PNG to clipboard" : "Downloaded PNG", mode === "copy" ? 2500 : 2000);
+            }).catch(function (err) {
+              if (mode === "copy") {
+                var needsHttps = (err && err.code === "CLIPBOARD_UNAVAILABLE") || (global.location && global.location.protocol === "file:");
+                setStatus(needsHttps ? "Clipboard copy requires HTTPS; click PNG to download." : "Could not copy PNG; click PNG to download.", 4000);
+              } else {
+                setStatus("Could not export PNG", 3500);
+              }
+            });
+          } catch (err) {
+            setStatus(mode === "copy" ? "Could not copy PNG; click PNG to download." : "Could not export PNG", 4000);
+          }
+        }
+
+        function arm(mode) {
+          if (armed === mode) {
+            runExport(mode);
+            return;
+          }
+          closeAllFigPopovers(false);
+          armed = mode;
+          var btn = mode === "copy" ? copyBtn : pngActBtn;
+          popPrompt.textContent = mode === "copy"
+            ? "Click Copy again for current title, or edit below:"
+            : "Click PNG again for current title, or edit below:";
+          popSubmit.textContent = mode === "copy" ? "Copy PNG" : "Download PNG";
+          titleInput.value = customTitle || defaultTitle;
+          syncTitleReset();
+          titlePop.hidden = false;
+          btn.setAttribute("aria-expanded", "true");
+          if (global.matchMedia && global.matchMedia("(pointer: fine)").matches) {
+            titleInput.focus();
+            titleInput.select();
+          }
+        }
+
+        copyBtn.addEventListener("click", function (ev) { ev.stopPropagation(); arm("copy"); });
+        pngActBtn.addEventListener("click", function (ev) { ev.stopPropagation(); arm("png"); });
+        popForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          if (armed === "copy" || armed === "png") runExport(armed);
+        });
+        tools.appendChild(actGroup);
+        tools.appendChild(titlePop);
+      } else {
+        var staticPngBtn = el("button", { type: "button", class: "fig-act-btn", "data-fig-action": "png", text: "PNG" });
+        staticPngBtn.addEventListener("click", function () { pngBtn.click(); });
+        actGroup.appendChild(staticPngBtn);
+        tools.appendChild(actGroup);
+      }
     }
 
-    if (leftGroup.childNodes.length) drawer.appendChild(leftGroup);
-    if (rightGroup.childNodes.length) drawer.appendChild(rightGroup);
+    var hasAdjust = Boolean(presets.length || yearSel || liftDd);
+    var drawer = null;
+    if (hasAdjust) {
+      var idleLabel = csvLink ? "Dates / CSV" : "Dates";
+      var toggle = el("button", { type: "button", class: "fig-quiet-btn", text: idleLabel, "aria-expanded": "false" });
+      tools.appendChild(toggle);
+
+      drawer = el("div", { class: "fig-drawer" });
+      drawer.hidden = true;
+
+      toggle.addEventListener("click", function () {
+        var open = drawer.hidden;
+        drawer.hidden = !open;
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.textContent = open ? "Hide options" : idleLabel;
+      });
+
+      var leftGroup = el("div", { class: "fig-drawer-group" });
+      var defaultBtn = presets.find(function (b) { return b.classList.contains("on"); }) || presets[0] || null;
+      var drawerBtns = [];
+      var ySel = null;
+
+      function syncFilterState(customLabel) {
+        if (customLabel) {
+          filterNote.textContent = customLabel;
+          filterNote.hidden = false;
+          resetLink.hidden = false;
+        } else {
+          filterNote.hidden = true;
+          resetLink.hidden = true;
+        }
+      }
+
+      if (liftDd) leftGroup.appendChild(liftDd);
+
+      presets.forEach(function (b) {
+        var db = el("button", { type: "button", class: "fig-drawer-btn" + (b.classList.contains("on") ? " on" : ""), text: b.textContent });
+        db.addEventListener("click", function () {
+          b.click();
+          drawerBtns.forEach(function (x) { x.classList.remove("on"); });
+          db.classList.add("on");
+          if (ySel) ySel.value = "";
+          syncFilterState(b === defaultBtn ? "" : b.textContent);
+        });
+        drawerBtns.push(db);
+        leftGroup.appendChild(db);
+      });
+
+      if (yearSel) {
+        ySel = el("select", { class: "fig-drawer-select", "aria-label": yearSel.getAttribute("aria-label") || "Start year" });
+        Array.prototype.slice.call(yearSel.options).forEach(function (opt) {
+          var o = el("option", { value: opt.value, text: opt.value ? "Since " + opt.value : "Start year…" });
+          if (opt.value && yearSel.value === opt.value) o.selected = true;
+          ySel.appendChild(o);
+        });
+        ySel.addEventListener("change", function () {
+          yearSel.value = ySel.value;
+          yearSel.dispatchEvent(new Event("change", { bubbles: true }));
+          drawerBtns.forEach(function (x) { x.classList.remove("on"); });
+          if (!ySel.value && defaultBtn) {
+            var idx = presets.indexOf(defaultBtn);
+            if (idx >= 0) drawerBtns[idx].classList.add("on");
+            syncFilterState("");
+          } else {
+            syncFilterState("Since " + ySel.value);
+          }
+        });
+        leftGroup.appendChild(ySel);
+      }
+
+      resetLink.addEventListener("click", function () {
+        if (defaultBtn) {
+          defaultBtn.click();
+          drawerBtns.forEach(function (x, i) { x.classList.toggle("on", presets[i] === defaultBtn); });
+        }
+        if (ySel) ySel.value = "";
+        syncFilterState("");
+      });
+
+      var rightGroup = el("div", { class: "fig-drawer-group" });
+      if (csvLink) {
+        var cBtn = el("button", { type: "button", class: "fig-drawer-dl", text: "Download CSV" });
+        cBtn.addEventListener("click", function () { csvLink.click(); });
+        rightGroup.appendChild(cBtn);
+      }
+
+      if (leftGroup.childNodes.length) drawer.appendChild(leftGroup);
+      if (rightGroup.childNodes.length) drawer.appendChild(rightGroup);
+    } else if (csvLink) {
+      var directCsv = el("button", { type: "button", class: "fig-quiet-btn", text: "CSV" });
+      directCsv.addEventListener("click", function () { csvLink.click(); });
+      tools.appendChild(directCsv);
+    }
+
+    footer.appendChild(tools);
+    if (drawer) footer.insertAdjacentElement("afterend", drawer);
+    (drawer || footer).insertAdjacentElement("afterend", actionStatus);
     fig.classList.add("has-drawer");
   }
 
@@ -2140,7 +2312,7 @@
       if (!svg) return;
       var clone = svg.cloneNode(true);
       clone.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
-      toPng(exportSpec, clone, spec.id + ".png", container);
+      return toPng(exportSpec, clone, spec.id + ".png", container);
     });
     return responsiveChart(draw);
   }
@@ -2350,7 +2522,7 @@
     choosePngTitle(dl, spec, function (exportSpec) {
       var exp = activeSpec();
       var pngName = [spec.id, current.id].concat(selectedKeys || []).join("_") + ".png";
-      toPng(Object.assign({}, exportSpec, { series: exp.series }), svg, pngName, container,
+      return toPng(Object.assign({}, exportSpec, { series: exp.series }), svg, pngName, container,
         container.closest(".briefing") ? function (width, height) {
           return buildPlot(exp, rows, windowStart(spec, rows, current), width, {height: height});
         } : null); });

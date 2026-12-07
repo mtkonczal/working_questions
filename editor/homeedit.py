@@ -16,8 +16,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 TAGS = {"h1", "h2", "h3", "p", "a", "span", "dt"}
-SKIP_CLASSES = {"question-list",     # generated from the question registry
-                "status"}            # release months: home.js fills them from releases/index.json
+SKIP_CLASSES = {"question-list",       # generated from the question registry
+                "question-tabs-bar",   # generated topic tabs inside The Big Questions
+                "question-filter-row", # client-side filter row inside The Big Questions
+                "status"}              # release months: home.js fills them from releases/index.json
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 ASSETS = ('<link rel="stylesheet" href="/static/editor/home-edit.css">'
           '<script src="/static/editor/home-edit.js" defer></script>')

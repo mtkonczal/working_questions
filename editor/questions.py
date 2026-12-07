@@ -24,6 +24,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("current", "archived", "draft")
+CATEGORIES = (
+    ("labor", "Labor Market"),
+    ("inflation", "Inflation & Prices"),
+    ("households", "Households & Demographics"),
+    ("rates", "Interest Rates & Macro"),
+)
+CATEGORY_LABELS = dict(CATEGORIES)
 ANSWER_MAX = 240
 HEADER = ("# Question registry. Edit with `python3 -m editor questions ...` (it also regenerates public/questions/index.json and the archive).\n"
           "# status: current (shown on the homepage, ordered by `order`), archived (archive page only), draft (no page yet).\n")
@@ -75,8 +82,12 @@ def load(content_root: Path | None = None) -> list:
         if e.get("status") not in STATUSES: raise QuestionsError(f"{slug}: status must be one of {', '.join(STATUSES)}, not {e.get('status')!r}")
         if not str(e.get("title") or "").strip(): raise QuestionsError(f"{slug}: title is required")
         if not DATE_RE.match(str(e.get("first_published") or "")): raise QuestionsError(f"{slug}: first_published must be YYYY-MM-DD")
+        category = str(e["category"]).strip() if e.get("category") else None
+        if category is not None and category not in CATEGORY_LABELS:
+            raise QuestionsError(f"{slug}: category must be one of {', '.join(CATEGORY_LABELS)}, not {category!r}")
         entries.append({"slug": slug, "title": str(e["title"]).strip(), "first_published": str(e["first_published"]), "status": e["status"],
-                        "order": e.get("order"), "summary": (str(e["summary"]).strip() if e.get("summary") else None),
+                        "order": e.get("order"), "category": category,
+                        "summary": (str(e["summary"]).strip() if e.get("summary") else None),
                         "answer": (clean_answer(e["answer"]) if e.get("answer") else None),
                         "href": (str(e["href"]).strip() if e.get("href") else None)})
     return entries
@@ -102,12 +113,14 @@ def _renumber(entries: list) -> None:
             e["order"] = None
 
 
-def add(slug: str, title: str, first_published: str, summary: str | None = None, content_root: Path | None = None) -> list:
+def add(slug: str, title: str, first_published: str, summary: str | None = None, content_root: Path | None = None, category: str | None = None) -> list:
     """Register a new question as a draft (not on the homepage until `current`)."""
     entries = load(content_root)
     if any(e["slug"] == slug for e in entries): raise QuestionsError(f"question {slug!r} already exists")
     if not SLUG_RE.match(slug): raise QuestionsError(f"bad question slug {slug!r}")
-    entries.append({"slug": slug, "title": title.strip(), "first_published": first_published, "status": "draft", "order": None, "summary": summary})
+    if category is not None and category not in CATEGORY_LABELS:
+        raise QuestionsError(f"{slug}: category must be one of {', '.join(CATEGORY_LABELS)}, not {category!r}")
+    entries.append({"slug": slug, "title": title.strip(), "first_published": first_published, "status": "draft", "order": None, "category": category, "summary": summary})
     save(entries, content_root); load(content_root)      # load re-validates what was written
     return entries
 
@@ -219,7 +232,8 @@ def build_index(public_root: Path, content_root: Path | None = None, titles: dic
         snaps = snapshots_of(e["slug"], public_root)
         status = _read(qdir / e["slug"] / snaps[0] / "status.json") if snaps else None
         out.append({**e, "latest": snaps[0] if snaps else None, "last_published_at": (status or {}).get("published_at"), "snapshots": snaps})
-    return {"questions": out, "current": [e["slug"] for e in current(entries)]}
+    return {"questions": out, "current": [e["slug"] for e in current(entries)],
+            "categories": [{"id": cid, "label": label} for cid, label in CATEGORIES]}
 
 
 def _atomic(path: Path, text: str) -> None:
@@ -245,28 +259,41 @@ def _fmt(ymd: str | None) -> str:
 def archive_html(index: dict) -> str:
     esc = html.escape
     rows = sorted(index["questions"], key=lambda q: (q["last_published_at"] or q["first_published"], q["slug"]), reverse=True)    # newest first
+    visible = [q for q in rows if not (q["status"] == "draft" and not q["latest"])]
     items = []
-    for q in rows:
-        if q["status"] == "draft" and not q["latest"]:
-            continue
+    counts = {}
+    for q in visible:
+        cat = q.get("category") or ""
+        if cat:
+            counts[cat] = counts.get(cat, 0) + 1
         href = f'../{esc(q["href"])}' if q.get("href") else f'{esc(q["slug"])}/index.html'
         linked = bool(q["latest"] or q.get("href"))
         tag = {"current": "Current", "archived": "Archived", "draft": "Draft"}[q["status"]] + ("" if linked else " &middot; no page yet")
+        cat_label = CATEGORY_LABELS.get(cat, "")
+        cat_span = f'<span class="cat-label">{esc(cat_label)}</span>' if cat_label else ""
         ans_text = q.get("answer") or q.get("summary") or ""
         answer = f'<div class="answer"><span>{esc(ans_text)}</span></div>' if ans_text else ""
-        text = esc((q["title"] + " " + (q.get("summary") or "") + " " + (q.get("answer") or "")).lower(), quote=True)
-        inner = f'<strong class="t">{esc(q["title"])}</strong>{answer}<small class="meta"><span class="tag {esc(q["status"])}">{tag}</span></small>'
+        text = esc((q["title"] + " " + (q.get("summary") or "") + " " + (q.get("answer") or "") + " " + cat_label).lower(), quote=True)
+        inner = f'<strong class="t">{esc(q["title"])}</strong>{answer}<small class="meta"><span class="tag {esc(q["status"])}">{tag}</span>{cat_span}</small>'
         row = f'<a class="result" href="{href}">{inner}</a>' if linked else f'<div class="result">{inner}</div>'
-        items.append(f'<li class="q" data-text="{text}">{row}</li>')
+        items.append(f'<li class="q" data-category="{esc(cat, quote=True)}" data-text="{text}">{row}</li>')
+    tabs_html = ""
+    if counts:
+        tab_btns = [f'<button type="button" role="tab" class="q-tab" data-cat="all" aria-selected="true">All questions<span class="tab-n">{len(items)}</span></button>']
+        for cid, label in CATEGORIES:
+            if counts.get(cid):
+                tab_btns.append(f'<button type="button" role="tab" class="q-tab" data-cat="{esc(cid, quote=True)}" aria-selected="false">{esc(label)}<span class="tab-n">{counts[cid]}</span></button>')
+        tabs_html = f'<div class="q-tabs" id="qtabs" role="tablist" aria-label="Question topics">{"".join(tab_btns)}</div>'
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-            '<title>All questions · Macro Desk</title><link rel="stylesheet" href="../site/theme.css?v=5"><link rel="stylesheet" href="../site/questions.css"></head>\n'
+            '<title>All questions · Macro Desk</title><link rel="stylesheet" href="../site/theme.css?v=5"><link rel="stylesheet" href="../site/questions.css?v=2"></head>\n'
             '<body><header class="site"><div class="wrap"><a class="brand" href="../index.html"><img class="brand-mark" src="../site/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Macro Desk</span></a>'
             '<nav class="site-nav" aria-label="Site"><a href="index.html" aria-current="page">Questions</a><a href="../index.html#t-monthly">Releases</a><a href="../index.html#t-lab">Data Viz</a><a href="../calendar/index.html">Calendar</a><a href="../about/index.html">About</a></nav></div></header>'
             '<main class="wrap archive"><h1>All questions</h1>'
+            f'{tabs_html}'
             '<div class="search-field"><i aria-hidden="true"></i><input id="find" type="search" aria-label="Search questions" autocomplete="off" placeholder="Search questions"></div>'
             f'<p id="count" role="status">{len(items)} {"question" if len(items) == 1 else "questions"}</p>'
             f'<ul class="q-list" id="qlist">{"".join(items)}</ul><p id="none" hidden>Try a broader term, such as “prices” or “jobs”.</p></main>'
-            '<script src="../site/questions.js"></script></body></html>\n')
+            '<script src="../site/questions.js?v=2"></script></body></html>\n')
 
 
 def _write_index_files(qdir: Path, index: dict) -> None:

@@ -2,56 +2,68 @@
 # status: current (shown on the homepage, ordered by `order`), archived (archive page only), draft (no page yet).
 questions:
 - slug: labor-market
+  category: labor
   first_published: '2026-11-22'
   status: current
   order: 5
   summary: Hiring, unemployment spells, industry growth, and what paychecks buy.
 - slug: ai-effects
+  category: labor
   first_published: '2026-11-22'
   status: current
   order: 3
   summary: Young graduates’ employment, historical benchmarks, and unemployment misses by age.
 - slug: inflation-control
+  category: inflation
   first_published: '2026-11-22'
   status: current
   order: 1
   summary: Price breadth, wage pressure, bond markets, and an interactive Taylor rule.
 - slug: affordability
+  category: households
   first_published: '2026-11-22'
   status: current
   order: 2
   summary: Consumer sentiment by party and age, the shift to web interviews, and the bills households face.
 - slug: immigration-jobs
+  category: labor
   first_published: '2026-11-11'
   status: archived
   summary: Industry payrolls, construction employment by birthplace, wages, and hours.
 - slug: doordash
+  category: households
   first_published: '2026-11-14'
   status: archived
   summary: Food spending before the pandemic and in 2025, by age and income quintile.
 - slug: interest-rates
+  category: rates
   first_published: '2026-11-18'
   status: current
   order: 4
   summary: Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.
 - slug: wage-price-timing
+  category: inflation
   first_published: '2026-11-18'
   status: archived
   summary: Compare quarterly wage growth and inflation at leads and lags of up to two years.
 - slug: inflation-distribution
+  category: inflation
   first_published: '2026-11-22'
   status: archived
   summary: Explore how many items, and how much of household spending, rose by more than a chosen rate in CPI and PCE.
 - slug: completed-fertility
+  category: households
   first_published: '2026-11-11'
   status: archived
   summary: Interactive comparison of children ever born to women by age, survey year, and birth cohort from the CPS Fertility
     Supplement.
 - slug: gender-jobs
+  category: labor
   first_published: '2026-12-05'
   status: archived
   summary: Cumulative payroll gains by gender and a shift-share decomposition across historical windows since 2015.
 - slug: deportations-native-workers
+  category: labor
   first_published: '2026-12-05'
   status: archived
   summary: Unemployment, prime-age employment, education groups, state exposure, bottom-half wages, and job-finding rates

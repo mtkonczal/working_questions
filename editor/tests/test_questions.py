@@ -63,6 +63,26 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(h.count('class="q"'), 1); self.assertIn('id="find"', h); self.assertNotIn("<a href=\"a/index.html\"", h)   # no snapshot yet: plain text
         idx = json.loads((public / "questions/index.json").read_text()); self.assertEqual(idx["current"], ["a"])
 
+    def test_categories_validate_and_render_in_index_and_archive(self):
+        with self.assertRaises(questions.QuestionsError):
+            questions.add("bad-cat", "Bad category?", "2026-11-02", category="unknown", content_root=self.content)
+        questions.add("cat-a", "Jobs question?", "2026-11-02", category="labor", content_root=self.content)
+        questions.set_current("cat-a", content_root=self.content)
+        public = self.root / "public"; questions.write_index(public, self.content)
+        idx = json.loads((public / "questions/index.json").read_text())
+        self.assertEqual([c["id"] for c in idx["categories"]], [cid for cid, _ in questions.CATEGORIES])
+        self.assertEqual(next(q for q in idx["questions"] if q["slug"] == "cat-a")["category"], "labor")
+        arch = (public / "questions/index.html").read_text()
+        self.assertIn('id="qtabs"', arch)
+        self.assertIn('data-category="labor"', arch)
+        self.assertIn("Labor Market", arch)
+
+    def test_every_real_question_has_a_valid_category(self):
+        entries = questions.load()
+        self.assertTrue(entries)
+        for e in entries:
+            self.assertIn(e.get("category"), questions.CATEGORY_LABELS, e["slug"])
+
 
 class AnswerTests(unittest.TestCase):
     """The one-sentence homepage answer: stored in the registry, one clean line, never counted as a question title."""

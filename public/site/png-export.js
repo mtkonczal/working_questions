@@ -179,6 +179,7 @@
   }
 
   function choosePngTitle(button, spec, download) {
+    button._wqPngHandler = { spec: spec, run: download };
     button.addEventListener("click", function () {
       openTitleDialog({
         specId: spec.id,
@@ -359,7 +360,7 @@
         c.toBlob(function (blob) {
           if (!blob) { reject(new Error("Empty image")); return; }
           var filename = opts.filename || "chart.png";
-          triggerDownload(blob, filename);
+          if (!opts.noDownload) triggerDownload(blob, filename);
           var info = { filename: filename, width: c.width, height: c.height, title: opts.title || "", caption: pngCaption, brandText: brandText, blob: blob };
           global.MacroDeskPng._lastExport = info;
           if (typeof opts.onDone === "function") opts.onDone(info);
@@ -429,8 +430,21 @@
     });
   }
 
+  function copyPng(opts) {
+    if (!global.navigator || !global.navigator.clipboard || typeof global.navigator.clipboard.write !== "function" || typeof global.ClipboardItem !== "function") {
+      var err = new Error("Clipboard PNG copy is unavailable in this context");
+      err.code = "CLIPBOARD_UNAVAILABLE";
+      return Promise.reject(err);
+    }
+    var infoPromise = exportPng(Object.assign({}, opts, { noDownload: true }));
+    var blobPromise = infoPromise.then(function (info) { return info.blob; });
+    return global.navigator.clipboard.write([new global.ClipboardItem({ "image/png": blobPromise })])
+      .then(function () { return infoPromise; });
+  }
+
   global.MacroDeskPng = {
     exportPng: exportPng,
+    copyPng: copyPng,
     openTitleDialog: openTitleDialog,
     choosePngTitle: choosePngTitle,
     stripAttribution: stripAttribution,

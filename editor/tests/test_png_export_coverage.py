@@ -243,6 +243,73 @@ class PngExportBrowserTests(unittest.TestCase):
         res = run_browser_export("questions/ai-effects/index.html", [{"btn": ".briefing-figure button.dl"}])
         self.assertValidExports(res, 1)
 
+    def test_visible_footer_click_again_png_export(self):
+        chrome = thumbs.chrome_path()
+        if not chrome:
+            raise unittest.SkipTest("NO CHROME FOUND: PNG export browser check did not run.")
+        src = (PUBLIC / "questions/ai-effects/index.html").resolve().as_uri()
+        driver = """<!doctype html><html><body>
+<iframe id="f" src="%(src)s" style="width:1280px;height:1400px;border:0"></iframe>
+<pre id="out"></pre>
+<script>
+var R = {errors: [], armedPng: null, armedCopy: null, disarmedCopy: null, download: null, width: 0, blobSize: 0};
+document.getElementById("f").addEventListener("load", function () {
+  var win = this.contentWindow, doc = this.contentDocument;
+  win.addEventListener("error", function (e) { R.errors.push(String(e.message || e)); });
+  win.addEventListener("unhandledrejection", function (e) { R.errors.push("rejection: " + e.reason); });
+  var downloads = [];
+  win.HTMLAnchorElement.prototype.click = function () { downloads.push(this.download || "(none)"); };
+  (async function () {
+    try {
+      await new Promise(function (r) { setTimeout(r, 450); });
+      var copyBtn = doc.querySelector('.fig-footer-tools button[data-fig-action="copy"]');
+      var pngBtn = doc.querySelector('.fig-footer-tools button[data-fig-action="png"]');
+      if (!copyBtn || !pngBtn) throw new Error("Missing visible Copy/PNG buttons");
+      copyBtn.click();
+      R.armedCopy = copyBtn.getAttribute("aria-expanded");
+      doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape" }));
+      R.disarmedCopy = copyBtn.getAttribute("aria-expanded");
+      pngBtn.click();
+      R.armedPng = pngBtn.getAttribute("aria-expanded");
+      pngBtn.click();
+      for (var w = 0; w < 400; w++) {
+        await new Promise(function (r) { setTimeout(r, 20); });
+        if (win.MacroDeskPng && win.MacroDeskPng._lastExport && downloads.length) break;
+      }
+      R.download = downloads[0] || null;
+      R.width = win.MacroDeskPng._lastExport ? win.MacroDeskPng._lastExport.width : 0;
+      R.blobSize = win.MacroDeskPng._lastExport ? win.MacroDeskPng._lastExport.blob.size : 0;
+    } catch (err) {
+      R.errors.push(err && err.stack ? err.stack : String(err));
+    }
+    document.getElementById("out").textContent = JSON.stringify(R);
+  })();
+});
+</script></body></html>""" % {"src": src}
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "driver.html"
+            f.write_text(driver)
+            proc = subprocess.run(
+                [
+                    chrome, "--headless", "--disable-gpu", "--no-sandbox",
+                    "--allow-file-access-from-files", f"--user-data-dir={t}/chrome-profile",
+                    "--virtual-time-budget=30000", "--dump-dom", f.as_uri(),
+                ],
+                capture_output=True, text=True, timeout=60,
+            )
+        out = proc.stdout
+        start = out.find('<pre id="out">')
+        self.assertGreaterEqual(start, 0, proc.stderr[:300])
+        raw = out[start + len('<pre id="out">') : out.find("</pre>", start)]
+        res = json.loads(raw.replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"))
+        self.assertEqual(res["errors"], [])
+        self.assertEqual(res["armedCopy"], "true")
+        self.assertEqual(res["disarmedCopy"], "false")
+        self.assertEqual(res["armedPng"], "true")
+        self.assertTrue((res["download"] or "").endswith(".png"))
+        self.assertGreaterEqual(res["width"], 2160)
+        self.assertGreater(res["blobSize"], 5000)
+
 
 if __name__ == "__main__":
     unittest.main()

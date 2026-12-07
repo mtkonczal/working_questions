@@ -234,103 +234,184 @@ var WQ = (function () {
   bl.addEventListener('click', function () { setView(true); });
 })();
 
-// Current questions. questions/index.json (written by `python3 -m editor questions ...` and by every question Publish) lists the current set in order.
-// A question with a published snapshot links to questions/<slug>/index.html (the redirect to its newest snapshot); one without stays plain text.
-// The questions baked into index.html stay as the fallback (file:// open, missing file, fetch failure, or an empty registry).
+// Current questions and categorical topic tabs (Option A).
+// questions/index.json (written by `python3 -m editor questions ...` and by every question Publish) lists the current set, categories, and archive.
+// questions/index.js carries the same data as a script so file:// opens also get the full topic tabs.
+// The questions baked into index.html stay as the no-JS / fetch-failure fallback.
 (function () {
   var list = document.querySelector('.question-list'); if (!list) return;
-  function enableArchive() {
-    const dialog = document.querySelector('#archive');
-    const fallback = document.querySelector('#archive-fallback');
-    if (!dialog?.showModal || !fallback) return;
-    let catalog = Array.from(list.children, item => ({
-      title: (item.querySelector('.t') || item.querySelector('a') || item).textContent.trim(), href: item.querySelector('a')?.getAttribute('href'),
-      answer: item.querySelector('.ans')?.textContent.trim()
-    }));
-    const query = document.querySelector('#query');
-    const browse = document.querySelector('#browse');
-    const clear = document.querySelector('#clear');
-    const results = document.querySelector('.results');
-    const dateFormat = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
-    function render() {
-      const words = query.value.toLowerCase().trim().split(/\s+/);
-      const matches = catalog.filter(q => words.every(word => [q.title,q.slug,q.summary,q.answer].join(' ').toLowerCase().includes(word)));
-      document.querySelector('#count').textContent = matches.length ? matches.length + (matches.length === 1 ? ' question' : ' questions') : 'No matching questions';
-      const list = document.querySelector('#matches');
-      list.replaceChildren();
-      for (const q of matches) {
-        const item = document.createElement('li');
-        const row = document.createElement(q.href ? 'a' : 'div');
-        row.className = 'result';
-        if (q.href) row.href = q.href;
-        const title = document.createElement('strong');
-        title.textContent = q.title;
-        const meta = document.createElement('small');
-        meta.textContent = q.date ? dateFormat.format(new Date(q.date)) : (q.href ? 'Published briefing' : 'No published briefing');
-        row.append(title);
-        if (q.answer) {
-          // Same reveal as the homepage list: the answer opens on hover or focus (home.css); hidden on touch screens.
-          const answer = document.createElement('div'), text = document.createElement('span');
-          answer.className = 'answer';
-          text.textContent = q.answer;
-          answer.append(text);
-          row.append(answer);
-        }
-        row.append(meta);
-        item.append(row);
-        list.append(item);
-      }
-      clear.hidden = !query.value;
-      document.querySelector('#empty').hidden = matches.length > 0;
-      results.scrollTop = 0;
-    }
-    function openArchive() {
-      query.value = '';
-      render();
-      dialog.showModal();
-      query.focus();
-    }
-    browse.onclick = openArchive;
-    query.oninput = event => { if (!event.isComposing) render(); };
-    query.oncompositionend = render;
-    clear.onclick = () => { query.value = ''; render(); query.focus(); };
-    document.querySelector('#dismiss').onclick = () => dialog.close();
-    dialog.addEventListener('click', event => {
-      const rect = dialog.getBoundingClientRect();
-      if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
-    });
-    browse.hidden = false;
-    document.querySelector('.past-questions').hidden = true;
-    fallback.hidden = false;
-    return function updateArchive(questions) {
-      catalog = questions.filter(q => q.latest || q.href || q.status !== "draft").sort((a, b) =>
-        (b.latest || '').localeCompare(a.latest || '') ||
-        (b.last_published_at || '').localeCompare(a.last_published_at || '')
-      ).map(q => ({ ...q, date: q.latest, href: q.href || (q.latest && /^[a-z0-9-]+$/.test(q.slug)
-        ? 'questions/' + q.slug + '/index.html' : null) }));
-      fallback.hidden = true;
-      if (dialog.open) render();
-    };
+  var tabsBar = document.getElementById('q-tabs-bar');
+  var tabsWrap = document.getElementById('q-tabs');
+  var filterBtn = document.getElementById('q-filter-toggle');
+  var filterRow = document.getElementById('q-filter-row');
+  var filterInput = document.getElementById('q-filter-input');
+  var filterCount = document.getElementById('q-filter-count');
+  var pastLink = document.querySelector('.past-questions');
+
+  var state = {
+    tab: 'featured',
+    featured: [],
+    all: [],
+    categories: [],
+    catLabels: {}
+  };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   }
-  const updateArchive = enableArchive();
-  // questions/index.js carries the same data as index.json, so the full list is available even from file:// where fetch fails.
-  if (updateArchive && window.QUESTIONS_INDEX && Array.isArray(window.QUESTIONS_INDEX.questions) && window.QUESTIONS_INDEX.questions.length) updateArchive(window.QUESTIONS_INDEX.questions);
+
+  function questionHref(q) {
+    return q.href || (q.latest && /^[a-z0-9-]+$/.test(q.slug) ? 'questions/' + q.slug + '/index.html' : null);
+  }
+
+  function makeLi(q, showMeta) {
+    var li = el('li', 'q');
+    var t = el('span', 't', q.title);
+    var href = questionHref(q);
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.appendChild(t);
+      li.appendChild(a);
+    } else {
+      li.appendChild(t);
+    }
+    if (q.answer) {
+      var p = el('p', 'ans');
+      p.appendChild(el('span', '', q.answer));
+      li.appendChild(p);
+    }
+    if (showMeta) {
+      var meta = el('div', 'q-meta-line');
+      meta.appendChild(el('span', q.status === 'current' ? 'q-meta-current' : '', q.status === 'current' ? 'Featured on homepage' : 'Archive briefing'));
+      var catLabel = q.category && state.catLabels[q.category];
+      if (catLabel) meta.appendChild(el('span', 'q-meta-topic', catLabel));
+      li.appendChild(meta);
+    }
+    return li;
+  }
+
+  function renderList() {
+    if (!state.all.length) return;
+    var words = filterInput ? filterInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
+    var pool = state.tab === 'featured'
+      ? state.featured
+      : state.tab === 'all'
+        ? state.all
+        : state.all.filter(function (q) { return q.category === state.tab; });
+
+    var rows = words.length
+      ? state.all.filter(function (q) {
+          var catLabel = (q.category && state.catLabels[q.category]) || '';
+          var hay = [q.title, q.slug, q.summary, q.answer, catLabel].join(' ').toLowerCase();
+          return words.every(function (w) { return hay.indexOf(w) >= 0; });
+        })
+      : pool;
+
+    var isFiltered = state.tab !== 'featured' || words.length > 0;
+    list.classList.toggle('is-filtered', isFiltered);
+
+    if (!rows.length) {
+      list.replaceChildren(el('li', 'q-empty', 'No matching questions. Try a broader term, such as “prices” or “jobs”.'));
+    } else {
+      list.replaceChildren.apply(list, rows.map(function (q) {
+        return makeLi(q, isFiltered);
+      }));
+    }
+    if (filterCount) {
+      filterCount.textContent = words.length
+        ? rows.length + (rows.length === 1 ? ' match across all topics' : ' matches across all topics')
+        : '';
+    }
+  }
+
+  function renderTabs() {
+    if (!tabsBar || !tabsWrap) return;
+    var tabDefs = [{ id: 'featured', label: 'Featured', count: state.featured.length }];
+    state.categories.forEach(function (c) {
+      var n = state.all.filter(function (q) { return q.category === c.id; }).length;
+      if (n > 0) tabDefs.push({ id: c.id, label: c.label, count: n });
+    });
+    tabDefs.push({ id: 'all', label: 'All questions', count: state.all.length });
+
+    if (tabDefs.length <= 2) return;
+    if (!tabDefs.some(function (t) { return t.id === state.tab; })) state.tab = 'featured';
+
+    tabsWrap.replaceChildren();
+    tabDefs.forEach(function (t) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-tab';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(t.id === state.tab));
+      btn.setAttribute('data-tab', t.id);
+      btn.appendChild(document.createTextNode(t.label));
+      btn.appendChild(el('span', 'tab-n', String(t.count)));
+      btn.addEventListener('click', function () {
+        state.tab = t.id;
+        tabsWrap.querySelectorAll('.q-tab').forEach(function (b) {
+          b.setAttribute('aria-selected', String(b === btn));
+        });
+        if (filterInput) filterInput.value = '';
+        renderList();
+      });
+      tabsWrap.appendChild(btn);
+    });
+    tabsBar.hidden = false;
+    if (pastLink) pastLink.hidden = true;
+  }
+
+  function applyIndex(idx) {
+    if (!idx || !Array.isArray(idx.questions) || !idx.questions.length) return;
+    var by = {};
+    idx.questions.forEach(function (q) { by[q.slug] = q; });
+
+    state.categories = Array.isArray(idx.categories) ? idx.categories : [];
+    state.catLabels = {};
+    state.categories.forEach(function (c) { state.catLabels[c.id] = c.label; });
+
+    state.all = idx.questions
+      .filter(function (q) { return q.latest || q.href || q.status !== 'draft'; })
+      .sort(function (a, b) {
+        return (a.status === 'current' ? 0 : 1) - (b.status === 'current' ? 0 : 1)
+          || ((a.order || 999) - (b.order || 999))
+          || (b.latest || '').localeCompare(a.latest || '')
+          || (b.last_published_at || '').localeCompare(a.last_published_at || '');
+      });
+
+    state.featured = Array.isArray(idx.current) && idx.current.length
+      ? idx.current.map(function (slug) { return by[slug]; }).filter(Boolean)
+      : state.all.filter(function (q) { return q.status === 'current'; });
+
+    renderTabs();
+    renderList();
+  }
+
+  if (filterBtn && filterRow && filterInput) {
+    filterBtn.addEventListener('click', function () {
+      var open = filterRow.hidden;
+      filterRow.hidden = !open;
+      filterBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        filterInput.focus();
+      } else {
+        filterInput.value = '';
+        renderList();
+      }
+    });
+    filterInput.addEventListener('input', function (ev) {
+      if (!ev.isComposing) renderList();
+    });
+    filterInput.addEventListener('compositionend', renderList);
+  }
+
+  if (window.QUESTIONS_INDEX) applyIndex(window.QUESTIONS_INDEX);
   if (!window.fetch) return;
   fetch('questions/index.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
-    if (!idx || !Array.isArray(idx.questions)) return;
-    if (updateArchive && idx.questions.length) updateArchive(idx.questions);
-    if (!Array.isArray(idx.current) || !idx.current.length) return;
-    var by = {}; idx.questions.forEach(function (q) { by[q.slug] = q; });
-    var items = idx.current.map(function (slug) { return by[slug]; }).filter(Boolean).map(function (q) {
-      var li = document.createElement('li'); li.className = 'q';
-      var t = document.createElement('span'); t.className = 't'; t.textContent = q.title;
-      if (q.href || (q.latest && /^[a-z0-9-]+$/.test(q.slug))) {
-        var a = document.createElement('a'); a.href = q.href || ('questions/' + q.slug + '/index.html'); a.appendChild(t); li.appendChild(a);
-      } else { li.appendChild(t); }
-      if (q.answer) { var p = document.createElement('p'); p.className = 'ans'; var s = document.createElement('span'); s.textContent = q.answer; p.appendChild(s); li.appendChild(p); }
-      return li;
-    });
-    if (items.length) list.replaceChildren.apply(list, items);
+    if (idx) applyIndex(idx);
   }).catch(function () {});
 })();
 
