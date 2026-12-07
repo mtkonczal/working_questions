@@ -121,7 +121,7 @@ window.QUESTIONS_INDEX = {
       "first_published": "2026-11-18",
       "status": "current",
       "order": 4,
-      "category": "rates",
+      "category": "inflation",
       "summary": "Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.",
       "answer": "It looks more like an increase in real rates than inflation, which points to demand, growth, and government debt.",
       "href": null,
@@ -233,15 +233,11 @@ window.QUESTIONS_INDEX = {
     },
     {
       "id": "inflation",
-      "label": "Inflation & Prices"
+      "label": "Macro & Inflation"
     },
     {
       "id": "households",
       "label": "Households & Demographics"
-    },
-    {
-      "id": "rates",
-      "label": "Interest Rates & Macro"
     }
   ]
 };

@@ -26,9 +26,8 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("current", "archived", "draft")
 CATEGORIES = (
     ("labor", "Labor Market"),
-    ("inflation", "Inflation & Prices"),
+    ("inflation", "Macro & Inflation"),
     ("households", "Households & Demographics"),
-    ("rates", "Interest Rates & Macro"),
 )
 CATEGORY_LABELS = dict(CATEGORIES)
 ANSWER_MAX = 240

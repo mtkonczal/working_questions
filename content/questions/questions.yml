@@ -36,7 +36,7 @@ questions:
   status: archived
   summary: Food spending before the pandemic and in 2025, by age and income quintile.
 - slug: interest-rates
-  category: rates
+  category: inflation
   first_published: '2026-11-18'
   status: current
   order: 4
