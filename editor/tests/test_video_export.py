@@ -80,14 +80,65 @@ def run():
         safe_cb.locator("input[type='checkbox']").check()
         safe_cb.locator("input[type='checkbox']").uncheck()
 
-        # Duration toggle (6s -> 10s -> 6s)
-        dur10 = dlg.get_by_role("button", name="10 seconds")
-        dur6 = dlg.get_by_role("button", name="6 seconds")
-        dur10.click()
-        assert dur10.get_attribute("aria-pressed") == "true"
-        assert dlg.locator('input[type="range"]').get_attribute("max") == "10"
-        dur6.click()
-        assert dur6.get_attribute("aria-pressed") == "true"
+        # Timing inputs: defaults (4s draw + 2s hold = 6s total), custom values, clamping, and hold=0 settlement
+        draw_in = dlg.locator('input[name="vd-draw"]')
+        hold_in = dlg.locator('input[name="vd-hold"]')
+        total_out = dlg.locator('.vd-timing-total')
+        assert draw_in.input_value() == "4", f"Expected default draw=4, got {draw_in.input_value()}"
+        assert hold_in.input_value() == "2", f"Expected default hold=2, got {hold_in.input_value()}"
+        assert total_out.text_content() == "6s total", f"Expected '6s total', got {total_out.text_content()}"
+        assert dlg.locator('input[type="range"]').get_attribute("max") == "6"
+
+        draw_in.fill("3")
+        draw_in.dispatch_event("change")
+        hold_in.fill("5")
+        hold_in.dispatch_event("change")
+        assert total_out.text_content() == "8s total", f"Expected '8s total', got {total_out.text_content()}"
+        assert dlg.locator('input[type="range"]').get_attribute("max") == "8"
+
+        draw_in.fill("99")
+        draw_in.dispatch_event("change")
+        assert draw_in.input_value() == "12", f"Expected draw clamped to 12, got {draw_in.input_value()}"
+        draw_in.fill("0")
+        draw_in.dispatch_event("change")
+        assert draw_in.input_value() == "1", f"Expected draw clamped to 1, got {draw_in.input_value()}"
+
+        hold_in.fill("99")
+        hold_in.dispatch_event("change")
+        assert hold_in.input_value() == "12", f"Expected hold clamped to 12, got {hold_in.input_value()}"
+        hold_in.fill("-5")
+        hold_in.dispatch_event("change")
+        assert hold_in.input_value() == "0", f"Expected hold clamped to 0, got {hold_in.input_value()}"
+
+        draw_in.fill("2")
+        draw_in.dispatch_event("change")
+        hold_in.fill("0")
+        hold_in.dispatch_event("change")
+        assert total_out.text_content() == "2s total"
+        assert dlg.locator('input[type="range"]').get_attribute("max") == "2"
+
+        hold0_check = dlg.evaluate('''() => {
+            const timing = window.MacroDeskVideo.resolveTiming({ drawDuration: 2, holdDuration: 0 });
+            const fig = document.querySelector('button.fig-act-btn[data-fig-action="video"]').closest('figure');
+            const dlBtn = fig.querySelector('button.dl');
+            const spec = dlBtn._wqVideoSpec();
+            const prep = window.MacroDeskVideo.prepareChart(spec);
+            const opts = { title: spec.title || '', palette: window.MacroDeskVideo.paletteFor('#ffffff'), format: 'horizontal', drawDuration: 2, holdDuration: 0, credit: true, safeOverlay: false };
+            const c1 = document.createElement('canvas'); c1.width = 1920; c1.height = 1080;
+            const c2 = document.createElement('canvas'); c2.width = 1920; c2.height = 1080;
+            window.MacroDeskVideo.drawFrame(c1.getContext('2d'), (2 * 30 - 1) / 30, opts, prep, spec);
+            window.MacroDeskVideo.drawFrame(c2.getContext('2d'), 2.0, opts, prep, spec);
+            return { timing, settledMatch: c1.toDataURL() === c2.toDataURL() };
+        }''')
+        assert hold0_check["timing"]["total"] == 2, f"Unexpected hold=0 timing: {hold0_check['timing']}"
+        assert hold0_check["timing"]["staticAfter"] <= 2 - 1 / 30 + 1e-6, f"staticAfter too late: {hold0_check['timing']}"
+        assert hold0_check["settledMatch"], "Final frame at t=(2*30-1)/30 did not match settled frame at t=2.0"
+
+        draw_in.fill("4")
+        draw_in.dispatch_event("change")
+        hold_in.fill("2")
+        hold_in.dispatch_event("change")
+        assert total_out.text_content() == "6s total"
 
         # Back to horizontal + custom color picker
         horiz.check()
@@ -109,6 +160,8 @@ def run():
         line_bytes = line_mp4.read_bytes()
         assert len(line_bytes) > 4096, f"Line MP4 too small: {len(line_bytes)}"
         assert line_bytes[4:8] == b"ftyp", f"Line MP4 missing ftyp header: {line_bytes[:16]!r}"
+        last_line = page.evaluate("() => window.MacroDeskVideo._lastExport")
+        assert last_line["duration"] == 6 and last_line["drawDuration"] == 4 and last_line["holdDuration"] == 2, f"Unexpected _lastExport: {last_line}"
 
         dlg.locator("button.vd-close").click()
         dlg.wait_for(state="hidden", timeout=3000)
@@ -146,6 +199,11 @@ def run():
         sdlg = page.locator("dialog.video-dialog[open]")
         sdlg.wait_for(state="visible", timeout=5000)
 
+        sdlg.locator('input[name="vd-draw"]').fill("1")
+        sdlg.locator('input[name="vd-draw"]').dispatch_event("change")
+        sdlg.locator('input[name="vd-hold"]').fill("0")
+        sdlg.locator('input[name="vd-hold"]').dispatch_event("change")
+
         with page.expect_download(timeout=45000) as sdl_info:
             sdlg.locator("button.vd-primary").click()
         sdl = sdl_info.value
@@ -155,6 +213,8 @@ def run():
         stack_bytes = stack_mp4.read_bytes()
         assert len(stack_bytes) > 4096, f"Stacked MP4 too small: {len(stack_bytes)}"
         assert stack_bytes[4:8] == b"ftyp", f"Stacked MP4 missing ftyp header: {stack_bytes[:16]!r}"
+        last_stack = page.evaluate("() => window.MacroDeskVideo._lastExport")
+        assert last_stack["duration"] == 1 and last_stack["drawDuration"] == 1 and last_stack["holdDuration"] == 0, f"Unexpected stacked _lastExport: {last_stack}"
 
         assert not errors, f"Browser console/page errors: {errors}"
         browser.close()

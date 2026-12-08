@@ -5,6 +5,13 @@
   "use strict";
 
   var FPS = 30;
+  var DEFAULT_DRAW_SEC = 4;
+  var DEFAULT_HOLD_SEC = 2;
+  var MIN_DRAW_SEC = 1;
+  var MAX_DRAW_SEC = 12;
+  var MIN_HOLD_SEC = 0;
+  var MAX_HOLD_SEC = 12;
+  var LATEST_DUR = 0.40;
   var ELIGIBLE_TYPES = { line: 1, column: 1, stacked_column: 1, grouped_column: 1 };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var ROOM = { top: 250, bottom: 560, left: 76, right: 180 };
@@ -195,6 +202,47 @@
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
   function easeOut(t) { return 1 - Math.pow(1 - clamp01(t), 3); }
 
+  function clampInt(raw, min, max, fallback) {
+    if (raw === "" || raw === null || raw === undefined || typeof raw === "boolean") return fallback;
+    var n = Number(raw);
+    if (!isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
+  }
+
+  function resolveTiming(opts) {
+    opts = opts || {};
+    var drawSec, holdSec, total;
+    if (opts.drawDuration != null || opts.holdDuration != null) {
+      drawSec = clampInt(opts.drawDuration, MIN_DRAW_SEC, MAX_DRAW_SEC, DEFAULT_DRAW_SEC);
+      holdSec = clampInt(opts.holdDuration, MIN_HOLD_SEC, MAX_HOLD_SEC, DEFAULT_HOLD_SEC);
+      total = drawSec + holdSec;
+    } else if (opts.duration != null) {
+      total = Math.max(MIN_DRAW_SEC, Number(opts.duration) || (DEFAULT_DRAW_SEC + DEFAULT_HOLD_SEC));
+      drawSec = Math.max(MIN_DRAW_SEC, total - 1.95);
+      holdSec = Math.max(0, total - drawSec);
+    } else {
+      drawSec = DEFAULT_DRAW_SEC;
+      holdSec = DEFAULT_HOLD_SEC;
+      total = DEFAULT_DRAW_SEC + DEFAULT_HOLD_SEC;
+    }
+    var drawStart = Math.min(0.35, drawSec * 0.15);
+    var lastFrameT = Math.max(drawStart + 0.5, total - 1 / FPS);
+    var drawEnd = Math.min(drawSec, lastFrameT);
+    var latestEnd = Math.min(lastFrameT, drawEnd + LATEST_DUR);
+    var latestIn = Math.max(drawStart, latestEnd - LATEST_DUR);
+    var staticAfter = Math.max(drawEnd, latestEnd);
+    return {
+      drawSec: drawSec,
+      holdSec: holdSec,
+      total: total,
+      drawStart: drawStart,
+      drawEnd: drawEnd,
+      latestIn: latestIn,
+      latestDur: LATEST_DUR,
+      staticAfter: staticAfter
+    };
+  }
+
   function niceTicks(lo, hi, count) {
     if (global.d3 && typeof global.d3.ticks === "function") {
       var ts = global.d3.ticks(lo, hi, count || 5);
@@ -293,11 +341,11 @@
   function drawFrame(ctx, t, opts, prep, spec) {
     var F = FORMATS[opts.format] || FORMATS.horizontal;
     var P = opts.palette;
-    var dur = opts.duration || 6;
-    var DRAW_START = 0.35;
-    var DRAW_END = Math.max(1.5, dur - 1.95);
-    var LATEST_IN = DRAW_END;
-    var LATEST_DUR = 0.40;
+    var timing = resolveTiming(opts);
+    var DRAW_START = timing.drawStart;
+    var DRAW_END = timing.drawEnd;
+    var LATEST_IN = timing.latestIn;
+    var LATEST_DUR = timing.latestDur;
 
     var W = F.W, H = F.H;
     ctx.save();
@@ -779,14 +827,17 @@
     var prep = prepareChart(spec);
     var defaultTitle = opts.title || spec.title || spec.png_title || "";
 
+    var defaultTotal = DEFAULT_DRAW_SEC + DEFAULT_HOLD_SEC;
     var state = {
       title: defaultTitle,
       bg: "#ffffff",
       format: "horizontal",
-      duration: 6,
+      drawDuration: DEFAULT_DRAW_SEC,
+      holdDuration: DEFAULT_HOLD_SEC,
+      duration: defaultTotal,
       credit: true,
       safeOverlay: false,
-      now: 6,
+      now: defaultTotal,
       playing: false,
       playStart: 0,
       rafId: 0
@@ -821,9 +872,33 @@
       return { radio: r, wrap: el("div", {}, [l, h]) };
     });
 
-    var dur6 = el("button", { type: "button", text: "6 seconds", "aria-pressed": "true" });
-    var dur10 = el("button", { type: "button", text: "10 seconds", "aria-pressed": "false" });
-    var durSeg = el("div", { class: "view-segmented vd-dur-seg", role: "group", "aria-label": "Video duration" }, [dur6, dur10]);
+    var drawInput = el("input", {
+      type: "number", name: "vd-draw",
+      min: String(MIN_DRAW_SEC), max: String(MAX_DRAW_SEC), step: "1", inputmode: "numeric",
+      value: String(DEFAULT_DRAW_SEC)
+    });
+    var holdInput = el("input", {
+      type: "number", name: "vd-hold",
+      min: String(MIN_HOLD_SEC), max: String(MAX_HOLD_SEC), step: "1", inputmode: "numeric",
+      value: String(DEFAULT_HOLD_SEC)
+    });
+    var totalOut = el("span", { class: "vd-timing-total", text: defaultTotal + "s total" });
+    var timingField = el("div", { class: "vd-field vd-timing" }, [
+      el("div", { class: "vd-timing-head" }, [
+        el("span", { class: "vd-lbl", text: "Timing" }),
+        totalOut
+      ]),
+      el("div", { class: "vd-timing-grid" }, [
+        el("label", { class: "vd-num-field" }, [
+          el("span", { class: "vd-num-lbl", text: "Animate across" }),
+          el("span", { class: "vd-num-wrap" }, [drawInput, el("span", { class: "vd-num-unit", "aria-hidden": "true", text: "s" })])
+        ]),
+        el("label", { class: "vd-num-field" }, [
+          el("span", { class: "vd-num-lbl", text: "Hold at end" }),
+          el("span", { class: "vd-num-wrap" }, [holdInput, el("span", { class: "vd-num-unit", "aria-hidden": "true", text: "s" })])
+        ])
+      ])
+    ]);
 
     var creditCb = el("input", { type: "checkbox" });
     creditCb.checked = true;
@@ -837,8 +912,8 @@
     var replayBtn = el("button", { type: "button", class: "vd-btn", text: "Replay" });
     var statusEl = el("p", { class: "vd-status", role: "status", "aria-live": "polite" });
 
-    var timeOut = el("span", { text: "6.0" });
-    var scrubInput = el("input", { type: "range", min: "0", max: "6", step: "0.0333", value: "6" });
+    var timeOut = el("span", { text: defaultTotal.toFixed(1) });
+    var scrubInput = el("input", { type: "range", min: "0", max: String(defaultTotal), step: "0.0333", value: String(defaultTotal) });
     var scrubWrap = el("div", { class: "vd-scrub" }, [
       el("label", {}, [document.createTextNode("Preview time: "), timeOut, document.createTextNode(" s")]),
       scrubInput
@@ -852,7 +927,7 @@
       el("fieldset", { class: "vd-fieldset" }, [
         el("legend", { text: "Format" })
       ].concat(fmtRadios.map(function (f) { return f.wrap; }))),
-      el("div", { class: "vd-field" }, [el("span", { class: "vd-lbl", text: "Duration" }), durSeg]),
+      timingField,
       el("fieldset", { class: "vd-fieldset" }, [
         el("legend", { text: "Background" }),
         swWrap,
@@ -878,6 +953,8 @@
         title: state.title,
         palette: paletteFor(state.bg),
         format: state.format,
+        drawDuration: state.drawDuration,
+        holdDuration: state.holdDuration,
         duration: state.duration,
         credit: state.credit,
         safeOverlay: !forExport && state.safeOverlay
@@ -939,16 +1016,34 @@
         }
       });
     });
-    function setDuration(d) {
-      state.duration = d;
-      dur6.setAttribute("aria-pressed", String(d === 6));
-      dur10.setAttribute("aria-pressed", String(d === 10));
-      state.now = Math.min(state.now, d);
-      if (!state.playing) state.now = d;
+    function syncTiming(commitInputs) {
+      var rawDraw = drawInput.value.trim();
+      var rawHold = holdInput.value.trim();
+      if (commitInputs) {
+        state.drawDuration = clampInt(rawDraw, MIN_DRAW_SEC, MAX_DRAW_SEC, DEFAULT_DRAW_SEC);
+        state.holdDuration = clampInt(rawHold, MIN_HOLD_SEC, MAX_HOLD_SEC, DEFAULT_HOLD_SEC);
+        drawInput.value = String(state.drawDuration);
+        holdInput.value = String(state.holdDuration);
+      } else {
+        if (rawDraw !== "") {
+          state.drawDuration = clampInt(rawDraw, MIN_DRAW_SEC, MAX_DRAW_SEC, state.drawDuration);
+        }
+        if (rawHold !== "") {
+          state.holdDuration = clampInt(rawHold, MIN_HOLD_SEC, MAX_HOLD_SEC, state.holdDuration);
+        }
+      }
+      state.duration = state.drawDuration + state.holdDuration;
+      totalOut.textContent = state.duration + "s total";
+      if (!state.playing) state.now = state.duration;
+      else state.now = Math.min(state.now, state.duration);
       refresh();
     }
-    dur6.addEventListener("click", function () { setDuration(6); });
-    dur10.addEventListener("click", function () { setDuration(10); });
+    drawInput.addEventListener("input", function () { syncTiming(false); });
+    holdInput.addEventListener("input", function () { syncTiming(false); });
+    drawInput.addEventListener("change", function () { syncTiming(true); });
+    holdInput.addEventListener("change", function () { syncTiming(true); });
+    drawInput.addEventListener("blur", function () { syncTiming(true); });
+    holdInput.addEventListener("blur", function () { syncTiming(true); });
     creditCb.addEventListener("change", function () { state.credit = creditCb.checked; refresh(); });
     safeCb.addEventListener("change", function () { state.safeOverlay = safeCb.checked; refresh(); });
     scrubInput.addEventListener("input", function () {
@@ -978,11 +1073,13 @@
         statusEl.textContent = "MP4 encoding requires HTTPS or the local editor (browsers block ES modules on file://). Preview works offline.";
         return;
       }
+      syncTiming(true);
       dlBtn.disabled = true;
       statusEl.textContent = "Loading video encoder…";
       try {
         var mb = await import(mediabunnyUrl());
         var o = currentOptions(true);
+        var timing = resolveTiming(o);
         var F = FORMATS[o.format] || FORMATS.horizontal;
         var bitrate = 6e6;
         var ok = await mb.canEncodeVideo("avc", { width: F.W, height: F.H, bitrate: bitrate });
@@ -1004,16 +1101,29 @@
         output.addVideoTrack(source, { frameRate: FPS });
         await output.start();
 
-        var totalFrames = Math.round(FPS * state.duration);
+        var totalFrames = Math.max(1, Math.round(FPS * timing.total));
+        var staticDrawn = false;
         for (var f = 0; f < totalFrames; f++) {
-          drawFrame(octx, f / FPS, o, prep, spec);
-          await source.add(f / FPS, 1 / FPS);
+          var t = f / FPS;
+          if (!staticDrawn) {
+            drawFrame(octx, t, o, prep, spec);
+            if (t >= timing.staticAfter) staticDrawn = true;
+          }
+          await source.add(t, 1 / FPS);
           if (f % 10 === 0) statusEl.textContent = "Making video: " + Math.round((100 * f) / totalFrames) + "%";
         }
         await output.finalize();
         var blob = new Blob([output.target.buffer], { type: "video/mp4" });
         var filename = slug(state.title || spec.id) + "-" + F.suffix + ".mp4";
-        var info = { filename: filename, width: F.W, height: F.H, duration: state.duration, blob: blob };
+        var info = {
+          filename: filename,
+          width: F.W,
+          height: F.H,
+          duration: timing.total,
+          drawDuration: timing.drawSec,
+          holdDuration: timing.holdSec,
+          blob: blob
+        };
         global.MacroDeskVideo._lastExport = info;
 
         var phone = global.matchMedia && global.matchMedia("(pointer: coarse)").matches;
@@ -1061,6 +1171,7 @@
   global.MacroDeskVideo = {
     openVideoDialog: openVideoDialog,
     drawFrame: drawFrame,
+    resolveTiming: resolveTiming,
     isEligible: isEligible,
     prepareChart: prepareChart,
     paletteFor: paletteFor,
