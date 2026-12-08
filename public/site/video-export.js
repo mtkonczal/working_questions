@@ -174,10 +174,14 @@
     });
   }
 
-  function fmtDateShort(iso, annual) {
+  function fmtDateShort(iso, annual, quarterly) {
     if (!iso) return "";
     if (annual) return String(iso).slice(0, 4);
     var m = +String(iso).slice(5, 7);
+    if (quarterly) {
+      var q = Math.floor((m - 1) / 3) + 1;
+      return "Q" + q + " ’" + String(iso).slice(2, 4);
+    }
     return (MONTHS[m - 1] || "") + " ’" + String(iso).slice(2, 4);
   }
 
@@ -576,7 +580,7 @@
       ctx.fillStyle = P.ink;
       ctx.fillRect(tx - 1, xRuleY, 2, 10);
       ctx.fillStyle = P.muted;
-      ctx.fillText(fmtDateShort(prep.rows[idx].date, spec.annual), tx, xRuleY + 14 + F.axisPx * 0.85);
+      ctx.fillText(fmtDateShort(prep.rows[idx].date, spec.annual, spec.quarterly), tx, xRuleY + 14 + F.axisPx * 0.85);
     });
 
     // 9. Animated plot data

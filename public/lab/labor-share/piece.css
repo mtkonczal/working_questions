@@ -48,6 +48,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .chart-svg{display:block;width:100%;height:auto;overflow:visible}
 .chart-readout{min-height:22px;margin-top:6px;font:400 14px/1.4 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
 .chart-readout strong{color:var(--ink);font-weight:600}
+.fig-footer{display:flex;align-items:baseline;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin-top:6px}
+.fig-footer .cap{margin:0;flex:1 1 300px;font:400 12.5px/1.45 var(--body);color:var(--muted)}
+.fig-footer-tools{position:relative;display:flex;align-items:baseline;gap:14px;flex-shrink:0;flex-wrap:wrap;font:500 12px/1.2 var(--body);color:var(--muted)}
 
 /* Full-width Q&A Adventure Panel */
 .qa-panel{margin-top:16px;padding:24px 28px 28px;background:var(--wash);border-top:3px solid var(--ink);border-radius:var(--radius)}

@@ -33,7 +33,6 @@
     </div>
     <div class="header-controls">
       <button type="button" class="btn-ghost" id="btn-replay">Replay unfold</button>
-      <button type="button" class="btn-ghost" id="btn-png">Download PNG</button>
     </div>
   </div>
 
@@ -67,6 +66,11 @@
     </div>
     <svg id="main-chart" class="chart-svg" role="img" aria-label="Quarterly labor share across BLS nonfarm business and BEA corporate measures"></svg>
     <p id="main-readout" class="chart-readout" aria-live="polite"></p>
+    <div class="fig-footer">
+      <p id="chart-caption" class="cap"></p>
+      <div class="fig-footer-tools" id="chart-footer-tools"></div>
+    </div>
+    <p class="fig-action-status" id="chart-status" role="status" aria-live="polite"></p>
   </div>
 
   <section id="qa-panel" class="qa-panel" aria-label="Guided labor share walkthrough" hidden></section>
@@ -115,7 +119,9 @@
 <script type="application/json" id="quarterly-data"><!--lab-data:quarterly.json--></script>
 <script type="application/json" id="metadata-data"><!--lab-data:metadata.json--></script>
 <script type="application/json" id="bls-data"><!--lab-data:bls-share.json--></script>
+<script src="{{vendor}}/d3-7.9.0.min.js"></script>
 <script src="{{assets}}/png-export.js"></script>
+<script src="{{assets}}/video-export.js"></script>
 <script src="piece.js"></script>
 </body>
 </html>

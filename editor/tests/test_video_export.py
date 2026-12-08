@@ -299,6 +299,43 @@ def run():
         hdlg.locator('button[name="close"]').click()
         hdlg.wait_for(state="hidden", timeout=3000)
 
+        # 6. Labor's Share of Income (lab/labor-share): Style 1D Copy/PNG/Video + caption
+        page.goto(f"{base_url}/lab/labor-share/index.html", wait_until="networkidle")
+        assert page.locator("#btn-copy").is_visible()
+        assert page.locator("#btn-png").is_visible()
+        assert page.locator("#btn-video").is_visible()
+        default_cap = page.locator("#chart-caption").text_content() or ""
+        assert "BLS Major Sector Productivity" in default_cap and "Mike Konczal." in default_cap, f"Unexpected default caption: {default_cap}"
+
+        page.locator("#btn-video").click()
+        lsdlg = page.locator("dialog.video-dialog[open]")
+        lsdlg.wait_for(state="visible", timeout=5000)
+        assert lsdlg.locator('input[type="text"]').input_value() == "Labor’s Share of Income"
+        lsdlg.locator('input[name="vd-draw"]').fill("1")
+        lsdlg.locator('input[name="vd-draw"]').dispatch_event("change")
+        lsdlg.locator('input[name="vd-hold"]').fill("0")
+        lsdlg.locator('input[name="vd-hold"]').dispatch_event("change")
+        with page.expect_download(timeout=45000) as ls_vid_info:
+            lsdlg.locator("button.vd-primary").click()
+        ls_mp4 = out_dir / "labor_share.mp4"
+        ls_vid_info.value.save_as(str(ls_mp4))
+        ls_bytes = ls_mp4.read_bytes()
+        assert len(ls_bytes) > 4096 and ls_bytes[4:8] == b"ftyp"
+        lsdlg.locator("button.vd-close").click()
+        lsdlg.wait_for(state="hidden", timeout=3000)
+
+        # Custom annual measure (housing excluded) updates caption and opens video dialog cleanly
+        page.locator("#btn-expert").click()
+        page.locator("#expert-grid button", has_text="The whole economy").click()
+        page.locator("#expert-grid button", has_text="Exclude housing sector (annual)").click()
+        annual_cap = page.locator("#chart-caption").text_content() or ""
+        assert "annual through 2025" in annual_cap, f"Expected annual caption update, got: {annual_cap}"
+        page.locator("#btn-video").click()
+        lsdlg2 = page.locator("dialog.video-dialog[open]")
+        lsdlg2.wait_for(state="visible", timeout=5000)
+        lsdlg2.locator("button.vd-close").click()
+        lsdlg2.wait_for(state="hidden", timeout=3000)
+
         assert not errors, f"Browser console/page errors: {errors}"
         browser.close()
         print(json.dumps({
@@ -308,6 +345,7 @@ def run():
             "stacked_mp4_bytes": len(stack_bytes),
             "ces_mp4_bytes": len(ces_bytes),
             "labor_mp4_bytes": len(lm_bytes),
+            "labor_share_mp4_bytes": len(ls_bytes),
         }))
 
 run()
@@ -351,6 +389,7 @@ class VideoExportStaticTests(unittest.TestCase):
             "releases/jobs/index.html",
             "releases/cpi/index.html",
             "questions/inflation-control/index.html",
+            "lab/labor-share/index.html",
         ):
             p = PUBLIC / rel
             self.assertTrue(p.is_file(), f"Missing published page {rel}")
@@ -399,6 +438,7 @@ class VideoExportBrowserTests(unittest.TestCase):
             self.assertGreater(info["stacked_mp4_bytes"], 4096)
             self.assertGreater(info["ces_mp4_bytes"], 4096)
             self.assertGreater(info["labor_mp4_bytes"], 4096)
+            self.assertGreater(info["labor_share_mp4_bytes"], 4096)
 
 
 if __name__ == "__main__":

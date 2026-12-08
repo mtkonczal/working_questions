@@ -547,20 +547,8 @@
 
     const activeAnims = new WeakMap();
 
-    function drawChart(svgEl, opts) {
-      if (activeAnims.has(svgEl)) {
-        cancelAnimationFrame(activeAnims.get(svgEl));
-        activeAnims.delete(svgEl);
-      }
-
-      const W = 960, H = 370;
-      const pad = { top: 20, right: 190, bottom: 32, left: 44 };
-      const startYear = opts.startYear || 1980;
-      const endYear = 2026.75;
-      const plotW = W - pad.left - pad.right;
-      const plotH = H - pad.top - pad.bottom;
-
-      const visible = opts.series.filter(s => s.show !== false);
+    function computeYDomain(series, startYear) {
+      const visible = series.filter(s => s.show !== false);
       const allPts = [];
       visible.forEach(s => s.pts.forEach(p => { if (p.x >= startYear) allPts.push(p.y); }));
 
@@ -576,6 +564,26 @@
       } else {
         yMin = 50; yMax = 75;
       }
+      const rangeY = yMax - yMin;
+      const step = rangeY > 30 ? 10 : (rangeY <= 14 ? 2 : 5);
+      return { yMin, yMax, step };
+    }
+
+    function drawChart(svgEl, opts) {
+      if (activeAnims.has(svgEl)) {
+        cancelAnimationFrame(activeAnims.get(svgEl));
+        activeAnims.delete(svgEl);
+      }
+
+      const W = 960, H = 370;
+      const pad = { top: 20, right: 190, bottom: 32, left: 44 };
+      const startYear = opts.startYear || 1980;
+      const endYear = 2026.75;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const visible = opts.series.filter(s => s.show !== false);
+      const { yMin, yMax, step } = computeYDomain(opts.series, startYear);
 
       const sx = x => pad.left + ((x - startYear) / (endYear - startYear)) * plotW;
       const sy = y => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
@@ -603,8 +611,6 @@
       defs.appendChild(clip);
       svgEl.appendChild(defs);
 
-      const rangeY = yMax - yMin;
-      const step = rangeY > 30 ? 10 : (rangeY <= 14 ? 2 : 5);
       for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) {
         const py = sy(y);
         svgEl.appendChild(el('line', { x1: pad.left, y1: py, x2: W - pad.right, y2: py, stroke: '#e6eeee', 'stroke-width': 1 }));
@@ -864,8 +870,246 @@
       };
     }
 
+    function buildExportMeta(ctx) {
+      const ch = state.choices;
+      const { ownRes, ownActive, profitMode, series } = ctx;
+      const visible = series.filter(s => s.show !== false);
+
+      let title;
+      if (ownActive && ch.num === 'profits_pre') {
+        title = ch.scope === 'nonfin' ? 'Nonfinancial Corporate Profits Share (Before Tax)'
+          : ch.scope === 'corporate' ? 'Corporate Profits Share of Corporate Income (Before Tax)'
+          : ch.scope === 'private' ? 'Corporate Profits Share of Private Income (Before Tax)'
+          : 'Corporate Profits Share of Income (Before Tax)';
+      } else if (ownActive && ch.num === 'profits_post') {
+        title = ch.scope === 'nonfin' ? 'Nonfinancial Corporate Profits Share (After Tax)'
+          : ch.scope === 'corporate' ? 'Corporate Profits Share of Corporate Income (After Tax)'
+          : ch.scope === 'private' ? 'Corporate Profits Share of Private Income (After Tax)'
+          : 'Corporate Profits Share of Income (After Tax)';
+      } else if (ownActive && ch.num === 'wages') {
+        title = 'Wages and Salaries Share of Income';
+      } else if (ownActive) {
+        title = 'Labor’s Share of Income';
+      } else if (state.show.bls && !state.show.corp) {
+        title = 'Labor’s Share of Income: BLS Nonfarm Business';
+      } else if (!state.show.bls && state.show.corp) {
+        title = 'Labor’s Share of Income: Nonfinancial Corporations';
+      } else {
+        title = 'Labor’s Share of Income';
+      }
+
+      let subtitle;
+      if (!ownActive) {
+        if (state.show.bls && !state.show.corp) {
+          subtitle = 'Labor compensation as a percent of nonfarm business output, quarterly.';
+        } else if (!state.show.bls && state.show.corp) {
+          subtitle = 'Employee compensation as a percent of nonfinancial corporate net value added, quarterly.';
+        } else {
+          subtitle = 'Labor compensation as a percent of income, quarterly.';
+        }
+      } else {
+        const numStr = ch.num === 'profits_pre' ? 'Before-tax corporate profits'
+          : ch.num === 'profits_post' ? 'After-tax corporate profits'
+          : ch.num === 'wages' ? 'Wages and salaries'
+          : (isEconomyWide(ch) && ch.props !== 'capital') ? 'Labor compensation' : 'Employee compensation';
+
+        let denomStr = ch.scope === 'nonfin'
+          ? (ch.dep === 'net' ? 'nonfinancial corporate net' : 'nonfinancial corporate gross') + ' value added'
+          : ch.scope === 'corporate'
+          ? (ch.dep === 'net' ? 'corporate net' : 'corporate gross') + ' value added'
+          : ch.scope === 'private'
+          ? (ch.dep === 'net' ? 'net private ' : 'private ') + (ch.income === 'gdi' ? 'GDI' : 'GDP')
+          : (ch.dep === 'net' ? 'net ' : '') + (ch.income === 'gdi' ? 'GDI' : 'GDP');
+        if (ch.taxes === 'split') denomStr += ' at factor cost';
+
+        const mods = [];
+        if (isEconomyWide(ch) && ch.housing === 'out') mods.push('ex. housing');
+        if (isEconomyWide(ch) && ch.ipp === 'expensed') mods.push('R&D expensed');
+        if (isEconomyWide(ch) && !isProfit(ch)) {
+          const propsMap = {
+            share: 'proportional split',
+            wage: 'payroll-wage self-emp.',
+            most: '75% proprietors pay',
+            half: '50% proprietors pay',
+            capital: 'proprietors as profit',
+            labor: 'proprietors as pay'
+          };
+          if (propsMap[ch.props]) mods.push(propsMap[ch.props]);
+        }
+        if (!isProfit(ch) && ch.corpadj !== 'none') {
+          const adjMap = {
+            scorp: '+ S-corp wages',
+            equity: '+ equity pay',
+            both: '+ S-corp & equity'
+          };
+          if (adjMap[ch.corpadj]) mods.push(adjMap[ch.corpadj]);
+        }
+        const modStr = mods.length ? ` (${mods.join(', ')})` : '';
+        if (!profitMode && (state.show.bls || state.show.corp)) {
+          const numLower = numStr.charAt(0).toLowerCase() + numStr.slice(1);
+          subtitle = ownRes.freq === 'annual'
+            ? `Your measure (annual): ${numLower} as a percent of ${denomStr}${modStr}.`
+            : `Your measure: ${numLower} as a percent of ${denomStr}${modStr}, quarterly.`;
+        } else {
+          subtitle = `${numStr} as a percent of ${denomStr}${modStr}, ${ownRes.freq}.`;
+        }
+        if (subtitle.length > 118) {
+          subtitle = subtitle
+            .replace(/^Your measure(?: \(annual\))?: /i, m => m.includes('annual') ? 'Custom (annual): ' : 'Custom: ')
+            .replace(' as a percent of ', ', % of ');
+        }
+      }
+
+      const sources = [];
+      const addSource = s => { if (sources.indexOf(s) < 0) sources.push(s); };
+      if (!profitMode && state.show.bls) addSource('BLS Major Sector Productivity');
+      if (ownActive && isEconomyWide(ch)) {
+        addSource(ch.housing === 'out' ? 'BEA NIPA (incl. Table 7.4.5)' : 'BEA NIPA');
+        if (!isProfit(ch) && ch.props === 'wage') addSource('BLS CPS');
+      } else if ((!profitMode && state.show.corp) || (ownActive && !isEconomyWide(ch))) {
+        addSource('BEA NIPA Table 1.14');
+      }
+      if (!sources.length) {
+        addSource('BLS Major Sector Productivity');
+        addSource('BEA NIPA Table 1.14');
+      }
+      const sourcesStr = sources.length === 1 ? sources[0]
+        : sources.length === 2 ? `${sources[0]} and ${sources[1]}`
+        : `${sources.slice(0, -1).join(', ')}, and ${sources[sources.length - 1]}`;
+
+      const adjStr = (ownActive && ownRes.freq === 'annual')
+        ? (!profitMode && (state.show.bls || state.show.corp)
+          ? 'quarterly series seasonally adjusted; custom series annual through 2025'
+          : 'annual through 2025')
+        : 'seasonally adjusted';
+
+      let caveat = '';
+      if (ownActive && !isProfit(ch) && ch.corpadj !== 'none') {
+        caveat = ch.corpadj === 'scorp' ? 'Includes estimated disguised S-corp wages.'
+          : ch.corpadj === 'equity' ? 'Includes estimated missing equity pay.'
+          : 'Includes estimated S-corp and equity pay adjustments.';
+      }
+
+      const baseCap = `${sourcesStr}, ${adjStr}.${caveat ? ' ' + caveat : ''}`;
+      const hasAvg = visible.some(s => s.showAvg);
+      const captionVideo = `${baseCap} Mike Konczal.`;
+      const captionPng = `${baseCap}${hasAvg ? ' Dashed lines show period averages.' : ''} Mike Konczal.`;
+      const captionPage = captionPng;
+
+      const filenameBase = profitMode
+        ? `corporate-profits-share_${state.startYear}${ownRes.freq === 'annual' ? '_annual' : ''}`
+        : `labor-share_${state.startYear}${ownRes.freq === 'annual' && ownActive ? '_annual' : ''}`;
+
+      const contextKey = !ownActive
+        ? `bench:${state.show.bls ? 1 : 0}:${state.show.corp ? 1 : 0}`
+        : `own:${ch.num}:${ch.scope}:${state.show.bls ? 1 : 0}:${state.show.corp ? 1 : 0}`;
+
+      return { title, subtitle, captionPage, captionPng, captionVideo, filenameBase, contextKey };
+    }
+
+    function buildVideoSpec(title) {
+      const ctx = currentChartSeries();
+      const visible = ctx.series.filter(s => s.show !== false);
+      if (!visible.length) return null;
+
+      const meta = buildExportMeta(ctx);
+      const { yMin, yMax, step } = computeYDomain(ctx.series, state.startYear);
+      const y = {
+        suffix: '%',
+        decimals: 1,
+        tick_decimals: 0,
+        domain: [yMin, yMax],
+        ticks: Math.round((yMax - yMin) / step) + 1
+      };
+      const series = visible.map(s => ({ key: s.id, label: s.label, color: s.color }));
+
+      const allAnnual = visible.every(s => s.id === 'own') && ctx.ownRes.freq === 'annual';
+      if (allAnnual) {
+        const data = ctx.ownRes.pts
+          .filter(p => Math.floor(p.x) >= state.startYear)
+          .map(p => ({ date: `${Math.floor(p.x)}-01-01`, own: p.y }));
+        return {
+          id: meta.filenameBase,
+          type: 'line',
+          title: title || meta.title,
+          subtitle: meta.subtitle,
+          caption: meta.captionVideo,
+          annual: true,
+          quarterly: false,
+          series,
+          data,
+          y
+        };
+      }
+
+      const qToIso = x => {
+        const yr = Math.floor(x + 1e-6);
+        const q = Math.round((x - yr) * 4) + 1;
+        const m = String((q - 1) * 3 + 1).padStart(2, '0');
+        return `${yr}-${m}-01`;
+      };
+
+      const rowMap = new Map();
+      const ensureRow = (x, iso) => {
+        if (!rowMap.has(iso)) rowMap.set(iso, { x, row: { date: iso } });
+        return rowMap.get(iso).row;
+      };
+
+      visible.forEach(s => {
+        if (s.id === 'own' && ctx.ownRes.freq === 'annual') return;
+        s.pts.forEach(p => {
+          if (p.x < state.startYear) return;
+          const iso = qToIso(p.x);
+          ensureRow(p.x, iso)[s.id] = p.y;
+        });
+      });
+
+      const hasAnnualOwn = visible.some(s => s.id === 'own') && ctx.ownRes.freq === 'annual';
+      let maxAnnualIso = '';
+      if (hasAnnualOwn) {
+        ctx.ownRes.pts.forEach(p => {
+          const yr = Math.floor(p.x);
+          if (yr < state.startYear) return;
+          const iso = `${yr}-07-01`;
+          if (iso > maxAnnualIso) maxAnnualIso = iso;
+          ensureRow(yr + 0.5, iso).own = p.y;
+        });
+      }
+
+      const sortedEntries = Array.from(rowMap.values()).sort((a, b) => a.x - b.x);
+      const data = sortedEntries.map(entry => {
+        visible.forEach(s => {
+          if (entry.row[s.id] === undefined) entry.row[s.id] = null;
+        });
+        return entry.row;
+      });
+
+      const spec = {
+        id: meta.filenameBase,
+        type: 'line',
+        title: title || meta.title,
+        subtitle: meta.subtitle,
+        caption: meta.captionVideo,
+        annual: false,
+        quarterly: true,
+        series,
+        data,
+        y
+      };
+      if (hasAnnualOwn) {
+        spec.bridge_dates = data
+          .map(r => r.date)
+          .filter(d => (!maxAnnualIso || d <= maxAnnualIso) && d.slice(5, 7) !== '07');
+      }
+      return spec;
+    }
+
+    let exportBar = null;
+
     function renderChart(animate) {
-      const { profitMode, ownLabel, series } = currentChartSeries();
+      const ctx = currentChartSeries();
+      const { profitMode, ownLabel, series } = ctx;
+      const meta = buildExportMeta(ctx);
 
       const chkBls = document.getElementById('chk-bls');
       const chkCorp = document.getElementById('chk-corp');
@@ -894,6 +1138,10 @@
       document.getElementById('delta-bls').textContent = `${fmtSigned(bBls.diff)} since ${bBls.first.label}`;
       document.getElementById('stat-corp').textContent = `${bCorp.last.y.toFixed(1)}%`;
       document.getElementById('delta-corp').textContent = `${fmtSigned(bCorp.diff)} since ${bCorp.first.label}`;
+
+      const capEl = document.getElementById('chart-caption');
+      if (capEl) capEl.textContent = meta.captionPage;
+      if (exportBar) exportBar.setVideoVisible(series.some(s => s.show !== false));
     }
 
     function renderPanels() {
@@ -1083,37 +1331,43 @@
       document.getElementById('chk-' + k).onchange = ev => { state.show[k] = ev.target.checked; renderChart(false); };
     });
     document.getElementById('btn-replay').onclick = () => renderChart(true);
-    document.getElementById('btn-png').onclick = () => {
-      const btn = document.getElementById('btn-png');
-      const { ownRes, profitMode, ownLabel, series } = currentChartSeries();
-      const visible = series.filter(s => s.show !== false);
-      const defaultTitle = profitMode ? ownLabel : 'Labor’s Share of Income';
-      const periodText = `${state.startYear} Q1 – 2026 Q3`;
-      const subtitle = visible.length
-        ? `${visible.map(s => s.label).join(', ')} (${periodText}).`
-        : `Quarterly workers’ share of income (${periodText}).`;
-      MacroDeskPng.openTitleDialog({
-        defaultTitle,
-        triggerBtn: btn,
-        onDownload: title => {
-          MacroDeskPng.exportPng({
-            title,
-            subtitle,
-            caption: 'BLS Major Sector Productivity and BEA NIPA Tables (1.14, 1.12).',
-            legend: visible.map(s => ({ label: s.label, color: s.color })),
-            buildSvg: () => {
-              const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-              drawChart(svg, { series, startYear: state.startYear, animate: false });
-              svg.setAttribute('width', '960');
-              svg.setAttribute('height', '370');
-              return svg;
-            },
-            scaleToPlotWidth: true,
-            filename: `labor-share_${state.startYear}${ownRes.freq === 'annual' && state.show.own ? '_annual' : ''}.png`
-          });
+    exportBar = MacroDeskPng.attachExportBar({
+      toolsEl: document.getElementById('chart-footer-tools'),
+      copyBtnId: 'btn-copy',
+      pngBtnId: 'btn-png',
+      videoBtnId: 'btn-video',
+      statusEl: document.getElementById('chart-status'),
+      getDefaultTitle: () => buildExportMeta(currentChartSeries()).title,
+      getContextKey: () => buildExportMeta(currentChartSeries()).contextKey,
+      onExport: ({ title, mode }) => {
+        const ctx = currentChartSeries();
+        const visible = ctx.series.filter(s => s.show !== false);
+        const meta = buildExportMeta(ctx);
+        const opts = {
+          title,
+          subtitle: meta.subtitle,
+          caption: meta.captionPng,
+          legend: visible.length > 1 ? visible.map(s => ({ label: s.label, color: s.color })) : [],
+          buildSvg: () => {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            drawChart(svg, { series: ctx.series, startYear: state.startYear, animate: false });
+            svg.setAttribute('width', '960');
+            svg.setAttribute('height', '370');
+            return svg;
+          },
+          scaleToPlotWidth: true,
+          filename: `${meta.filenameBase}.png`
+        };
+        return mode === 'copy' ? MacroDeskPng.copyPng(opts) : MacroDeskPng.exportPng(opts);
+      },
+      onVideo: ({ title, triggerBtn, onTitleChange }) => {
+        if (!window.MacroDeskVideo) return;
+        const spec = buildVideoSpec(title);
+        if (spec && MacroDeskVideo.isEligible(spec)) {
+          MacroDeskVideo.openVideoDialog(spec, { title, triggerBtn, onTitleChange });
         }
-      });
-    };
+      }
+    });
     document.getElementById('btn-qa').onclick = () => {
       state.panel = state.panel === 'qa' ? 'none' : 'qa';
       if (state.panel === 'qa') {
