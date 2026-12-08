@@ -1,67 +1,51 @@
 ---
 title: What Is Going on with Interest Rates?
-answer: It looks more like an increase in real rates than inflation, which points to demand, growth, and government debt.
+answer: The 10-year Treasury yield rose nearly a point in a year. Investors are pricing in higher real rates for years to come. How much of that can we pin on the Fed?
 ---
-10-year Treasuries are now at 5.06%, up 27 basis points over the past three months and 97 basis points over the past year. Real yields drove more than 100% of that move. Inflation compensation fell, credit spreads stayed tight, and term premiums remain elevated in level (+0.66% to +0.87%) without blowing out over the past year. Here's a quick summary:
-
-{{chart rates/rates-scorecard}}
-
-It's worth looking at how much rates have increased since the beginning of 2025 in the two graphics below. First, we can see Treasury yields by their maturities. We have the last updated one, and then you can click to compare it to earlier. In the second window below, it'll take the same difference between the two and run through four methodologies to decompose the changes between the ten-year Treasury in a waterfall graphic. You can get details on those methods in a footnote here.[^decomp]
+On December 1, 2025, the U.S. government could borrow for ten years at 4.09 percent. A year later it paid 5.06 percent. You might guess that investors wanted protection against higher inflation. But look at what happened to the bonds that already give you that protection. The yield on a 10-year inflation-protected Treasury rose 103 basis points. The extra yield on an ordinary Treasury, what the market calls inflation compensation, fell 6. That gets us to the 97-basis-point increase.
 
 {{chart rates/rates-curve}}
 
 {{chart rates/rates-waterfall}}
 
-That's a lot of information. In order to unpack it, let's walk through five theories of what could be the driver.
+The increase was even bigger at five years. The real yield rose 133 basis points and inflation compensation fell 11. Whatever has investors asking for higher rates, they want them well before the tenth year.
 
-## Theory 1: The Fed
+## How much is the Fed?
 
-The Fed has been tightening a lot since the beginning of 2025. This higher policy path leads into a higher level of rates, and we can see the 2-year has risen faster than the 10-year: the 2-year rising 130 basis points compared to 97. The ACM expected short rate accounts for a significant amount of the move. 
+Start with the two-year Treasury, where expectations about the next several Fed meetings matter a lot. Its yield rose 130 basis points over the same year. The New York Fed's ACM model puts a number on how far that thinking extends down the curve. Its estimate of the average short rate investors expect over the coming decade rose from 3.52 to 4.36 percent. That's a rolling ten-year average, and 84 basis points is a sizable move.
 
-The implicit federal funds future rate shows people are expecting more hikes going into the winter months.
+Here's what traders were pricing on December 1. Fed funds futures put the effective rate after the December meeting at 4.16 percent and after the April meeting at 4.59 percent. That's the case for more tightening this winter. The ten-year estimate says investors also expect higher short rates to last.
 
 {{chart rates/rates-fed-path}}
 
-## Theory 2: Inflation is back
-
-It is definitely the case that inflation has picked up since 2025, especially following the war with Iran. However, when we're looking at the impact here, we want to split out whether or not longer-term inflation is showing up in the bond market. We can do this by looking at 5y5y forward breakevens to see whether or not inflation is becoming more embedded in financial markets.
-
-So far, we haven't seen that. The Fed's keeping credibility here in terms of inflation coming down in the longer term.
+Where does inflation fit? Imagine you expect the Fed will need to keep rates high to bring inflation down. You can price in both a higher policy rate and roughly the same inflation over the long run. That's a pretty good description of these numbers. Inflation compensation for the five years starting five years from now went from 2.17 to 2.16 percent. Breakevens also include what investors charge for inflation risk, so I'd be careful about reading a precise inflation forecast out of them.
 
 {{chart rates/rates-breakevens}}
 
-## Theory 3: Recession?
+The curve still slopes up. On December 1 the ten-year paid 22 basis points more than the two-year, and corporate credit spreads remained tight. I see little sign of investors rushing to price in a recession here.
 
-Since we want this page to be looking at all potential outcomes, we also need to look to see if there are recession indicators in the current rates environment. When short rates are higher than longer-term rates, the yield curve is said to have inverted, and it often is a recession warning. Not all the time, of course, as it wasn't the case during peak inflation as it fell in 2022-2023.
+## Could stronger investment keep real rates up?
 
-Right now, we don't see that here. 
-
-{{chart rates/rates-slope}}
-
-## Theory 4: r*
-
-Another story could just be a demand and growth one. There's significant spending from AI infrastructure buildout and capital is in high demand. If so, that could raise a neutral real rate (r*). Looking at the 5y5y forward real yield, which removes the next 5 years of what's happening in the business cycle, and that has climbed to slightly above 3%. That is significantly higher than what the FOMC believes is longer-term r*.
+Think about what it takes to build out AI infrastructure. Companies need to finance data centers, chips and power well before they know what those investments will earn. If that spending persists, the economy could sustain a higher real interest rate at full employment. That's the argument for a higher neutral rate, or r-star.
 
 {{chart rates/rates-rstar}}
 
-Meanwhile, the stock market still is booming, even with interest rates quite high, which points to stronger capital demand.
+The real yield for a five-year loan starting five years from now rose from about 2.34 to 3.07 percent. Compare that with 1.20 percent implied by the median Fed participant's longer-run policy projection after subtracting the 2 percent inflation target. It's a big gap. But the investor buying a long bond today bears the risk of being wrong about future rates. Some of that gap pays the investor to take that risk. These prices leave room for the AI investment story. They can't tell us how much of the increase to attribute to data centers.
 
-## Theory 5: Deficits
+## What about the federal deficit?
 
-The last explanation in play is large government deficits, which remain remarkably high given a full-employment environment, and requires private investors to absorb more duration. To test this we look at two Fed models (ACM, Kim-Wright) to measure term premium, with methodology details in a footnote.[^models]
+I'd start by asking where else rates went up. The most recent month with data for all four countries is October. Over the preceding year the U.S. ten-year yield rose 107 basis points. Japan's rose 110, Germany's 80 and the UK's 77. A U.S. investor watching only Treasuries would have missed how much of this rise other bond markets shared.
 
-Both models, while being negative for a long period of time, are now in positive territory. Though only one is picking up in recent months. 
+{{chart rates/rates-international}}
+
+There are two ways the deficit could matter here. Federal spending or tax cuts can support demand and keep the Fed tighter than it would otherwise be. There's also the question of who holds the debt. Financing a deficit with ten-year notes puts interest-rate risk in investors' hands for years. Financing the same deficit with three-month bills gives them much less of that risk. Investors can ask for a higher yield to take it on. Treasury said in November it expected to keep coupon auction sizes steady for the next several quarters.[^treasury]
 
 {{chart rates/rates-term-premium}}
 
-And to have this here as something automated so I can watch it, here's a comparison between 10-year yields and the U.S. dollar moves.
+How much more did investors ask for? Compare the two Fed models over exactly the same dates, December 1, 2025 through November 27, 2026. ACM's estimate of the ten-year term premium rose 4 basis points. Kim-Wright's rose 39. The models disagree about how much extra yield investors required for holding a long bond, and neither can tell us how much came from Treasury borrowing.[^models]
 
-{{chart rates/rates-yield-dollar}}
+My read is that a higher expected path for the Fed explains a good deal of the past year's move. The question I’m watching is what happens to the long end when the outlook for the next few Fed meetings changes. If the two-year comes back down and long real yields stay up, the case for looking beyond this tightening cycle gets stronger.
 
-## Conclusion
+[^treasury]: [U.S. Treasury, November 2026 quarterly refunding statement](https://home.treasury.gov/news/press-releases/sb0678).
 
-What can we conclude as of this last update? Treasuries are a real rate story with breakevens flat, even with the high inflation of this past year, and there are many indications of strong capital demand. For right now, the bond market's pricing strong demand, resiliency, and an expensive economy.
-
-[^decomp]: **How each decomposition is measured:** *4-step: Horizon × Real/Inflation* compares nominal Treasuries against inflation-protected TIPS at 5 and 10 years, splitting the 10-year move into the first five years (0–5y) and the five years after that (5y5y) for both real rates and inflation compensation ([Federal Reserve H.15](https://www.federalreserve.gov/releases/h15/)). *2-step: Real + Breakeven* subtracts the 10-year TIPS real yield from the 10-year nominal yield. *ACM* and *Kim-Wright* separate expected short-term rates from term premiums using yield-curve models ([NY Fed ACM](https://www.newyorkfed.org/research/data_indicators/term_premia.html); [Fed Board Kim-Wright](https://www.federalreserve.gov/data/nominal-yield-curve.htm)). *DKW 4-step* is a monthly-updated Federal Reserve Board staff model combining nominal Treasuries, TIPS, and inflation surveys to isolate expected real short rates, real term premium, expected inflation, and inflation risk premium ([Fed Board DKW model](https://www.federalreserve.gov/econres/notes/feds-notes/tips-from-tips-update-and-discussions-20190521.html)).
-
-[^models]: **What the ACM and Kim-Wright models do:** Term premiums cannot be observed directly, so Federal Reserve economists infer them from the yield curve. The New York Fed's [ACM model](https://www.newyorkfed.org/research/data_indicators/term_premia.html) extracts five statistical factors purely from daily Treasury prices, making it fast-moving and sensitive to market swings. The Federal Reserve Board's [Kim-Wright model](https://www.federalreserve.gov/data/nominal-yield-curve.htm) uses three yield-curve factors anchored with Blue Chip professional forecasts of future short-term rates, which keeps its estimates smoother. The two often differ on levels by 20 to 50 basis points, but generally agree on direction.
+[^models]: [ACM](https://www.newyorkfed.org/research/data_indicators/term-premia-tabs) uses Treasury yields to estimate expected short rates and the term premium. [Kim-Wright](https://www.federalreserve.gov/data/nominal-yield-curve.htm) also uses survey forecasts. In the waterfall, the first-five-years and next-five-years breakdown approximates forwards from five- and ten-year yields. The [DKW model](https://www.federalreserve.gov/econres/notes/feds-notes/tips-from-tips-update-and-discussions-20190521.html) separates expected real short rates, expected inflation and the premiums investors require for real-rate and inflation risk.

@@ -66,6 +66,14 @@ def main():
                 )),
             )
 
+            international = ",".join(f"IRLTLT01{country}M156N" for country in ("US", "GB", "DE", "JP"))
+            zf.writestr(
+                "oecd-10y.csv",
+                fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?" + urlencode(
+                    dict(id=international, cosd="2018-01-01", coed=today), safe=","
+                )),
+            )
+
             # 2b. Kim-Wright, credit spreads, equities, dollar, and SEP longer-run dot
             macro_ids = ",".join([
                 "THREEFY10", "THREEFYTP10", "BAMLC0A0CM", "BAMLH0A0HYM2",

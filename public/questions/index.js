@@ -123,11 +123,12 @@ window.QUESTIONS_INDEX = {
       "order": 4,
       "category": "inflation",
       "summary": "Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.",
-      "answer": "It looks more like an increase in real rates than inflation, which points to demand, growth, and government debt.",
+      "answer": "The 10-year Treasury yield rose nearly a point in a year. Investors are pricing in higher real rates for years to come. How much of that can we pin on the Fed?",
       "href": null,
-      "latest": "2026-12-03",
-      "last_published_at": "2026-12-03T10:41:37Z",
+      "latest": "2026-12-08",
+      "last_published_at": "2026-12-08T17:53:37Z",
       "snapshots": [
+        "2026-12-08",
         "2026-12-03",
         "2026-12-02",
         "2026-11-18"

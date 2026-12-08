@@ -4,7 +4,7 @@ source("collections/_shared/R/utils.R")
 source("collections/_shared/R/registry.R")
 
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 1L)
+stopifnot(length(args) %in% 1:2)
 archive <- args[[1]]
 stamp_text <- stringr::str_match(basename(archive), "^rates-([0-9]{8}T[0-9]{6}Z)[.]zip$")[, 2]
 stopifnot(!is.na(stamp_text))
@@ -162,16 +162,16 @@ tryCatch({
     dplyr::select(date, dplyr::all_of(names(maturities)))
   presets <- list(
     list(id = "1m",  label = "1 month",  days = 30L),
-    list(id = "3m",  label = "3 months", days = 91L, default = TRUE),
+    list(id = "3m",  label = "3 months", days = 91L),
     list(id = "ytd", label = "YTD",      ytd = TRUE),
-    list(id = "1y",  label = "1 year",   days = 365L)
+    list(id = "1y",  label = "1 year",   days = 365L, default = TRUE)
   )
   emit("curve", "yield_curve",
        "Constant-maturity Treasury yields across maturities, percent.",
        list(data = curve_recent,
             maturities = tibble::tibble(key = names(maturities), label = unname(maturities)),
             presets = presets,
-            default_days = 91L,
+            default_days = 365L,
             levels_only = TRUE),
        curve_recent, cap_fred)
 
@@ -184,9 +184,42 @@ tryCatch({
 
   emit("waterfall", "rate_waterfall",
        "Ten-year Treasury yield change from starting to ending date, percent and basis points.",
-       list(data = wf_daily, dkw = dkw, sync_from = "rates-curve", default_days = 91L),
+       list(data = wf_daily, dkw = dkw, sync_from = "rates-curve", default_lens = "fisher", default_days = 365L),
        wf_daily,
        "Federal Reserve Board, NY Fed ACM, and DKW staff estimates via FRED. Mike Konczal.")
+
+  # Older rates bundles predate the OECD pull. An optional frozen CSV lets us
+  # reproduce those daily observations alongside a separately dated OECD vintage.
+  intl_path <- if (length(args) == 2L) args[[2]] else file.path(tmp, "oecd-10y.csv")
+  if (file.exists(intl_path)) {
+    if (length(args) == 2L) run$inputs_sha256[[basename(intl_path)]] <- sha256_file(intl_path)
+    countries <- c(IRLTLT01USM156N = "United States", IRLTLT01GBM156N = "United Kingdom",
+                   IRLTLT01DEM156N = "Germany", IRLTLT01JPM156N = "Japan")
+    monthly <- readr::read_csv(intl_path, show_col_types = FALSE) |>
+      select(date = observation_date, all_of(names(countries))) |>
+      filter(date < lubridate::floor_date(max(curve$date), "month")) |>
+      drop_na() |> arrange(date)
+    stopifnot(nrow(monthly) >= 2L, !anyDuplicated(monthly$date))
+    end <- tail(monthly, 1)
+    start <- filter(monthly, date == end$date - lubridate::years(1))
+    stopifnot(nrow(start) == 1L)
+    peers <- tibble(series_id = names(countries), name = unname(countries),
+                    start_month = start$date, end_month = end$date,
+                    start_pct = as.numeric(start[1, names(countries)]),
+                    end_pct = as.numeric(end[1, names(countries)])) |>
+      mutate(value = round(100 * (end_pct - start_pct)), order = row_number(),
+             group = "peers", tip = sprintf("%s: %.2f%% to %.2f%%", name, start_pct, end_pct))
+    emit("international", "category_bar",
+         sprintf("Change in local-currency 10-year government yields, %s to %s, basis points.",
+                 format(start$date, "%b %Y"), format(end$date, "%b %Y")),
+         list(data = peers, groups = list(list(id = "peers", label = "")), panel_columns = 1L,
+              marker = "dot", highlight = "United States", y = list(decimals = 0L, signed = TRUE)),
+         peers, "OECD via FRED, monthly benchmark yields. Mike Konczal.", observation = end$date)
+  } else if (length(args) == 2L) {
+    stop("Missing OECD input: ", intl_path)
+  } else {
+    results[["rates-international"]] <- list(status = "unavailable", reason = "This vintage predates OECD coverage.")
+  }
 
   # ---- 3. Fed funds futures path (Dec 2026 - Jun 2027) ----
   contracts <- c("X26", "Z26", "G27", "H27", "K27", "M27")

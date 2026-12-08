@@ -16,3 +16,9 @@ python3 -m editor preview --page interest-rates
 ```
 
 To update only the graphics from a newer validated build, run `python3 -m editor questions refresh interest-rates`.
+
+The bundle also includes the OECD monthly ten-year benchmark government yields for the US, UK, Germany and Japan (FRED series IRLTLT01USM156N, IRLTLT01GBM156N, IRLTLT01DEM156N and IRLTLT01JPM156N). The chart uses the latest complete common month before the daily endpoint and the same month one year earlier. To reproduce the December 8 rewrite using the original US vintage and separately retrieved OECD file:
+
+```sh
+Rscript collections/rates/scripts/build.R content/questions/interest-rates/data/rates-20261203T043145Z.zip content/questions/interest-rates/data/oecd-10y-20261208.csv
+```

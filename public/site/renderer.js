@@ -591,10 +591,12 @@
           marks: [
             g.label ? Plot.text([g.label], { frameAnchor: "top-left", dy: -22, dx: -mLeft, fontWeight: 700, fontSize: 14, fill: NAVY }) : null,
             Plot.ruleX([0], { stroke: "#444" }),
+            spec.marker === "dot" ? Plot.dot(rows, {y: "name", x: "value", r: 5,
+              fill: d => d.name === spec.highlight ? C1 : "#8b95a0", title: "tip", tip: true}) :
             Plot.barX(rows.filter(function (r) { return r.value != null; }),
               { y: "name", x: "value", fill: spec.color || NAVY, title: function (d) { return d.tip; }, tip: true }),
             Plot.text(rows.filter(function (r) { return r.value != null && r.value >= 0; }),
-              { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: 5, textAnchor: "start", fontWeight: 700, fill: NAVY }),
+              { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: spec.marker === "dot" ? 9 : 5, textAnchor: "start", fontWeight: 700, fill: NAVY }),
             Plot.text(rows.filter(function (r) { return r.value != null && r.value < 0; }),
               { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: -9, textAnchor: "end", fontWeight: 700, fill: NAVY }),
             Plot.text(rows.filter(function (r) { return r.value == null; }),
@@ -1374,7 +1376,12 @@
       {id: "kw",       label: "Kim-Wright"}
     ];
     if (dkwRows.length > 1) lenses.push({id: "dkw", label: "DKW 4-step"});
-    let activeLens = "horizon4";
+    if (spec.default_lens === "fisher") {
+      lenses.unshift(lenses.splice(1, 1)[0]);
+      lenses.find(l => l.id === "horizon4").label = "First and next 5 years";
+      lenses.splice(2, 2, {id: "models", label: "Compare Fed models"});
+    }
+    let activeLens = lenses[0].id;
     const lensBtns = lenses.map((l, idx) => {
       const b = el("button", {type: "button", text: l.label, "aria-pressed": idx === 0 ? "true" : "false"});
       b.addEventListener("click", () => {
@@ -1417,6 +1424,38 @@
     function draw() {
       const lens = activeLens;
       let a, b, startVal, endVal, steps = [], actualFrom = curFrom, actualTo = curTo;
+      if (lens === "models") {
+        const shared = rows.filter(r => [r.acm_exp, r.acm_tp, r.kw_y, r.kw_tp].every(Number.isFinite));
+        a = nearestRow(shared, curFrom);
+        b = nearestRow(shared, curTo);
+        if (!a || !b || a.date >= b.date || a.date > curFrom) {
+          rangeNote.textContent = "";
+          selected.csv = "";
+          svg = null;
+          figure.replaceChildren(el("p", {text: "No overlapping model estimates for this window."}));
+          return;
+        }
+        const points = [
+          {component: "Expected short rates", model: "ACM", bp: 100 * (b.acm_exp - a.acm_exp)},
+          {component: "Expected short rates", model: "Kim-Wright", bp: 100 * ((b.kw_y - b.kw_tp) - (a.kw_y - a.kw_tp))},
+          {component: "Term premium", model: "ACM", bp: 100 * (b.acm_tp - a.acm_tp)},
+          {component: "Term premium", model: "Kim-Wright", bp: 100 * (b.kw_tp - a.kw_tp)}
+        ];
+        rangeNote.textContent = fmtCalDate(a.date) + " to " + fmtCalDate(b.date);
+        selected.subtitle = "Model estimates, basis-point change · " + rangeNote.textContent;
+        selected.series = [{label: "ACM", color: C1}, {label: "Kim-Wright", color: C2}];
+        selected.csv = d3.csvFormat(points.map(p => ({...p, bp: Math.round(p.bp), from: a.date, to: b.date})));
+        svg = Plot.plot({width: figure.clientWidth || 680, height: 218, marginTop: 30, marginLeft: 76,
+          marginRight: 42, marginBottom: 25, style: {fontFamily: FONT, fontSize: "12px"},
+          fx: {label: null}, y: {label: null}, x: {label: null, grid: true, ticks: 3, zero: true, nice: true, inset: 16},
+          color: {domain: ["ACM", "Kim-Wright"], range: [C1, C2]},
+          marks: [Plot.ruleX([0]), Plot.dot(points, {fx: "component", y: "model", x: "bp", fill: "model", r: 5}),
+            Plot.text(points, {fx: "component", y: "model", x: "bp", dy: -13, textAnchor: "middle",
+              text: p => fmtBp(p.bp), fill: NAVY})]});
+        figure.setAttribute("aria-label", spec.title + ", " + selected.subtitle);
+        figure.replaceChildren(svg);
+        return;
+      }
       if (lens === "dkw") {
         a = nearestRow(dkwRows, curFrom, "nom");
         b = nearestRow(dkwRows, curTo, "nom");
