@@ -867,6 +867,35 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
 
+  function downloadScatterCsv() {
+    const items = getLevelComputed();
+    const valid = items.filter(d => d.emp != null && d.empChgPct != null && d.ahePct != null);
+    const aiThresh = getAiThreshold(valid);
+    const active = valid.filter(d => (st.sector === "all" || d.s2 === st.sector) && passesAiFilter(d, aiThresh));
+    const rows = [["industry_code", "industry_name", "sector_code", "window_months", "end_date", "employment_k", "emp_change_k", "emp_change_pct", "ahe_usd", "ahe_change_pct", "aei_observed_exposure_pct"]];
+    active.forEach(d => {
+      rows.push([
+        d.code,
+        `"${String(d.name || "").replace(/"/g, '""')}"`,
+        d.s2,
+        st.win,
+        END_DATE + "-01",
+        d.emp != null ? d.emp : "",
+        d.empChgK != null ? d.empChgK.toFixed(2) : "",
+        d.empChgPct != null ? d.empChgPct.toFixed(2) : "",
+        d.aheLvl != null ? d.aheLvl.toFixed(2) : "",
+        d.ahePct != null ? d.ahePct.toFixed(2) : "",
+        d.ai_exp != null ? d.ai_exp.toFixed(2) : ""
+      ]);
+    });
+    const blob = new Blob([rows.map(r => r.join(",")).join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ces_scatter_${st.lvl}_${st.win}m_${END_DATE}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
   function buildExportLineSvg(svgId) {
     const rec = inspectorCharts[svgId];
     if (!rec) return document.getElementById(svgId);
@@ -898,20 +927,78 @@
     ];
   }
 
-  function exportInspectorPng(svgId, defaultTitle, subtitleText, filenameBase, triggerBtn) {
-    MacroDeskPng.openTitleDialog({
-      defaultTitle,
-      triggerBtn,
-      onDownload: title => {
-        MacroDeskPng.exportPng({
+  function buildInspectorVideoSpec(svgId, defaultTitle, subtitleText, ySpec, filenameId) {
+    const rec = inspectorCharts[svgId];
+    if (!rec || !rec.dates || !rec.dates.length) return null;
+    const activeSer = rec.seriesList.filter(s => !s.dim);
+    const chosen = activeSer.length ? activeSer : rec.seriesList;
+    const series = chosen.map(s => ({
+      key: s.id,
+      label: s.name || s.id,
+      color: s.color,
+      dash: s.dash ? String(s.dash).replace(/,/g, " ") : undefined
+    }));
+    const data = rec.dates.map((ym, i) => {
+      const row = { date: ym + "-01" };
+      chosen.forEach(s => { row[s.id] = (s.values && s.values[i] != null && !Number.isNaN(s.values[i])) ? s.values[i] : null; });
+      return row;
+    });
+    let y = Object.assign({}, ySpec || {});
+    if (svgId === "ts-jobs-svg") {
+      let maxVal = 0;
+      chosen.forEach(s => (s.values || []).forEach(v => { if (v != null && !Number.isNaN(v)) maxVal = Math.max(maxVal, Math.abs(v)); }));
+      y.decimals = maxVal < 100 ? 1 : 0;
+    }
+    const spec = {
+      id: filenameId,
+      type: "line",
+      title: defaultTitle,
+      subtitle: subtitleText,
+      caption: "BLS, Current Employment Statistics, seasonally adjusted.",
+      series,
+      data,
+      y
+    };
+    if (rec.opts && rec.opts.baseline != null) {
+      spec.ref_lines = [{ value: rec.opts.baseline, solid: true }];
+    }
+    return spec;
+  }
+
+  function wireInspectorExport(prefix, svgId, ySpec, cfg) {
+    MacroDeskPng.attachExportBar({
+      toolsEl: document.getElementById(`${prefix}-footer-tools`),
+      insertBefore: document.getElementById(`${prefix}-drawer-toggle`),
+      pngBtnId: `dl-${prefix}-png`,
+      videoBtnId: `dl-${prefix}-video`,
+      statusEl: document.getElementById(`${prefix}-status`),
+      getDefaultTitle: () => currentSelected ? `${currentSelected.name}: ${cfg.titleSuffix}` : cfg.titleSuffix,
+      getContextKey: () => currentSelected ? currentSelected.code : "",
+      onExport: ({ title, mode }) => {
+        if (!currentSelected) return Promise.resolve();
+        const opts = {
           title,
-          subtitle: subtitleText,
+          subtitle: document.getElementById(`${prefix}-sub`).textContent,
           caption: "BLS, Current Employment Statistics, seasonally adjusted.",
           legend: inspectorLegendItems(svgId),
           buildSvg: () => buildExportLineSvg(svgId),
           scaleToPlotWidth: true,
-          filename: `${filenameBase}.png`
-        });
+          filename: `ces_${cfg.filePrefix}_${currentSelected.code}_${END_DATE}.png`
+        };
+        return mode === "copy" ? MacroDeskPng.copyPng(opts) : MacroDeskPng.exportPng(opts);
+      },
+      onVideo: ({ title, triggerBtn, onTitleChange }) => {
+        if (!currentSelected || !window.MacroDeskVideo) return;
+        const spec = buildInspectorVideoSpec(
+          svgId,
+          title,
+          document.getElementById(`${prefix}-sub`).textContent,
+          ySpec,
+          `ces_${cfg.filePrefix}_${currentSelected.code}_${END_DATE}`
+        );
+        if (spec && MacroDeskVideo.isEligible(spec)) {
+          MacroDeskVideo.openVideoDialog(spec, { title, triggerBtn, onTitleChange });
+        }
       }
     });
   }
@@ -978,7 +1065,7 @@
           const open = drawer.hidden;
           drawer.hidden = !open;
           toggle.setAttribute("aria-expanded", String(open));
-          toggle.textContent = open ? "Hide options" : "Adjust & download";
+          toggle.textContent = open ? "Hide options" : "Dates / CSV";
         });
       }
       const group = document.getElementById(`${prefix}-range-group`);
@@ -1009,44 +1096,39 @@
     document.getElementById("dl-wagelvl-csv").addEventListener("click", () => downloadSelectedCsv(st.wagelvlRange, 0, "wages_level"));
     document.getElementById("dl-wagepct-csv").addEventListener("click", () => downloadSelectedCsv(st.wagepctRange, 12, "wages_yoy"));
 
-    document.getElementById("dl-scatter-png").addEventListener("click", e => {
-      const svg = document.getElementById("scatter-svg");
-      if (!svg) return;
-      const lvlName = st.lvl === "2" ? "Supersectors" : (st.lvl === "4" ? "3-Digit Industries" : (st.lvl === "diff" ? "4-Digit Industries" : "5-Digit Industries"));
-      const secName = st.sector === "all" ? "" : (" — " + (DATA.sectors.find(s => s.code === st.sector)?.name || ""));
-      MacroDeskPng.openTitleDialog({
-        defaultTitle: `Jobs and Wages Across ${lvlName}${secName}`,
-        triggerBtn: e.currentTarget,
-        onDownload: title => {
-          MacroDeskPng.exportPng({
-            title,
-            subtitle: document.getElementById("viz-sub").textContent + ` (${st.win}-month change).`,
-            caption: "BLS, Current Employment Statistics, seasonally adjusted; AEI observed exposure via May 2025 BLS OEWS.",
-            legend: scatterLegendItems(),
-            svg,
-            scaleToPlotWidth: true,
-            filename: `ces_scatter_${st.lvl}_${st.win}m_${END_DATE}.png`
-          });
-        }
-      });
+    document.getElementById("dl-scatter-csv").addEventListener("click", downloadScatterCsv);
+
+    MacroDeskPng.attachExportBar({
+      toolsEl: document.getElementById("scatter-footer-tools"),
+      insertBefore: document.getElementById("dl-scatter-csv"),
+      pngBtnId: "dl-scatter-png",
+      statusEl: document.getElementById("scatter-status"),
+      getDefaultTitle: () => {
+        const lvlName = st.lvl === "2" ? "Supersectors" : (st.lvl === "4" ? "3-Digit Industries" : (st.lvl === "diff" ? "4-Digit Industries" : "5-Digit Industries"));
+        const secName = st.sector === "all" ? "" : (" — " + (DATA.sectors.find(s => s.code === st.sector)?.name || ""));
+        return `Jobs and Wages Across ${lvlName}${secName}`;
+      },
+      getContextKey: () => [st.lvl, st.sector, st.win].join("|"),
+      onExport: ({ title, mode }) => {
+        const svg = document.getElementById("scatter-svg");
+        if (!svg) return Promise.resolve();
+        const opts = {
+          title,
+          subtitle: document.getElementById("viz-sub").textContent + ` (${st.win}-month change).`,
+          caption: "BLS, Current Employment Statistics, seasonally adjusted; AEI observed exposure via May 2025 BLS OEWS.",
+          legend: scatterLegendItems(),
+          svg,
+          scaleToPlotWidth: true,
+          filename: `ces_scatter_${st.lvl}_${st.win}m_${END_DATE}.png`
+        };
+        return mode === "copy" ? MacroDeskPng.copyPng(opts) : MacroDeskPng.exportPng(opts);
+      }
     });
 
-    document.getElementById("dl-jobs-png").addEventListener("click", e => {
-      if (!currentSelected) return;
-      exportInspectorPng("ts-jobs-svg", `${currentSelected.name}: Total Jobs`, document.getElementById("jobs-sub").textContent, `ces_jobs_${currentSelected.code}_${END_DATE}`, e.currentTarget);
-    });
-    document.getElementById("dl-jobspct-png").addEventListener("click", e => {
-      if (!currentSelected) return;
-      exportInspectorPng("ts-jobspct-svg", `${currentSelected.name}: 12-Month Job Growth`, document.getElementById("jobspct-sub").textContent, `ces_jobs_yoy_${currentSelected.code}_${END_DATE}`, e.currentTarget);
-    });
-    document.getElementById("dl-wagelvl-png").addEventListener("click", e => {
-      if (!currentSelected) return;
-      exportInspectorPng("ts-wagelvl-svg", `${currentSelected.name}: Average Hourly Earnings`, document.getElementById("wagelvl-sub").textContent, `ces_wages_level_${currentSelected.code}_${END_DATE}`, e.currentTarget);
-    });
-    document.getElementById("dl-wagepct-png").addEventListener("click", e => {
-      if (!currentSelected) return;
-      exportInspectorPng("ts-wagepct-svg", `${currentSelected.name}: Hourly Earnings Growth`, document.getElementById("wagepct-sub").textContent, `ces_wages_yoy_${currentSelected.code}_${END_DATE}`, e.currentTarget);
-    });
+    wireInspectorExport("jobs", "ts-jobs-svg", { suffix: "k", tick_decimals: 0 }, { titleSuffix: "Total Jobs", filePrefix: "jobs" });
+    wireInspectorExport("jobspct", "ts-jobspct-svg", { suffix: "%", decimals: 1, tick_decimals: 0, signed: true, zero: true }, { titleSuffix: "12-Month Job Growth", filePrefix: "jobs_yoy" });
+    wireInspectorExport("wagelvl", "ts-wagelvl-svg", { prefix: "$", decimals: 2, tick_decimals: 0 }, { titleSuffix: "Average Hourly Earnings", filePrefix: "wages_level" });
+    wireInspectorExport("wagepct", "ts-wagepct-svg", { suffix: "%", decimals: 1, tick_decimals: 0, signed: true, zero: true }, { titleSuffix: "Hourly Earnings Growth", filePrefix: "wages_yoy" });
 
     renderAll();
   }

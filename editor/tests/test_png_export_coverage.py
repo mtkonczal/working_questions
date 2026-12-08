@@ -51,7 +51,10 @@ class PngExportStaticCoverageTests(unittest.TestCase):
                 r'assets/[0-9a-f]{10}/png-export\.js',
                 f"{slug}: published index.html must link fingerprinted png-export.js",
             )
-            self.assertIn("MacroDeskPng.openTitleDialog", js_text, f"{slug}: must open shared title dialog")
+            self.assertTrue(
+                "MacroDeskPng.openTitleDialog" in js_text or "MacroDeskPng.attachExportBar" in js_text,
+                f"{slug}: must open shared title dialog or attach export bar",
+            )
             self.assertIn("MacroDeskPng.exportPng", js_text, f"{slug}: must call shared MacroDeskPng.exportPng")
             self.assertNotIn("toDataURL", js_text, f"{slug}: legacy canvas.toDataURL exporter should be removed")
             self.assertNotIn("Bodoni Moda", js_text, f"{slug}: legacy Bodoni Moda PNG font should be removed")
@@ -101,11 +104,13 @@ document.getElementById("f").addEventListener("load", function () {
         if (btn.disabled) throw new Error("Disabled button: " + c.btn);
         btn.click();
         await new Promise(function (r) { setTimeout(r, 80); });
-        var dlg = doc.querySelector("dialog.title-dialog");
-        if (!dlg || !dlg.open) throw new Error("Title dialog did not open for " + c.btn);
-        var dlgTop = Math.round(dlg.getBoundingClientRect().top);
+        var dlg = doc.querySelector("dialog.title-dialog[open]");
+        var pop = !dlg ? Array.from(doc.querySelectorAll(".fig-title-pop")).find(function (p) { return !p.hidden; }) : null;
+        if (!dlg && !pop) throw new Error("Title dialog did not open for " + c.btn);
+        var boxEl = dlg || pop;
+        var dlgTop = Math.round(boxEl.getBoundingClientRect().top);
         var btnTop = Math.round(btn.getBoundingClientRect().top);
-        var form = dlg.querySelector("form");
+        var form = boxEl.querySelector("form");
         form.requestSubmit();
         for (var w = 0; w < 400; w++) {
           await new Promise(function (r) { setTimeout(r, 20); });
@@ -197,8 +202,8 @@ class PngExportBrowserTests(unittest.TestCase):
             "lab/ces-industry-explorer/index.html",
             [
                 {"btn": "#dl-scatter-png"},
-                {"pre": "#jobs-drawer-toggle", "btn": "#dl-jobs-png"},
-                {"pre": "#wagepct-drawer-toggle", "btn": "#dl-wagepct-png"},
+                {"btn": "#dl-jobs-png"},
+                {"btn": "#dl-wagepct-png"},
             ],
         )
         self.assertValidExports(res, 3)

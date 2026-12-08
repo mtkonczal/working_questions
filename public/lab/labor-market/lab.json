@@ -2,11 +2,11 @@
   "slug": "labor-market",
   "title": "The labor market",
   "description": "Follow workers between employment, unemployment, and the sidelines. Select a group or a flow to explore the jobs report.",
-  "date": "2026-12-06",
-  "published_at": "2026-12-06T16:24:29-05:00",
+  "date": "2026-12-07",
+  "published_at": "2026-12-07T19:56:48-05:00",
   "data_mode": "static",
   "thumbnail": "thumb.png",
-  "assets": "ddc8975a5f",
+  "assets": "8a868690f8",
   "data": {
     "flows.json": "e48b722f6702b89e12e6faba8811e4357e0642c693011c5d77160dace9296f75",
     "industries.json": "71ca2ca11b5c7874b5968beaff328f48d34b5ba32daff5fa9a291619776142fe"

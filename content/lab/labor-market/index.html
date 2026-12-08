@@ -38,17 +38,26 @@
   <p><strong class="history-headline"></strong> <span class="history-month"></span></p>
   <p class="history-unit">Monthly transition probability, seasonally adjusted</p>
   <div class="body history-large"></div>
-  <p class="history-error" role="status"></p>
-  <p class="history-source"></p>
-  <div class="history-drawer">
-    <div class="history-drawer-group" data-range-controls></div>
-    <div class="history-drawer-group history-downloads"><button type="button" class="history-dl" name="csv">Download CSV</button><button type="button" class="history-dl" name="png">Download PNG</button></div>
+  <div class="fig-footer history-footer">
+    <p class="cap history-source"></p>
+    <div class="fig-footer-tools" id="history-footer-tools">
+      <span class="fig-filter-note" id="history-filter-note" hidden></span>
+      <button type="button" class="fig-quiet-btn" id="history-reset-btn" hidden>Reset</button>
+      <button type="button" class="fig-quiet-btn" id="history-drawer-toggle" aria-expanded="false" aria-controls="history-drawer">Dates / CSV</button>
+      <button type="button" class="fig-quiet-btn" id="history-direct-csv" name="csv-direct" hidden>CSV</button>
+    </div>
   </div>
+  <div class="fig-drawer history-drawer" id="history-drawer" hidden>
+    <div class="fig-drawer-group" data-range-controls></div>
+    <div class="fig-drawer-group history-downloads"><button type="button" class="fig-drawer-dl" name="csv">Download CSV</button></div>
+  </div>
+  <p class="fig-action-status history-error" role="status" aria-live="polite"></p>
 </dialog>
 <p class="foot" id="foot"></p>
 <script src="{{vendor}}/d3-7.9.0.min.js"></script>
 <script type="application/json" id="flows-data"><!--lab-data:flows.json--></script>
 <script type="application/json" id="industry-data"><!--lab-data:industries.json--></script>
 <script src="{{assets}}/png-export.js"></script>
+<script src="{{assets}}/video-export.js"></script>
 <script src="piece.js?v=3"></script>
 </body></html>

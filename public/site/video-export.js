@@ -57,6 +57,12 @@
         return new URL("mediabunny.min.mjs", new URL(s, global.document.baseURI)).href;
       }
     }
+    for (var j = 0; j < scripts.length; j++) {
+      var vs = scripts[j].getAttribute("src") || "";
+      if (vs.indexOf("video-export.js") >= 0 && vs.indexOf("/assets/") >= 0) {
+        return new URL("../../site/vendor/mediabunny.min.mjs", new URL(vs, global.document.baseURI)).href;
+      }
+    }
     return new URL("site/vendor/mediabunny.min.mjs", global.document ? global.document.baseURI : "").href;
   }
 

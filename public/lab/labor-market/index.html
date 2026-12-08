@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The labor market | Data Visualization Lab</title>
-<link rel="stylesheet" href="../../assets/ddc8975a5f/theme.css">
+<link rel="stylesheet" href="../../assets/8a868690f8/theme.css">
 <link rel="stylesheet" href="piece.css?v=3"></head><body>
 <header class="site"><div class="wrap"><a class="brand" href="../../index.html"><img class="brand-mark" src="../../site/mike-workbench.png" width="76" height="51" alt=""><span class="brand-name">Macro Desk</span></a><nav class="site-nav" aria-label="Site"><a href="../../questions/index.html">Questions</a><a href="../../index.html#t-monthly">Releases</a><a href="../../index.html#t-lab" aria-current="page">Data Viz</a><a href="../../calendar/index.html">Calendar</a><a href="../../about/index.html">About</a></nav></div></header>
 <div class="lab-titlebar"><div class="lab-title-group"><h1 id="page-title">The labor market</h1><span class="title-cue">(click any tank or flow to explore)</span></div><p class="explore-cue" id="page-cue"></p></div>
@@ -38,12 +38,20 @@
   <p><strong class="history-headline"></strong> <span class="history-month"></span></p>
   <p class="history-unit">Monthly transition probability, seasonally adjusted</p>
   <div class="body history-large"></div>
-  <p class="history-error" role="status"></p>
-  <p class="history-source"></p>
-  <div class="history-drawer">
-    <div class="history-drawer-group" data-range-controls></div>
-    <div class="history-drawer-group history-downloads"><button type="button" class="history-dl" name="csv">Download CSV</button><button type="button" class="history-dl" name="png">Download PNG</button></div>
+  <div class="fig-footer history-footer">
+    <p class="cap history-source"></p>
+    <div class="fig-footer-tools" id="history-footer-tools">
+      <span class="fig-filter-note" id="history-filter-note" hidden></span>
+      <button type="button" class="fig-quiet-btn" id="history-reset-btn" hidden>Reset</button>
+      <button type="button" class="fig-quiet-btn" id="history-drawer-toggle" aria-expanded="false" aria-controls="history-drawer">Dates / CSV</button>
+      <button type="button" class="fig-quiet-btn" id="history-direct-csv" name="csv-direct" hidden>CSV</button>
+    </div>
   </div>
+  <div class="fig-drawer history-drawer" id="history-drawer" hidden>
+    <div class="fig-drawer-group" data-range-controls></div>
+    <div class="fig-drawer-group history-downloads"><button type="button" class="fig-drawer-dl" name="csv">Download CSV</button></div>
+  </div>
+  <p class="fig-action-status history-error" role="status" aria-live="polite"></p>
 </dialog>
 <p class="foot" id="foot"></p>
 <script src="../../site/vendor/d3-7.9.0.min.js"></script>
@@ -253,6 +261,7 @@
   ]
 }
 </script>
-<script src="../../assets/ddc8975a5f/png-export.js"></script>
+<script src="../../assets/8a868690f8/png-export.js"></script>
+<script src="../../assets/8a868690f8/video-export.js"></script>
 <script src="piece.js?v=3"></script>
 </body></html>

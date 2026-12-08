@@ -1064,6 +1064,9 @@ function rateTile(f) {
 function openChart(tile,model) {
   originalTile=tile; active=model; historyScroll=scrollY;
   if (model.matrix) matrixEnd=S.month;
+  setHistoryDrawerOpen(false);
+  historyExportBar?.close();
+  historyExportBar?.setStatus("");
   inspector.showModal(); drawInspector();
 }
 function sourceLine(model) {
@@ -1075,11 +1078,26 @@ function displayCell(value) {
   if (value == null) return "N/A";
   return typeof value === "number" ? d3.format(",.2~f")(value) : value;
 }
+const historyDrawer = document.getElementById("history-drawer");
+const historyDrawerToggle = document.getElementById("history-drawer-toggle");
+const historyDirectCsv = document.getElementById("history-direct-csv");
+const historyFilterNote = document.getElementById("history-filter-note");
+const historyResetBtn = document.getElementById("history-reset-btn");
+
+function setHistoryDrawerOpen(open) {
+  if (!historyDrawer || !historyDrawerToggle) return;
+  historyDrawer.hidden = !open;
+  historyDrawerToggle.setAttribute("aria-expanded", String(open));
+  historyDrawerToggle.textContent = open ? "Hide options" : "Dates / CSV";
+}
+
 function drawRangeControls(model) {
   const host = inspector.querySelector("[data-range-controls]");
   host.replaceChildren();
   if (model.snapshot && !model.matrix) {
     host.hidden = true;
+    historyFilterNote.hidden = true;
+    historyResetBtn.hidden = true;
     return;
   }
   host.hidden = false;
@@ -1091,7 +1109,11 @@ function drawRangeControls(model) {
     for (const m of available) sel.append(new Option("Ending " + Hub.monthLabel(m, true), m, false, m === matrixEnd));
     sel.onchange = () => applyHistoryRange([sel.value, sel.value]);
     host.append(sel);
-    if (matrixEnd !== S.month) {
+    const isCustom = matrixEnd !== S.month;
+    historyFilterNote.textContent = isCustom ? "Ending " + Hub.monthLabel(matrixEnd, true) : "";
+    historyFilterNote.hidden = !isCustom;
+    historyResetBtn.hidden = !isCustom;
+    if (isCustom) {
       const reset = document.createElement("button");
       reset.type = "button"; reset.className = "history-reset"; reset.textContent = "Reset";
       reset.onclick = () => applyHistoryRange([S.month, S.month]);
@@ -1108,10 +1130,10 @@ function drawRangeControls(model) {
   if (months.length > 36) presets.push({ label: "3Y", start: months.at(-36) });
   if (months.length > 60) presets.push({ label: "5Y", start: months.at(-60) });
   presets.push({ label: "Max", start: months[0] });
-  let matchedPreset = false;
+  let matchedPreset = null;
   for (const p of presets) {
     const on = curStart === p.start && curEnd === end;
-    if (on) matchedPreset = true;
+    if (on) matchedPreset = p.label;
     const b = document.createElement("button");
     b.type = "button"; b.className = "history-btn" + (on ? " on" : "");
     b.setAttribute("aria-pressed", String(on));
@@ -1135,7 +1157,12 @@ function drawRangeControls(model) {
     if (start) applyHistoryRange([start, end]);
   };
   host.append(sel);
-  if (curStart !== defStart || curEnd !== defEnd) {
+  const isCustom = curStart !== defStart || curEnd !== defEnd;
+  const customLabel = matchedPreset || (sel.value ? "Since " + sel.value : `${Hub.monthLabel(curStart, true)} – ${Hub.monthLabel(curEnd, true)}`);
+  historyFilterNote.textContent = isCustom ? customLabel : "";
+  historyFilterNote.hidden = !isCustom;
+  historyResetBtn.hidden = !isCustom;
+  if (isCustom) {
     const reset = document.createElement("button");
     reset.type = "button"; reset.className = "history-reset"; reset.textContent = "Reset";
     reset.onclick = () => { ranges.delete(model.rangeKey); render("resize"); drawInspector(); };
@@ -1150,6 +1177,11 @@ function drawInspector() {
   inspector.querySelector(".history-source").textContent = sourceLine(model);
   inspector.querySelector(".history-month").textContent = Hub.monthLabel(range[1]);
   drawRangeControls(model);
+  const hasDrawer = !model.snapshot || Boolean(model.matrix);
+  historyDrawerToggle.hidden = !hasDrawer;
+  historyDirectCsv.hidden = hasDrawer;
+  if (!hasDrawer) setHistoryDrawerOpen(false);
+  historyExportBar?.setVideoVisible(!model.snapshot && Boolean(window.MacroDeskVideo));
   plot.replaceChildren(); plot.className = "body history-large";
   if (model.snapshot) {
     plot.removeAttribute("tabindex"); plot.removeAttribute("role"); plot.removeAttribute("aria-label");
@@ -1188,7 +1220,9 @@ function applyHistoryRange(range) {
 }
 control("close").onclick = ()=>inspector.close();
 inspector.onclose = ()=>{
-  inspector.querySelector(".history-error").textContent="";
+  setHistoryDrawerOpen(false);
+  historyExportBar?.close();
+  historyExportBar?.setStatus("");
   originalTile?.querySelector(".history-open, .chart-title-open")?.focus({preventScroll:true});
   window.scrollTo({top:historyScroll,behavior:"instant"});
 };
@@ -1200,7 +1234,7 @@ function saveHistory(blob,filename) {
   const a=document.createElement("a"),url=URL.createObjectURL(blob);
   a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-control("csv").onclick = ()=>{
+function runHistoryCsvExport() {
   let columns,rows;
   if (active.snapshot) {
     ({columns,rows}=active.snapshot());
@@ -1220,93 +1254,170 @@ control("csv").onclick = ()=>{
   }
   const csv=d3.csvFormatRows([[...columns,"release_month","run_id"],...rows.map(r=>[...r,S.month,Hub.meta.run_id])]);
   saveHistory(new Blob([csv+"\n"],{type:"text/csv"}),exportName(active)+".csv");
+}
+control("csv").onclick = runHistoryCsvExport;
+historyDirectCsv.onclick = runHistoryCsvExport;
+historyDrawerToggle.onclick = () => setHistoryDrawerOpen(historyDrawer.hidden);
+historyResetBtn.onclick = () => {
+  if (!active) return;
+  if (active.matrix) {
+    applyHistoryRange([S.month, S.month]);
+  } else {
+    ranges.delete(active.rangeKey);
+    render("resize");
+    drawInspector();
+  }
 };
-control("png").onclick = () => {
+
+function laborYSpec(model) {
+  const unit = String(model.unit || "");
+  if (model.direction) return { suffix: "%", decimals: 2, tick_decimals: 1 };
+  if (/percentage points/i.test(unit)) return { suffix: " pp", decimals: 2, tick_decimals: 1, signed: true };
+  if (/\(%\)/.test(unit)) {
+    const isSigned = /growth|change/i.test(model.title + " " + unit);
+    return { suffix: "%", decimals: 1, tick_decimals: isSigned ? 0 : 1, signed: isSigned };
+  }
+  if (/thousands/i.test(unit)) {
+    const isSigned = /change|net/i.test(model.title + " " + unit);
+    return { suffix: "k", decimals: 0, tick_decimals: 0, signed: isSigned, zero: model.renderer === barChart };
+  }
+  if (/weeks/i.test(unit)) return { suffix: " wk", decimals: 1, tick_decimals: 0 };
+  return { decimals: 1, tick_decimals: 0 };
+}
+
+function buildLaborVideoSpec(model, titleOverride) {
+  if (!model || model.snapshot) return null;
+  const visible = clippedSeries(model);
+  if (!visible.length || !visible[0].data.length) return null;
+  const isBar = model.renderer === barChart;
+  const hasOverlay = isBar && visible.length > 1;
+  const type = (isBar && !hasOverlay) ? "column" : "line";
+  const series = visible.map((s, idx) => ({
+    key: "s" + idx,
+    label: s.name || model.title,
+    color: hasOverlay ? (idx === 0 ? "#0f5c66" : "#d55e00") : (s.color || (idx === 0 ? "#0f5c66" : "#16191d")),
+    mark: (hasOverlay && idx === 0) ? "bar" : undefined
+  }));
+  const data = visible[0].data.map((d, i) => {
+    const row = { date: d.m + "-01" };
+    visible.forEach((s, idx) => { row["s" + idx] = s.data[i] ? s.data[i].v : null; });
+    return row;
+  });
+  const range = rangeOf(model);
+  const spec = {
+    id: exportName(model),
+    type,
+    title: titleOverride || model.title,
+    subtitle: `${model.unit} · ${range.map(m => Hub.monthLabel(m, true)).join(" to ")}`,
+    caption: sourceLine(model),
+    series,
+    data,
+    y: laborYSpec(model)
+  };
+  if (isBar && !hasOverlay) spec.diverging_colors = ["#0f5c66", "#d55e00"];
+  if (model.options && Array.isArray(model.options.refs) && model.options.refs.length) {
+    spec.ref_lines = model.options.refs.map(r => ({ value: r.v, label: r.label }));
+  }
+  return spec;
+}
+
+async function runHistoryPngExport(title, mode) {
   const model = active;
   const button = control("png");
-  MacroDeskPng.openTitleDialog({
-    defaultTitle: model.title,
-    triggerBtn: button,
-    onDownload: async title => {
-      button.disabled = true;
-      inspector.querySelector(".history-error").textContent = "";
-      const snapshotGraphic = model.snapshot && inspector.querySelector(".history-large svg");
-      const grid = model.snapshot && !snapshotGraphic ? model.snapshot() : null;
-      const filename = exportName(model) + ".png";
-      const period = rangeOf(model).map(m => Hub.monthLabel(m, true)).join(" to ");
-      const caption = sourceLine(model);
-      const subtitle = model.matrix
-        ? "Average monthly transition probabilities · " + matrixPeriod()
-        : model.unit + " · " + (model.snapshot ? S.monthLabel : period);
-      const host = document.createElement("div");
-      host.className = "history-export";
-      document.body.append(host);
-      try {
-        if (grid) {
-          const tableW = Math.max(1200, grid.columns.length * 165);
-          const rowStep = 34;
-          const bodyH = 44 + grid.rows.length * rowStep + 12;
-          await MacroDeskPng.exportPng({
-            title,
-            subtitle,
-            caption,
-            filename,
-            width: tableW,
-            bodyHeight: bodyH,
-            drawBody(g, x, y, plotW) {
-              const first = Math.min(plotW * 0.40, 380);
-              const rest = (plotW - first) / Math.max(1, grid.columns.length - 1);
-              [grid.columns, ...grid.rows].forEach((row, i) => {
-                const ry = y + 26 + rowStep * i;
-                g.font = (i === 0 ? "600 " : "400 ") + "15px Jost, Arial, sans-serif";
-                g.fillStyle = i === 0 ? "#4e5c5e" : "#16191d";
-                row.forEach((v, j) => {
-                  g.textAlign = j ? "right" : "left";
-                  const cx = j ? x + first + rest * j : x;
-                  g.fillText(displayCell(v), cx, ry, (j ? rest : first) - 10);
-                });
-                if (i === 0) {
-                  g.strokeStyle = "#d2dfe0";
-                  g.lineWidth = 1;
-                  g.beginPath();
-                  g.moveTo(x, ry + 10);
-                  g.lineTo(x + plotW, ry + 10);
-                  g.stroke();
-                }
-              });
-              g.textAlign = "left";
+  if (button) button.disabled = true;
+  inspector.querySelector(".history-error").textContent = "";
+  const snapshotGraphic = model.snapshot && inspector.querySelector(".history-large svg");
+  const grid = model.snapshot && !snapshotGraphic ? model.snapshot() : null;
+  const filename = exportName(model) + ".png";
+  const period = rangeOf(model).map(m => Hub.monthLabel(m, true)).join(" to ");
+  const caption = sourceLine(model);
+  const subtitle = model.matrix
+    ? "Average monthly transition probabilities · " + matrixPeriod()
+    : model.unit + " · " + (model.snapshot ? S.monthLabel : period);
+  const host = document.createElement("div");
+  host.className = "history-export";
+  document.body.append(host);
+  try {
+    let opts;
+    if (grid) {
+      const tableW = Math.max(1200, grid.columns.length * 165);
+      const rowStep = 34;
+      const bodyH = 44 + grid.rows.length * rowStep + 12;
+      opts = {
+        title,
+        subtitle,
+        caption,
+        filename,
+        width: tableW,
+        bodyHeight: bodyH,
+        drawBody(g, x, y, plotW) {
+          const first = Math.min(plotW * 0.40, 380);
+          const rest = (plotW - first) / Math.max(1, grid.columns.length - 1);
+          [grid.columns, ...grid.rows].forEach((row, i) => {
+            const ry = y + 26 + rowStep * i;
+            g.font = (i === 0 ? "600 " : "400 ") + "15px Jost, Arial, sans-serif";
+            g.fillStyle = i === 0 ? "#4e5c5e" : "#16191d";
+            row.forEach((v, j) => {
+              g.textAlign = j ? "right" : "left";
+              const cx = j ? x + first + rest * j : x;
+              g.fillText(displayCell(v), cx, ry, (j ? rest : first) - 10);
+            });
+            if (i === 0) {
+              g.strokeStyle = "#d2dfe0";
+              g.lineWidth = 1;
+              g.beginPath();
+              g.moveTo(x, ry + 10);
+              g.lineTo(x + plotW, ry + 10);
+              g.stroke();
             }
           });
-        } else {
-          if (snapshotGraphic) model.draw(host);
-          else drawTime(host, model, false);
-          const svg = host.querySelector("svg");
-          if (!svg) throw new Error("No chart SVG");
-          svg.setAttribute("width", host.clientWidth);
-          svg.setAttribute("height", host.clientHeight);
-          const legend = !model.snapshot && Array.isArray(model.series) && model.series.length > 1
-            ? model.series.filter(s => s && s.label).map(s => ({ label: s.label, color: s.color }))
-            : [];
-          await MacroDeskPng.exportPng({
-            title,
-            subtitle,
-            caption,
-            legend,
-            svg,
-            inlineStyles: true,
-            scaleToPlotWidth: true,
-            filename
-          });
+          g.textAlign = "left";
         }
-      } catch {
-        inspector.querySelector(".history-error").textContent = "The PNG could not be created. Try the download again.";
-      } finally {
-        host.remove();
-        button.disabled = false;
-      }
+      };
+    } else {
+      if (snapshotGraphic) model.draw(host);
+      else drawTime(host, model, false);
+      const svg = host.querySelector("svg");
+      if (!svg) throw new Error("No chart SVG");
+      svg.setAttribute("width", host.clientWidth);
+      svg.setAttribute("height", host.clientHeight);
+      const legend = !model.snapshot && Array.isArray(model.series) && model.series.length > 1
+        ? model.series.filter(s => s && s.label).map(s => ({ label: s.label, color: s.color }))
+        : [];
+      opts = {
+        title,
+        subtitle,
+        caption,
+        legend,
+        svg,
+        inlineStyles: true,
+        scaleToPlotWidth: true,
+        filename
+      };
     }
-  });
-};
+    return await (mode === "copy" ? MacroDeskPng.copyPng(opts) : MacroDeskPng.exportPng(opts));
+  } finally {
+    host.remove();
+    if (button) button.disabled = false;
+  }
+}
+
+const historyExportBar = MacroDeskPng.attachExportBar({
+  toolsEl: document.getElementById("history-footer-tools"),
+  insertBefore: historyDrawerToggle,
+  pngBtnName: "png",
+  statusEl: inspector.querySelector(".history-error"),
+  getDefaultTitle: () => active ? active.title : "",
+  getContextKey: () => active ? active.context + "|" + active.title : "",
+  onExport: ({ title, mode }) => runHistoryPngExport(title, mode),
+  onVideo: ({ title, triggerBtn, onTitleChange }) => {
+    if (!active || active.snapshot || !window.MacroDeskVideo) return;
+    const spec = buildLaborVideoSpec(active, title);
+    if (spec && MacroDeskVideo.isEligible(spec)) {
+      MacroDeskVideo.openVideoDialog(spec, { title, triggerBtn, onTitleChange });
+    }
+  }
+});
 
 
 function levelsTile(e) {

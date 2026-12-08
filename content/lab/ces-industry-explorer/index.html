@@ -84,10 +84,11 @@
   </div>
   <div class="fig-footer scatter-footer">
     <p class="cap">BLS, Current Employment Statistics, seasonally adjusted; AEI observed exposure via May 2025 BLS OEWS. Mike Konczal.</p>
-    <div class="fig-footer-tools">
-      <button type="button" class="fig-quiet-btn" id="dl-scatter-png">Download PNG</button>
+    <div class="fig-footer-tools" id="scatter-footer-tools">
+      <button type="button" class="fig-quiet-btn" id="dl-scatter-csv">CSV</button>
     </div>
   </div>
+  <p class="fig-action-status" id="scatter-status" role="status" aria-live="polite"></p>
 
   <section class="band-panel" aria-label="Industry directory">
     <div class="band-head">
@@ -131,10 +132,10 @@
         </div>
         <div class="fig-footer">
           <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
-          <div class="fig-footer-tools">
+          <div class="fig-footer-tools" id="jobs-footer-tools">
             <span class="fig-filter-note" id="jobs-filter-note" hidden></span>
             <button type="button" class="fig-quiet-btn" id="jobs-reset-btn" hidden>Reset</button>
-            <button type="button" class="fig-quiet-btn" id="jobs-drawer-toggle" aria-expanded="false" aria-controls="jobs-drawer">Adjust &amp; download</button>
+            <button type="button" class="fig-quiet-btn" id="jobs-drawer-toggle" aria-expanded="false" aria-controls="jobs-drawer">Dates / CSV</button>
           </div>
         </div>
         <div class="fig-drawer" id="jobs-drawer" hidden>
@@ -145,9 +146,9 @@
           </div>
           <div class="fig-drawer-group">
             <button type="button" class="fig-drawer-dl" id="dl-jobs-csv">Download CSV</button>
-            <button type="button" class="fig-drawer-dl" id="dl-jobs-png">Download PNG</button>
           </div>
         </div>
+        <p class="fig-action-status" id="jobs-status" role="status" aria-live="polite"></p>
       </figure>
 
       <figure class="briefing-figure" id="fig-jobspct">
@@ -162,10 +163,10 @@
         </div>
         <div class="fig-footer">
           <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
-          <div class="fig-footer-tools">
+          <div class="fig-footer-tools" id="jobspct-footer-tools">
             <span class="fig-filter-note" id="jobspct-filter-note" hidden></span>
             <button type="button" class="fig-quiet-btn" id="jobspct-reset-btn" hidden>Reset</button>
-            <button type="button" class="fig-quiet-btn" id="jobspct-drawer-toggle" aria-expanded="false" aria-controls="jobspct-drawer">Adjust &amp; download</button>
+            <button type="button" class="fig-quiet-btn" id="jobspct-drawer-toggle" aria-expanded="false" aria-controls="jobspct-drawer">Dates / CSV</button>
           </div>
         </div>
         <div class="fig-drawer" id="jobspct-drawer" hidden>
@@ -176,9 +177,9 @@
           </div>
           <div class="fig-drawer-group">
             <button type="button" class="fig-drawer-dl" id="dl-jobspct-csv">Download CSV</button>
-            <button type="button" class="fig-drawer-dl" id="dl-jobspct-png">Download PNG</button>
           </div>
         </div>
+        <p class="fig-action-status" id="jobspct-status" role="status" aria-live="polite"></p>
       </figure>
 
       <figure class="briefing-figure" id="fig-wagelvl">
@@ -193,10 +194,10 @@
         </div>
         <div class="fig-footer">
           <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
-          <div class="fig-footer-tools">
+          <div class="fig-footer-tools" id="wagelvl-footer-tools">
             <span class="fig-filter-note" id="wagelvl-filter-note" hidden></span>
             <button type="button" class="fig-quiet-btn" id="wagelvl-reset-btn" hidden>Reset</button>
-            <button type="button" class="fig-quiet-btn" id="wagelvl-drawer-toggle" aria-expanded="false" aria-controls="wagelvl-drawer">Adjust &amp; download</button>
+            <button type="button" class="fig-quiet-btn" id="wagelvl-drawer-toggle" aria-expanded="false" aria-controls="wagelvl-drawer">Dates / CSV</button>
           </div>
         </div>
         <div class="fig-drawer" id="wagelvl-drawer" hidden>
@@ -207,9 +208,9 @@
           </div>
           <div class="fig-drawer-group">
             <button type="button" class="fig-drawer-dl" id="dl-wagelvl-csv">Download CSV</button>
-            <button type="button" class="fig-drawer-dl" id="dl-wagelvl-png">Download PNG</button>
           </div>
         </div>
+        <p class="fig-action-status" id="wagelvl-status" role="status" aria-live="polite"></p>
       </figure>
 
       <figure class="briefing-figure" id="fig-wagepct">
@@ -224,10 +225,10 @@
         </div>
         <div class="fig-footer">
           <p class="cap">BLS, Current Employment Statistics, seasonally adjusted. Mike Konczal.</p>
-          <div class="fig-footer-tools">
+          <div class="fig-footer-tools" id="wagepct-footer-tools">
             <span class="fig-filter-note" id="wagepct-filter-note" hidden></span>
             <button type="button" class="fig-quiet-btn" id="wagepct-reset-btn" hidden>Reset</button>
-            <button type="button" class="fig-quiet-btn" id="wagepct-drawer-toggle" aria-expanded="false" aria-controls="wagepct-drawer">Adjust &amp; download</button>
+            <button type="button" class="fig-quiet-btn" id="wagepct-drawer-toggle" aria-expanded="false" aria-controls="wagepct-drawer">Dates / CSV</button>
           </div>
         </div>
         <div class="fig-drawer" id="wagepct-drawer" hidden>
@@ -238,9 +239,9 @@
           </div>
           <div class="fig-drawer-group">
             <button type="button" class="fig-drawer-dl" id="dl-wagepct-csv">Download CSV</button>
-            <button type="button" class="fig-drawer-dl" id="dl-wagepct-png">Download PNG</button>
           </div>
         </div>
+        <p class="fig-action-status" id="wagepct-status" role="status" aria-live="polite"></p>
       </figure>
     </div>
   </section>
@@ -252,8 +253,10 @@
   </details>
 </main>
 
+<script src="{{vendor}}/d3-7.9.0.min.js"></script>
 <script type="application/json" id="ces-explorer-data"><!--lab-data:ces_explorer.json--></script>
 <script src="{{assets}}/png-export.js"></script>
+<script src="{{assets}}/video-export.js"></script>
 <script src="piece.js"></script>
 </body>
 </html>

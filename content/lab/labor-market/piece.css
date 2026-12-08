@@ -180,7 +180,7 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
   .matrix button { padding-block:5px }
 }
 
-#history-dialog button { background:transparent; color:var(--ink); border:0; padding:5px 3px; text-decoration:underline; text-underline-offset:3px }
+#history-dialog .history-tools button { background:transparent; color:var(--ink); border:0; padding:5px 3px; text-decoration:underline; text-underline-offset:3px }
 .tile.inspectable { cursor:pointer }
 .history-open { appearance:none; margin-top:8px; width:100%; border:0; padding:0; background:transparent; color:inherit; text-align:left }
 @media (hover:hover) {
@@ -200,8 +200,6 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
 .history-headline { font-size:36px }
 .history-unit, .history-month, .history-source {color:var(--sub)}
 .history-large { height:clamp(168px,32vh,300px); margin:16px 0 }
-#history-dialog label { display:grid; font-size:13px }
-#history-dialog input { font:inherit; font-size:16px; padding:4px; color:var(--ink); border:1px solid var(--sub); background:white }
 #history-dialog footer { margin-top:14px; border-top:1px solid var(--rule); padding-top:8px; font-size:13px }
 .history-error:not(:empty) { margin-top:6px }
 .history-export { position:fixed; left:-10000px; top:0; width:1088px; height:420px }
@@ -211,19 +209,25 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
 #history-dialog .snapshot-large:has(table), #history-dialog .snapshot-large.flow { height:auto; min-height:0; overflow-x:auto }
 .history-tip { max-width:100%; text-align:left }
 
-.history-source { margin-top: 8px; font-size: 12.5px; }
-.history-drawer { margin-top: 10px; padding: 10px 12px; background: var(--page); border: 1px solid var(--rule); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
-.history-drawer-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.history-drawer-group[hidden] { display: none; }
-.history-downloads { margin-left: auto; }
-#history-dialog .history-btn { font: 500 12.5px/1.2 var(--body); padding: 4px 9px; border: 1px solid var(--rule); background: #ffffff; color: var(--ink); text-decoration: none; }
-#history-dialog .history-btn:hover { border-color: var(--accent); color: var(--accent); }
-#history-dialog .history-btn.on { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-.history-select { font: 400 12.5px/1.2 var(--body); padding: 4px 8px; border: 1px solid var(--rule); background: #ffffff; color: var(--ink); }
-#history-dialog .history-reset { font: 500 12.5px/1.2 var(--body); padding: 4px 4px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-#history-dialog .history-reset:hover { color: var(--accent); }
-#history-dialog .history-dl { font: 500 12.5px/1.2 var(--body); padding: 4px 6px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-#history-dialog .history-dl:hover { color: var(--ink); }
+.history-footer { display:flex; align-items:baseline; justify-content:space-between; gap:10px 18px; flex-wrap:wrap; margin-top:10px }
+.history-footer .history-source { margin:0; flex:1 1 240px; font-size:12.5px }
+#history-footer-tools { position:relative; display:flex; align-items:baseline; gap:14px; flex-shrink:0; flex-wrap:wrap; font:500 12px/1.2 var(--body); color:var(--muted) }
+.fig-filter-note { font:500 12px/1.3 var(--body); color:var(--accent) }
+.fig-quiet-btn { appearance:none; background:none; border:0; padding:4px 0; font:500 12px/1.2 var(--body); color:var(--muted); cursor:pointer; border-bottom:1px solid transparent; transition:color .12s,border-color .12s }
+.fig-quiet-btn:hover,.fig-quiet-btn[aria-expanded="true"] { color:var(--accent); border-bottom-color:var(--accent) }
+.history-drawer { margin-top:10px; padding:10px 12px; background:var(--page); border:1px solid var(--rule); border-radius:var(--radius); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px }
+.history-drawer[hidden] { display:none }
+.history-drawer-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.history-drawer-group[hidden] { display:none }
+.history-downloads { margin-left:auto }
+#history-dialog .history-btn { font:500 12.5px/1.2 var(--body); padding:4px 9px; border:1px solid var(--rule); border-radius:var(--radius); background:#ffffff; color:var(--ink); text-decoration:none }
+#history-dialog .history-btn:hover { border-color:var(--accent); color:var(--accent) }
+#history-dialog .history-btn.on { background:var(--accent); border-color:var(--accent); color:#ffffff }
+.history-select { font:400 12.5px/1.2 var(--body); padding:4px 8px; border:1px solid var(--rule); border-radius:var(--radius); background:#ffffff; color:var(--ink) }
+#history-dialog .history-reset { font:500 12.5px/1.2 var(--body); padding:4px 4px; background:transparent; border:0; color:var(--muted); text-decoration:underline; text-underline-offset:3px }
+#history-dialog .history-reset:hover { color:var(--accent) }
+#history-dialog .history-dl,#history-dialog .fig-drawer-dl { font:500 12.5px/1.2 var(--body); padding:4px 6px; background:transparent; border:0; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer }
+#history-dialog .history-dl:hover,#history-dialog .fig-drawer-dl:hover { color:var(--ink) }
 
 .paired-history { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto 1fr; grid-auto-flow:column; gap:2px 14px }
 .paired-plot { position:relative; min-height:0 }

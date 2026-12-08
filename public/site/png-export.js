@@ -442,11 +442,282 @@
       .then(function () { return infoPromise; });
   }
 
+  var activeExportPopovers = [];
+  var exportListenersBound = false;
+
+  function closeAllExportPopovers(restoreFocus) {
+    var closedAny = false;
+    activeExportPopovers.slice().forEach(function (entry) {
+      if (!entry.root.isConnected) return;
+      if (entry.isOpen && entry.isOpen()) closedAny = true;
+      entry.close(restoreFocus);
+    });
+    activeExportPopovers = activeExportPopovers.filter(function (entry) { return entry.root.isConnected; });
+    return closedAny;
+  }
+
+  function ensureExportListeners() {
+    if (exportListenersBound || !global.document) return;
+    exportListenersBound = true;
+    global.document.addEventListener("click", function (ev) {
+      if (!ev.target || !ev.target.closest || !ev.target.closest(".fig-title-pop, .fig-act-group")) {
+        closeAllExportPopovers(false);
+      }
+    });
+    global.document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && closeAllExportPopovers(true)) {
+        ev.preventDefault();
+      }
+    });
+  }
+
+  function attachExportBar(opts) {
+    opts = opts || {};
+    var doc = global.document;
+    var toolsEl = opts.toolsEl;
+    if (!doc || !toolsEl) return null;
+    ensureExportListeners();
+
+    var prevGroup = toolsEl.querySelector(".fig-act-group");
+    if (prevGroup) prevGroup.remove();
+    var prevPop = toolsEl.querySelector(".fig-title-pop");
+    if (prevPop) prevPop.remove();
+
+    var statusEl = opts.statusEl || null;
+    if (!statusEl && opts.anchorEl && opts.anchorEl.parentNode) {
+      var existingStatus = opts.anchorEl.nextElementSibling;
+      if (existingStatus && existingStatus.classList.contains("fig-action-status")) {
+        statusEl = existingStatus;
+      } else {
+        statusEl = el("p", { class: "fig-action-status", role: "status", "aria-live": "polite" });
+        opts.anchorEl.insertAdjacentElement("afterend", statusEl);
+      }
+    }
+
+    var statusTimer = null;
+    function setStatus(msg, ms) {
+      if (!statusEl) return;
+      if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+      statusEl.textContent = msg || "";
+      if (msg && ms) {
+        statusTimer = setTimeout(function () {
+          if (statusEl) statusEl.textContent = "";
+        }, ms);
+      }
+    }
+
+    function readDefaultTitle() {
+      return typeof opts.getDefaultTitle === "function" ? String(opts.getDefaultTitle() || "") : String(opts.defaultTitle || "");
+    }
+    function readContextKey() {
+      return typeof opts.getContextKey === "function" ? String(opts.getContextKey() || "") : "";
+    }
+
+    var lastContextKey = readContextKey();
+    var defaultTitle = readDefaultTitle();
+    var customTitle = defaultTitle;
+    var armed = null;
+
+    function syncContext() {
+      var key = readContextKey();
+      var nextDefault = readDefaultTitle();
+      if (key !== lastContextKey) {
+        lastContextKey = key;
+        defaultTitle = nextDefault;
+        customTitle = nextDefault;
+      } else if (nextDefault && nextDefault !== defaultTitle) {
+        if (!customTitle || customTitle === defaultTitle) customTitle = nextDefault;
+        defaultTitle = nextDefault;
+      }
+    }
+
+    var copyAttrs = { type: "button", class: "fig-act-btn", "data-fig-action": "copy", "aria-expanded": "false", text: "Copy" };
+    if (opts.copyBtnId) copyAttrs.id = opts.copyBtnId;
+    var pngAttrs = { type: "button", class: "fig-act-btn", "data-fig-action": "png", "aria-expanded": "false", text: "PNG" };
+    if (opts.pngBtnId) pngAttrs.id = opts.pngBtnId;
+    if (opts.pngBtnName) pngAttrs.name = opts.pngBtnName;
+
+    var copyBtn = el("button", copyAttrs);
+    var pngBtn = el("button", pngAttrs);
+    var videoBtn = null;
+    if (typeof opts.onVideo === "function") {
+      var videoAttrs = { type: "button", class: "fig-act-btn", "data-fig-action": "video", text: "Video" };
+      if (opts.videoBtnId) videoAttrs.id = opts.videoBtnId;
+      videoBtn = el("button", videoAttrs);
+    }
+
+    var actChildren = [copyBtn, pngBtn];
+    if (videoBtn) actChildren.push(videoBtn);
+    var actGroup = el("div", { class: "fig-act-group" }, actChildren);
+
+    var titlePop = el("div", { class: "fig-title-pop", role: "dialog", "aria-label": "Confirm or edit chart title" });
+    titlePop.hidden = true;
+    var popPrompt = el("p", { class: "fig-pop-prompt" });
+    var titleInputId = "fig-title-" + Math.random().toString(36).slice(2, 9);
+    var titleLabel = el("label", { "for": titleInputId, text: "Chart title" });
+    var titleReset = el("button", { type: "button", class: "fig-pop-reset", text: "Reset" });
+    titleReset.hidden = true;
+    var titleInput = el("input", { id: titleInputId, type: "text", class: "fig-pop-input" });
+    titleInput.value = customTitle;
+    var popSubmit = el("button", { type: "submit", class: "fig-pop-submit" });
+    var popForm = el("form", {}, [
+      popPrompt,
+      el("div", { class: "fig-pop-head" }, [titleLabel, titleReset]),
+      titleInput,
+      el("div", { class: "fig-pop-actions" }, [
+        el("span", { class: "fig-pop-hint", text: "Press Enter or click again" }),
+        popSubmit
+      ])
+    ]);
+    titlePop.appendChild(popForm);
+
+    function syncTitleReset() {
+      var cur = titleInput.value.trim() || defaultTitle;
+      titleReset.hidden = cur === defaultTitle;
+    }
+
+    titleInput.addEventListener("input", function () {
+      customTitle = titleInput.value;
+      syncTitleReset();
+    });
+    titleReset.addEventListener("click", function () {
+      syncContext();
+      customTitle = defaultTitle;
+      titleInput.value = defaultTitle;
+      syncTitleReset();
+      if (global.matchMedia && global.matchMedia("(pointer: fine)").matches) {
+        titleInput.focus();
+        titleInput.select();
+      }
+    });
+
+    function closePop(restoreFocus) {
+      var prev = armed;
+      armed = null;
+      titlePop.hidden = true;
+      copyBtn.setAttribute("aria-expanded", "false");
+      pngBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus && prev) {
+        (prev === "copy" ? copyBtn : pngBtn).focus();
+      }
+    }
+
+    var parentDialog = toolsEl.closest ? toolsEl.closest("dialog") : null;
+    if (parentDialog) {
+      parentDialog.addEventListener("cancel", function (ev) {
+        if (!titlePop.hidden) {
+          ev.preventDefault();
+          closePop(true);
+        }
+      });
+    }
+
+    activeExportPopovers.push({
+      root: toolsEl,
+      isOpen: function () { return !titlePop.hidden; },
+      close: closePop
+    });
+
+    function runExport(mode) {
+      syncContext();
+      var chosen = titleInput.value.trim() || defaultTitle;
+      customTitle = chosen;
+      closePop(false);
+      if (typeof opts.onExport !== "function") return;
+      try {
+        Promise.resolve(opts.onExport({ title: chosen, mode: mode })).then(function () {
+          setStatus(mode === "copy" ? "Copied PNG to clipboard" : "Downloaded PNG", mode === "copy" ? 2500 : 2000);
+        }).catch(function (err) {
+          if (mode === "copy") {
+            var needsHttps = (err && err.code === "CLIPBOARD_UNAVAILABLE") || (global.location && global.location.protocol === "file:");
+            setStatus(needsHttps ? "Clipboard copy requires HTTPS; click PNG to download." : "Could not copy PNG; click PNG to download.", 4000);
+          } else {
+            setStatus("Could not export PNG", 3500);
+          }
+        });
+      } catch (err) {
+        setStatus(mode === "copy" ? "Could not copy PNG; click PNG to download." : "Could not export PNG", 4000);
+      }
+    }
+
+    function arm(mode) {
+      syncContext();
+      if (armed === mode) {
+        runExport(mode);
+        return;
+      }
+      closeAllExportPopovers(false);
+      armed = mode;
+      var btn = mode === "copy" ? copyBtn : pngBtn;
+      popPrompt.textContent = mode === "copy"
+        ? "Click Copy again for current title, or edit below:"
+        : "Click PNG again for current title, or edit below:";
+      popSubmit.textContent = mode === "copy" ? "Copy PNG" : "Download PNG";
+      titleInput.value = customTitle || defaultTitle;
+      syncTitleReset();
+      titlePop.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      if (global.matchMedia && global.matchMedia("(pointer: fine)").matches) {
+        titleInput.focus();
+        titleInput.select();
+      }
+    }
+
+    copyBtn.addEventListener("click", function (ev) { ev.stopPropagation(); arm("copy"); });
+    pngBtn.addEventListener("click", function (ev) { ev.stopPropagation(); arm("png"); });
+    if (videoBtn) {
+      videoBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        syncContext();
+        closeAllExportPopovers(false);
+        opts.onVideo({
+          title: (titleInput.value.trim() || customTitle || defaultTitle),
+          triggerBtn: videoBtn,
+          onTitleChange: function (t) {
+            customTitle = t;
+            titleInput.value = t;
+            syncTitleReset();
+          }
+        });
+      });
+    }
+    popForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (armed === "copy" || armed === "png") runExport(armed);
+    });
+
+    if (opts.insertBefore && opts.insertBefore.parentNode === toolsEl) {
+      toolsEl.insertBefore(actGroup, opts.insertBefore);
+    } else {
+      toolsEl.insertBefore(actGroup, toolsEl.firstChild);
+    }
+    toolsEl.appendChild(titlePop);
+
+    return {
+      copyBtn: copyBtn,
+      pngBtn: pngBtn,
+      videoBtn: videoBtn,
+      close: function () { closePop(false); },
+      resetTitle: function () {
+        lastContextKey = readContextKey();
+        defaultTitle = readDefaultTitle();
+        customTitle = defaultTitle;
+        titleInput.value = defaultTitle;
+        syncTitleReset();
+      },
+      setVideoVisible: function (visible) {
+        if (videoBtn) videoBtn.hidden = !visible;
+      },
+      setStatus: setStatus
+    };
+  }
+
   global.MacroDeskPng = {
     exportPng: exportPng,
     copyPng: copyPng,
     openTitleDialog: openTitleDialog,
     choosePngTitle: choosePngTitle,
+    attachExportBar: attachExportBar,
     stripAttribution: stripAttribution,
     embeddedFontCss: embeddedFontCss,
     _lastExport: null

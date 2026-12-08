@@ -215,6 +215,89 @@ def run():
         assert stack_bytes[4:8] == b"ftyp", f"Stacked MP4 missing ftyp header: {stack_bytes[:16]!r}"
         last_stack = page.evaluate("() => window.MacroDeskVideo._lastExport")
         assert last_stack["duration"] == 1 and last_stack["drawDuration"] == 1 and last_stack["holdDuration"] == 0, f"Unexpected stacked _lastExport: {last_stack}"
+        sdlg.locator("button.vd-close").click()
+        sdlg.wait_for(state="hidden", timeout=3000)
+
+        # 4. CES Jobs Market (lab/ces-industry-explorer): Style 1D Copy/PNG/Video/Dates & CSV
+        page.goto(f"{base_url}/lab/ces-industry-explorer/index.html", wait_until="networkidle")
+        assert page.locator('#scatter-footer-tools button[data-fig-action="copy"]').is_visible()
+        assert page.locator('#scatter-footer-tools button[data-fig-action="png"]').is_visible()
+        assert page.locator('#scatter-footer-tools button[data-fig-action="video"]').count() == 0
+        with page.expect_download(timeout=15000) as sc_csv_info:
+            page.locator("#dl-scatter-csv").click()
+        assert sc_csv_info.value.suggested_filename.endswith(".csv")
+
+        assert page.locator('#jobs-footer-tools button[data-fig-action="copy"]').is_visible()
+        assert page.locator('#jobs-footer-tools button[data-fig-action="png"]').is_visible()
+        assert page.locator('#jobs-footer-tools button[data-fig-action="video"]').is_visible()
+        page.locator("#jobs-drawer-toggle").click()
+        assert page.locator("#jobs-drawer").is_visible()
+        with page.expect_download(timeout=15000) as jobs_csv_info:
+            page.locator("#dl-jobs-csv").click()
+        assert jobs_csv_info.value.suggested_filename.endswith(".csv")
+
+        page.locator("#dl-jobs-video").click()
+        cdlg = page.locator("dialog.video-dialog[open]")
+        cdlg.wait_for(state="visible", timeout=5000)
+        cdlg.locator('input[name="vd-draw"]').fill("1")
+        cdlg.locator('input[name="vd-draw"]').dispatch_event("change")
+        cdlg.locator('input[name="vd-hold"]').fill("0")
+        cdlg.locator('input[name="vd-hold"]').dispatch_event("change")
+        with page.expect_download(timeout=45000) as ces_vid_info:
+            cdlg.locator("button.vd-primary").click()
+        ces_mp4 = out_dir / "ces_jobs.mp4"
+        ces_vid_info.value.save_as(str(ces_mp4))
+        ces_bytes = ces_mp4.read_bytes()
+        assert len(ces_bytes) > 4096 and ces_bytes[4:8] == b"ftyp"
+        cdlg.locator("button.vd-close").click()
+        cdlg.wait_for(state="hidden", timeout=3000)
+
+        # 5. CPS Flows Monitor (lab/labor-market): Style 1D Copy/PNG/Video/Dates & CSV inside #history-dialog
+        page.goto(f"{base_url}/lab/labor-market/index.html", wait_until="networkidle")
+        page.locator('.tile.inspectable .history-open').first.click()
+        hdlg = page.locator("#history-dialog[open]")
+        hdlg.wait_for(state="visible", timeout=5000)
+        assert hdlg.locator('button[data-fig-action="copy"]').is_visible()
+        assert hdlg.locator('button[data-fig-action="png"]').is_visible()
+        assert hdlg.locator('button[data-fig-action="video"]').is_visible()
+        assert hdlg.locator("#history-drawer-toggle").is_visible()
+
+        hdlg.locator("#history-drawer-toggle").click()
+        assert hdlg.locator("#history-drawer").is_visible()
+        with page.expect_download(timeout=15000) as lm_csv_info:
+            hdlg.locator('#history-drawer button[name="csv"]').click()
+        assert lm_csv_info.value.suggested_filename.endswith(".csv")
+
+        hdlg.locator('button[data-fig-action="video"]').click()
+        ldlg = page.locator("dialog.video-dialog[open]")
+        ldlg.wait_for(state="visible", timeout=5000)
+        ldlg.locator('input[name="vd-draw"]').fill("1")
+        ldlg.locator('input[name="vd-draw"]').dispatch_event("change")
+        ldlg.locator('input[name="vd-hold"]').fill("0")
+        ldlg.locator('input[name="vd-hold"]').dispatch_event("change")
+        with page.expect_download(timeout=45000) as lm_vid_info:
+            ldlg.locator("button.vd-primary").click()
+        lm_mp4 = out_dir / "labor_market.mp4"
+        lm_vid_info.value.save_as(str(lm_mp4))
+        lm_bytes = lm_mp4.read_bytes()
+        assert len(lm_bytes) > 4096 and lm_bytes[4:8] == b"ftyp"
+        ldlg.locator("button.vd-close").click()
+        ldlg.wait_for(state="hidden", timeout=3000)
+        assert hdlg.is_visible(), "#history-dialog should remain open after closing video dialog"
+        hdlg.locator('button[name="close"]').click()
+        hdlg.wait_for(state="hidden", timeout=3000)
+
+        # Snapshot tile (non-matrix) hides Video and shows direct CSV button
+        page.locator('.tile[data-slot="1"] .chart-title-open').click()
+        hdlg.wait_for(state="visible", timeout=5000)
+        assert not hdlg.locator('button[data-fig-action="video"]').is_visible()
+        assert not hdlg.locator("#history-drawer-toggle").is_visible()
+        assert hdlg.locator("#history-direct-csv").is_visible()
+        with page.expect_download(timeout=15000) as snap_csv_info:
+            hdlg.locator("#history-direct-csv").click()
+        assert snap_csv_info.value.suggested_filename.endswith(".csv")
+        hdlg.locator('button[name="close"]').click()
+        hdlg.wait_for(state="hidden", timeout=3000)
 
         assert not errors, f"Browser console/page errors: {errors}"
         browser.close()
@@ -223,6 +306,8 @@ def run():
             "line_mp4_bytes": len(line_bytes),
             "stacked_id": found_stacked,
             "stacked_mp4_bytes": len(stack_bytes),
+            "ces_mp4_bytes": len(ces_bytes),
+            "labor_mp4_bytes": len(lm_bytes),
         }))
 
 run()
@@ -312,6 +397,8 @@ class VideoExportBrowserTests(unittest.TestCase):
             self.assertGreaterEqual(info["line_buttons"], 1)
             self.assertGreater(info["line_mp4_bytes"], 4096)
             self.assertGreater(info["stacked_mp4_bytes"], 4096)
+            self.assertGreater(info["ces_mp4_bytes"], 4096)
+            self.assertGreater(info["labor_mp4_bytes"], 4096)
 
 
 if __name__ == "__main__":
