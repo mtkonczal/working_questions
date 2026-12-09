@@ -690,68 +690,131 @@
       .map(s => ({ label: s.name, color: s.color, dash: s.dash ? s.dash.replace(/,/g, " ") : null }));
   }
 
-  function exportInspectorPng(svgId, defaultTitle, subtitleText, captionText, filenameBase, triggerBtn) {
-    MacroDeskPng.openTitleDialog({
-      defaultTitle,
-      triggerBtn,
-      onDownload: title => {
-        MacroDeskPng.exportPng({
+  const CAPTION_SCATTER = "IPUMS CPS Basic Monthly (trailing 12-month average) and Anthropic Economic Index observed exposure.";
+  const CAPTION_TS = {
+    jobs: "IPUMS CPS Basic Monthly, trailing 12-month average.",
+    jobspct: "IPUMS CPS Basic Monthly, trailing 12-month average vs. prior 12 months."
+  };
+
+  // Every occupation plotted at the current level and window; "highlighted" marks the selected major group.
+  function downloadScatterCsv() {
+    const valid = getLevelComputed().filter(d => d.emp != null && d.empChgPct != null && d.ai_exp != null);
+    const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
+    const rows = [["soc_code", "occupation", "major_group", "level", "window", "end_month", "emp_12m_avg_k", "emp_change_k", "emp_change_pct", "unemp_rate_12m_pct", "aei_observed_exposure_pct", "highlighted"]];
+    valid.forEach(d => {
+      rows.push([
+        d.soc, q(d.name), q(d.major_name), st.lvl, q(winLabel(st.win)), END_DATE + "-01",
+        d.emp.toFixed(2), d.empChgK != null ? d.empChgK.toFixed(2) : "", d.empChgPct.toFixed(2),
+        d.ur != null ? d.ur.toFixed(2) : "", d.ai_exp.toFixed(2),
+        st.major === "all" || d.major === st.major ? 1 : 0
+      ]);
+    });
+    const blob = new Blob([rows.map(r => r.join(",")).join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `cps_occ_scatter_${st.lvl}_${st.win}_${END_DATE}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  function buildInspectorVideoSpec(svgId, title, subtitleText, ySpec, captionText, filenameId) {
+    const rec = inspectorCharts[svgId];
+    if (!rec || !rec.dates || !rec.dates.length) return null;
+    const activeSer = rec.seriesList.filter(s => !s.dim);
+    const chosen = activeSer.length ? activeSer : rec.seriesList;
+    const series = chosen.map(s => ({
+      key: s.id,
+      label: s.name || s.id,
+      color: s.color,
+      dash: s.dash ? String(s.dash).replace(/,/g, " ") : undefined
+    }));
+    const data = rec.dates.map((ym, i) => {
+      const row = { date: ym + "-01" };
+      chosen.forEach(s => { row[s.id] = (s.values && s.values[i] != null && !Number.isNaN(s.values[i])) ? s.values[i] : null; });
+      return row;
+    });
+    const spec = { id: filenameId, type: "line", title, subtitle: subtitleText, caption: captionText, series, data, y: Object.assign({}, ySpec) };
+    if (rec.opts && rec.opts.baseline != null) spec.ref_lines = [{ value: rec.opts.baseline, solid: true }];
+    return spec;
+  }
+
+  // Same Copy | PNG | Video bar as every other site chart; the drawer keeps dates and CSV.
+  function wireInspectorExport(prefix, svgId, ySpec, cfg) {
+    const fileId = () => `cps_occ_${cfg.filePrefix}_${currentSelected.soc.replace(/[^0-9A-Za-z]/g, "")}_${END_DATE}`;
+    MacroDeskPng.attachExportBar({
+      toolsEl: document.getElementById(`${prefix}-footer-tools`),
+      insertBefore: document.getElementById(`${prefix}-drawer-toggle`),
+      pngBtnId: `dl-${prefix}-png`,
+      videoBtnId: `dl-${prefix}-video`,
+      statusEl: document.getElementById(`${prefix}-status`),
+      getDefaultTitle: () => currentSelected ? `${currentSelected.name}: ${cfg.titleSuffix}` : cfg.titleSuffix,
+      getContextKey: () => currentSelected ? currentSelected.code : "",
+      onExport: ({ title, mode }) => {
+        if (!currentSelected) return Promise.resolve();
+        const opts = {
           title,
-          subtitle: subtitleText,
-          caption: captionText,
+          subtitle: document.getElementById(`${prefix}-sub`).textContent,
+          caption: CAPTION_TS[prefix],
           legend: inspectorLegendItems(svgId),
           buildSvg: () => buildExportLineSvg(svgId),
           scaleToPlotWidth: true,
-          filename: `${filenameBase}.png`
-        });
+          filename: fileId() + ".png"
+        };
+        return mode === "copy" ? MacroDeskPng.copyPng(opts) : MacroDeskPng.exportPng(opts);
+      },
+      onVideo: ({ title, triggerBtn, onTitleChange }) => {
+        if (!currentSelected || !window.MacroDeskVideo) return;
+        const spec = buildInspectorVideoSpec(svgId, title, document.getElementById(`${prefix}-sub`).textContent, ySpec, CAPTION_TS[prefix], fileId());
+        if (spec && MacroDeskVideo.isEligible(spec)) MacroDeskVideo.openVideoDialog(spec, { title, triggerBtn, onTitleChange });
       }
     });
   }
 
+  // Classic academic booktabs (house Style 1A): numbered specification columns, coefficient with SE beneath, stars,
+  // Panel A minor groups / Panel B detailed occupations, Yes/— control rows. Column order follows build_data.R's ladder.
   function renderRegressionTable() {
-    const tbody = document.getElementById("reg-forest-body");
-    if (!tbody || !DATA.regressions || !DATA.regressions.minor) return;
-    const rows = DATA.regressions.minor;
-    const det = DATA.regressions.detailed || [];
-    const xMin = -3.0, xMax = 1.2, W = 225, padL = 12, padR = 12;
-    const sx = v => padL + ((v - xMin) / (xMax - xMin)) * (W - padL - padR);
-    const x0 = sx(0);
-    const fmtP = p => p < 0.001 ? "<0.001" : Number(p).toFixed(3);
+    const table = document.getElementById("reg-table");
+    const A = DATA.regressions && DATA.regressions.minor;
+    if (!table || !A || !A.length) return;
+    const B = (DATA.regressions.detailed || []).length === A.length ? DATA.regressions.detailed : null;
+    const k = A.length;
+    const prefIdx = A.findIndex(r => r.preferred);
+    const stars = p => p < 0.01 ? "***" : p < 0.05 ? "**" : p < 0.10 ? "*" : "";
+    const neg = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+    const cls = (i, extra) => `class="num${i === prefIdx ? " pref-col" : ""}${extra ? " " + extra : ""}"`;
+    const cells = fn => A.map((_, i) => `<td ${cls(i)}>${fn(i)}</td>`).join("");
+    const heads = ["Baseline", "Major-group FE", "+ Prior trend", "Placebo"];
+    // Non-breaking space inside each month, so a narrow screen breaks the window only after the dash.
+    const nb = t => t.replace(" ", " ");
+    const window12 = `${nb(fmtDateShort(DATA.dates[END_IDX - 12]))}–<wbr>${nb(fmtDateShort(END_DATE))}`;
 
-    tbody.innerHTML = "";
-    rows.forEach((r, idx) => {
-      const tr = document.createElement("tr");
-      if (r.preferred) tr.classList.add("pref-row");
-      if (r.placebo) tr.classList.add("sep-row");
-      const sig = r.p < 0.05;
-      const lo = Math.max(xMin, r.b - 1.96 * r.se);
-      const hi = Math.min(xMax, r.b + 1.96 * r.se);
-      const col = sig ? "#0f5c66" : "#8b95a0";
-      const axis = idx === rows.length - 1
-        ? `<text x="${sx(-2)}" y="27" text-anchor="middle" font-family="Jost,sans-serif" font-size="9.5" fill="#4e5c5e">-2</text>` +
-          `<text x="${x0}" y="27" text-anchor="middle" font-family="Jost,sans-serif" font-size="9.5" fill="#16191d" font-weight="600">0</text>` +
-          `<text x="${sx(1)}" y="27" text-anchor="middle" font-family="Jost,sans-serif" font-size="9.5" fill="#4e5c5e">+1</text>`
-        : "";
-      tr.innerHTML =
-        `<td>${r.label}</td>` +
-        `<td class="num ${sig ? "sig" : ""}">${Number(r.b).toFixed(2)} <span class="muted">(${Number(r.se).toFixed(2)})</span></td>` +
-        `<td class="num ${sig ? "sig" : "muted"}">${fmtP(r.p)}</td>` +
-        `<td class="ci-cell"><svg viewBox="0 0 ${W} 28">` +
-          `<line x1="${x0}" x2="${x0}" y1="0" y2="20" stroke="#16191d" stroke-width="1.2"/>` +
-          `<line x1="${sx(lo)}" x2="${sx(hi)}" y1="10" y2="10" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>` +
-          `<circle cx="${sx(r.b)}" cy="10" r="4" fill="${col}"/>` +
-          axis +
-        `</svg></td>`;
-      tbody.appendChild(tr);
-    });
+    function panel(name, rows, n) {
+      return `<tr class="panel-row"><th scope="rowgroup" colspan="${k + 1}">${name}</th></tr>` +
+        `<tr><th scope="row">AI exposure (per 10 points)</th>${rows.map((r, i) => `<td ${cls(i, "coef")}>${neg(r.b)}<sup>${stars(r.p)}</sup></td>`).join("")}</tr>` +
+        `<tr class="se-row"><th scope="row"></th>${rows.map((r, i) => `<td ${cls(i)}>(${r.se.toFixed(2)})</td>`).join("")}</tr>` +
+        `<tr><th scope="row">Observations</th>${rows.map((r, i) => `<td ${cls(i)}>${r.n}</td>`).join("")}</tr>` +
+        `<tr class="${n ? "" : "panel-end"}"><th scope="row">R<sup>2</sup></th>${rows.map((r, i) => `<td ${cls(i)}>${r.r2.toFixed(2)}</td>`).join("")}</tr>`;
+    }
+
+    table.innerHTML =
+      `<thead><tr><th scope="col"></th>${A.map((_, i) => `<th scope="col" ${cls(i)}>(${i + 1})</th>`).join("")}</tr>` +
+      `<tr class="spec-row"><th scope="col"></th>${A.map((r, i) => `<th scope="col" ${cls(i)}>${heads[i] || ""}</th>`).join("")}</tr></thead>` +
+      `<tbody>` +
+      panel("Panel A. SOC minor groups", A, Boolean(B)) +
+      (B ? panel("Panel B. Detailed occupations", B, false) : "") +
+      `<tr class="rule-above"><th scope="row">Major-group fixed effects</th>${cells(i => i >= 1 ? "Yes" : "—")}</tr>` +
+      `<tr><th scope="row">Prior-trend control</th>${cells(i => /prior trend/i.test(A[i].label) ? "Yes" : "—")}</tr>` +
+      `<tr><th scope="row">Growth window</th>${cells(i => A[i].placebo ? `${nb("Dec 2020")}–<wbr>${nb("Nov 2022")}` : window12)}</tr>` +
+      `</tbody>`;
 
     const noteEl = document.getElementById("reg-note");
     if (noteEl) {
-      const detSummary = det.length === 4
-        ? ` Detailed occupations (N=${det[0].n}) match closely: ${det[0].b.toFixed(2)} (p=${fmtP(det[0].p)}), ${det[1].b.toFixed(2)} (p=${fmtP(det[1].p)}), ${det[2].b.toFixed(2)} (p=${fmtP(det[2].p)}), and pre-ChatGPT placebo ${det[3].b.toFixed(2)} (p=${fmtP(det[3].p)}).`
-        : "";
       noteEl.textContent =
-        `HC1 robust standard errors in parentheses. Deep teal marks estimates with p < 0.05; gray marks estimates indistinguishable from zero. Vertical black line = 0. Row 4 uses annualized log employment growth from Dec 2020 to Nov 2022 with the same major-group fixed effects.${detSummary} Source: IPUMS CPS Basic Monthly and AEI. Mike Konczal.`;
+        "Coefficients give the percentage-point change in employment growth for a 10-point increase in AEI observed exposure. " +
+        "Columns (1)–(3) are weighted by base-period employment; column (3) adds each occupation’s annualized log growth from December 2020 to January 2025. " +
+        "Column (4) is a pre-ChatGPT placebo: annualized log growth from December 2020 to November 2022, weighted by December 2020 employment. " +
+        "HC1 robust standard errors in parentheses. * p < 0.10, ** p < 0.05, *** p < 0.01. Shaded column is the preferred specification. " +
+        "Source: IPUMS CPS Basic Monthly and Anthropic Economic Index. Mike Konczal.";
     }
   }
 
@@ -803,7 +866,7 @@
           const open = drawer.hidden;
           drawer.hidden = !open;
           toggle.setAttribute("aria-expanded", String(open));
-          toggle.textContent = open ? "Hide options" : "Adjust & download";
+          toggle.textContent = open ? "Hide options" : "Dates / CSV";
         });
       }
       const group = document.getElementById(`${prefix}-range-group`);
@@ -830,39 +893,40 @@
     document.getElementById("dl-jobs-csv").addEventListener("click", () => downloadSelectedCsv(st.jobsRange, 0, "jobs"));
     document.getElementById("dl-jobspct-csv").addEventListener("click", () => downloadSelectedCsv(st.jobspctRange, 12, "jobs_yoy"));
 
-    document.getElementById("dl-scatter-png").addEventListener("click", e => {
-      const svg = document.getElementById("scatter-svg");
-      if (!svg) return;
-      const lvlName = st.lvl === "2" ? "Major Groups" : (st.lvl === "3" ? "Minor Groups" : "Detailed Occupations");
-      const majName = st.major === "all" ? "" : (" — " + (DATA.majors.find(m => m.code === st.major)?.name || ""));
-      MacroDeskPng.openTitleDialog({
-        defaultTitle: `AI Exposure and ${lvlName} Employment${majName}`,
-        triggerBtn: e.currentTarget,
-        onDownload: title => {
-          MacroDeskPng.exportPng({
-            title,
-            subtitle: document.getElementById("viz-sub").textContent + ` (${winLabel(st.win)}).`,
-            caption: "IPUMS CPS Basic Monthly (trailing 12-month average) and Anthropic Economic Index observed exposure.",
-            legend: [
-              { label: "Occupations", color: "#0f5c66", mark: "dot" },
-              { label: "Selected occupation", color: "#d55e00", mark: "dot" }
-            ],
-            svg,
-            scaleToPlotWidth: true,
-            filename: `cps_occ_scatter_${st.lvl}_${st.win}_${END_DATE}.png`
-          });
-        }
-      });
+    document.getElementById("dl-scatter-csv").addEventListener("click", downloadScatterCsv);
+
+    MacroDeskPng.attachExportBar({
+      toolsEl: document.getElementById("scatter-footer-tools"),
+      insertBefore: document.getElementById("dl-scatter-csv"),
+      pngBtnId: "dl-scatter-png",
+      statusEl: document.getElementById("scatter-status"),
+      getDefaultTitle: () => {
+        const lvlName = st.lvl === "2" ? "Major Groups" : (st.lvl === "3" ? "Minor Groups" : "Detailed Occupations");
+        const majName = st.major === "all" ? "" : (" — " + (DATA.majors.find(m => m.code === st.major)?.name || ""));
+        return `AI Exposure and ${lvlName} Employment${majName}`;
+      },
+      getContextKey: () => [st.lvl, st.major, st.win].join("|"),
+      onExport: ({ title, mode }) => {
+        const svg = document.getElementById("scatter-svg");
+        if (!svg) return Promise.resolve();
+        const opts = {
+          title,
+          subtitle: document.getElementById("viz-sub").textContent + ` (${winLabel(st.win)}).`,
+          caption: CAPTION_SCATTER,
+          legend: [
+            { label: "Occupations", color: "#0f5c66", mark: "dot" },
+            { label: "Selected occupation", color: "#d55e00", mark: "dot" }
+          ],
+          svg,
+          scaleToPlotWidth: true,
+          filename: `cps_occ_scatter_${st.lvl}_${st.win}_${END_DATE}.png`
+        };
+        return mode === "copy" ? MacroDeskPng.copyPng(opts) : MacroDeskPng.exportPng(opts);
+      }
     });
 
-    document.getElementById("dl-jobs-png").addEventListener("click", e => {
-      if (!currentSelected) return;
-      exportInspectorPng("ts-jobs-svg", `${currentSelected.name}: Total Employment (12m avg)`, document.getElementById("jobs-sub").textContent, "IPUMS CPS Basic Monthly, trailing 12-month average.", `cps_occ_jobs_${currentSelected.soc.replace(/[^0-9A-Za-z]/g, "")}_${END_DATE}`, e.currentTarget);
-    });
-    document.getElementById("dl-jobspct-png").addEventListener("click", e => {
-      if (!currentSelected) return;
-      exportInspectorPng("ts-jobspct-svg", `${currentSelected.name}: 12-Month Job Growth`, document.getElementById("jobspct-sub").textContent, "IPUMS CPS Basic Monthly, trailing 12-month average vs. prior 12 months.", `cps_occ_jobs_yoy_${currentSelected.soc.replace(/[^0-9A-Za-z]/g, "")}_${END_DATE}`, e.currentTarget);
-    });
+    wireInspectorExport("jobs", "ts-jobs-svg", { suffix: "k", decimals: 0, tick_decimals: 0 }, { titleSuffix: "Total Employment (12-Month Average)", filePrefix: "jobs" });
+    wireInspectorExport("jobspct", "ts-jobspct-svg", { suffix: "%", decimals: 1, tick_decimals: 0, signed: true, zero: true }, { titleSuffix: "12-Month Job Growth", filePrefix: "jobs_yoy" });
 
     renderRegressionTable();
     renderAll();

@@ -6,7 +6,7 @@
 <meta name="description" content="{{description}}">
 <title>{{title}} | Data Visualization Lab</title>
 <link rel="stylesheet" href="{{assets}}/theme.css">
-<link rel="stylesheet" href="piece.css">
+<link rel="stylesheet" href="piece.css?v=4">
 <script>if(location.search.indexOf("embed=1")>=0){document.documentElement.classList.add("embedded");function wqPost(){parent.postMessage({wqEmbedHeight:document.documentElement.getBoundingClientRect().height},"*")}addEventListener("load",function(){wqPost();if(window.ResizeObserver)new ResizeObserver(wqPost).observe(document.body)})}</script>
 </head>
 <body>
@@ -68,10 +68,11 @@
   </div>
   <div class="fig-footer scatter-footer">
     <p class="cap">IPUMS CPS Basic Monthly (trailing 12-month average) and Anthropic Economic Index observed exposure. Mike Konczal.</p>
-    <div class="fig-footer-tools">
-      <button type="button" class="fig-quiet-btn" id="dl-scatter-png">Download PNG</button>
+    <div class="fig-footer-tools" id="scatter-footer-tools">
+      <button type="button" class="fig-quiet-btn" id="dl-scatter-csv">CSV</button>
     </div>
   </div>
+  <p class="fig-action-status" id="scatter-status" role="status" aria-live="polite"></p>
 
   <section class="band-panel" aria-label="Occupation directory">
     <div class="band-head">
@@ -115,10 +116,10 @@
         </div>
         <div class="fig-footer">
           <p class="cap">IPUMS CPS Basic Monthly, trailing 12-month average. Mike Konczal.</p>
-          <div class="fig-footer-tools">
+          <div class="fig-footer-tools" id="jobs-footer-tools">
             <span class="fig-filter-note" id="jobs-filter-note" hidden></span>
             <button type="button" class="fig-quiet-btn" id="jobs-reset-btn" hidden>Reset</button>
-            <button type="button" class="fig-quiet-btn" id="jobs-drawer-toggle" aria-expanded="false" aria-controls="jobs-drawer">Adjust &amp; download</button>
+            <button type="button" class="fig-quiet-btn" id="jobs-drawer-toggle" aria-expanded="false" aria-controls="jobs-drawer">Dates / CSV</button>
           </div>
         </div>
         <div class="fig-drawer" id="jobs-drawer" hidden>
@@ -129,9 +130,9 @@
           </div>
           <div class="fig-drawer-group">
             <button type="button" class="fig-drawer-dl" id="dl-jobs-csv">Download CSV</button>
-            <button type="button" class="fig-drawer-dl" id="dl-jobs-png">Download PNG</button>
           </div>
         </div>
+        <p class="fig-action-status" id="jobs-status" role="status" aria-live="polite"></p>
       </figure>
 
       <figure class="briefing-figure" id="fig-jobspct">
@@ -146,10 +147,10 @@
         </div>
         <div class="fig-footer">
           <p class="cap">IPUMS CPS Basic Monthly, trailing 12-month average vs. prior 12 months. Mike Konczal.</p>
-          <div class="fig-footer-tools">
+          <div class="fig-footer-tools" id="jobspct-footer-tools">
             <span class="fig-filter-note" id="jobspct-filter-note" hidden></span>
             <button type="button" class="fig-quiet-btn" id="jobspct-reset-btn" hidden>Reset</button>
-            <button type="button" class="fig-quiet-btn" id="jobspct-drawer-toggle" aria-expanded="false" aria-controls="jobspct-drawer">Adjust &amp; download</button>
+            <button type="button" class="fig-quiet-btn" id="jobspct-drawer-toggle" aria-expanded="false" aria-controls="jobspct-drawer">Dates / CSV</button>
           </div>
         </div>
         <div class="fig-drawer" id="jobspct-drawer" hidden>
@@ -160,9 +161,9 @@
           </div>
           <div class="fig-drawer-group">
             <button type="button" class="fig-drawer-dl" id="dl-jobspct-csv">Download CSV</button>
-            <button type="button" class="fig-drawer-dl" id="dl-jobspct-png">Download PNG</button>
           </div>
         </div>
+        <p class="fig-action-status" id="jobspct-status" role="status" aria-live="polite"></p>
       </figure>
     </div>
   </section>
@@ -172,20 +173,10 @@
     <figure class="reg-fig">
       <figcaption>
         <h3>AI exposure and 12-month occupation employment growth</h3>
-        <p class="sub" id="reg-sub">Estimated pp change in employment per +10 pp AEI exposure, SOC minor groups (N=79), with 95% confidence intervals.</p>
+        <p class="sub" id="reg-sub">Weighted least squares. Dependent variable: 12-month log change in occupation employment (×100).</p>
       </figcaption>
       <div class="reg-table-wrap">
-        <table class="t-forest">
-          <thead>
-            <tr>
-              <th>Specification</th>
-              <th class="num">Est. (SE)</th>
-              <th class="num">p-val</th>
-              <th>95% confidence interval (pp)</th>
-            </tr>
-          </thead>
-          <tbody id="reg-forest-body"></tbody>
-        </table>
+        <table class="t-reg" id="reg-table"></table>
       </div>
       <p class="reg-note" id="reg-note"></p>
     </figure>
@@ -200,6 +191,7 @@
 
 <script type="application/json" id="ai-occ-data"><!--lab-data:ai_occupations.json--></script>
 <script src="{{assets}}/png-export.js"></script>
-<script src="piece.js"></script>
+<script src="{{assets}}/video-export.js"></script>
+<script src="piece.js?v=3"></script>
 </body>
 </html>

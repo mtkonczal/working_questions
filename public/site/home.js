@@ -31,16 +31,19 @@ var WQ = (function () {
     if (k === col.latest && !(Date.parse(col.last_published_at || '') >= start)) return null;
     return 'releases/' + c + '/' + k + '/index.html';
   }
+  // The collection's latest briefing (releases/<collection>/index.html always holds the newest edition), for a covered release whose own
+  // briefing is not posted yet: clicking the next jobs report opens the last one. Null for anything without a collection page.
+  function latestFor(e) { var c = e && e.covered && collectionOf(e.analysis_url); return c ? 'releases/' + c + '/index.html' : null; }
   // Public names come from the Monthly data rows, so the calendar, the status block and the rows say the same thing.
   var names = {};
   Array.prototype.forEach.call(document.querySelectorAll('.releases a'), function (a) { var c = /^releases\/([a-z0-9-]+)\/index\.html$/.exec(a.getAttribute('href') || ''); if (c) names[c[1]] = a.textContent.trim(); });
   function nameOf(e) { var c = collectionOf(e.analysis_url); return (c && names[c]) || e.display_name || e.official_title; }
-  return { MONTHS: MONTHS, pad: pad, collectionOf: collectionOf, editionKey: editionKey, periodLabel: periodLabel, briefingFor: briefingFor, names: names, nameOf: nameOf };
+  return { MONTHS: MONTHS, pad: pad, collectionOf: collectionOf, editionKey: editionKey, periodLabel: periodLabel, briefingFor: briefingFor, latestFor: latestFor, names: names, nameOf: nameOf };
 })();
 
 // Month calendar from the saved calendar file. No agency requests.
-// Every covered day has the same navy fill. A day with one covered release whose briefing is posted links straight to that edition;
-// every other release day links to the full calendar.
+// Every covered day has the same navy fill. A day with one covered release links to that release's briefing once it is posted, and to the
+// collection's latest briefing before then. Days with two covered releases (GDP and PCE together) and uncovered release days link to the full calendar.
 // Mouse and keyboard: hover or focus shows the day's releases. Touch: the first tap pins them (with links), a second tap follows the cell's link.
 (function () {
   var host = document.getElementById('mini'), note = document.getElementById('home-agenda-note');
@@ -73,7 +76,8 @@ var WQ = (function () {
       li.appendChild(el('span', 't', ' ' + clock(e.release_time) + ' · ' + e.agency));
       if (e.covered) {
         var href = idx && WQ.briefingFor(e, idx);
-        if (href && pin) { var link = el('a', 'tag', 'Read the briefing'); link.href = href; li.appendChild(document.createTextNode(' ')); li.appendChild(link); }
+        var latest = !href && WQ.latestFor(e);
+        if ((href || latest) && pin) { var link = el('a', 'tag', href ? 'Read the briefing' : 'Read the latest briefing'); link.href = href || latest; li.appendChild(document.createTextNode(' ')); li.appendChild(link); }
         else li.appendChild(el('span', 'tag', href ? ' Briefing posted' : ' Covered here'));
       }
       ul.appendChild(li);
@@ -95,11 +99,12 @@ var WQ = (function () {
   function dayLink(evs, iso, d) {
     var covered = evs.filter(function (e) { return e.covered; }), others = evs.length - covered.length;
     var posted = idx ? covered.map(function (e) { return WQ.briefingFor(e, idx); }) : [];
-    var href = covered.length === 1 && posted[0] ? posted[0] : 'calendar/index.html#' + iso;
+    var single = covered.length === 1 && (posted[0] || WQ.latestFor(covered[0]));
+    var href = single || 'calendar/index.html#' + iso;
     var parts = covered.map(function (e, i) { return WQ.nameOf(e) + (posted[i] ? ', briefing posted' : ', covered here'); });
     if (others) parts.push(others + (others === 1 ? ' other release' : ' other releases'));
     return { href: href, covered: covered,
-      label: MONTHS[m - 1] + ' ' + d + ': ' + parts.join('; ') + (href.indexOf('calendar/') === 0 ? '. Opens the full calendar.' : '. Opens the briefing.') };
+      label: MONTHS[m - 1] + ' ' + d + ': ' + parts.join('; ') + (!single ? '. Opens the full calendar.' : posted[0] ? '. Opens the briefing.' : '. Opens the latest ' + WQ.nameOf(covered[0]) + ' briefing.') };
   }
 
   function render() {
@@ -189,7 +194,7 @@ var WQ = (function () {
         var li = el('li', e.release_date === todayIso ? 'is-today' : '');
         var href = e.covered && idx && WQ.briefingFor(e, idx);
         var a = el('a', 'when', DAYS[dow].slice(0, 3) + ', ' + MONTHS[+p[1] - 1].slice(0, 3) + ' ' + (+p[2]) + (e.release_date === todayIso ? ' (Today)' : ''));
-        a.href = href || ('calendar/index.html#' + e.release_date);
+        a.href = href || WQ.latestFor(e) || ('calendar/index.html#' + e.release_date);
         li.appendChild(a);
         li.appendChild(el('span', 'what', e.official_title + (e.reference_period && e.official_title.indexOf(e.reference_period) < 0 ? ' · ' + e.reference_period : '')));
         var meta = el('span', 'meta', clock(e.release_time) + ' · ' + e.agency); li.appendChild(meta);
@@ -466,7 +471,9 @@ var WQ = (function () {
       var label = first.release_date === todayIso ? 'Today' : first.release_date === tomorrowIso ? 'Tomorrow, ' + day(first.release_date) : dow + ', ' + day(first.release_date);
       var dd = nextItem.querySelector('dd'); dd.replaceChildren();
       var when = el('a', 'desk-when', label + (first.release_time ? ', ' + clock(first.release_time) : ''));
-      when.href = 'calendar/index.html#' + first.release_date; dd.appendChild(when);
+      // One release at that time: open its collection's latest briefing (what just happened). Two at once: the full calendar for that day.
+      var colls = {}; sameTime.forEach(function (e) { colls[WQ.collectionOf(e.analysis_url)] = 1; });
+      when.href = (Object.keys(colls).length === 1 && WQ.latestFor(first)) || 'calendar/index.html#' + first.release_date; dd.appendChild(when);
       dd.appendChild(document.createTextNode(sameTime.map(function (e) {
         return WQ.nameOf(e) + ', ' + WQ.periodLabel(e) + (e.estimate_stage ? ' (' + e.estimate_stage + ' estimate)' : '');
       }).join(' and ')));

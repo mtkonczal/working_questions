@@ -213,8 +213,8 @@ class PngExportBrowserTests(unittest.TestCase):
             "lab/ai-occupations/index.html",
             [
                 {"btn": "#dl-scatter-png"},
-                {"pre": "#jobs-drawer-toggle", "btn": "#dl-jobs-png"},
-                {"pre": "#jobspct-drawer-toggle", "btn": "#dl-jobspct-png"},
+                {"btn": "#dl-jobs-png"},
+                {"btn": "#dl-jobspct-png"},
             ],
             query="?embed=1",
         )
