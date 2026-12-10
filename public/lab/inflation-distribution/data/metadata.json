@@ -9,15 +9,15 @@
   "cpi_weight_offset": 1,
   "sources": {
     "CPI": {
-      "run_id": "run-20261210T133328Z-5ed9",
+      "run_id": "run-20261210T133621Z-6f0e",
       "reference_month": "2026-11",
-      "retrieved_utc": "2026-12-10T13:33:28Z",
+      "retrieved_utc": "2026-12-10T13:36:21Z",
       "items": 182,
       "manifest_status": "complete",
       "tolerated_missing_inputs": [],
       "first_month": "2011-03",
       "last_month": "2026-11",
-      "source_sha256": "6d931fe9af69b5e557927baf467735623893bca4089a643144dc0d58b60f3765"
+      "source_sha256": "ed4081d26a8a754ee9e1a34772b2c785afdde33c3bc1b41f8d0a142885fb5034"
     },
     "PCE": {
       "run_id": "run-20261125T134949Z-219e",

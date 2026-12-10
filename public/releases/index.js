@@ -3,7 +3,7 @@ window.RELEASES_INDEX = {
     "cpi": {
       "title": "CPI Briefing",
       "latest": "2026-11",
-      "last_published_at": "2026-12-10T13:34:55Z",
+      "last_published_at": "2026-12-10T13:38:13Z",
       "months": [
         "2026-11",
         "2026-10",

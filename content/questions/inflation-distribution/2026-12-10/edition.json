@@ -4,15 +4,15 @@
   "state": "published",
   "snapshot_date": "2026-12-10",
   "first_published_at": "2026-12-10T13:36:54Z",
-  "published_at": "2026-12-10T13:36:54Z",
+  "published_at": "2026-12-10T13:56:40Z",
   "sources": [
     {
       "collection": "cpi",
       "reference_month": "2026-11",
-      "run_id": "run-20261210T133328Z-5ed9",
-      "build_id": "build-20261210T133426Z-21ba",
-      "built_at": "2026-12-10T13:34:54Z",
-      "retrieved_at": "2026-12-10T13:33:28Z",
+      "run_id": "run-20261210T133621Z-6f0e",
+      "build_id": "build-20261210T133723Z-90b7",
+      "built_at": "2026-12-10T13:38:10Z",
+      "retrieved_at": "2026-12-10T13:36:21Z",
       "edition_id": null
     },
     {
@@ -27,7 +27,7 @@
   ],
   "story_revision": "d5890f65391666a2",
   "story_sha256": "d5890f65391666a2a03afe81d50084dc73e9cbad0b2d8b751367ed8559dfea84",
-  "graphics_updated_at": "2026-12-10T13:36:54Z",
+  "graphics_updated_at": "2026-12-10T13:56:40Z",
   "text_updated_at": "2026-12-01T05:04:17Z",
   "assets": "46d21ee781",
   "content_hash": "6bd9596071bb45e2e1984bde14963dba5b662b354963d87a9ead3222a2b287b9"

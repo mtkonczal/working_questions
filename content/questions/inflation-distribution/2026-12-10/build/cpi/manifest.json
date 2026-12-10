@@ -1,12 +1,12 @@
 {
-  "build_id": "build-20261210T133426Z-21ba",
-  "run_id": "run-20261210T133328Z-5ed9",
+  "build_id": "build-20261210T133723Z-90b7",
+  "run_id": "run-20261210T133621Z-6f0e",
   "reference_month": "2026-11",
-  "built_at": "2026-12-10T13:34:54Z",
+  "built_at": "2026-12-10T13:38:10Z",
   "run_status": "complete",
   "rehearsal": false,
   "run_note": null,
-  "retrieved_utc": "2026-12-10T13:33:28Z",
+  "retrieved_utc": "2026-12-10T13:36:21Z",
   "r_version": "R version 4.4.2 (2024-10-31)",
   "packages": {
     "dplyr": "1.2.1",
@@ -230,5 +230,5 @@
       }
     }
   },
-  "build_seconds": 42.9
+  "build_seconds": 71.6
 }
