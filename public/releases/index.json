@@ -2,9 +2,10 @@
   "collections": {
     "cpi": {
       "title": "CPI Briefing",
-      "latest": "2026-10",
-      "last_published_at": "2026-11-10T15:08:18Z",
+      "latest": "2026-11",
+      "last_published_at": "2026-12-10T13:34:55Z",
       "months": [
+        "2026-11",
         "2026-10",
         "2026-09"
       ],

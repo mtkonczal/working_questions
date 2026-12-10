@@ -2,14 +2,14 @@
   "slug": "inflation-distribution",
   "title": "How widespread is inflation?",
   "description": "How many items, and how much of household spending, rose by more than a chosen rate, in CPI and PCE.",
-  "date": "2026-12-06",
-  "published_at": "2026-12-06T16:24:30-05:00",
+  "date": "2026-12-10",
+  "published_at": "2026-12-10T08:35:07-05:00",
   "data_mode": "static",
   "thumbnail": "thumb.png",
-  "assets": "26ed3ca56e",
+  "assets": "46d21ee781",
   "data": {
-    "distribution.json": "8f49d37f22d1ed115c986f0cc9f9a76d90246ca4529f83a4907873b8068ddd08",
-    "metadata.json": "653bd08fa40c3bab76c9f2dae7db4f55ca9fc9b62d6133a387270417546992a9"
+    "distribution.json": "ef8ef83e71e2e136eb352c7edc4dd71e64b13163e97917d8f931ecdc607c5653",
+    "metadata.json": "16c3f44c7bef2b1b0b130e0aa64f5da21c7e2cc13932c678ba9540875c6913dd"
   },
   "layout": "single",
   "listed": false
