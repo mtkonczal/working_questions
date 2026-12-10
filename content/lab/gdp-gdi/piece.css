@@ -62,7 +62,7 @@ body #drawing:has(.stream:is(:hover,:focus-visible)) .stream:not(:hover):not(:fo
 .card-slot .tick{fill:var(--ink);font:13px var(--body)}
 .history-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .history-controls button{font:500 12px/1.2 var(--body);padding:3px 8px;border:1px solid #d2dfe0;border-radius:2px;color:#4e5c5e;text-decoration:none}
-.history-controls button:hover{border-color:var(--a);color:var(--a);text-decoration:none}
+.history-controls button:not([aria-pressed=true]):hover{border-color:var(--a);color:var(--a);text-decoration:none}
 .history-controls [aria-pressed=true]{background:var(--a);border-color:var(--a);color:#ffffff;font-weight:600;text-decoration:none}
 .tile-foot{margin-top:auto;padding-top:10px;border-top:1px solid #eef2f3;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .inspect-hint{font:600 12px/1 var(--body);color:var(--a);opacity:0;transition:opacity .16s ease}

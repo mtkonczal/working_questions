@@ -2,7 +2,7 @@
 title: Can We See the Effects of AI?
 answer: Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.
 ---
-If AI is reshaping the job market, the place to look first is directly at the occupations most exposed to it—and then at whether any shift shows up in the broader employment numbers or among young college graduates.
+*(This is more AI-driven than the rest of the site for now.)* If AI is reshaping the job market, the place to look first is directly at the occupations most exposed to it—and then at whether any shift shows up in the broader employment numbers or among young college graduates.
 
 ## Are AI-exposed occupations losing jobs?
 

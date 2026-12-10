@@ -61,7 +61,7 @@ writeLines(review_html(review, eff, results, reg, build_id), file.path(bdir, "re
 manifest <- list(build_id = build_id, run_id = run_id, reference_month = man$reference_month, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   run_status = man$status, rehearsal = isTRUE(man$rehearsal), run_note = man$note, retrieved_utc = man$retrieved_utc, r_version = R.version.string,
   packages = as.list(vapply(c("dplyr", "tidyr", "jsonlite", "yaml", "tidyusmacro"), \(p) as.character(packageVersion(p)), character(1))),
-  code_sha256 = as.list({ fs <- c(list.files(file.path(root, "collections/cpi/R"), full.names = TRUE), list.files(file.path(root, "collections/cpi/charts"), full.names = TRUE), list.files(file.path(root, "collections/cpi/support"), full.names = TRUE), file.path(root, "collections/cpi/briefing_default.yml"), file.path(root, "collections/cpi/config.yml"), file.path(root, "site/renderer.js"))
+  code_sha256 = as.list({ fs <- c(list.files(file.path(root, "collections/cpi/R"), full.names = TRUE), list.files(file.path(root, "collections/cpi/charts"), full.names = TRUE), list.files(file.path(root, "collections/cpi/support"), full.names = TRUE), file.path(root, "collections/cpi/briefing_default.yml"), file.path(root, "collections/cpi/config.yml"), file.path(root, "public/site/renderer.js"))
     h <- vapply(fs, sha256_file, ""); names(h) <- sub(paste0(root, "/"), "", fs, fixed = TRUE); h }),
   results = results, build_seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1))
 write_json_pretty(manifest, file.path(bdir, "manifest.json"))

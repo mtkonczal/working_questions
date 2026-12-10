@@ -1,0 +1,17 @@
+{
+  "source_repository": "BLS-CPI-Inflation-Analysis",
+  "source_commit": "d274376e4885ae81d4df994d9ebeac0e505fe24a (working tree had uncommitted changes)",
+  "source_file": "data/real_wages_yoy_2026-12-10.csv",
+  "source_script": "9_real_wages_yoy.R",
+  "imported_utc": "2026-12-10T13:33:27.720194+00:00",
+  "reference_month": "2026-11",
+  "sha256": "9f46af12aa2c0b85101e41569675a10f75a40cc6b1fc77a1b987c9580b008076",
+  "earnings_series": [
+    "CES0500000003",
+    "AHETPI"
+  ],
+  "deflator": "CUSR0000SA0",
+  "seasonal_adjustment": "SA",
+  "interpolation": "October 2025 CPI: geometric mean of adjacent months; both groups use CPI-U as in source.",
+  "yoy_history": "Source export retains 2024 year-over-year results calculated with 2023 inputs; recomputed and checked wherever both months are in export (2025 onward)."
+}

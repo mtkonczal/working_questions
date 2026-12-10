@@ -10,9 +10,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Hiring, unemployment spells, industry growth, and what paychecks buy.",
       "answer": "Employment is holding up, but hiring is slow, job searches take longer, and real wages are negative.",
       "href": null,
-      "latest": "2026-12-04",
-      "last_published_at": "2026-12-04T20:41:55Z",
+      "latest": "2026-12-10",
+      "last_published_at": "2026-12-10T13:36:50Z",
       "snapshots": [
+        "2026-12-10",
         "2026-12-04",
         "2026-11-22"
       ]
@@ -27,9 +28,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Young graduates’ employment, historical benchmarks, and unemployment misses by age.",
       "answer": "Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.",
       "href": null,
-      "latest": "2026-12-06",
-      "last_published_at": "2026-12-06T14:41:38Z",
+      "latest": "2026-12-09",
+      "last_published_at": "2026-12-09T13:22:25Z",
       "snapshots": [
+        "2026-12-09",
         "2026-12-06",
         "2026-12-04",
         "2026-11-22"
@@ -45,9 +47,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Price breadth, wage pressure, bond markets, and an interactive Taylor rule.",
       "answer": "Inflation is closer to 3% than 2% on key metrics and is broader than what is consistent with specific supply shocks.",
       "href": null,
-      "latest": "2026-12-06",
-      "last_published_at": "2026-12-06T13:00:14Z",
+      "latest": "2026-12-10",
+      "last_published_at": "2026-12-10T14:52:42Z",
       "snapshots": [
+        "2026-12-10",
         "2026-12-06",
         "2026-12-05",
         "2026-12-03",
@@ -67,9 +70,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Consumer sentiment by party and age, the shift to web interviews, and the bills households face.",
       "answer": "Real wages have fallen over the past year, but even before that, some key elements of modern life have gotten quite unaffordable.",
       "href": null,
-      "latest": "2026-12-06",
-      "last_published_at": "2026-12-06T13:00:27Z",
+      "latest": "2026-12-10",
+      "last_published_at": "2026-12-10T13:36:52Z",
       "snapshots": [
+        "2026-12-10",
         "2026-12-06",
         "2026-12-05",
         "2026-12-04",
@@ -125,9 +129,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.",
       "answer": "The 10-year Treasury yield rose nearly a point in a year. Investors are pricing in higher real rates for years to come. How much of that can we pin on the Fed?",
       "href": null,
-      "latest": "2026-12-08",
-      "last_published_at": "2026-12-08T17:53:37Z",
+      "latest": "2026-12-09",
+      "last_published_at": "2026-12-09T13:22:27Z",
       "snapshots": [
+        "2026-12-09",
         "2026-12-08",
         "2026-12-03",
         "2026-12-02",
@@ -162,9 +167,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Explore how many items, and how much of household spending, rose by more than a chosen rate in CPI and PCE.",
       "answer": "Inflation is still broad. In the year through October 2026, 57% of PCE spending was in categories rising faster than 3%, below the 81% of August 2022 but far above the 30% average of 2015 to 2019.",
       "href": null,
-      "latest": "2026-12-01",
-      "last_published_at": "2026-12-01T05:11:32Z",
+      "latest": "2026-12-10",
+      "last_published_at": "2026-12-10T13:56:40Z",
       "snapshots": [
+        "2026-12-10",
         "2026-12-01"
       ]
     },

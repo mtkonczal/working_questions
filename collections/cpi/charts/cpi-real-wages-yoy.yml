@@ -15,7 +15,7 @@ denominator: Each group's average hourly earnings divided by CPI-U, 12 months ea
 horizon: 12 months
 weight_column: none
 params:
-  input: real_wages_2026-11-10.csv
+  input: real_wages_2026-12-10.csv
   mode: yoy
   display_start: '2024-01-01'
 source:

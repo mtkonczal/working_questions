@@ -2,7 +2,7 @@
 title: What Is Going on with Interest Rates?
 answer: The 10-year Treasury yield rose nearly a point in a year. Investors are pricing in higher real rates for years to come. How much of that can we pin on the Fed?
 ---
-On December 1, 2025, the U.S. government could borrow for ten years at 4.09 percent. A year later it paid 5.06 percent. You might guess that investors wanted protection against higher inflation. But look at what happened to the bonds that already give you that protection. The yield on a 10-year inflation-protected Treasury rose 103 basis points. The extra yield on an ordinary Treasury, what the market calls inflation compensation, fell 6. That gets us to the 97-basis-point increase.
+*(This is more AI-driven than the rest of the site for now.)* On December 1, 2025, the U.S. government could borrow for ten years at 4.09 percent. A year later it paid 5.06 percent. You might guess that investors wanted protection against higher inflation. But look at what happened to the bonds that already give you that protection. The yield on a 10-year inflation-protected Treasury rose 103 basis points. The extra yield on an ordinary Treasury, what the market calls inflation compensation, fell 6. That gets us to the 97-basis-point increase.
 
 {{chart rates/rates-curve}}
 

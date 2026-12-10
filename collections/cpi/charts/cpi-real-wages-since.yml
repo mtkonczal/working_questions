@@ -15,7 +15,7 @@ denominator: Each group's December 2024 average hourly earnings divided by CPI-U
 horizon: Cumulative since December 2024
 weight_column: none
 params:
-  input: real_wages_2026-11-10.csv
+  input: real_wages_2026-12-10.csv
   mode: since
   base_month: '2024-12-01'
   display_start: '2024-12-01'

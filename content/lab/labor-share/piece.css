@@ -69,7 +69,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .qa-debate{margin-top:8px;font:400 15px/1.55 var(--prose);color:var(--ink)}
 .qa-options{display:grid;gap:7px;margin-top:16px}
 .qa-opt{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;text-align:left;padding:10px 13px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);transition:border-color .15s,background .15s}
-.qa-opt:hover:not(:disabled){border-color:var(--accent);background:var(--tint)}
+.qa-opt:not([aria-pressed="true"]):hover:not(:disabled){border-color:var(--accent);background:var(--tint)}
 .qa-opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--ink);background:var(--surface)}
 .qa-opt:disabled{opacity:.5;cursor:not-allowed}
 .qa-opt-main{font:500 14.5px/1.3 var(--body);color:var(--ink)}
