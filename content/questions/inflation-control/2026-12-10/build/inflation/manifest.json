@@ -1,8 +1,8 @@
 {
-  "build_id": "build-20261206T041259Z-7a55",
-  "run_id": "run-20261206T041259Z-5dbd",
+  "build_id": "build-20261210T145132Z-26af",
+  "run_id": "run-20261210T145132Z-4acc",
   "reference_month": "2026-09",
-  "built_at": "2026-12-06T04:12:59Z",
+  "built_at": "2026-12-10T14:51:32Z",
   "retrieved_utc": "2026-11-18T21:36:00Z",
   "run_status": "complete",
   "results": {
@@ -45,7 +45,7 @@
     "inflation-breadth": {
       "status": "built",
       "summary": {
-        "latest_observation": "2026-10-01"
+        "latest_observation": "2026-11-01"
       }
     },
     "inflation-cpi-pce-gap": {
