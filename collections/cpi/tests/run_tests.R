@@ -3,6 +3,7 @@
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr); library(testthat) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)]); d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) d <- dirname(d); d })()
 source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/registry.R")); for (f in c("snapshot", "calc", "charts", "checks", "review")) source(file.path(root, "collections/cpi/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/poll.R"))
 cfg <- yaml::read_yaml(file.path(root, "collections/cpi/config.yml"))
 
 mk <- function(item_code, item_name, seasonal, dates, values, weight = 100, effect = NA_real_) {
@@ -88,3 +89,5 @@ test_that("chart text follows the one-line standard", {
   expect_gt(length(check_chart_text(modifyList(ok, list(caption = strrep("x", 130))), "Mike Konczal")), 0)
   expect_gt(length(check_chart_text(modifyList(ok, list(caption = "BLS.")), "Mike Konczal")), 0)
 })
+
+source(file.path(root, "collections/cpi/tests/poll.R"), local = TRUE)   # release-morning polling (offline, fake clock)

@@ -1,4 +1,7 @@
 #!/bin/bash
+# DEPRECATED: use the single release entry point, scripts/release.sh gdp <period> (collections/dependencies.yml lists its steps),
+# which also rebuilds downstream collections, publishes, writes the handoff for the text pass, and commits. This script still
+# works but is no longer maintained.
 # One command for GDP release day. START IT MANUALLY: there is no scheduled job.
 #   collections/gdp/scripts/release.sh 2026-09 advance                # 2026 Q3, advance estimate (published late October)
 #   collections/gdp/scripts/release.sh 2026-09 second                 # the second estimate republishes the SAME 2026-09 edition
@@ -6,6 +9,7 @@
 # No credentials needed (public BEA flat files). Reference month = the LAST month of the quarter (2026 Q3 = 2026-09).
 # The estimate (advance | second | third) is required: the BEA flat file does not say which one it holds.
 set -u
+echo "NOTE: deprecated; the maintained entry point is scripts/release.sh gdp <period>." >&2
 cd "$(dirname "$0")/../../.." || exit 1
 REF="${1:?usage: collections/gdp/scripts/release.sh YYYY-MM advance|second|third [--rehearsal]}"; EST="${2:?usage: collections/gdp/scripts/release.sh YYYY-MM advance|second|third [--rehearsal]}"; shift 2
 EXTRA="$*"

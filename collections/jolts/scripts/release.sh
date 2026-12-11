@@ -1,9 +1,13 @@
 #!/bin/bash
+# DEPRECATED: use the single release entry point, scripts/release.sh jolts <period> (collections/dependencies.yml lists its steps),
+# which also rebuilds downstream collections, publishes, writes the handoff for the text pass, and commits. This script still
+# works but is no longer maintained.
 # One command for JOLTS release day. START IT MANUALLY: there is no scheduled job.
 #   collections/jolts/scripts/release.sh 2026-10                 # October data, release day
 #   collections/jolts/scripts/release.sh 2026-09 --rehearsal     # practice pull: never a release vintage, cannot be published
 # Needs BLS_KEY (environment or ~/.Renviron). Reference month = the DATA month.
 set -u
+echo "NOTE: deprecated; the maintained entry point is scripts/release.sh jolts <period>." >&2
 cd "$(dirname "$0")/../../.." || exit 1
 REF="${1:?usage: collections/jolts/scripts/release.sh YYYY-MM [--rehearsal]}"; shift
 EXTRA="$*"

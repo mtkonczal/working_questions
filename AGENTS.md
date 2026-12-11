@@ -10,6 +10,7 @@ Instructions for coding agents (Codex/GPT, Gemini, Claude, others) working in th
 - **Styling source of truth:** `public/site/theme.css` holds design tokens (colors, fonts, chart palette). After editing `public/site/`, run `python3 -m editor rebuild-site` to refresh fingerprinted `public/assets/<hash>/`.
 - **Saved data vintages:** `collections/*/data/runs/` and `content/lab/labor-share/runs/` are gitignored and not disposable; never delete them.
 - **Verification:** Run `editor/.venv/bin/python -m unittest discover -s editor/tests -t .` after editor/site changes, and the relevant `Rscript collections/<name>/tests/run_tests.R` after collection changes.
+- **No browser checks for data or question updates:** release-day updates, question refreshes, briefing rebuilds and chart-text edits are verified from build output, `resolve.R`, the handoff and the generated files on disk. Do not open a browser, take screenshots or run headless Chrome for them. A visual check is for changes to the renderer, site templates or page design.
 
 ## Skills
 

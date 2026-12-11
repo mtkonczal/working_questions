@@ -28,12 +28,17 @@ emit <- function(id, type, subtitle, caption, rows, latest, fields) {
   results[[id]] <<- list(status = "built", summary = list(latest_observation = as.character(latest)))
 }
 
-yr_series <- list(
-  list(key = "y2023", label = "2023", color = "#8b95a0"),
-  list(key = "y2024", label = "2024", color = "#e0a81e"),
-  list(key = "y2025", label = "2025", color = "#d55e00"),
-  list(key = "y2026", label = "2026", color = "#0f5c66")
-)
+provenance_retrieved <- function(dir) {   # newest retrieved_utc in inputs/PROVENANCE.json (the input vintage, kept with the inputs)
+  pv <- jsonlite::fromJSON(file.path(dir, "PROVENANCE.json"), simplifyVector = FALSE)$files
+  stopifnot(length(pv) > 0, all(setdiff(list.files(dir), "PROVENANCE.json") %in% names(pv)))
+  max(vapply(pv, \(x) x$retrieved_utc, ""))
+}
+# Latest month of the analysis exports (the official native-born EPOP series): drives every chart's latest observation and the manifests.
+latest_month <- max(read_in("fig2_prime_epop_native_official.csv")$date)
+# Year lines: 2023 through the latest year, oldest to newest in gray, gold, orange, teal (the newest year is the labeled one).
+cur_year <- year(latest_month); stopifnot(cur_year - 2023 + 1 == 4)   # four lines, four colors: a new year needs a palette decision
+cur_key <- paste0("y", cur_year)
+yr_series <- map2(2023:cur_year, c("#8b95a0", "#e0a81e", "#d55e00", "#0f5c66"), \(y, col) list(key = paste0("y", y), label = as.character(y), color = col))
 
 # 1. Native-born prime-age EPOP (overall BLS + men IPUMS), tabbed month_lines
 epop_all_raw <- read_in("fig2_prime_epop_native_official.csv") |>
@@ -61,26 +66,26 @@ emit(
   "dep-native-prime-epop", "month_lines",
   "Employment-to-population ratio for native-born adults ages 25–54, percent.",
   "BLS published CPS (overall) and IPUMS CPS (men), not seasonally adjusted. Oct 2025 missing. Mike Konczal.",
-  epop_csv, "2026-08-01",
+  epop_csv, latest_month,
   list(
     series = yr_series,
     y = list(suffix = "%", decimals = 1L, tip_decimals = 2L),
     no_windows = TRUE,
-    label_keys = list("y2026"),
+    label_keys = list(cur_key),
     data = epop_all_wide,
     views = list(
       list(
         label = "All native-born (25–54)",
         subtitle = "Employment-to-population ratio for native-born adults ages 25–54, percent.",
         series = yr_series,
-        label_keys = list("y2026"),
+        label_keys = list(cur_key),
         data = epop_all_wide
       ),
       list(
         label = "Native-born men (25–54)",
         subtitle = "Employment-to-population ratio for native-born men ages 25–54, percent.",
         series = yr_series,
-        label_keys = list("y2026"),
+        label_keys = list(cur_key),
         data = epop_men_wide
       )
     )
@@ -107,19 +112,19 @@ emit(
   "dep-education-unrate", "month_lines",
   "Three-month moving average unemployment rate for native-born adults ages 25–54, percent.",
   "IPUMS CPS, not seasonally adjusted. October 2025 missing from CPS. Mike Konczal.",
-  educ_csv, "2026-08-01",
+  educ_csv, latest_month,
   list(
     series = yr_series,
     y = list(suffix = "%", decimals = 1L, tip_decimals = 2L),
     no_windows = TRUE,
-    label_keys = list("y2026"),
+    label_keys = list(cur_key),
     data = educ_wide_list[["Less than high school"]],
     views = map(educ_levels, function(lvl) {
       list(
         label = lvl,
         subtitle = paste0("Three-month moving average unemployment rate (", tolower(lvl), ", ages 25–54), percent."),
         series = yr_series,
-        label_keys = list("y2026"),
+        label_keys = list(cur_key),
         data = educ_wide_list[[lvl]]
       )
     })
@@ -148,7 +153,7 @@ emit(
   "dep-state-exposure", "scatter",
   "Percentage-point change from 2024 to 2025–2026 across 50 states.",
   "IPUMS CPS, prime-age adults (25–54). Line shows unweighted OLS fit. Mike Konczal.",
-  st_raw |> select(state_name, abb, d_nc, d_nat_epop, d_nat_menoba), "2026-08-01",
+  st_raw |> select(state_name, abb, d_nc, d_nat_epop, d_nat_menoba), latest_month,
   list(
     x = list(label = "Change in noncitizen employment share of prime-age pop (pp)", decimals = 1L, suffix = " pp", signed = TRUE),
     y = list(label = "Change in native-born prime-age EPOP (pp)", decimals = 1L, suffix = " pp", signed = TRUE),
@@ -235,15 +240,16 @@ emit(
 # Manifests and checksums
 in_files <- list.files(inputs, full.names = TRUE)
 stopifnot(all(file.copy(in_files, run)))
-retrieved <- "2026-09-23T03:00:00Z"
+retrieved <- provenance_retrieved(inputs)
+reference_month <- format(latest_month, "%Y-%m")
 write_json_pretty(
-  list(status = "complete", reference_month = "2026-08", retrieved_utc = retrieved,
+  list(status = "complete", reference_month = reference_month, retrieved_utc = retrieved,
        inputs_sha256 = as.list(setNames(vapply(file.path(run, basename(in_files)), sha256_file, ""), basename(in_files)))),
   file.path(run, "manifest.json")
 )
 stopifnot(setequal(names(results), names(registry)))
 write_json_pretty(
-  list(build_id = build_id, run_id = run_id, reference_month = "2026-08",
+  list(build_id = build_id, run_id = run_id, reference_month = reference_month,
        built_at = stamp, retrieved_utc = retrieved, run_status = "complete", results = results),
   file.path(out, "manifest.json")
 )

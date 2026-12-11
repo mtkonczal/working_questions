@@ -52,3 +52,7 @@ editor/node_modules/
 
 # Reference literature PDFs (kept locally, not tracked in git)
 /literature/
+
+# Release orchestrator (scripts/release.sh): lock and the handoff for the AI text pass are local working files
+/work/
+/collections/*/work/downloads/

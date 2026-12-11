@@ -38,7 +38,10 @@ var WQ = (function () {
   var names = {};
   Array.prototype.forEach.call(document.querySelectorAll('.releases a'), function (a) { var c = /^releases\/([a-z0-9-]+)\/index\.html$/.exec(a.getAttribute('href') || ''); if (c) names[c[1]] = a.textContent.trim(); });
   function nameOf(e) { var c = collectionOf(e.analysis_url); return (c && names[c]) || e.display_name || e.official_title; }
-  return { MONTHS: MONTHS, pad: pad, collectionOf: collectionOf, editionKey: editionKey, periodLabel: periodLabel, briefingFor: briefingFor, latestFor: latestFor, names: names, nameOf: nameOf };
+  // Short labels (calendar cells, the "Next release" line), keyed by the collection in the release's analysis link (releases/<collection>/...).
+  var SHORT = { jobs: 'Jobs', cpi: 'CPI', jolts: 'JOLTS', pce: 'PCE', gdp: 'GDP', eci: 'ECI' };
+  function shortName(e) { var c = collectionOf(e.analysis_url); return (c && SHORT[c]) || e.display_name || e.official_title; }
+  return { MONTHS: MONTHS, pad: pad, collectionOf: collectionOf, editionKey: editionKey, periodLabel: periodLabel, briefingFor: briefingFor, latestFor: latestFor, names: names, nameOf: nameOf, shortName: shortName };
 })();
 
 // Month calendar from the saved calendar file. No agency requests.
@@ -62,9 +65,7 @@ var WQ = (function () {
   function clock(t) { if (!t) return 'time not listed'; var h = +t.slice(0, 2), pm = h >= 12; h = h % 12 || 12; return h + ':' + t.slice(3) + ' ' + (pm ? 'p.m.' : 'a.m.') + ' ET'; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   var byDate = {}; data.events.forEach(function (e) { if (e.release_date) (byDate[e.release_date] = byDate[e.release_date] || []).push(e); });
-  // Short cell labels, keyed by the collection in the release's analysis link (releases/<collection>/...).
-  var SHORT = { jobs: 'Jobs', cpi: 'CPI', jolts: 'JOLTS', pce: 'PCE', gdp: 'GDP', eci: 'ECI' };
-  function shortName(e) { var c = WQ.collectionOf(e.analysis_url); return (c && SHORT[c]) || e.display_name || e.official_title; }
+  var shortName = WQ.shortName;
   function title(e) { return e.official_title + (e.reference_period && e.official_title.indexOf(e.reference_period) < 0 ? ' · ' + e.reference_period : ''); }
 
   function show(a, iso, pin) {
@@ -474,9 +475,9 @@ var WQ = (function () {
       // One release at that time: open its collection's latest briefing (what just happened). Two at once: the full calendar for that day.
       var colls = {}; sameTime.forEach(function (e) { colls[WQ.collectionOf(e.analysis_url)] = 1; });
       when.href = (Object.keys(colls).length === 1 && WQ.latestFor(first)) || 'calendar/index.html#' + first.release_date; dd.appendChild(when);
-      dd.appendChild(document.createTextNode(sameTime.map(function (e) {
-        return WQ.nameOf(e) + ', ' + WQ.periodLabel(e) + (e.estimate_stage ? ' (' + e.estimate_stage + ' estimate)' : '');
-      }).join(' and ')));
+      // Short names only ("GDP and PCE"): the full titles, periods and estimate stage wrapped the desk line. The calendar has the detail.
+      var seenShort = {};
+      dd.appendChild(document.createTextNode(sameTime.map(WQ.shortName).filter(function (s) { return seenShort[s] ? false : (seenShort[s] = 1); }).join(' and ')));
       hasNext = true;
     }
     if (nextItem) nextItem.hidden = !hasNext;

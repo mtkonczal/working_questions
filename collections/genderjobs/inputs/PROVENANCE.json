@@ -1,0 +1,6 @@
+{
+  "note": "When each input was retrieved. The build reads retrieved_utc from here (the newest across files), so a new input vintage updates this file, not the script.",
+  "files": {
+    "ces_l2_l4_panel.rds": {"retrieved_utc": "2026-09-09T18:34:00Z", "source": "BLS CES (all employees and women employees, supersector L2 and industry L4 panels)"}
+  }
+}

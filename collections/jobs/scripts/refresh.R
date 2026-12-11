@@ -1,12 +1,15 @@
 #!/usr/bin/env Rscript
 # Network-enabled. Creates a NEW immutable run under collections/jobs/data/runs/<run-id>/.
-# Usage: Rscript collections/jobs/scripts/refresh.R --reference-month 2026-10 [--release-date 2026-11-06] [--note "text"]
+# Usage: Rscript collections/jobs/scripts/refresh.R --reference-month 2026-10 [--release-date 2026-11-06] [--note "text"] [--rehearsal] [--no-wait] [--wait-timeout SEC]
+# --rehearsal marks the run as practice (recorded in the manifest; the editor never publishes it).
+# Waits for the agency to post the period first (collections/_shared/R/poll.R) unless --rehearsal or --no-wait; --wait-timeout SEC (default 300).
+# A timeout exits 75 and a fatal canary error exits 2, both before anything is written.
 # The reference month is the data month expected; the release date is when BLS published it.
 
 suppressPackageStartupMessages({ library(dplyr); library(tidyr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found above ", f); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R"))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/poll.R"));
 source(file.path(root, "collections/_shared/R/registry.R")); source(file.path(root, "collections/jobs/R/registry.R"))
 source(file.path(root, "collections/jobs/R/sources/bls_api.R"))
 source(file.path(root, "collections/jobs/R/checks.R"))
@@ -14,7 +17,9 @@ source(file.path(root, "collections/jobs/R/checks.R"))
 parse_args <- function() {
   a <- commandArgs(trailingOnly = TRUE); out <- list()
   i <- 1
-  while (i <= length(a)) { if (grepl("^--", a[i])) { out[[sub("^--", "", a[i])]] <- a[i + 1]; i <- i + 2 } else i <- i + 1 }
+  flags <- c("--rehearsal", "--no-wait")                     # take no value
+  while (i <= length(a)) { if (a[i] %in% flags) { out[[sub("^--", "", a[i])]] <- TRUE; i <- i + 1 }
+    else if (grepl("^--", a[i])) { out[[sub("^--", "", a[i])]] <- a[i + 1]; i <- i + 2 } else i <- i + 1 }
   out
 }
 args <- parse_args()
@@ -31,6 +36,11 @@ series_start <- required_series(reg)
 end_year <- as.integer(format(ref, "%Y"))   # explicit reference year, not a hardcoded constant
 plan <- plan_bls_queries(series_start, end_year)
 
+rehearsal <- isTRUE(args[["rehearsal"]])
+# Posted when BOTH payrolls (CES0000000001) and the unemployment rate (LNS14000000) have the reference month: BLS can post CPS a
+# minute before CES at 8:30, and a pull in that gap saves a partial run. One API call per check.
+release_wait(commandArgs(trailingOnly = TRUE), rehearsal,
+             \() bls_api_canary(c("CES0000000001", "LNS14000000"), format(ref, "%Y-%m"), Sys.getenv("BLS_KEY")), "BLS jobs")
 run_id <- new_id("run")
 run_dir <- file.path(root, "collections/jobs/data/runs", run_id)
 create_immutable_dir(file.path(run_dir, "raw"))
@@ -74,7 +84,7 @@ status <- if (!length(parsed)) "failed" else if (!all_ok || any(unlist(chart_sta
 
 manifest <- list(
   run_id = run_id, status = status, kind = "bls_api",
-  reference_month = format(ref, "%Y-%m"), release_date = args[["release-date"]] %||% NA,
+  reference_month = format(ref, "%Y-%m"), release_date = args[["release-date"]] %||% NA, rehearsal = rehearsal,
   note = args[["note"]] %||% NA,
   started_at = format(started, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   finished_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),

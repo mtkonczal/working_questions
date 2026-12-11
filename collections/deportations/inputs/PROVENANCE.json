@@ -1,0 +1,11 @@
+{
+  "note": "When the analysis exports were made. The build reads retrieved_utc from here (the newest across files), so a new input vintage updates this file, not the script.",
+  "files": {
+    "fig2_prime_epop_native_official.csv": {"retrieved_utc": "2026-09-23T03:00:00Z"},
+    "h11_state_exposure_panel.csv": {"retrieved_utc": "2026-09-23T03:00:00Z"},
+    "h3_native_prime_epop_by_sex_monthly.csv": {"retrieved_utc": "2026-09-23T03:00:00Z"},
+    "h5_native_nominal_wage_percentiles_monthly.csv": {"retrieved_utc": "2026-09-23T03:00:00Z"},
+    "h5_native_unrate_educ3_monthly.csv": {"retrieved_utc": "2026-09-23T03:00:00Z"},
+    "h7_flows_monthly.csv": {"retrieved_utc": "2026-09-23T03:00:00Z"}
+  }
+}

@@ -46,17 +46,17 @@ For a port, inspect the source calculation before editing. Preserve series, samp
 
 Freeze supplementary data with provenance and hashes. Build from it offline, check its reference month and compatibility with the main snapshot, and identify it in metadata. Do not label an imported source export as a fresh download. Validate against the original on identical inputs before proposing methodological improvements. Check zero at a cumulative baseline, calendar-matched horizons, missing-month behavior, and stale-input rejection where relevant.
 
-Use neutral default chart titles and release-specific interpretation in the edition/story. Apply chart-text's one-line subtitle/caption rules and inspect the rendered result. Baseline labels and interpolation disclosures must remain understandable in the page and exported graphic.
+Use neutral default chart titles and release-specific interpretation in the edition/story. Apply chart-text's one-line subtitle/caption rules (`check_chart_text()` enforces them at build). Baseline labels and interpolation disclosures must remain understandable in the page and exported graphic.
 
 ## Iterate, review, and publish
 
 Before every edit, read the current story: Mike may be editing it in WQ at the same time. Preserve changes outside the requested scope, including chart windows and saved PNG titles. Use revision/conflict checks where available. On a new reference month, use the established rollover/archive behavior; on a same-month rebuild, keep the in-progress prose. Never copy the previous month's interpretation into a new month and imply it was reviewed.
 
-After a change, rebuild only what changed from the saved snapshot, validate chart data and text, and render the briefing and full graphics page. Confirm both pin the intended reference month, run, and build. Verify charts actually resolve in the editor, not only that a registry file exists. Refresh the editor's data pin without discarding unsaved text. A stale open tab is not evidence that a new chart failed to build.
+After a change, rebuild only what changed from the saved snapshot, validate chart data and text, and confirm the briefing and full graphics page pin the intended reference month, run, and build (from the build manifest and resolver output, not a browser). Verify charts actually resolve in the editor, not only that a registry file exists. Refresh the editor's data pin without discarding unsaved text. A stale open tab is not evidence that a new chart failed to build.
 
 Publication is an editorial action. A request to prepare, preview, or add charts is not a request to publish. When Mike explicitly says to publish, finish the authorized edits and checks, then publish through the existing exact-draft workflow without asking for the same authorization again. Refuse unresolved errors in the selected figures and surface the reason. A reviewed known data gap may remain unavailable with disclosure; it should not be converted into fabricated data or an unexplained blanket block.
 
-Verify the reader page, full graphics page, and publication status record after publishing. State what was actually updated. Local WQ publication is not automatically a GitHub push or hosted deployment; report that distinction and use only a deployment path authorized by the request/session.
+After publishing, verify the reader page, full graphics page, and publication status record from the generated files on disk, not a browser. State what was actually updated. Local WQ publication is not automatically a GitHub push or hosted deployment; report that distinction and use only a deployment path authorized by the request/session.
 
 Close with a short report: links to the editor/preview or published page, reference month, material changes, checks actually run, and any remaining limitation. Do not claim a download, render, test, visual review, publication, or deployment that did not happen.
 

@@ -1,13 +1,15 @@
 #!/usr/bin/env Rscript
 # NETWORK. The only CPI script that contacts BLS. Creates a NEW immutable run under collections/cpi/data/runs/<run-id>/.
-# Usage: BLS_CONTACT_EMAIL=... Rscript collections/cpi/scripts/refresh.R --reference-month 2026-09 [--rehearsal] [--note "text"]
+# Usage: BLS_CONTACT_EMAIL=... Rscript collections/cpi/scripts/refresh.R --reference-month YYYY-MM [--rehearsal] [--no-wait] [--wait-timeout SEC] [--note "text"]
 # --reference-month is the DATA month expected. --rehearsal marks the run as practice: never a release vintage.
+# Waiting (default on, off with --no-wait or --rehearsal): before downloading, poll BLS cu.series until CUSR0000SA0 and CUUR0000SA0 end at the
+# reference month (collections/_shared/R/poll.R). Timeout exits 75, a fatal HTTP/config error exits 2; both before anything is written.
 # A download that fails or cannot be verified writes nothing under runs/ and cannot replace a usable snapshot.
 
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/cpi/R/snapshot.R")); source(file.path(root, "collections/cpi/R/checks.R")); source(file.path(root, "collections/cpi/R/calc.R")); source(file.path(root, "collections/cpi/R/review.R"))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/poll.R")); source(file.path(root, "collections/cpi/R/snapshot.R")); source(file.path(root, "collections/cpi/R/checks.R")); source(file.path(root, "collections/cpi/R/calc.R")); source(file.path(root, "collections/cpi/R/review.R"))
 
 a <- commandArgs(trailingOnly = TRUE)
 getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
@@ -17,6 +19,10 @@ rehearsal <- "--rehearsal" %in% a
 cfg <- yaml::read_yaml(file.path(root, "collections/cpi/config.yml"))
 email <- Sys.getenv(cfg$bls$contact_env); if (!nzchar(email)) stop(cfg$bls$contact_env, " is not set. BLS rejects downloads without a contact address.")
 library(tidyusmacro)
+
+# Release-morning lag: wait for BLS to post the reference month before downloading, so an early start never saves a stale run.
+# Rehearsals pull whatever is posted, so they never wait.
+release_wait(a, rehearsal, \() bls_series_canary("cu", c("CUSR0000SA0", "CUUR0000SA0"), format(ref, "%Y-%m"), email), "BLS CPI")
 
 run_id <- new_id("run")
 runs <- file.path(root, "collections/cpi/data/runs"); dir.create(runs, recursive = TRUE, showWarnings = FALSE)

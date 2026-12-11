@@ -1,9 +1,13 @@
 #!/bin/bash
+# DEPRECATED: use the single release entry point, scripts/release.sh immigration <period> (collections/dependencies.yml lists its steps),
+# which also rebuilds downstream collections, publishes, writes the handoff for the text pass, and commits. Jobs Pass 2 (release_flatfiles.sh) still calls this script for immigration. This script still
+# works but is no longer maintained.
 # Runs on jobs day, after the jobs collection. Jobs day pass 2 (collections/jobs/scripts/release_flatfiles.sh) calls it; it can also be run by hand:
 #   collections/immigration/scripts/release.sh 2026-11                 # reference month = the jobs-report month
 #   collections/immigration/scripts/release.sh 2026-10 --rehearsal     # practice pull: previewable, never publishable
 # Needs BLS_CONTACT_EMAIL (environment or ~/.Renviron). This is not a briefing page: no rollover, no edition. It produces a validated build that question pages and Lab pieces use.
 set -u
+echo "NOTE: deprecated; the maintained entry point is scripts/release.sh immigration <period>." >&2
 cd "$(dirname "$0")/../../.." || exit 1
 REF="${1:?usage: collections/immigration/scripts/release.sh YYYY-MM [--rehearsal]}"; shift
 EXTRA="$*"

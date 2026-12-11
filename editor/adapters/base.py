@@ -205,8 +205,10 @@ class CollectionAdapter:
 
     # ---- build selection -----------------------------------------------------------------------------------------
     def pick_build(self, ok: list):
-        """Newest reference month, then build time, then id."""
-        return max(ok, key=lambda r: (r.reference_month, r.built_at, r.build_id))
+        """Newest reference month, then a NON-rehearsal build over a rehearsal one for the same month, then build time, then id.
+        Without the rehearsal rule, rehearsing an already-published month makes the practice build "newest", and question refreshes
+        that use this collection refuse until the next real build."""
+        return max(ok, key=lambda r: (r.reference_month, not r.rehearsal, r.built_at, r.build_id))
 
     def select_build(self, root: Path, notes: list) -> BuildRef:
         """Subclass hook: a pointer file may name the build before a scan is tried. Base: scan only."""

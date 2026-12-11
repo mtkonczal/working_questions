@@ -1,0 +1,252 @@
+# Release dependency graph, read by scripts/release.sh (scripts/release.py). One top-level key per release that can be run.
+#
+# Commands are one line each, split like a shell would (no pipes or redirection). Placeholders:
+#   {period}         the reference period exactly as passed (YYYY-MM, YYYY-Qn, YYYY, or an ad hoc label)
+#   {period_month}   the month key collections use: YYYY-MM as given; 2026-Q3 -> 2026-09; YYYY -> YYYY-12
+#   {run_id}         the run id the primary refresh printed ("Run: run-..." / "Run ID: run-..."), or --run-id
+#   {build_id}       the build id the primary build printed
+#   {rehearsal}      "--rehearsal" in a rehearsal, otherwise dropped
+#   {input}          the bare path given to release.sh --input PATH, passed positionally (a Michigan vintage directory, a CE CSV)
+#   {artifact}       the path the refresh printed (artifact_regex), e.g. the rates ZIP
+#   {estimate} {release_date} {aux_run_id}   --estimate, --release-date, and the aux refresh's id
+#   {latest_run:NAME}  the run= id in collections/NAME/work/latest.txt
+# A token written --flag={name} is an OPTIONAL pair: it becomes "--flag VALUE", or disappears when the value is empty.
+# A command starting with python3 runs under editor/.venv/bin/python.
+#
+# Fields
+#   frequency               monthly | quarterly | annual | ad_hoc (checks the period's shape)
+#   period_flag             the refresh/import script's period flag, or null (documentation; the commands carry it)
+#   needs_env               variables that must be set (environment, .env or ~/.Renviron) before anything runs
+#   wait                    true when refresh_cmd polls the agency (collections/_shared/R/poll.R): --no-wait and --wait-timeout pass through
+#   refresh_cmd             network refresh that saves a run; null for manual imports and frozen inputs (the build makes its own run)
+#   artifact_regex          capture a path from the refresh output as {artifact}
+#   aux_refresh_cmd/aux_id_regex  an optional second pull whose id feeds the build as {aux_run_id}; failure is a warning (jobs revisions)
+#   build_cmd               offline build of the primary collection
+#   verify_cmds             fatal checks after the build (e.g. the immigration cross-check against the jobs run)
+#   latest_format           "default" (run=... build=... ref=...) or "jobs" (the multi-line file release_flatfiles.sh reads)
+#   editor_pages            briefing pages: rollover + publish-graphics. pre_publish_cmds run first (the jobs pointer).
+#   lab_artifacts           Lab updates fed by this release, published with `python3 -m editor lab publish <slug>`. A failure never stops the
+#                           release; downstream builds that read it (uses_lab) keep its last-good data and the log and handoff say so.
+#   downstream_collections  builders run in order after the primary build; latest.txt is written for each new real build.
+#                           rehearsal_safe: true only for a builder that takes the primary run id explicitly and marks its build a rehearsal.
+#                           A failed downstream build never stops the release (the primary briefing is already published, and question
+#                           pages keep that collection's last-good build); it fails the exit code. fatal: true marks it required, so the
+#                           log and handoff say a question page is now behind.
+#
+# Not registered as releases (built by hand or by another release's step; listed so the audit is complete):
+#   aieffects   downstream of jobs and ipums (newest complete run of each, no arguments); registered under jobs and ipums.
+#   Lab pieces with their own network refresh (labor-share, gdp-gdi, ai-occupations, ces-industry-explorer): run by hand, or by jobs Pass 2.
+
+cpi:
+  frequency: monthly
+  period_flag: --reference-month
+  needs_env: [BLS_CONTACT_EMAIL]
+  wait: true
+  refresh_cmd: Rscript collections/cpi/scripts/refresh.R --reference-month {period} {rehearsal}
+  build_cmd: Rscript collections/cpi/scripts/build.R --run-id {run_id}
+  editor_pages: [cpi]
+  lab_artifacts:
+    - slug: inflation-distribution
+      cmd: Rscript content/lab/inflation-distribution/scripts/update.R --collection cpi --run-id {run_id}
+  downstream_collections:
+    - name: inflation               # splices CPIAUCSL/CPILFESL from this run; inflation-breadth reads the Lab distribution.json
+      build_cmd: Rscript collections/inflation/scripts/build.R --cpi-run-id {run_id} {rehearsal}
+      rehearsal_safe: true
+      fatal: true
+      uses_lab: [inflation-distribution]
+    - name: wageprices              # quarter-end CUSR0000SA0/CUSR0000SA0L1E from the newest complete CPI run
+      build_cmd: python3 collections/wageprices/scripts/build.py
+    - name: labormarket             # CUSR0000SA0 from the newest complete CPI run (wages vs. CPI)
+      build_cmd: python3 collections/labormarket/scripts/build.py
+  # affordability is not downstream of a CPI run: it reads the dated real-wage export (collections/cpi/support/real_wages_*.csv), which
+  # needs the jobs release's AHE too and is made by hand. Its build picks the newest export whenever it next runs (pce below).
+
+pce:
+  frequency: monthly
+  period_flag: --reference-month
+  needs_env: []
+  wait: true
+  refresh_cmd: Rscript collections/pce/scripts/refresh.R --reference-month {period} {rehearsal}
+  build_cmd: Rscript collections/pce/scripts/build.R --run-id {run_id}
+  editor_pages: [pce]
+  lab_artifacts:
+    - slug: inflation-distribution
+      cmd: Rscript content/lab/inflation-distribution/scripts/update.R --collection pce --run-id {run_id}
+  downstream_collections:
+    - name: inflation               # splices PCEPI/PCEPILFE/PCE/PCEC96 from this run; core PCE in inflation-cpi-pce-gap
+      build_cmd: Rscript collections/inflation/scripts/build.R --pce-run-id {run_id} {rehearsal}
+      rehearsal_safe: true
+      fatal: true
+      uses_lab: [inflation-distribution]
+    - name: affordability           # essentials vs. overall PCE price index (U20404/U20405); reuses the newest Michigan inputs
+      build_cmd: Rscript collections/affordability/scripts/build.R --pce-run-id {run_id} {rehearsal}
+      rehearsal_safe: true
+    - name: wageprices              # quarter-end PCE price indexes from the newest complete PCE run
+      build_cmd: python3 collections/wageprices/scripts/build.py
+
+gdp:
+  frequency: quarterly
+  period_flag: --reference-month   # quarter-end month; --estimate advance|second|third is required
+  needs_env: []
+  wait: true
+  refresh_cmd: Rscript collections/gdp/scripts/refresh.R --reference-month {period_month} --estimate={estimate} {rehearsal}
+  build_cmd: Rscript collections/gdp/scripts/build.R --run-id {run_id}
+  editor_pages: [gdp]
+  lab_artifacts: []                # gdp-gdi needs a BEA API fetch (content/lab/gdp-gdi/scripts/fetch_details.R): run by hand
+  downstream_collections: []
+
+eci:
+  frequency: quarterly
+  period_flag: --reference-month   # quarter-end month
+  needs_env: [BLS_KEY]
+  wait: true
+  refresh_cmd: Rscript collections/eci/scripts/refresh.R --reference-month {period_month} {rehearsal}
+  build_cmd: Rscript collections/eci/scripts/build.R --run-id {run_id}
+  editor_pages: [eci]
+  lab_artifacts: []
+  downstream_collections:
+    - name: inflation               # splices ECIWAG (CIS2020000000000I) from this run into inflation-wages
+      build_cmd: Rscript collections/inflation/scripts/build.R --eci-run-id {run_id} {rehearsal}
+      rehearsal_safe: true
+      fatal: true
+    - name: wageprices              # private wages and salaries ECI (CIS2020000000000Q) from the newest complete ECI run
+      build_cmd: python3 collections/wageprices/scripts/build.py
+    - name: labormarket             # ECI wages from the newest complete ECI run
+      build_cmd: python3 collections/labormarket/scripts/build.py
+
+jolts:
+  frequency: monthly
+  period_flag: --reference-month
+  needs_env: [BLS_KEY]
+  wait: true
+  refresh_cmd: Rscript collections/jolts/scripts/refresh.R --reference-month {period} {rehearsal}
+  build_cmd: Rscript collections/jolts/scripts/build.R --run-id {run_id}
+  editor_pages: [jolts]
+  lab_artifacts: []
+  downstream_collections: []
+
+jobs:
+  # Single phase (API pull). Two-phase hook: a future --phase fast|full would run this entry as "fast" and immigration +
+  # ces-industry-explorer (collections/jobs/scripts/release_flatfiles.sh, the CES flat files) as "full". Not implemented.
+  frequency: monthly
+  period_flag: --reference-month
+  needs_env: [BLS_KEY]
+  wait: true
+  refresh_cmd: Rscript collections/jobs/scripts/refresh.R --reference-month {period} --release-date={release_date} {rehearsal}
+  aux_refresh_cmd: Rscript collections/jobs/scripts/refresh_revisions.R --reference-month {period}
+  aux_id_regex: '\b(revrun-\d{8}T\d{6}Z-[0-9a-f]{4})\b'
+  build_cmd: Rscript collections/jobs/scripts/build.R --run-id {run_id} --aux-run={aux_run_id}
+  latest_format: jobs
+  editor_pages: [jobs]
+  pre_publish_cmds:
+    - python3 -m editor pointer --build {build_id}
+  lab_artifacts:
+    - slug: labor-market
+      cmd: Rscript content/lab/labor-market/scripts/update.R --collection jobs --run-id {run_id}
+  downstream_collections:
+    - name: labormarket             # AHE and payroll series from the newest complete jobs run
+      build_cmd: python3 collections/labormarket/scripts/build.py
+    - name: aieffects               # jobs series_long.csv + IPUMS extracts, newest complete run of each
+      build_cmd: Rscript collections/aieffects/scripts/build.R
+
+immigration:
+  # Jobs Pass 2 product (CES flat files, a few GB). Cross-checked against the jobs run of the same month.
+  frequency: monthly
+  period_flag: --reference-month
+  needs_env: [BLS_CONTACT_EMAIL]
+  wait: true
+  refresh_cmd: Rscript collections/immigration/scripts/refresh.R --reference-month {period} {rehearsal}
+  build_cmd: Rscript collections/immigration/scripts/build.R --run-id {run_id}
+  verify_cmds:
+    - Rscript collections/immigration/scripts/crosscheck_jobs.R --run-id {run_id} --jobs-run {latest_run:jobs}
+  editor_pages: []                 # question pages only (questions refresh --all-stale)
+  lab_artifacts: []
+  downstream_collections: []
+
+ipums:
+  # Manual microdata import (IPUMS extracts): run collections/ipums/scripts/import.R first, then release with --run-id.
+  frequency: monthly
+  period_flag: null
+  needs_env: []
+  wait: false
+  refresh_cmd: null
+  build_cmd: Rscript collections/ipums/scripts/build.R --run-id {run_id}
+  editor_pages: [ipums]
+  lab_artifacts: []
+  downstream_collections:
+    - name: aieffects               # graduates_matched.csv and age_unemployment.csv from the newest complete IPUMS run
+      build_cmd: Rscript collections/aieffects/scripts/build.R
+
+inflation:
+  # The six extra measures (FRED, SF Fed, NY Fed): refresh_extra.R saves new dated inputs; the build splices everything else.
+  frequency: ad_hoc
+  period_flag: null
+  needs_env: []
+  wait: false
+  refresh_cmd: Rscript collections/inflation/scripts/refresh_extra.R
+  build_cmd: Rscript collections/inflation/scripts/build.R {rehearsal}
+  editor_pages: []
+  lab_artifacts: []
+  downstream_collections: []
+
+affordability:
+  # A new University of Michigan vintage: --input <dated directory with sources.csv>. Without --input the newest saved inputs are reused.
+  frequency: ad_hoc
+  period_flag: null
+  needs_env: []
+  wait: false
+  refresh_cmd: null
+  build_cmd: Rscript collections/affordability/scripts/build.R {input} {rehearsal}
+  editor_pages: []
+  lab_artifacts: []
+  downstream_collections: []
+
+cex:
+  # Annual Consumer Expenditure Survey: --input collections/cex/.../cex-YYYY-<stamp>.csv (a manual download).
+  frequency: annual
+  period_flag: null
+  needs_env: []
+  wait: false
+  refresh_cmd: null
+  build_cmd: Rscript collections/cex/scripts/build.R {input}
+  editor_pages: []
+  lab_artifacts: []
+  downstream_collections: []
+
+rates:
+  # Market data (FRED, Fed Board, NY Fed, CBOT futures). fetch-rates.py prints the ZIP it saved; the build reads it.
+  # The fed-path chart's FOMC meeting dates and futures contracts are pinned in build.R by design (they change with the FOMC calendar).
+  frequency: ad_hoc
+  period_flag: null
+  needs_env: []
+  wait: false
+  refresh_cmd: python3 collections/rates/scripts/fetch-rates.py collections/rates/work/downloads
+  artifact_regex: '(\S*rates-\d{8}T\d{6}Z\.zip)\s*$'
+  build_cmd: Rscript collections/rates/scripts/build.R {artifact}
+  editor_pages: []
+  lab_artifacts: []
+  downstream_collections: []
+
+genderjobs:
+  # Frozen CES gender shift-share panel (inputs/ces_l2_l4_panel.rds + PROVENANCE.json). Rebuild after replacing the panel.
+  frequency: ad_hoc
+  period_flag: null
+  needs_env: []
+  wait: false
+  refresh_cmd: null
+  build_cmd: Rscript collections/genderjobs/scripts/build.R
+  editor_pages: []
+  lab_artifacts: []
+  downstream_collections: []
+
+deportations:
+  # Frozen CPS/IPUMS analysis exports (inputs/*.csv + PROVENANCE.json). Rebuild after replacing the exports.
+  frequency: ad_hoc
+  period_flag: null
+  needs_env: []
+  wait: false
+  refresh_cmd: null
+  build_cmd: Rscript collections/deportations/scripts/build.R
+  editor_pages: []
+  lab_artifacts: []
+  downstream_collections: []

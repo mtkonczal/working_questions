@@ -1,22 +1,110 @@
-# Run from repository root: Rscript collections/inflation/scripts/build.R
+# Run from repository root: Rscript collections/inflation/scripts/build.R [--cpi-run-id RUN] [--pce-run-id RUN] [--eci-run-id RUN] [--rehearsal]
+# OFFLINE. A mixed-vintage build: each input is the newest saved vintage of its kind, so the build can be re-run the minute any one
+# upstream release lands while every other series stays at its latest cached vintage.
+#   - inputs/: the newest dated file of each kind (FRED zip, Cleveland, PCE contributions, distribution figure, the refresh_extra downloads).
+#   - CPI: the canonical CPI run (--cpi-run-id, else collections/cpi/work/latest.txt, else the newest complete non-rehearsal run).
+#     Its CUSR0000SA0 and CUSR0000SA0L1E replace FRED CPIAUCSL and CPILFESL (the same BLS series) for every month the run covers,
+#     and extend the monthly frame past the FRED zip's last month. Other FRED columns are NA in the appended months.
+#   - PCE: the canonical PCE run (--pce-run-id, else collections/pce/work/latest.txt, else the newest complete non-rehearsal run). Its
+#     U20404 DPCERG/DPCCRG, U20405 DPCERC and T20806 DPCERX replace FRED PCEPI, PCEPILFE, PCE and PCEC96 (same BEA series; $ millions
+#     converted to FRED's $ billions) for every month the run covers, by the same rule as CPI.
+#   - ECI: the canonical ECI run (--eci-run-id, else collections/eci/work/latest.txt, else the newest complete non-rehearsal run). Its
+#     CIS2020000000000I replaces FRED ECIWAG (same BLS series) for every quarter the run covers.
+# A rehearsal CPI, PCE or ECI run (or --rehearsal) marks the build as a rehearsal, which the editor never publishes, and leaves latest.txt alone.
+# Prints "Run: <id>" and "Build: <id>" for scripts/release.sh; writes collections/inflation/work/latest.txt after a successful real build.
 suppressPackageStartupMessages(library(tidyverse))
 source("collections/_shared/R/utils.R")
 source("collections/_shared/R/registry.R")
+`%||%` <- function(a, b) if (is.null(a)) b else a
+args <- commandArgs(trailingOnly=TRUE)
+getarg <- function(k) { i <- which(args==k); if (length(i)) args[i+1] else NULL }
 root <- "collections/inflation"
 inputs <- file.path(root,"inputs")
 read_input <- function(name) read_csv(file.path(inputs,name), show_col_types=FALSE)
-archive <- file.path(inputs,"fred-20261118T2136Z.zip")
+# The refresh scripts save each download under a new dated name; use the newest file of each kind (names sort by date).
+newest_input <- function(pattern) { f <- sort(list.files(inputs,pattern=pattern)); if (!length(f)) stop("No input matching ",pattern," in ",inputs); tail(f,1) }
+stamp_of <- function(name, re) sub(re, "\\1", name)   # the date stamp in a dated input name
+
+source("collections/_shared/R/upstream.R")   # upstream_run(), verified_file()
+
+fred_zip <- newest_input("^fred-[0-9]{8}T[0-9]{4}Z\\.zip$")
+archive <- file.path(inputs,fred_zip)
 fred <- function(freq) read_csv(unz(archive,paste0(freq,".csv")), show_col_types=FALSE) |>
   rename(date=observation_date) |> arrange(date)
 m <- fred("monthly")
 q <- fred("quarterly")
 stopifnot(!anyDuplicated(m$date), !anyDuplicated(q$date),
           all(diff(year(m$date)*12+month(m$date))==1))
+
+# ---- Splice canonical agency runs onto the FRED frames ---------------------------------------------------------------------------
+# FRED republishes these agency series unchanged, so the agency run is the same series at a newer (or equal) vintage. Rule, per column:
+# for every period the run covers, the run's published value wins (it carries any revision or seasonal-factor update, and keeps a
+# published gap such as October 2025 CPI as NA); FRED supplies only periods the run does not cover; periods past the FRED zip are
+# appended (other FRED columns NA there). The message reports, per column, the largest |run - FRED| over the overlap (0 = same vintage).
+splice <- function(frame, run_data, label, by = "month") {
+  cols <- setdiff(names(run_data), "date"); stopifnot(!anyDuplicated(run_data$date), all(cols %in% names(frame)))
+  ov <- inner_join(select(frame, date, all_of(cols)), run_data, by = "date", suffix = c(".fred", ".run"))
+  gap <- map_dbl(cols, \(k) suppressWarnings(max(abs(ov[[paste0(k, ".fred")]] - ov[[paste0(k, ".run")]]), na.rm = TRUE)))
+  message(label, ": max |run - FRED| over the overlap: ", paste(cols, signif(gap, 3), sep = " ", collapse = ", "))
+  last <- max(run_data$date[rowSums(!is.na(select(run_data, -date))) > 0])
+  grid <- tibble(date = seq(min(frame$date), max(max(frame$date), last), by = by))
+  out <- grid |> left_join(frame, by = "date") |> left_join(rename_with(run_data, ~paste0(.x, ".run"), -date), by = "date")
+  for (k in cols) out[[k]] <- if_else(out$date %in% run_data$date, out[[paste0(k, ".run")]], out[[k]])
+  select(out, -ends_with(".run"))
+}
+# CPI: FRED CPIAUCSL and CPILFESL are BLS CUSR0000SA0 and CUSR0000SA0L1E. The run's published `value` is used, not `value_interp`.
+cpi_run <- upstream_run("cpi", getarg("--cpi-run-id"))
+cpi_map <- c(CUSR0000SA0="CPIAUCSL", CUSR0000SA0L1E="CPILFESL")
+cpi_bls <- read_csv(verified_file(cpi_run,"cpi_weighted.csv.gz"), col_select=c(series_id,period,date,value),
+                    col_types=cols(.default="c"), progress=FALSE) |>
+  filter(series_id %in% names(cpi_map), grepl("^M(0[1-9]|1[0-2])$", period)) |>
+  transmute(date=as.Date(date), key=unname(cpi_map[series_id]), value=as.numeric(value)) |>
+  pivot_wider(names_from=key, values_from=value) |> arrange(date)
+stopifnot(all(cpi_map %in% names(cpi_bls)))
+# Guard against rolling a vintage back: a FRED download made AFTER the run was retrieved that disagrees with it means the run is the older
+# vintage (e.g. latest.txt names an old run). Say so loudly; the run still wins, as documented, so a release never mixes rules silently.
+vintage_check <- function(run, run_data, label) {
+  fred_t <- as.POSIXct(stamp_of(fred_zip,"^fred-([0-9]{8}T[0-9]{4})Z\\.zip$"), format="%Y%m%dT%H%M", tz="UTC")
+  run_t <- as.POSIXct(run$manifest$retrieved_utc, format="%Y-%m-%dT%H:%M:%SZ", tz="UTC")
+  cols <- setdiff(names(run_data), "date"); ov <- inner_join(select(m, date, any_of(cols)), run_data, by="date", suffix=c(".f",".r"))
+  # FRED publishes indexes to 3 decimals and PCE / PCEC96 levels ($bn) to 1, so a difference within that rounding is the same vintage.
+  tol <- \(k) if (k %in% c("PCE", "PCEC96")) 0.051 else 0.0005
+  if (!is.na(run_t) && fred_t > run_t && any(map_lgl(cols, \(k) any(abs(ov[[paste0(k,".f")]]-ov[[paste0(k,".r")]]) > tol(k), na.rm=TRUE))))
+    message("WARNING: ", label, " run ", run$id, " (retrieved ", run$manifest$retrieved_utc, ") is OLDER than ", fred_zip,
+            " and differs from it; the older run's values are used. Pass a newer --", tolower(label), "-run-id if that is wrong.")
+}
+vintage_check(cpi_run, cpi_bls, "CPI")
+m <- splice(m, cpi_bls, paste0("CPI splice (run ", cpi_run$id, ", ", cpi_run$source, ") over ", fred_zip))
+# PCE: BEA NIPA series by table and code (the same series FRED republishes). Levels in $ millions become FRED's $ billions.
+pce_run <- upstream_run("pce", getarg("--pce-run-id"))
+pce_raw_path <- verified_file(pce_run, "pce_tables.csv.gz")
+pce_tables <- read_csv(pce_raw_path, show_col_types = FALSE)
+pce_map <- tribble(~TableId, ~SeriesCode, ~fred, ~scale,
+  "U20404", "DPCERG", "PCEPI", 1, "U20404", "DPCCRG", "PCEPILFE", 1, "U20405", "DPCERC", "PCE", 1e-3, "T20806", "DPCERX", "PCEC96", 1e-3)
+pce_bea <- pce_tables |> inner_join(pce_map, by = c("TableId", "SeriesCode")) |> distinct(date, fred, .keep_all = TRUE) |>
+  transmute(date = as.Date(date), fred, value = Value * scale) |> pivot_wider(names_from = fred, values_from = value) |> arrange(date)
+stopifnot(all(pce_map$fred %in% names(pce_bea)))
+vintage_check(pce_run, pce_bea, "PCE")
+m <- splice(m, pce_bea, paste0("PCE splice (run ", pce_run$id, ", ", pce_run$source, ")"))
+stopifnot(!anyDuplicated(m$date), all(diff(year(m$date)*12+month(m$date))==1))
+# ECI: FRED ECIWAG is BLS CIS2020000000000I. The run dates a quarter by its last month; FRED by its first.
+eci_run <- upstream_run("eci", getarg("--eci-run-id"))
+eci_bls <- read_csv(verified_file(eci_run, "series_long.csv"), col_types = cols(.default = "c"), progress = FALSE) |>
+  filter(series_id == "CIS2020000000000I", grepl("^Q0[1-4]$", period)) |>
+  transmute(date = floor_date(as.Date(date), "quarter"), ECIWAG = as.numeric(value)) |> arrange(date)
+q <- splice(q, eci_bls, paste0("ECI splice (run ", eci_run$id, ", ", eci_run$source, ")"), by = "quarter")
+rehearsal <- "--rehearsal" %in% args || any(map_lgl(list(cpi_run, pce_run, eci_run), \(r) isTRUE(r$manifest$rehearsal)))
+last_month <- function(x, d=m$date) format(max(d[!is.na(x)]), "%Y-%m")
 registry <- load_registry(getwd(),"inflation")
 run_id <- new_id("run")
 build_id <- new_id("build")
-out <- file.path(root,"work/builds",build_id)
+# Build into a hidden staging directory and rename it into place only after every check has passed: a failed build leaves no
+# build-* directory behind (the editor would count a newer broken build as "newer data failed validation" and refuse to refresh questions).
+final_out <- file.path(root,"work/builds",build_id)
+out <- file.path(root,"work/builds",paste0(".staging-",build_id))
 create_immutable_dir(out)
+# (Top-level on.exit() never runs in Rscript; an error handler does. The staging name is never scanned by the editor either way.)
+options(error=function() { if (dir.exists(out)) unlink(out, recursive=TRUE); quit(status=1, save="no") })
 results <- list()
 stamp <- format(Sys.time(),"%Y-%m-%dT%H:%M:%SZ",tz="UTC")
 emit <- function(key,type,subtitle,caption,data,date,fields) {
@@ -31,6 +119,9 @@ emit <- function(key,type,subtitle,caption,data,date,fields) {
   results[[id]] <<- list(status="built",summary=list(latest_observation=as.character(date)))
 }
 pct <- function(x,k) 100*(x/lag(x,k)-1)
+# Quarterly frame: a quarter's average exists only when all three months do (n()==3 and no NA), so a spliced CPI month adds a CPI
+# quarter only when the quarter completes. inflation-policy also needs FEDFUNDS, UNRATE and NROU for that quarter (drop_na), so it
+# extends only when the FRED inputs catch up; CPI alone cannot move it.
 quarterly <- m |> group_by(date=floor_date(date,"quarter")) |>
   summarise(across(c(UNRATE,FEDFUNDS,PCEPILFE,PCEPI,CPIAUCSL,CPILFESL,PCE,PCEC96),
                    ~ if(n()==3) mean(.x) else NA_real_),.groups="drop") |>
@@ -62,29 +153,37 @@ table_chart <- function(key,data,date,labels,sub,cap) {
   columns <- map2(names(data)[-1],labels,~list(key=.x,label=.y,decimals=2))
   emit(key,"table",sub,cap,data,date,list(row_key=names(data)[1],row_header=names(data)[1],columns=columns,rows=data))
 }
-contrib <- read_input("pce-contributions-202609.csv") |>
+contrib_file <- newest_input("^pce-contributions-[0-9]{6}\\.csv$")
+contrib_raw <- read_input(contrib_file)
+contrib_month <- unique(contrib_raw$latest_month)
+stopifnot(length(contrib_month)==1L, identical(gsub("-","",contrib_month), stamp_of(contrib_file,"^pce-contributions-([0-9]{6})\\.csv$")))
+contrib <- contrib_raw |>
   select(Category=row,past_1_month,past_3_months,past_6_months,past_12_months) |> mutate(across(-Category,~100*.x))
-table_chart("contributions",contrib,"2026-09-01",c("1 month","3 months","6 months","12 months"),
+table_chart("contributions",contrib,paste0(contrib_month,"-01"),c("1 month","3 months","6 months","12 months"),
  "Annualized contributions to PCE inflation, percentage points. Total row in percent.",
  "BEA, seasonally adjusted. Contributions use lagged expenditure shares and may not sum to total. Mike Konczal.")
-cle <- read_input("cleveland-20261118.csv") |> rename(date=observation_date)
+cle_file <- newest_input("^cleveland-[0-9]{8}\\.csv$")
+cle <- read_input(cle_file) |> rename(date=observation_date)
 annual <- function(x) 100*expm1(zoo::rollapplyr(log1p(x/100),12,mean,fill=NA))
+# Independent 12-month values for the seven original measures, every month: the cross-check below compares each table row against these.
 measures <- m |> left_join(cle,by="date") |> transmute(date,
  'Headline PCE'=pct(PCEPI,12),'Core PCE'=pct(PCEPILFE,12),'Dallas trimmed-mean PCE'=PCETRIM12M159SFRBDAL,
  'Headline CPI'=pct(CPIAUCSL,12),'Core CPI'=pct(CPILFESL,12),
- 'Cleveland median CPI'=annual(MEDCPIM158SFRBCLE),'Cleveland trimmed-mean CPI'=annual(TRMMEANCPIM158SFRBCLE)) |>
- drop_na() |> slice_tail(n=1)
+ 'Cleveland median CPI'=annual(MEDCPIM158SFRBCLE),'Cleveland trimmed-mean CPI'=annual(TRMMEANCPIM158SFRBCLE))
 # Interactive table: 1, 3, 6 and 12-month changes, each annualized (the 12-month is the plain 12-month change), plus the monthly history
 # that the chart behind each row draws. Index levels compound as (x_t / x_{t-k})^(12/k) - 1. The Cleveland and Atlanta Feds publish one-month
 # annualized rates, so k of them are geometrically averaged. Six measures come from the thirteen in "Cherry-picking the wrong inflation"
 # (Datawrapper aLaNO): the seven above plus the GDP deflator, non-housing core PCE services, SF Fed cyclical core PCE, NY Fed MCT and the two
 # Atlanta Fed sticky-price CPIs. The Dallas, SF Fed and NY Fed series are published as one rate each, so only the 12-month column is filled.
-ref_date <- measures$date
+#
+# MIXED-VINTAGE RULE (also written to the build manifest as measures_vintage_rule): each row reports ITS OWN latest month, the newest month
+# with a 12-month value for that measure, not the newest month all measures share. On CPI day the CPI rows show the new month while the
+# PCE rows stay at the latest PCE month. Every row carries `as_of`; rows behind the table's newest month get a history note naming their month.
+# The table's date (ref_date) is the newest row month. Every input is trimmed to the last month of the spliced monthly frame.
+table_end <- max(m$date)
 windows <- c(1,3,6,12)
 from_level <- function(x,k) 100*((x/lag(x,k))^(12/k)-1)
 from_rates <- function(r,k) 100*expm1(zoo::rollapplyr(log1p(r/100),k,mean,fill=NA))
-# The refresh script saves each download under a new dated name; use the newest file of each kind.
-newest_input <- function(pattern) { f <- sort(list.files(inputs,pattern=pattern)); stopifnot(length(f)>0); tail(f,1) }
 fred_extra <- function(id) read_input(newest_input(paste0("^fred-extra-[0-9]{8}-",id,"\\.csv$"))) |> rename(date=observation_date)
 # GDP deflator is quarterly: place each quarter at its last month and annualize over 1, 2 and 4 quarters (the 3, 6 and 12-month columns).
 gdp <- fred_extra("GDPDEF") |> transmute(date=date %m+% months(2),
@@ -94,7 +193,7 @@ sf <- read_input(newest_input("^sffed-cyclical-core-pce-[0-9]{8}\\.csv$")) |>
   transmute(date=as.Date(paste0(sub("m.*","",trimws(`Year-month`)),"-",sprintf("%02d",as.integer(sub(".*m","",`Year-month`))),"-01")),sf=`Cyclical inflation`)
 mct <- read_csv(file.path(inputs,newest_input("^nyfed-mct-[0-9]{8}\\.csv$")),skip=4,col_names=FALSE,show_col_types=FALSE) |>
   transmute(date=as.Date(X2),mct=as.numeric(X4)) |> drop_na()
-mc <- m |> left_join(cle,by="date") |> filter(date<=ref_date) |>
+mc <- m |> left_join(cle,by="date") |> filter(date<=table_end) |>
   left_join(gdp,by="date") |> left_join(sf,by="date") |> left_join(mct,by="date") |>
   left_join(fred_extra("IA001260M"),by="date") |> left_join(fred_extra("STICKCPIM159SFRBATL"),by="date") |> left_join(fred_extra("CORESTICKM159SFRBATL"),by="date")
 only12 <- function(x) function(k) if(k==12) x else rep(NA_real_,nrow(mc))
@@ -113,6 +212,10 @@ hist_src <- list(
 # Rows on when the table loads; the rest sit in the Measures menu (Mike, 2026-11-30).
 shown <- c('Headline PCE','Core PCE','Headline CPI','Core CPI','Non-housing core PCE services','Cleveland median CPI','Dallas trimmed-mean PCE')
 stopifnot(setequal(names(hist_src)[names(hist_src) %in% names(measures)],setdiff(names(measures),"date")), all(shown %in% names(hist_src)))
+row_as_of <- map(hist_src, function(f) { ok <- !is.na(f(12)); if (any(ok)) max(mc$date[ok]) else as.Date(NA) })
+if (any(map_lgl(row_as_of, is.na))) stop("No 12-month value for: ", paste(names(row_as_of)[map_lgl(row_as_of,is.na)], collapse=", "))
+ref_date <- max(do.call(c, row_as_of))
+month_label <- function(d) format(d, "%B %Y")
 since <- mc$date>=as.Date("2015-01-01")
 # The 2% line is the Fed's PCE inflation goal. It stays on the three PCE rows the table started with and is not drawn for any added measure (Mike, 2026-11-30).
 pce_based <- c('Headline PCE','Core PCE','Dallas trimmed-mean PCE')
@@ -125,21 +228,26 @@ history <- list(dates=format(mc$date[since]),windows=windows,
    'SF Fed cyclical core PCE'="The SF Fed publishes the 12-month rate only.",
    'NY Fed multivariate core trend PCE'="The NY Fed publishes one trend estimate, shown in the 12-month column.",
    'Implicit GDP price deflator'="Quarterly, so there is no 1-month column. The 3 and 6-month columns annualize one and two quarters."))
+for (nm in names(row_as_of)) if (row_as_of[[nm]] < ref_date)
+  history$notes[[nm]] <- trimws(paste(history$notes[[nm]] %||% "", paste0("Latest data: ", month_label(row_as_of[[nm]]), ".")))
 tab <- imap_dfr(hist_src,function(f,nm) {
-  v <- map_dbl(windows,~f(.x)[mc$date==ref_date]); names(v) <- paste0("m",windows); as_tibble_row(c(Measure=nm,as.list(v))) }) |>
-  mutate(across(-Measure,as.numeric),show=Measure %in% shown)
+  v <- map_dbl(windows,~f(.x)[mc$date==row_as_of[[nm]]]); names(v) <- paste0("m",windows); as_tibble_row(c(Measure=nm,as.list(v))) }) |>
+  mutate(across(-Measure,as.numeric),show=Measure %in% shown,as_of=format(do.call(c,row_as_of[Measure])))
 orig <- intersect(names(hist_src),names(measures))
-stopifnot(abs(tab$m12[match(orig,tab$Measure)]-unlist(measures[1,orig]))<1e-9)
-emit("measures","table","Percent change over the past 1, 3, 6 and 12 months, annualized.",
+stopifnot(map_lgl(orig, \(nm) abs(tab$m12[tab$Measure==nm]-measures[[nm]][measures$date==row_as_of[[nm]]])<1e-9))
+emit("measures","table","Percent change over the past 1, 3, 6 and 12 months, annualized. Each row shows its own latest month.",
  "BEA, BLS and the Federal Reserve Banks of Atlanta, Cleveland, Dallas, New York and San Francisco. Mike Konczal.",tab,ref_date,
  list(row_key="Measure",row_header="Measure",
       columns=map(windows,~list(key=paste0("m",.x),label=paste(.x,if(.x==1)"month" else "months"),decimals=2,window=.x)),
       rows=tab,history=history))
-dist <- read_input("distribution-202605.csv")
+dist_file <- newest_input("^distribution-[0-9]{6}\\.csv$")
+dist_png <- sub("\\.csv$",".png",dist_file); stopifnot(file.exists(file.path(inputs,dist_png)))   # the figure and its data are one vintage
+dist_month <- as.Date(sub("^distribution-([0-9]{4})([0-9]{2})\\.csv$","\\1-\\2-01",dist_file))
+dist <- read_input(dist_file)
 stopifnot(nrow(dist)==177,abs(sum(dist$weight)-1)<1e-8)
 emit("distribution","source_figure","One-month PCE component price changes, annualized percent. Point area reflects expenditure weight.",
-     "BEA detailed PCE tables, May 2026. Dallas Fed trim replication. Mike Konczal.",dist,"2026-05-01",
-     list(image=jsonlite::base64_enc(readBin(file.path(inputs,"distribution-202605.png"),"raw",1e7))))
+     paste0("BEA detailed PCE tables, ",month_label(dist_month),". Dallas Fed trim replication. Mike Konczal."),dist,dist_month,
+     list(image=jsonlite::base64_enc(readBin(file.path(inputs,dist_png),"raw",1e7))))
 # Inflation breadth over time: share of CPI and PCE categories rising above or below 3%
 # over the past 1, 3, 6, and 12 months (annualized for 1/3/6M), unweighted and spending-weighted.
 # Uses the hash-verified schema-2 distribution artifact and mirrors InflationMath in piece.js:
@@ -276,13 +384,9 @@ emit("breadth", "inflation_breadth",
      ))
 # Core CPI vs. core PCE divergence: 12-month rates, long-run spread (CPI - PCE),
 # market-based core PCE, and computer software & accessories (AI proxy) from the
-# frozen BEA PCE run + FRED CPILFESL.
-pce_run_dir <- "collections/pce/data/runs/run-20261125T134949Z-219e"
-pce_raw_path <- file.path(pce_run_dir, "pce_tables.csv.gz")
-pce_sums <- readLines(file.path(pce_run_dir, "SHA256SUMS"))
-pce_expected <- sub(" .*", "", pce_sums[grepl(" pce_tables\\.csv\\.gz$", pce_sums)])
-stopifnot(length(pce_expected) == 1L, identical(sha256_file(pce_raw_path), pce_expected))
-pce_div <- read_csv(pce_raw_path, show_col_types = FALSE) |>
+# canonical PCE run + spliced CPILFESL. The CPI line runs to the newest CPI month; core PCE, market-based core PCE and the spread run to the
+# PCE run's last month (spread is NA where either side is missing).
+pce_div <- pce_tables |>
   filter(TableId == "U20404",
          SeriesCode %in% c("DPCCRG", "DPCXRG", "DCPSRG"),
          MetricName == "Fisher Price Index") |>
@@ -309,8 +413,8 @@ avg_spread_11_19 <- round(mean(
 ), 2)
 emit("cpi-pce-gap", "line",
      "Twelve-month percent change in core CPI, core PCE, and market-based core PCE.",
-     "BEA (U20404) and BLS via FRED (CPILFESL), seasonally adjusted. October 2025 CPI omitted. Mike Konczal.",
-     cpi_pce_gap, max(cpi_pce_gap$date[!is.na(cpi_pce_gap$core_pce)]),
+     "BEA (U20404) and BLS (CPI-U), seasonally adjusted. October 2025 CPI omitted. Mike Konczal.",
+     cpi_pce_gap, max(cpi_pce_gap$date[!is.na(cpi_pce_gap$core_pce) | !is.na(cpi_pce_gap$core_cpi)]),
      list(
        data = cpi_pce_gap,
        show_latest = TRUE,
@@ -378,15 +482,49 @@ emit("cpi-pce-gap", "line",
          )
        )
      ))
+# ---- Manifests: reference month and retrieval time come from the inputs actually used ------------------------------------------
+# reference_month = the newest month among the monthly headline series (CPI from the run, PCE price index from FRED/the PCE run): the
+# month that triggered this build. Each input's own latest month is listed under `vintages`, so mixed vintages are explicit.
+# retrieved_utc = the newest retrieval time among the upstream runs and the FRED zip (its name carries the download time).
+vintages <- list(
+  cpi = list(run_id=cpi_run$id, source=cpi_run$source, reference_month=cpi_run$manifest$reference_month, latest_month=last_month(m$CPIAUCSL),
+             retrieved_utc=cpi_run$manifest$retrieved_utc, rehearsal=isTRUE(cpi_run$manifest$rehearsal)),
+  pce = list(run_id=pce_run$id, source=pce_run$source, reference_month=pce_run$manifest$reference_month,
+             latest_month=format(max(pce_div$date[!is.na(pce_div$core_pce)]),"%Y-%m"), retrieved_utc=pce_run$manifest$retrieved_utc,
+             rehearsal=isTRUE(pce_run$manifest$rehearsal)),
+  eci = list(run_id=eci_run$id, source=eci_run$source, reference_month=eci_run$manifest$reference_month,
+             latest_quarter_start=format(max(eci_bls$date),"%Y-%m"), retrieved_utc=eci_run$manifest$retrieved_utc,
+             rehearsal=isTRUE(eci_run$manifest$rehearsal)),
+  fred = list(file=fred_zip, latest_month_fedfunds=last_month(m$FEDFUNDS), latest_month_unrate=last_month(m$UNRATE)),
+  cleveland = list(file=cle_file, latest_month=last_month(cle$MEDCPIM158SFRBCLE, cle$date)),
+  contributions = list(file=contrib_file, latest_month=contrib_month),
+  distribution_figure = list(file=dist_file, month=format(dist_month,"%Y-%m")),
+  distribution_lab = list(file=dist_json_path, sha256=dist_meta$distribution_sha256),
+  measures_as_of = lapply(row_as_of, \(d) format(d,"%Y-%m")))
+reference_month <- max(vintages$cpi$latest_month, last_month(m$PCEPI))
+fred_time <- format(as.POSIXct(stamp_of(fred_zip,"^fred-([0-9]{8}T[0-9]{4})Z\\.zip$"), format="%Y%m%dT%H%M", tz="UTC"), "%Y-%m-%dT%H:%M:%SZ")
+retrieved <- max(fred_time, cpi_run$manifest$retrieved_utc, pce_run$manifest$retrieved_utc, eci_run$manifest$retrieved_utc)
+vintage_rule <- paste("Each input is its newest saved vintage. CPI, PCE and ECI come from their canonical runs (the run wins wherever it",
+  "covers a period); FRED supplies the other series.",
+  "inflation-measures: each row reports its own latest month (as_of), so CPI rows can lead PCE rows.",
+  "inflation-cpi-pce-gap: core CPI runs to the CPI run's last month; core PCE and the spread to the PCE run's last month.",
+  "inflation-policy: a quarter appears only when every input has all three of its months.")
 run <- file.path(root,"data/runs",run_id)
 create_immutable_dir(run)
 files <- list.files(inputs,full.names=TRUE)
-retrieved <- "2026-11-18T21:36:00Z"
-write_json_pretty(list(status="complete",reference_month="2026-09",retrieved_utc=retrieved,
-  inputs_sha256=as.list(setNames(vapply(files,sha256_file,""),basename(files)))),file.path(run,"manifest.json"))
+upstream_sha <- list(cpi=sha256_file(file.path(cpi_run$dir,"cpi_weighted.csv.gz")), pce=sha256_file(pce_raw_path),
+                     eci=sha256_file(file.path(eci_run$dir,"series_long.csv")))
+write_json_pretty(list(status="complete",reference_month=reference_month,retrieved_utc=retrieved,rehearsal=rehearsal,vintages=vintages,
+  upstream_sha256=upstream_sha,inputs_sha256=as.list(setNames(vapply(files,sha256_file,""),basename(files)))),file.path(run,"manifest.json"))
 stopifnot(setequal(names(results),names(registry)))
-write_json_pretty(list(build_id=build_id,run_id=run_id,reference_month="2026-09",built_at=stamp,
- retrieved_utc=retrieved,run_status="complete",results=results),file.path(out,"manifest.json"))
+write_json_pretty(list(build_id=build_id,run_id=run_id,reference_month=reference_month,built_at=stamp,
+ retrieved_utc=retrieved,run_status="complete",rehearsal=rehearsal,vintages=vintages,vintage_rule=vintage_rule,results=results),file.path(out,"manifest.json"))
 files <- list.files(out,recursive=TRUE)
 writeLines(paste(vapply(file.path(out,files),sha256_file,""),files),file.path(out,"SHA256SUMS"))
+if (!file.rename(out, final_out)) stop("Could not move the finished build into place: ", final_out)
+# latest.txt names the newest releasable build: written atomically, only for a real (non-rehearsal) build that finished.
+if (!rehearsal) { lt <- file.path(root,"work/latest.txt"); writeLines(paste0("run=",run_id," build=",build_id," ref=",reference_month), paste0(lt,".tmp"))
+  stopifnot(file.rename(paste0(lt,".tmp"), lt)) }
 print(tail(policy,1)); print(tail(drop_na(wages),1)); print(tail(drop_na(spending),1)); print(tab)
+cat("\nRun:", run_id, "\nBuild:", build_id, if (rehearsal) "[REHEARSAL]", "\nReference month:", reference_month,
+    "| CPI through", vintages$cpi$latest_month, "| PCE through", vintages$pce$latest_month, "\n")

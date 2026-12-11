@@ -4,11 +4,13 @@
 # --reference-month is the DATA month expected. --rehearsal marks the run as practice: never a release vintage.
 # Pulls every pinned JOLTS series and the two CPS unemployment series through the BLS API v2 with BLS_KEY (environment or ~/.Renviron;
 # never printed or saved). Raw JSON responses are kept verbatim. A pull that fails or cannot be verified writes nothing under runs/.
+# Waits for the agency to post the period first (collections/_shared/R/poll.R) unless --rehearsal or --no-wait; --wait-timeout SEC (default 300).
+# A timeout exits 75 and a fatal canary error exits 2, both before anything is written.
 
 suppressPackageStartupMessages({ library(dplyr); library(tidyr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); for (f in c("bls_api", "snapshot", "checks", "calc")) source(file.path(root, "collections/jolts/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/poll.R")); for (f in c("bls_api", "snapshot", "checks", "calc")) source(file.path(root, "collections/jolts/R", paste0(f, ".R")))
 
 a <- commandArgs(trailingOnly = TRUE)
 getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
@@ -22,6 +24,8 @@ series <- all_series(cfg)
 end_year <- max(as.integer(format(ref, "%Y")), as.integer(format(Sys.Date(), "%Y")))
 plan <- plan_bls_queries(series$id, as.integer(cfg$bls$start_year), end_year)
 
+# Posted when total nonfarm job openings (JTS000000000000000JOL) has the reference month: one API call.
+release_wait(a, rehearsal, \() bls_api_canary("JTS000000000000000JOL", format(ref, "%Y-%m"), Sys.getenv("BLS_KEY")), "BLS JOLTS")
 run_id <- new_id("run")
 runs <- file.path(root, "collections/jolts/data/runs"); dir.create(runs, recursive = TRUE, showWarnings = FALSE)
 stage <- file.path(runs, paste0(".staging-", run_id)); final <- file.path(runs, run_id)

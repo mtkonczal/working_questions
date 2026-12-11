@@ -2,9 +2,16 @@
 suppressPackageStartupMessages(library(tidyverse))
 source("collections/_shared/R/utils.R")
 source("collections/_shared/R/registry.R")
+source("collections/_shared/R/upstream.R")   # upstream_run(), verified_file()
+# Usage: Rscript collections/affordability/scripts/build.R [MICHIGAN_VINTAGE_DIR] [--pce-run-id RUN] [--rehearsal]
+# MICHIGAN_VINTAGE_DIR: a dated University of Michigan download (sources.csv + the files it lists). Omitted (a downstream rebuild after a
+# CPI or PCE release), the newest complete affordability run is used: every run keeps a hash-checked copy of the Michigan files it read.
 args <- commandArgs(TRUE)
-if (length(args) != 1) stop("Supply one dated Michigan vintage directory.")
-input <- args[1]
+getarg <- function(k) { i <- which(args == k); if (length(i)) args[i + 1] else NULL }
+pos <- args[!args %in% c("--pce-run-id", getarg("--pce-run-id"), "--rehearsal")]
+if (length(pos) > 1) stop("Supply at most one dated Michigan vintage directory.")
+input <- if (length(pos)) pos[1] else upstream_run("affordability")$dir
+message("Michigan inputs: ", input)
 read_input <- function(name) read_csv(file.path(input, name), show_col_types = FALSE)
 sources <- read_input("sources.csv")
 stopifnot(all(map_chr(file.path(input, sources$file), sha256_file) == sources$sha256))
@@ -15,10 +22,16 @@ root <- "collections/affordability"
 registry <- load_registry(getwd(), "affordability")
 id <- new_id("build")
 run_id <- new_id("run")
-out <- file.path(root, "work/builds", id)
-run <- file.path(root, "data/runs", run_id)
+# Write into hidden staging directories and rename them into place only after every check below passes. A failed check must not leave a
+# newer build or run without a manifest: the editor would treat it as a newer failed build and refuse every question using affordability,
+# and AGENTS.md forbids deleting run directories by hand. (A top-level on.exit does not run under Rscript, hence options(error=).)
+out_final <- file.path(root, "work/builds", id)
+run_final <- file.path(root, "data/runs", run_id)
+out <- file.path(root, "work/builds", paste0(".staging-", id))
+run <- file.path(root, "data/runs", paste0(".staging-", run_id))
 create_immutable_dir(out)
 create_immutable_dir(run)
+options(error = function() { unlink(c(out, run), recursive = TRUE); quit(status = 1, save = "no") })
 results <- list()
 emit <- function(key, type, subtitle, caption, rows, latest, fields, chart = paste0("sentiment-", key)) {
   dir <- file.path(out, "charts", chart)
@@ -100,7 +113,9 @@ read_checked <- function(path, sha) {
   if (!identical(sha256_file(path), sha)) stop("Hash mismatch for ", path)
   read_csv(path, show_col_types = FALSE)
 }
-wage_path <- "collections/cpi/support/real_wages_2026-11-10.csv"
+# The newest dated real-wage export (CPI collection's support/, made after a jobs or CPI release; its .json sidecar carries the hash).
+wage_path <- file.path("collections/cpi/support", tail(sort(list.files("collections/cpi/support", pattern = "^real_wages_[0-9]{4}-[0-9]{2}-[0-9]{2}\\.csv$")), 1))
+stopifnot(length(wage_path) == 1L, file.exists(wage_path))
 wage_meta <- jsonlite::fromJSON(sub("\\.csv$", ".json", wage_path))
 w <- read_checked(wage_path, wage_meta$sha256)
 wage_labels <- c("All Employees" = "all", "Production and Nonsupervisory Workers" = "nonsup")
@@ -151,12 +166,11 @@ emit("drivers", "line", "Three costs that have climbed.",
                  windows = list(list(id = "recent", label = "Since 2020", start = "2020-01-01")), default_window = "recent",
                  series = list(list(key = "elec", label = "Electricity ($ per kWh)", color = "#0f5c66"))))),
      chart = "cost-drivers")
-# ---- Essentials vs. overall PCE price index (Törnqvist-chained, Dec 2019 = 100) from frozen BEA PCE run.
-pce_run_dir <- "collections/pce/data/runs/run-20261125T134949Z-219e"
-pce_raw_path <- file.path(pce_run_dir, "pce_tables.csv.gz")
-pce_sums <- readLines(file.path(pce_run_dir, "SHA256SUMS"))
-pce_expected <- sub(" .*", "", pce_sums[grepl(" pce_tables\\.csv\\.gz$", pce_sums)])
-stopifnot(length(pce_expected) == 1L, identical(sha256_file(pce_raw_path), pce_expected))
+# ---- Essentials vs. overall PCE price index (Törnqvist-chained, Dec 2019 = 100) from the canonical BEA PCE run
+# (--pce-run-id, else collections/pce/work/latest.txt, else the newest complete non-rehearsal run), hash-checked.
+pce_run <- upstream_run("pce", getarg("--pce-run-id"))
+pce_raw_path <- verified_file(pce_run, "pce_tables.csv.gz")
+message("PCE run: ", pce_run$id, " (", pce_run$source, ", reference ", pce_run$manifest$reference_month, "); real wages: ", basename(wage_path))
 ess_items_core <- c("Housing and utilities", "Food and beverages purchased for off-premises consumption")
 ess_items_all <- c(ess_items_core, "Health care", "Transportation services", "Motor vehicles and parts")
 pce_ess_raw <- read_csv(pce_raw_path, show_col_types = FALSE) |>
@@ -245,12 +259,19 @@ retrieved <- format(as.POSIXct(stamp, format="%Y%m%dT%H%M%SZ", tz="UTC"), "%Y-%m
 period <- format(max(headline$date), "%Y-%m")
 inputs <- c(sources$file, "sources.csv","indices.csv","subgroup_indices.csv","finance_reasons.csv")
 stopifnot(all(file.copy(file.path(input, inputs), run)))
-write_json_pretty(list(status="complete", reference_month=period, retrieved_utc=retrieved,
+# Rehearsal when asked, or when the PCE run it read is a rehearsal pull (a rehearsal upstream must never feed a publishable build).
+rehearsal <- "--rehearsal" %in% args || isTRUE(pce_run$manifest$rehearsal)
+upstream <- list(pce = list(run_id = pce_run$id, source = pce_run$source, reference_month = pce_run$manifest$reference_month,
+                            sha256 = sha256_file(pce_raw_path)),
+                 real_wages = list(file = basename(wage_path), sha256 = wage_meta$sha256))
+write_json_pretty(list(status="complete", reference_month=period, retrieved_utc=retrieved, rehearsal=rehearsal, upstream=upstream,
   inputs_sha256=as.list(setNames(map_chr(file.path(run, inputs), sha256_file), inputs))),
   file.path(run,"manifest.json"))
 write_json_pretty(list(build_id=id, run_id=run_id, reference_month=period,
-  built_at=format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz="UTC"), retrieved_utc=retrieved,
+  built_at=format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz="UTC"), retrieved_utc=retrieved, rehearsal=rehearsal, upstream=upstream,
   run_status="complete", results=results),file.path(out,"manifest.json"))
 files <- list.files(out,recursive=TRUE)
 writeLines(paste(map_chr(file.path(out,files),sha256_file),files), file.path(out,"SHA256SUMS"))
-message(id)
+stopifnot(file.rename(run, run_final), file.rename(out, out_final))
+options(error = NULL)
+cat("Run:", run_id, "\nBuild:", id, if (rehearsal) "[REHEARSAL]", "\n")

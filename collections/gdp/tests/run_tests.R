@@ -121,7 +121,10 @@ run_md5 <- function(rid) { m <- jsonlite::fromJSON(file.path(root, "collections/
 
 test_that("a saved run reloads, verifies, rebuilds from its raw bytes, records its estimate, and builds every migrated figure at its reference quarter", {
   skip_if(!length(runs), "no saved run")
-  rid <- tail(runs, 1); run <- load_run(root, rid); expect_length(verify_run_hashes(run$dir), 0)
+  # The newest REAL run: a rehearsal run (scripts/release.sh --rehearsal) cannot anchor the revision charts by design.
+  real <- Filter(\(r) !isTRUE(jsonlite::fromJSON(file.path(root, "collections/gdp/data/runs", r, "manifest.json"))$rehearsal), runs)
+  skip_if(!length(real), "no saved non-rehearsal run")
+  rid <- tail(real, 1); run <- load_run(root, rid); expect_length(verify_run_hashes(run$dir), 0)
   expect_true(same_tables(run$tables, extract_tables(read_nipa_raw(file.path(run$dir, GDP_RAW_DIR)), TABLE_IDS)))
   expect_true(run$manifest$estimate %in% unlist(cfg$estimates)); expect_match(run$manifest$reference_quarter, "^20[0-9]{2} Q[1-4]$")
   ref <- as.Date(paste0(run$manifest$reference_month, "-01")); expect_true(is_quarter_end(ref))

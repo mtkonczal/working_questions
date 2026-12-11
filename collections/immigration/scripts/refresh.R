@@ -7,12 +7,16 @@
 suppressPackageStartupMessages(library(dplyr))
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); for (f in c("shares", "ces", "calc")) source(file.path(root, "collections/immigration/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/poll.R")); for (f in c("shares", "ces", "calc")) source(file.path(root, "collections/immigration/R", paste0(f, ".R")))
 a <- commandArgs(trailingOnly = TRUE); getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
 refm <- getarg("--reference-month"); if (is.null(refm) || !grepl("^\\d{4}-\\d{2}$", refm)) stop("--reference-month YYYY-MM is required.")
 rehearsal <- "--rehearsal" %in% a
 cfg <- yaml::read_yaml(file.path(root, "collections/immigration/config.yml"))
 email <- Sys.getenv("BLS_CONTACT_EMAIL"); if (!nzchar(email)) stop("BLS_CONTACT_EMAIL is not set (environment or ~/.Renviron). Nothing fetched.")
+# Waits for the agency to post the period first (collections/_shared/R/poll.R) unless --rehearsal or --no-wait; --wait-timeout SEC (default 300).
+# A timeout exits 75 and a fatal canary error exits 2, both before anything is written.
+# Posted when ce.series lists total nonfarm (CES0000000001) through the reference month, before the multi-GB pull starts.
+release_wait(a, rehearsal, \() bls_series_canary("ce", "CES0000000001", refm, email), "BLS CES flat files")
 shares <- load_shares(file.path(root, "collections/immigration", cfg$shares$file), cfg$shares$sha256)    # refuse to pull against a changed shares file
 t0 <- Sys.time(); message("Downloading the CES flat files (large) ...")
 ces <- tidyusmacro::getBLSFiles("ces", email)

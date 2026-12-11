@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# DEPRECATED: use the single release entry point, scripts/release.sh jobs <period> (collections/dependencies.yml lists its steps),
+# which also rebuilds downstream collections, publishes, writes the handoff for the text pass, and commits. This script still
+# works but is no longer maintained.
 # Release-day PASS 1 (fast, BLS API only): runs refresh -> revisions scrape -> build -> preview in order,
 # then stops. PASS 2 (slow, CES flat files: the immigration collection and later ones) is collections/jobs/scripts/release_flatfiles.sh.
 # passes the run IDs between steps, times each step, and writes a log. It adds no logic of its own;

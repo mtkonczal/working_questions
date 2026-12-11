@@ -6,11 +6,13 @@
 # --rehearsal marks the run as practice: never a release vintage.
 # No credentials: the three BEA flat files are public. BEA overwrites them in place, so each run keeps its own copy with hashes.
 # A download that fails or cannot be verified writes nothing under runs/ and cannot replace a usable snapshot.
+# Waits for the agency to post the period first (collections/_shared/R/poll.R) unless --rehearsal or --no-wait; --wait-timeout SEC (default 300).
+# A timeout exits 75 and a fatal canary error exits 2, both before anything is written.
 
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); for (f in c("snapshot", "calc", "checks")) source(file.path(root, "collections/gdp/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/poll.R")); for (f in c("snapshot", "calc", "checks")) source(file.path(root, "collections/gdp/R", paste0(f, ".R")))
 
 a <- commandArgs(trailingOnly = TRUE)
 getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
@@ -23,6 +25,24 @@ estimate <- getarg("--estimate"); if (is.null(estimate)) stop("--estimate advanc
 if (!estimate %in% unlist(cfg$estimates)) stop("--estimate must be one of: ", paste(unlist(cfg$estimates), collapse = ", "), ".")
 table_ids <- unlist(cfg$tables, use.names = FALSE)
 
+# Posted when the tail of nipadataQ.txt reaches the quarter. A second or third estimate revises a quarter that is already there, and BEA
+# regenerates every NIPA flat file at each NIPA release (Personal Income days included), so a later estimate needs nipadataQ.txt to be newer
+# than BOTH the saved run of an EARLIER estimate of this quarter AND today's 08:25 New York cutoff (releases post at 08:30). Running a
+# later estimate on a day after its release therefore times out (exit 75): use --no-wait then, and the identical-file guard below still applies.
+earlier_estimate_runs <- function() {
+  runs <- list.dirs(file.path(root, "collections/gdp/data/runs"), recursive = FALSE)
+  Filter(function(d) { f <- file.path(d, "manifest.json"); if (!file.exists(f)) return(FALSE)
+    m <- jsonlite::fromJSON(f)
+    identical(m$reference_month, format(ref, "%Y-%m")) && is.character(m$estimate) && !identical(m$estimate, estimate) && !isTRUE(m$rehearsal) }, runs)
+}
+later_estimate_after <- function() {
+  if (estimate == "advance") return(NULL)
+  cutoff <- as.POSIXct(paste(format(Sys.time(), "%Y-%m-%d", tz = "America/New_York"), "08:25:00"), tz = "America/New_York")
+  t <- vapply(earlier_estimate_runs(), function(d) jsonlite::fromJSON(file.path(d, "manifest.json"))$retrieved_utc, character(1))
+  t <- as.POSIXct(t, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  max(c(cutoff, t), na.rm = TRUE)
+}
+release_wait(a, rehearsal, \() bea_tail_canary(paste0(cfg$bea$base_url, "nipadataQ.txt"), format(ref, "%Y-%m"), modified_after = later_estimate_after()), "BEA GDP")
 run_id <- new_id("run")
 runs <- file.path(root, "collections/gdp/data/runs"); dir.create(runs, recursive = TRUE, showWarnings = FALSE)
 stage <- file.path(runs, paste0(".staging-", run_id)); final <- file.path(runs, run_id)
@@ -33,6 +53,12 @@ message("Fetching BEA NIPA flat files (reference quarter ", quarter_label(ref), 
 downloads <- fetch_bea_files(raw_dir, cfg$bea$base_url, unlist(cfg$bea$files))
 fetch_secs <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
 
+# A later estimate whose nipadataQ.txt is byte-identical to an earlier estimate's saved copy is the earlier estimate under a new label: stop.
+if (estimate != "advance") {
+  this_sha <- sha256_file(file.path(raw_dir, "nipadataQ.txt"))
+  same <- Filter(function(d) { f <- file.path(d, GDP_RAW_DIR, "nipadataQ.txt"); file.exists(f) && identical(sha256_file(f), this_sha) }, earlier_estimate_runs())
+  if (length(same)) stop("nipadataQ.txt is identical to the saved ", basename(same[[1]]), " (an earlier estimate): BEA has not posted the ", estimate, " estimate; nothing saved.")
+}
 raw <- read_nipa_raw(raw_dir)
 if (nrow(raw$data) < 5e5) stop("nipadataQ.txt returned an implausible table (", nrow(raw$data), " rows); nothing saved.")
 tables <- extract_tables(raw, table_ids)

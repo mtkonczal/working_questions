@@ -31,7 +31,7 @@ Each chart carries three pieces of text. Each has one job. Nothing repeats what 
 ## Process
 1. Write the title, then the subtitle as a y-axis label, then the caption.
 2. Delete anything the legend, axis, or end labels already say.
-3. Read it on the rendered page, not only in the spec.
+3. Check the lengths in the spec; `check_chart_text()` enforces them at build. No rendered-page check is needed.
 
 ## Enforcement
 `check_chart_text()` in `collections/cpi/R/checks.R` fails a build on: a subtitle or caption over 120 characters, a subtitle with a month, year, or data value, or a caption without the byline. Port it to a new collection when one is added.

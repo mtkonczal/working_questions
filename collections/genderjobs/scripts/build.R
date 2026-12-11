@@ -8,6 +8,17 @@ panel_path <- file.path(root, "inputs/ces_l2_l4_panel.rds")
 stopifnot(file.exists(panel_path))
 ces <- readRDS(panel_path)
 panel <- ces$panel
+provenance_retrieved <- function(dir) {   # newest retrieved_utc in inputs/PROVENANCE.json (the input vintage, kept with the inputs)
+  pv <- jsonlite::fromJSON(file.path(dir, "PROVENANCE.json"), simplifyVector = FALSE)$files
+  stopifnot(length(pv) > 0, all(setdiff(list.files(dir), "PROVENANCE.json") %in% names(pv)))
+  max(vapply(pv, \(x) x$retrieved_utc, ""))
+}
+# Coverage end of a level: the last month in which every industry used (all-employee and women series) has a value. L4 detail lags L2.
+coverage_end <- function(level_name) {
+  inds <- ces$level_industries[[level_name]] |> filter(has_women); ids <- unique(c(inds$series_all, inds$series_women))
+  ok <- panel |> filter(series_id %in% ids, !is.na(value)) |> count(date) |> filter(n == length(ids))
+  max(ok$date)
+}
 registry <- load_registry(getwd(), "genderjobs")
 
 run_id <- new_id("run")
@@ -70,10 +81,12 @@ run_shift_share <- function(level_name, base_date, end_date) {
   )
 }
 
+end_l2 <- coverage_end("L2"); end_l4 <- coverage_end("L4")
+# The two "Since ..." windows run to the newest month each level covers; the historical windows are fixed comparisons.
 win_specs <- tribble(
   ~id,            ~label,             ~base_date,    ~end_l2,       ~end_l4,
-  "since_dec24",  "Since Dec 2024",   "2024-12-01",  "2026-08-01",  "2026-07-01",
-  "since_nov25",  "Since Nov 2025",   "2025-11-01",  "2026-08-01",  "2026-07-01",
+  "since_dec24",  "Since Dec 2024",   "2024-12-01",  format(end_l2), format(end_l4),
+  "since_nov25",  "Since Nov 2025",   "2025-11-01",  format(end_l2), format(end_l4),
   "y2023_2024",   "2023–2024",        "2022-12-01",  "2024-12-01",  "2024-12-01",
   "y2021_2022",   "2021–2022",        "2020-12-01",  "2022-12-01",  "2022-12-01",
   "y2015_2019",   "2015–2019",        "2015-01-01",  "2019-12-01",  "2019-12-01"
@@ -117,8 +130,9 @@ ss_groups <- list(
 emit(
   "gender-shift-share-windows", "category_bar",
   "Percent of total net payroll gains going to women, split into industry-mix and within-industry parts.",
-  "BLS CES, seasonally adjusted. 11 supersectors through Aug 2026; 98 industries through Jul 2026. Mike Konczal.",
-  ss_all, "2026-08-01",
+  paste0("BLS CES, seasonally adjusted. 11 supersectors through ", format(end_l2, "%b %Y"), "; 98 industries through ",
+         format(end_l4, "%b %Y"), ". Mike Konczal."),
+  ss_all, end_l2,
   list(
     panel_columns = 3L,
     margin_left = 122L,
@@ -194,7 +208,7 @@ emit(
   "gender-supersector-contrib", "category_bar",
   "Contribution to women’s employment change by supersector, thousands of jobs.",
   "BLS CES, seasonally adjusted. Midpoint shift-share decomposition across 11 supersectors. Mike Konczal.",
-  bind_rows(super_csv_list), "2026-08-01",
+  bind_rows(super_csv_list), end_l2,
   list(
     panel_columns = 2L,
     margin_left = 175L,
@@ -211,15 +225,16 @@ emit(
 # Manifests and checksums
 in_files <- list.files(file.path(root, "inputs"), full.names = TRUE)
 stopifnot(all(file.copy(in_files, run)))
-retrieved <- "2026-09-09T18:34:00Z"
+retrieved <- provenance_retrieved(file.path(root, "inputs"))
+reference_month <- format(end_l2, "%Y-%m")
 write_json_pretty(
-  list(status = "complete", reference_month = "2026-08", retrieved_utc = retrieved,
+  list(status = "complete", reference_month = reference_month, retrieved_utc = retrieved,
        inputs_sha256 = as.list(setNames(vapply(file.path(run, basename(in_files)), sha256_file, ""), basename(in_files)))),
   file.path(run, "manifest.json")
 )
 stopifnot(setequal(names(results), names(registry)))
 write_json_pretty(
-  list(build_id = build_id, run_id = run_id, reference_month = "2026-08",
+  list(build_id = build_id, run_id = run_id, reference_month = reference_month,
        built_at = stamp, retrieved_utc = retrieved, run_status = "complete", results = results),
   file.path(out, "manifest.json")
 )

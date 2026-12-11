@@ -1,9 +1,13 @@
 #!/bin/bash
+# DEPRECATED: use the single release entry point, scripts/release.sh pce <period> (collections/dependencies.yml lists its steps),
+# which also rebuilds downstream collections, publishes, writes the handoff for the text pass, and commits. This script still
+# works but is no longer maintained.
 # One command for PCE release day. START IT MANUALLY: there is no scheduled job.
 #   collections/pce/scripts/release.sh 2026-10                 # October data, release day
 #   collections/pce/scripts/release.sh 2026-09 --rehearsal     # practice pull: never a release vintage, cannot be published
 # No credentials needed (public BEA flat files). Reference month = the DATA month.
 set -u
+echo "NOTE: deprecated; the maintained entry point is scripts/release.sh pce <period>." >&2
 cd "$(dirname "$0")/../../.." || exit 1
 REF="${1:?usage: collections/pce/scripts/release.sh YYYY-MM [--rehearsal]}"; shift
 EXTRA="$*"

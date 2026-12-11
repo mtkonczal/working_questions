@@ -4,11 +4,13 @@
 # --reference-month is the DATA month expected. --rehearsal marks the run as practice: never a release vintage.
 # No credentials: the three BEA flat files are public. BEA overwrites them in place, so each run keeps its own copy with hashes.
 # A download that fails or cannot be verified writes nothing under runs/ and cannot replace a usable snapshot.
+# Waits for the agency to post the period first (collections/_shared/R/poll.R) unless --rehearsal or --no-wait; --wait-timeout SEC (default 300).
+# A timeout exits 75 and a fatal canary error exits 2, both before anything is written.
 
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr) })
 root <- (function() { a <- commandArgs(FALSE); f <- sub("^--file=", "", a[grepl("^--file=", a)])
   d <- normalizePath(dirname(f)); while (!file.exists(file.path(d, "collections", "_shared", "R", "utils.R"))) { p <- dirname(d); if (p == d) stop("Project root not found"); d <- p }; d })()
-source(file.path(root, "collections/_shared/R/utils.R")); for (f in c("snapshot", "calc", "checks")) source(file.path(root, "collections/pce/R", paste0(f, ".R")))
+source(file.path(root, "collections/_shared/R/utils.R")); source(file.path(root, "collections/_shared/R/poll.R")); for (f in c("snapshot", "calc", "checks")) source(file.path(root, "collections/pce/R", paste0(f, ".R")))
 
 a <- commandArgs(trailingOnly = TRUE)
 getarg <- function(k) { i <- which(a == k); if (length(i)) a[i + 1] else NULL }
@@ -18,6 +20,8 @@ rehearsal <- "--rehearsal" %in% a
 cfg <- yaml::read_yaml(file.path(root, "collections/pce/config.yml"))
 table_ids <- unlist(cfg$tables, use.names = FALSE)
 
+# Posted when the tail of nipadataM.txt reaches the reference month (a 4 KB range request, not the 37 MB file).
+release_wait(a, rehearsal, \() bea_tail_canary(paste0(cfg$bea$base_url, "nipadataM.txt"), format(ref, "%Y-%m")), "BEA PCE")
 run_id <- new_id("run")
 runs <- file.path(root, "collections/pce/data/runs"); dir.create(runs, recursive = TRUE, showWarnings = FALSE)
 stage <- file.path(runs, paste0(".staging-", run_id)); final <- file.path(runs, run_id)
