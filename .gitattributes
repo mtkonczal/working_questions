@@ -3,3 +3,6 @@
 
 # Frozen ECI history files are byte copies of the source repo files (CRLF); their hashes are recorded and tested
 collections/eci/support/*.csv -text
+
+# Inflation inputs are saved exactly as downloaded (the NY Fed and SF Fed files use CRLF); refresh.R compares new downloads to them byte for byte
+collections/inflation/inputs/*.csv -text
