@@ -1,4 +1,4 @@
-# Offline build. Pass the directory printed by refresh_michigan.R.
+# Offline build. Pass the directory printed by scripts/refresh_michigan.R, or nothing to reuse the newest run's Michigan files.
 suppressPackageStartupMessages(library(tidyverse))
 source("collections/_shared/R/utils.R")
 source("collections/_shared/R/registry.R")

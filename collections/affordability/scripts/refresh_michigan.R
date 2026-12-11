@@ -1,5 +1,9 @@
-# From the repository root: Rscript content/questions/affordability/refresh_michigan.R
-# Optional argument: directory in which to save dated survey vintages.
+# From the repository root: Rscript collections/affordability/scripts/refresh_michigan.R [OUTPUT_DIR]
+# NETWORK, no credentials. Saves a dated University of Michigan Surveys of Consumers vintage (sources.csv + the files it lists) under
+# OUTPUT_DIR (default .editor-work/affordability/michigan, untracked) and prints "Michigan vintage: <dir>" for build.R. The affordability
+# run copies and hash-checks every file it reads, so the vintage directory itself is scratch. Run by the month-end sweep
+# (scripts/release.sh month-end YYYY-MM); Michigan's final reading for a month lands near its end. The Table 7 and RB workbook links
+# carry a per-table key, so they are read from Michigan's table catalog each time rather than built from the month.
 main <- function() {
   args <- commandArgs(trailingOnly = TRUE)
   if (length(args) > 1L) stop("Expected at most one output directory.")
@@ -94,6 +98,6 @@ main <- function() {
   if (dir.exists(dest) || !file.rename(stage, dest)) stop("Cannot save vintage ", dest)
   print(tail(indices, 2), row.names = FALSE)
   print(tail(reasons, 2), row.names = FALSE)
-  message("Saved ", normalizePath(dest))
+  cat("Michigan vintage:", normalizePath(dest), "\n")
 }
 main()

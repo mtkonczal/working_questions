@@ -2,7 +2,7 @@
   "source_repository": "affordability_dashboard",
   "source_commit": "dc2e4e2cb44b581a4bfb90e8c88fe75f59f004e7",
   "retrieved": "2026-11-07",
-  "note": "Frozen copies of the dashboard's national series. Rebuild reads them offline and checks each hash.",
+  "note": "electricity.csv and median_home_price.csv are refreshed from FRED by scripts/refresh_costs.R; aca_benchmark_premium.csv is a frozen copy of the affordability dashboard's KFF series, updated each fall. build.R checks each hash.",
   "files": {
     "aca_benchmark_premium.csv": {
       "sha256": "bbe7bd113af0462bedb2f321e703f447c8e6a2f4e9329c77d225f3f25b935916",
@@ -17,10 +17,11 @@
       "url": "https://fred.stlouisfed.org/series/MSPUS"
     },
     "electricity.csv": {
-      "sha256": "e7b35a022d06647df4330a876af2ebff1a4d5f757503d4a6db452592689306e8",
+      "sha256": "ac4e847233b97a95655c31a619f1244859bdd4d692803c91dd3bf78e2e674007",
       "measure": "Average electricity price, dollars per kilowatt-hour, U.S. city average, not seasonally adjusted",
-      "source": "BLS Average Price Data via FRED (APU000072610)",
-      "url": "https://fred.stlouisfed.org/series/APU000072610"
+      "source": "BLS Average Price Data via FRED (APU000072610), downloaded by refresh_costs.R",
+      "url": "https://fred.stlouisfed.org/series/APU000072610",
+      "retrieved": "2026-12-11T02:39:36Z"
     }
   }
 }

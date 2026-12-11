@@ -1,6 +1,6 @@
 ---
 name: update-data
-description: Release-day data update for Working Questions. Mike names a scheduled release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI") and the agent runs scripts/release.sh, which pulls the new numbers, builds every graphic and its downstream collections, publishes immediately with no draft step (briefing, All graphics, homepage date, Lab pieces, stale questions), commits and pushes, and writes a handoff for the text pass. The agent then checks the headline figures and reports. Use for "update jobs", "update the CPI numbers", "new numbers are out", "run the jobs numbers", or a bare release name on release day. Briefing prose is a separate later step (monthly-data-writeup).
+description: Release-day data update for Working Questions. Mike names a scheduled release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", or the "month-end" sweep of third-party inputs) and the agent runs scripts/release.sh, which pulls the new numbers, builds every graphic and its downstream collections, publishes immediately with no draft step (briefing, All graphics, homepage date, Lab pieces, stale questions), commits and pushes, and writes a handoff for the text pass. The agent then checks the headline figures and reports. Use for "update jobs", "update the CPI numbers", "new numbers are out", "run the jobs numbers", or a bare release name on release day. Briefing prose is a separate later step (monthly-data-writeup).
 metadata:
   version: "0.3"
 ---
@@ -20,13 +20,15 @@ Run `python3 -m editor status` and `TZ=America/New_York date` to see what is cur
 | Say | Collection | Period | Extra flags | Posts (ET) | Lab piece (auto) | Downstream rebuilt (auto) |
 |---|---|---|---|---|---|---|
 | jobs | `jobs` | previous month, `YYYY-MM` | `--release-date YYYY-MM-DD` | 8:30 | `labor-market` | labormarket, aieffects |
-| cpi | `cpi` | previous month, `YYYY-MM` | — | 8:30 | `inflation-distribution` | inflation, wageprices, labormarket |
+| cpi | `cpi` | previous month, `YYYY-MM` | — | 8:30 | `inflation-distribution` | inflation, affordability, wageprices, labormarket |
 | pce | `pce` | previous month, `YYYY-MM` | — | 8:30 | `inflation-distribution` | inflation, affordability, wageprices |
 | jolts | `jolts` | two months back, `YYYY-MM` | — | 10:00 | none | none |
 | eci | `eci` | quarter, `YYYY-Qn` | — | 8:30 | none | inflation, wageprices, labormarket |
 | gdp | `gdp` | quarter, `YYYY-Qn` | `--estimate advance\|second\|third` | 8:30 | none | none |
+| month-end | `month-end` | current month, `YYYY-MM` | — | PCE afternoon or a few days after | none | affordability |
 
 - Confirm the reference month against `calendar/` if anything looks ambiguous. Never pull a reference month older than the currently published month.
+- `month-end` is the sweep of third-party monthly inputs: FRED (Fed funds, unemployment, NROU, productivity, Dallas trimmed mean), Cleveland, Atlanta, SF Fed and NY Fed measures, the BLS electricity price and median house price, and the Michigan survey. It rebuilds inflation (primary) and affordability, refreshes stale questions, and commits the new input files with the pages. Run it on PCE afternoon or a few days after; it is safe to re-run, since an unchanged source saves nothing. Its handoff also lists hand-updated annual inputs and marks any not touched in 330 days as DUE: tell Mike which are due.
 - Never pass `--rehearsal` on a real release day. (A rehearsal must target the already-published period; `release.sh` refuses a newer one.)
 
 ## 2. Pull, build, publish, commit and push (one command)

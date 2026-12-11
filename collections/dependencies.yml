@@ -74,8 +74,8 @@ pce:
     - slug: inflation-distribution
       cmd: Rscript content/lab/inflation-distribution/scripts/update.R --collection pce --run-id {run_id}
   downstream_collections:
-    - name: inflation               # splices PCEPI/PCEPILFE/PCE/PCEC96 from this run; core PCE in inflation-cpi-pce-gap
-      build_cmd: Rscript collections/inflation/scripts/build.R --pce-run-id {run_id} {rehearsal}
+    - name: inflation               # splices PCEPI/PCEPILFE/PCE/PCEC96 from this run; contribution table from this build
+      build_cmd: Rscript collections/inflation/scripts/build.R --pce-run-id {run_id} --pce-build-id {build_id} {rehearsal}
       rehearsal_safe: true
       fatal: true
       uses_lab: [inflation-distribution]
@@ -178,17 +178,47 @@ ipums:
     - name: aieffects               # graduates_matched.csv and age_unemployment.csv from the newest complete IPUMS run
       build_cmd: Rscript collections/aieffects/scripts/build.R
 
-inflation:
-  # The six extra measures (FRED, SF Fed, NY Fed): refresh_extra.R saves new dated inputs; the build splices everything else.
-  frequency: ad_hoc
+month-end:
+  # The month-end sweep, run on PCE afternoon or a few days after (the Dallas trimmed mean posts with PCE; the SF Fed and NY Fed measures
+  # and Michigan's final reading follow within days). Downloads every third-party monthly input, rebuilds inflation and affordability,
+  # refreshes stale questions, and commits the new inputs with the published pages. Safe to re-run: unchanged sources save nothing.
+  # Period: the month the sweep belongs to (YYYY-MM). Michigan joins the release calendar later as its own entry.
+  collection: inflation           # the primary build and its release logs
+  frequency: monthly
   period_flag: null
   needs_env: []
   wait: false
-  refresh_cmd: Rscript collections/inflation/scripts/refresh_extra.R
+  input_refresh_cmds:
+    - name: inflation inputs      # FRED (FEDFUNDS, UNRATE, NROU, OPHNFB, Dallas trimmed mean), Cleveland, Atlanta, GDPDEF, SF Fed, NY Fed
+      cmd: Rscript collections/inflation/scripts/refresh.R
+    - name: affordability cost drivers   # BLS electricity price (APU000072610), median house price (MSPUS)
+      cmd: Rscript collections/affordability/scripts/refresh_costs.R
+    - name: Michigan survey       # monthly national files and Tables 3, 5B and 7; the vintage directory feeds the affordability build
+      cmd: Rscript collections/affordability/scripts/refresh_michigan.R
+      artifact_regex: '^Michigan vintage: (\S+)'
+  refresh_cmd: null
   build_cmd: Rscript collections/inflation/scripts/build.R {rehearsal}
   editor_pages: []
   lab_artifacts: []
-  downstream_collections: []
+  downstream_collections:
+    - name: affordability         # new Michigan vintage ({artifact}; the newest run's copy if that download failed) and cost drivers
+      build_cmd: Rscript collections/affordability/scripts/build.R {artifact} {rehearsal}
+      rehearsal_safe: true
+      fatal: true
+  commit_paths: [collections/inflation/inputs, collections/affordability/support]
+  # Hand-updated inputs with no stable download. The handoff lists when each last changed in git and marks it DUE after 330 days.
+  annual_inputs:
+    - name: ACA benchmark premium (KFF)
+      usually: Oct-Nov, for the next plan year
+      paths: [collections/affordability/support/aca_benchmark_premium.csv]
+    - name: Consumer Expenditure Survey tables (BLS)
+      usually: September
+      paths: [content/questions/doordash/data/cex-2025-20261115T035003Z.csv]
+    - name: R-CPI-U-RS (BLS)
+      paths: [content/questions/doordash/data/r-cpi-u-rs.csv]
+    - name: ACS noncitizen shares (Census)
+      usually: September (ACS 1-year)
+      paths: [collections/immigration/support/acs_noncitizen_shares_2024.csv]
 
 affordability:
   # A new University of Michigan vintage: --input <dated directory with sources.csv>. Without --input the newest saved inputs are reused.

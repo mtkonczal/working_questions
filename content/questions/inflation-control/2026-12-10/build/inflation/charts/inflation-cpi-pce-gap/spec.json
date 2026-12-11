@@ -4,7 +4,7 @@
   "type": "line",
   "title": "Core CPI vs. core PCE: a rare inversion",
   "subtitle": "Twelve-month percent change in core CPI, core PCE, and market-based core PCE.",
-  "caption": "BEA (U20404) and BLS via FRED (CPILFESL), seasonally adjusted. October 2025 CPI omitted. Mike Konczal.",
+  "caption": "BEA (U20404) and BLS (CPI-U), seasonally adjusted. October 2025 CPI omitted. Mike Konczal.",
   "data": [
     {
       "date": "1960-01-01",
@@ -6420,6 +6420,14 @@
       "mkt_core_pce": 3.18,
       "software_pce": 15.86,
       "core_cpi": null,
+      "spread": null
+    },
+    {
+      "date": "2026-11-01",
+      "core_pce": null,
+      "mkt_core_pce": null,
+      "software_pce": null,
+      "core_cpi": 2.93,
       "spread": null
     }
   ],

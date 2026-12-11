@@ -1,10 +1,19 @@
-# Inflation question draft
+# Inflation
 
-From the repo root, rebuild with `Rscript collections/inflation/scripts/build.R`, then run
-`editor/.venv/bin/python -m editor preview --page inflation-control --out .editor-work/inflation-review`.
+The month-end sweep refreshes and rebuilds this collection: `scripts/release.sh month-end YYYY-MM`, run on PCE afternoon or a few days after. CPI, PCE and ECI releases also rebuild it as a downstream collection, splicing their own runs in.
 
-The offline inputs are a November 18, 2026 FRED graph download (series IDs, frequencies and units in the ZIP README), a second FRED download for MEDCPIM158SFRBCLE and TRMMEANCPIM158SFRBCLE (one-month annualized rates), and the PCE collection's contribution_table.csv from build-20261111T054722Z-9c1f. The comparison compounds twelve Cleveland monthly readings. The May distribution PNG is graphics/03_distribution_latest.png from the median_pce_inflation project. The accompanying CSV is dist_df from the latest-cut chunk of monthly_trim_gap.qmd, using the May 2026 nipa.RDS. Rebuilds hash all inputs. To update the vintage, save new dated inputs and update their references, observation dates and the dated story together.
+By hand, from the repo root:
 
-The interactive measures table adds six more measures from the thirteen in "Cherry-picking the wrong inflation" (Datawrapper aLaNO), saved November 30, 2026: FRED GDPDEF, IA001260M (non-housing core PCE services), STICKCPIM159SFRBATL and CORESTICKM159SFRBATL (`fred-extra-20261130-*.csv`), the SF Fed cyclical core PCE chart 1 CSV (`sffed-cyclical-core-pce-20261130.csv`) and the NY Fed MCT chart data (`nyfed-mct-20261130.csv`, point estimate in the fourth column).
+1. `Rscript collections/inflation/scripts/refresh.R` downloads every third-party input (network, no credentials). It saves a new dated file only when a source's data changed, and saves nothing unless every source passes its shape and recency checks.
+2. `Rscript collections/inflation/scripts/build.R` builds offline from the newest file of each kind.
 
-To update those six, run `Rscript collections/inflation/scripts/refresh_extra.R` (the only network step for them; no credentials) and then `Rscript collections/inflation/scripts/build.R`. The refresh downloads all six, checks each file's shape and recency, and saves them under new dated names only if every check passes. `build.R` reads the newest file of each kind and trims every measure to the reference month of the FRED zip, so newer months in the downloads appear only after the zip is updated.
+Inputs (`inputs/`, newest dated file of each kind):
+
+- `fred-<stamp>.zip`: FRED series joined into `monthly.csv` and `quarterly.csv`, with a README listing them. The canonical CPI, PCE and ECI runs replace the CPI, PCE and ECI columns wherever they cover a period. FEDFUNDS, UNRATE, NROU, OPHNFB and the Dallas Fed trimmed mean (PCETRIM12M159SFRBDAL) come only from here.
+- `cleveland-<date>.csv`: Cleveland Fed median and 16% trimmed-mean CPI (MEDCPIM158SFRBCLE, TRMMEANCPIM158SFRBCLE), one-month annualized. The comparison compounds twelve monthly readings.
+- `fred-extra-<date>-<id>.csv`: GDPDEF, IA001260M (non-housing core PCE services), STICKCPIM159SFRBATL, CORESTICKM159SFRBATL.
+- `sffed-cyclical-core-pce-<date>.csv` (SF Fed chart 1) and `nyfed-mct-<date>.csv` (NY Fed MCT; the point estimate is in the fourth column).
+
+The extra measures in the interactive table follow "Cherry-picking the wrong inflation" (Datawrapper aLaNO).
+
+The PCE contribution table comes from `contribution_table.csv` in the canonical PCE build (`--pce-build-id`, else `collections/pce/work/latest.txt`). `inflation-breadth` reads the inflation-distribution Lab artifact. `inflation-distribution` is held: the old PNG copy is retired, and question pages embed the live Lab piece.

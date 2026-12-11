@@ -1,7 +1,8 @@
-# Run from repository root: Rscript collections/inflation/scripts/build.R [--cpi-run-id RUN] [--pce-run-id RUN] [--eci-run-id RUN] [--rehearsal]
+# Run from repository root: Rscript collections/inflation/scripts/build.R [--cpi-run-id RUN] [--pce-run-id RUN] [--pce-build-id BUILD] [--eci-run-id RUN] [--rehearsal]
 # OFFLINE. A mixed-vintage build: each input is the newest saved vintage of its kind, so the build can be re-run the minute any one
 # upstream release lands while every other series stays at its latest cached vintage.
-#   - inputs/: the newest dated file of each kind (FRED zip, Cleveland, PCE contributions, distribution figure, the refresh_extra downloads).
+#   - inputs/: the newest dated file of each kind, all downloaded by scripts/refresh.R (FRED zip, Cleveland, FRED extras, SF Fed, NY Fed).
+#   - PCE contributions: contribution_table.csv from the canonical PCE build (--pce-build-id, else collections/pce/work/latest.txt).
 #   - CPI: the canonical CPI run (--cpi-run-id, else collections/cpi/work/latest.txt, else the newest complete non-rehearsal run).
 #     Its CUSR0000SA0 and CUSR0000SA0L1E replace FRED CPIAUCSL and CPILFESL (the same BLS series) for every month the run covers,
 #     and extend the monthly frame past the FRED zip's last month. Other FRED columns are NA in the appended months.
@@ -153,10 +154,12 @@ table_chart <- function(key,data,date,labels,sub,cap) {
   columns <- map2(names(data)[-1],labels,~list(key=.x,label=.y,decimals=2))
   emit(key,"table",sub,cap,data,date,list(row_key=names(data)[1],row_header=names(data)[1],columns=columns,rows=data))
 }
-contrib_file <- newest_input("^pce-contributions-[0-9]{6}\\.csv$")
-contrib_raw <- read_input(contrib_file)
+pce_build <- upstream_build("pce", getarg("--pce-build-id"))
+contrib_path <- verified_build_file(pce_build, "contribution_table.csv")
+contrib_raw <- read_csv(contrib_path, show_col_types=FALSE)
 contrib_month <- unique(contrib_raw$latest_month)
-stopifnot(length(contrib_month)==1L, identical(gsub("-","",contrib_month), stamp_of(contrib_file,"^pce-contributions-([0-9]{6})\\.csv$")))
+stopifnot(length(contrib_month)==1L, identical(contrib_month, pce_build$manifest$reference_month))
+rehearsal <- rehearsal || isTRUE(pce_build$manifest$rehearsal)   # a rehearsal PCE build never feeds a publishable build
 contrib <- contrib_raw |>
   select(Category=row,past_1_month,past_3_months,past_6_months,past_12_months) |> mutate(across(-Category,~100*.x))
 table_chart("contributions",contrib,paste0(contrib_month,"-01"),c("1 month","3 months","6 months","12 months"),
@@ -240,14 +243,9 @@ emit("measures","table","Percent change over the past 1, 3, 6 and 12 months, ann
  list(row_key="Measure",row_header="Measure",
       columns=map(windows,~list(key=paste0("m",.x),label=paste(.x,if(.x==1)"month" else "months"),decimals=2,window=.x)),
       rows=tab,history=history))
-dist_file <- newest_input("^distribution-[0-9]{6}\\.csv$")
-dist_png <- sub("\\.csv$",".png",dist_file); stopifnot(file.exists(file.path(inputs,dist_png)))   # the figure and its data are one vintage
-dist_month <- as.Date(sub("^distribution-([0-9]{4})([0-9]{2})\\.csv$","\\1-\\2-01",dist_file))
-dist <- read_input(dist_file)
-stopifnot(nrow(dist)==177,abs(sum(dist$weight)-1)<1e-8)
-emit("distribution","source_figure","One-month PCE component price changes, annualized percent. Point area reflects expenditure weight.",
-     paste0("BEA detailed PCE tables, ",month_label(dist_month),". Dallas Fed trim replication. Mike Konczal."),dist,dist_month,
-     list(image=jsonlite::base64_enc(readBin(file.path(inputs,dist_png),"raw",1e7))))
+# inflation-distribution was a PNG copied from the median_pce_inflation project (May 2026). It is held: no question page uses it (both
+# embed the live inflation-distribution Lab piece), and a live version needs a renderer chart type sized by expenditure weight.
+results[["inflation-distribution"]] <- list(status="held", reason=registry[["inflation-distribution"]]$hold_reason)
 # Inflation breadth over time: share of CPI and PCE categories rising above or below 3%
 # over the past 1, 3, 6, and 12 months (annualized for 1/3/6M), unweighted and spending-weighted.
 # Uses the hash-verified schema-2 distribution artifact and mirrors InflationMath in piece.js:
@@ -497,8 +495,8 @@ vintages <- list(
              rehearsal=isTRUE(eci_run$manifest$rehearsal)),
   fred = list(file=fred_zip, latest_month_fedfunds=last_month(m$FEDFUNDS), latest_month_unrate=last_month(m$UNRATE)),
   cleveland = list(file=cle_file, latest_month=last_month(cle$MEDCPIM158SFRBCLE, cle$date)),
-  contributions = list(file=contrib_file, latest_month=contrib_month),
-  distribution_figure = list(file=dist_file, month=format(dist_month,"%Y-%m")),
+  contributions = list(pce_build_id=pce_build$id, source=pce_build$source, file="contribution_table.csv", latest_month=contrib_month,
+                       sha256=sha256_file(contrib_path)),
   distribution_lab = list(file=dist_json_path, sha256=dist_meta$distribution_sha256),
   measures_as_of = lapply(row_as_of, \(d) format(d,"%Y-%m")))
 reference_month <- max(vintages$cpi$latest_month, last_month(m$PCEPI))

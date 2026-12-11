@@ -1,6 +1,8 @@
 """Release-day orchestrator: graphics only, no LLM step. Entry point: scripts/release.sh <collection> <period> [flags].
 
 Order (every step is timed in the log and the handoff):
+  0. inputs   input_refresh_cmds: third-party downloads that save dated inputs (month-end sweep). Non-fatal: a failed one leaves that
+              source's previous files in place, the builds use them, and the handoff says so. Skipped in a rehearsal.
   1. refresh  primary collection (the refresh script polls the agency itself unless --no-wait or --rehearsal)
   2. build    primary collection (offline); collections/<name>/work/latest.txt is written only for a real release
   3. publish  the primary briefing first (pre-publish hooks, rollover, publish-graphics), so no downstream failure can hold it back
@@ -102,6 +104,8 @@ def write_atomic(path: Path, text: str) -> None:
 class Release:
     def __init__(self, a, spec: dict):
         self.a, self.spec, self.c = a, spec, a.collection
+        self.coll = spec.get("collection", a.collection)   # the collection directory; differs from the release name for month-end
+        self.inputs: dict[str, str] = {}
         self.freq = spec.get("frequency", "monthly")
         self.month = period_month(a.period, self.freq)
         self.env = load_env(ROOT)
@@ -112,7 +116,7 @@ class Release:
         self.unsafe = False                      # set when a rehearsal wrote a publishable build (exit 5)
         self.started = utc_now()
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        logs = ROOT / "collections" / self.c / "work" / "release_logs"
+        logs = ROOT / "collections" / self.coll / "work" / "release_logs"
         logs.mkdir(parents=True, exist_ok=True)
         self.log = logs / f"release-{self.c}-{a.period}-{stamp}{'-rehearsal' if a.rehearsal else ''}.log"
         self.run_id, self.build_id = a.run_id, None
@@ -191,7 +195,28 @@ class Release:
         f = ROOT / "collections" / collection / "data" / "runs" / str(run_id) / "manifest.json"
         return json.loads(f.read_text()) if run_id and f.is_file() else {}
 
+    def input_refresh(self) -> None:
+        for item in self.spec.get("input_refresh_cmds") or []:
+            name = item["name"]
+            if self.a.rehearsal:
+                self.inputs[name] = "skipped (rehearsal: inputs are tracked files, so the saved ones are reused)"
+                self.skip(f"0. inputs {name}", "rehearsal"); continue
+            rc, out = self.step(f"0. inputs {name}", self.argv(item["cmd"]))
+            if rc != 0:
+                msg = f"input refresh {name} FAILED (exit {rc}); its previous files are kept and the builds use them"
+                self.inputs[name] = "FAILED; previous files kept"
+                self.say("WARNING: " + msg); self.warnings.append(msg); continue
+            summary = [ln.strip() for ln in out.splitlines() if re.match(r"^\s*(saved|unchanged)\b|.*\b\d+ saved, \d+ unchanged", ln)]
+            self.inputs[name] = "ok" + ("" if not summary else ": " + summary[-1])
+            if item.get("artifact_regex"):
+                arts = re.findall(item["artifact_regex"], out, re.MULTILINE)
+                if arts:
+                    self.artifact = arts[-1].strip()
+                else:
+                    self.warnings.append(f"input refresh {name} printed no path matching its artifact_regex; builds reuse the last saved copy")
+
     def refresh(self) -> int:
+        self.input_refresh()
         cmd_text = self.spec.get("refresh_cmd")
         if self.a.run_id:
             self.skip("1. refresh " + self.c, f"--run-id {self.a.run_id}: building an existing run")
@@ -221,7 +246,7 @@ class Release:
                     self.say("STOP: refresh did not print the file it saved."); return 1
         if self.uses("run_id") and not self.run_id:
             self.say("STOP: no run id (the refresh printed none; pass --run-id for a manual import)."); return 1
-        man = self.run_manifest(self.c, self.run_id)
+        man = self.run_manifest(self.coll, self.run_id)
         if man and man.get("status") != "complete":
             self.say(f"STOP: run {self.run_id} has status {man.get('status')!r}, not complete (the agency may still be posting). Nothing was built; "
                      f"re-run without --no-wait, or build it anyway with --run-id after checking the log.")
@@ -242,25 +267,25 @@ class Release:
         return 0
 
     def build(self) -> int:
-        before = self.build_ids(self.c)
+        before = self.build_ids(self.coll)
         rc, out = self.step("2. build " + self.c, self.argv(self.spec["build_cmd"]))
         if rc != 0:
             self.say(f"STOP: build failed (exit {rc}); latest.txt still names the previous build. Log: {self.log}")
             return rc
-        ids = BUILD_RE.findall(out) or sorted(self.build_ids(self.c) - before)
+        ids = BUILD_RE.findall(out) or sorted(self.build_ids(self.coll) - before)
         self.build_id = ids[-1] if ids else ("build-00000000T000000Z-dry0" if self.a.dry_run else None)
         if not self.build_id:
             self.say("STOP: build did not print its build id ('Build: build-...').")
             return 1
-        self.builds[self.c] = [self.build_id]
-        if self.a.rehearsal and not self.a.dry_run and not self.is_rehearsal_build(self.c, self.build_id):
+        self.builds[self.coll] = [self.build_id]
+        if self.a.rehearsal and not self.a.dry_run and not self.is_rehearsal_build(self.coll, self.build_id):
             self.say(f"STOP: rehearsal produced {self.build_id}, which is NOT marked as a rehearsal; it could be published. Investigate before releasing.")
             return 1
         for v in self.spec.get("verify_cmds") or []:
             vrc, _ = self.step("2b. verify " + self.c, self.argv(v))
             if vrc != 0:
                 self.say(f"STOP: verification failed (exit {vrc}); latest.txt still names the previous build."); return vrc
-        self.write_latest(self.c, self.build_id, primary=True)
+        self.write_latest(self.coll, self.build_id, primary=True)
         return 0
 
     def build_manifest(self, collection: str, build_id: str) -> dict:
@@ -365,7 +390,7 @@ class Release:
                 # publish-graphics publishes the newest VALIDATED build, not necessarily ours: say so if they differ.
                 try:
                     from editor import service
-                    got = service.ADAPTERS[self.c].resolve_build(ROOT).build_id
+                    got = service.ADAPTERS[self.coll].resolve_build(ROOT).build_id
                     if got != self.build_id:
                         self.warnings.append(f"{p}: the editor resolved build {got}, not this release's {self.build_id}")
                         self.pages[p] = f"published build {got} (NOT this release's {self.build_id})"
@@ -414,7 +439,7 @@ class Release:
     def affected_questions(self) -> list[tuple[str, str, list[str]]]:
         """Question pages that show a chart from any collection this release rebuilt: (slug, story path, collections touched)."""
         from editor import registry, editions
-        touched = set(self.builds) | {self.c}
+        touched = set(self.builds) | {self.coll}
         out = []
         for p in registry.load()[0].values():
             if editions.is_question(p) and touched & set(p.collections):
@@ -451,6 +476,10 @@ class Release:
                 L += ["", "| Chart | Status | Latest observation / reason |", "|---|---|---|"]
                 L += [f"| {cid} | {st} | {lo} |" for cid, st, lo in self.chart_rows(coll, bid)]
                 L.append("")
+        if self.inputs:
+            L += ["## Input downloads", ""] + [f"- {k}: {v}" for k, v in self.inputs.items()] + [""]
+        if self.spec.get("annual_inputs"):
+            L += self.annual_section()
         if self.lab:
             L += ["## Lab", ""] + [f"- {k}: {v}" for k, v in self.lab.items()] + [""]
         L += ["## Prose to review (AI text pass)", ""]
@@ -469,9 +498,22 @@ class Release:
         write_atomic(path, "\n".join(L))
         return path
 
+    def annual_section(self) -> list[str]:
+        """Hand-updated annual inputs with no stable download: when each last changed in git. DUE when that is more than 330 days ago."""
+        today = dt.date.today()
+        L = ["## Annual inputs (updated by hand)", "", "| Input | Last changed | Usually out | Files |", "|---|---|---|---|"]
+        for item in self.spec["annual_inputs"]:
+            dates = [self.git("log", "-1", "--format=%cs", "--", p).stdout.strip() for p in item["paths"]]
+            last = max((d for d in dates if d), default="")
+            due = not last or (today - dt.date.fromisoformat(last)).days > 330
+            L.append(f"| {'**DUE** ' if due else ''}{item['name']} | {last or 'never committed'} | {item.get('usually', 'unknown')} | "
+                     + ", ".join(f"`{p}`" for p in item["paths"]) + " |")
+        return L + [""]
+
     # ---- git -------------------------------------------------------------------------------------------------------------------
     def publish_paths(self) -> list[str]:
         paths = ["public", "content/questions"] + [f"content/releases/{p}" for p in self.spec.get("editor_pages") or []]
+        paths += list(self.spec.get("commit_paths") or [])
         paths += [f"content/lab/{lab['slug']}" for lab in self.spec.get("lab_artifacts") or []]
         return [p for p in paths if (ROOT / p).exists()]
 
@@ -498,7 +540,7 @@ class Release:
             self.say("git: nothing to commit (published output unchanged).")
             return 0
         t0 = time.monotonic()
-        cm = self.git("commit", "-m", f"Release: {self.c} {self.a.period} (graphics)", "--", *paths)   # only these paths, whatever else is staged
+        cm = self.git("commit", "-m", f"Release: {self.c} {self.a.period} ({'graphics and inputs' if self.spec.get('commit_paths') else 'graphics'})", "--", *paths)   # only these paths, whatever else is staged
         if cm.returncode != 0:
             self.warnings.append("git commit failed: " + cm.stderr.strip()); return 1
         branch = self.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
@@ -585,7 +627,7 @@ def main(argv=None) -> int:
         print("release: --rehearsal with --run-id needs a build that takes {rehearsal}; this one marks rehearsal from its run only.", file=sys.stderr)
         return 2
     if a.run_id and not a.rehearsal:
-        rm = ROOT / "collections" / a.collection / "data" / "runs" / a.run_id / "manifest.json"
+        rm = ROOT / "collections" / spec.get("collection", a.collection) / "data" / "runs" / a.run_id / "manifest.json"
         if rm.is_file() and json.loads(rm.read_text()).get("rehearsal"):
             print(f"release: {a.run_id} is a REHEARSAL run; a real release cannot be built from it. Add --rehearsal or name a real run.", file=sys.stderr)
             return 2
@@ -595,7 +637,7 @@ def main(argv=None) -> int:
     if a.rehearsal:
         # A rehearsal of a month newer than the newest real build would become that collection's "newest" build in the editor, and every
         # question refresh using it would refuse until the real release. Rehearse the already-published period instead.
-        real = newest_real_month(a.collection)
+        real = newest_real_month(spec.get("collection", a.collection))
         if real and period_month(a.period, freq) > real:
             print(f"release: {a.collection} {a.period} is newer than the newest real build ({real}). Rehearse {real} instead, "
                   "or run the real release.", file=sys.stderr)

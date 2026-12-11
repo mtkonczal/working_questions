@@ -4,7 +4,7 @@
   "title": "Real hourly earnings growth, year over year",
   "type": "line",
   "subtitle": "Year-over-year percent change in average hourly earnings, deflated by CPI-U.",
-  "caption": "BLS average hourly earnings (CES0500000003 and AHETPI) and CPI-U, seasonally adjusted. October 2025 CPI is interpolated. Mike Konczal.",
+  "caption": "BLS average hourly earnings (CES0500000003 and CES0500000008) and CPI-U, seasonally adjusted. October 2025 CPI is interpolated. Mike Konczal.",
   "data": [
     {
       "date": "2024-01-01",

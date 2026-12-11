@@ -523,6 +523,18 @@
       "elec": 0.196
     },
     {
+      "date": "2026-10-01",
+      "aca": null,
+      "home": null,
+      "elec": 0.19
+    },
+    {
+      "date": "2026-11-01",
+      "aca": null,
+      "home": null,
+      "elec": 0.194
+    },
+    {
       "date": "2027-01-01",
       "aca": 703,
       "home": null,

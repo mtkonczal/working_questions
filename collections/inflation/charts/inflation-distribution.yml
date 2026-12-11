@@ -1,7 +1,8 @@
 id: inflation-distribution
 title_neutral: Where the PCE trim cuts
 tier: core
-status: migrated
+status: held
+hold_reason: Retired PNG copied from the median_pce_inflation project (May 2026). Question pages embed the live inflation-distribution Lab piece instead; a live chart here needs a renderer type sized by expenditure weight.
 section: "01"
 seq: 6
 topics: [inflation]

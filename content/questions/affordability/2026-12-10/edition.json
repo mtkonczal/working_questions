@@ -4,15 +4,15 @@
   "state": "published",
   "snapshot_date": "2026-12-10",
   "first_published_at": "2026-12-10T13:36:52Z",
-  "published_at": "2026-12-11T00:36:41Z",
+  "published_at": "2026-12-11T02:46:37Z",
   "sources": [
     {
       "collection": "affordability",
       "reference_month": "2026-11",
-      "run_id": "run-20261210T235318Z-ef08",
-      "build_id": "build-20261210T235318Z-7208",
-      "built_at": "2026-12-10T23:53:18Z",
-      "retrieved_at": "2026-11-25T16:10:59Z",
+      "run_id": "run-20261211T024608Z-5217",
+      "build_id": "build-20261211T024608Z-549f",
+      "built_at": "2026-12-11T02:46:08Z",
+      "retrieved_at": "2026-12-11T02:46:01Z",
       "edition_id": null
     },
     {
@@ -45,8 +45,8 @@
   ],
   "story_revision": "dc4dcb8118fafa8",
   "story_sha256": "dc4dcb8118fafa8e93b39afc8cc6c208d645dd12006411ef294fb80c7c9addc0",
-  "graphics_updated_at": "2026-12-11T00:36:41Z",
+  "graphics_updated_at": "2026-12-11T02:46:37Z",
   "text_updated_at": "2026-12-06T13:00:27Z",
-  "assets": "46d21ee781",
-  "content_hash": "4ba1595d10a47b64bb8e4749b946944f88a69e640c93cccd95fc1fe9aa44043a"
+  "assets": "1b3d02d328",
+  "content_hash": "7c98626e10214751249bfa64290c60d2b38030f14f73a6a883264cc658febe45"
 }

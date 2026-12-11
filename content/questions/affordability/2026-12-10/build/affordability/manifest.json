@@ -1,9 +1,9 @@
 {
-  "build_id": "build-20261210T235318Z-7208",
-  "run_id": "run-20261210T235318Z-ef08",
+  "build_id": "build-20261211T024608Z-549f",
+  "run_id": "run-20261211T024608Z-5217",
   "reference_month": "2026-11",
-  "built_at": "2026-12-10T23:53:18Z",
-  "retrieved_utc": "2026-11-25T16:10:59Z",
+  "built_at": "2026-12-11T02:46:08Z",
+  "retrieved_utc": "2026-12-11T02:46:01Z",
   "rehearsal": false,
   "upstream": {
     "pce": {
@@ -13,8 +13,10 @@
       "sha256": "98ae15eeee2a6884a75a0fafaffe006548af00e5c932b8f7acd08b97d7eacf8a"
     },
     "real_wages": {
-      "file": "real_wages_2026-12-10.csv",
-      "sha256": "9f46af12aa2c0b85101e41569675a10f75a40cc6b1fc77a1b987c9580b008076"
+      "cpi_build_id": "build-20261210T133723Z-90b7",
+      "source": "latest.txt",
+      "file": "charts/cpi-real-wages-yoy/data.csv",
+      "sha256": "17c02cb6e53794480f425649989022d7f101dfad260ac7ffb40aa6a77cd0340b"
     }
   },
   "run_status": "complete",
