@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "n": 50,
+    "tba": 3,
+    "no_time": 0,
+    "months_with_events": 12,
+    "unmatched_types": ["activities-of-u-s-affiliates-of-foreign-multinational-enterprises", "activities-of-u-s-multinational-enterprises", "direct-investment-by-country-and-industry", "gdp", "gdp-by-county-personal-income-by-county", "global-value-chains-trade-in-value-added", "integrated-industry-level-production", "international-transactions-iip", "new-foreign-direct-investment-in-the-united-states", "outdoor-recreation-economic-statistics", "personal-income-outlays", "real-consumer-spending-by-state-and-real-personal-income-by-state", "trade-goods-services", "u-s-trade-in-services"]
+  }
+}

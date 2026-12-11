@@ -1,0 +1,5 @@
+BEA 2027: 3 added, 0 changed fields, 0 missing from new response (missing does not mean canceled), 0 ambiguous
+Added:
+  bea:global-value-chains-trade-in-value-added:no-period | NA -- | Global Value Chains (Trade in Value Added)
+  bea:integrated-industry-level-production:no-period | NA -- | Integrated Industry-Level Production
+  bea:outdoor-recreation-economic-statistics:u-s-and-states-2026 | NA -- | Outdoor Recreation Economic Statistics, U.S. and States, 2026

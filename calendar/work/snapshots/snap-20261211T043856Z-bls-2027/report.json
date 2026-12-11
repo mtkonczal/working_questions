@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "warnings": "annual page has 142 events not in the ICS feed, e.g. 2027-01-05 10:00 Job Openings and Labor Turnover Survey",
+  "stats": {
+    "n": 142,
+    "tba": 0,
+    "no_time": 0,
+    "months_with_events": 12,
+    "unmatched_types": ["american-time-use-survey", "census-of-fatal-occupational-injuries", "college-enrollment-and-work-activity-of-high-school-graduates", "consumer-price-index", "county-employment-and-wages", "current-employment-statistics-preliminary-benchmark-national", "current-employment-statistics-preliminary-benchmark-state-and-area", "employee-benefits-in-the-united-states", "employer-costs-for-employee-compensation", "employer-reported-workplace-injuries-and-illnesses-annual", "employment-characteristics-of-families", "employment-cost-index", "employment-situation", "employment-situation-of-veterans", "job-openings-and-labor-turnover-survey", "labor-force-characteristics-of-foreign-born-workers", "major-work-stoppages-annual", "metropolitan-area-employment-and-unemployment-monthly", "occupational-employment-and-wages", "occupational-requirements-in-the-united-states", "people-with-a-disability-labor-force-characteristics", "producer-price-index", "productivity-and-costs", "quarterly-data-series-on-business-employment-dynamics", "real-earnings", "state-employment-and-unemployment-monthly", "summer-youth-labor-force", "u-s-import-and-export-price-indexes", "union-membership-annual", "unpaid-eldercare-in-the-united-states", "usual-weekly-earnings-of-wage-and-salary-workers", "work-experience-of-the-population-annual"]
+  }
+}

@@ -39,15 +39,22 @@ bea_parse_schedule <- function(path, year, page_url) {
     kind <- sub("^scheduled-releases-type-", "", sub("\\s.*$", "", xml2::xml_attr(r, "class")))
     d_el <- rvest::html_element(r, ".release-date"); t_el <- rvest::html_element(r, "small.text-muted")
     ti_el <- rvest::html_element(r, "td.release-title")
-    if (inherits(d_el, "xml_missing") || inherits(ti_el, "xml_missing"))
-      stop("BEA source layout changed: row ", i, " lacks release-date or release-title")
-    date_txt <- trimws(gsub("\\s+", " ", rvest::html_text2(d_el)))
     time_txt <- if (inherits(t_el, "xml_missing")) "" else rvest::html_text2(t_el)
+    # Undated rows (first seen on the 2027 page) have no .release-date div; the date cell holds only
+    # "To Be Announced<br>November 2027". That month is BEA's target, not a date: it goes in target_month
+    # (YYYY-MM) and release_date stays empty.
+    undated_tba <- inherits(d_el, "xml_missing") &&
+      grepl("^\\s*(tba|tbd|to be announced|to be determined)\\b", time_txt, ignore.case = TRUE)
+    if ((inherits(d_el, "xml_missing") && !undated_tba) || inherits(ti_el, "xml_missing"))
+      stop("BEA source layout changed: row ", i, " lacks release-date or release-title")
+    date_txt <- if (undated_tba) "TBA" else trimws(gsub("\\s+", " ", rvest::html_text2(d_el)))
     title <- trimws(gsub("\\s+", " ", gsub(" ", " ", rvest::html_text2(ti_el))))
     m <- regmatches(date_txt, regexec("^([A-Za-z]+)\\s+([0-9]{1,2})$", date_txt))[[1]]
     date <- if (length(m) == 3) parse_month_day_year(m[2], m[3], year) else as.Date(NA)
     date_tba <- grepl("tba|tbd|to be announced", date_txt, ignore.case = TRUE)
-    clock <- parse_clock(time_txt)
+    tm <- if (undated_tba) regmatches(time_txt, regexec(paste0("(", paste(month.name, collapse = "|"), ")\\s+([0-9]{4})"), time_txt))[[1]] else character()
+    target_month <- if (length(tm) == 3) sprintf("%s-%02d", tm[3], match(tm[2], month.name)) else NA_character_
+    clock <- if (undated_tba) list(time = NA_character_, tba = TRUE, issue = NA_character_) else parse_clock(time_txt)
     href <- xml2::xml_attr(rvest::html_element(r, "a"), "href")
     link <- if (is.na(href)) page_url else if (grepl("^https?://", href)) href else paste0(BEA_BASE, if (startsWith(href, "/")) "" else "/", href)
     issue <- c(if (is.na(date) && !date_tba) paste0("unparseable date: '", date_txt, "'"), clock$issue,
@@ -55,7 +62,7 @@ bea_parse_schedule <- function(path, year, page_url) {
     issue <- issue[!is.na(issue)]
     out[[i]] <- tibble::tibble(
       agency = "BEA", official_title = title, reference_period = bea_reference_period(title), estimate_stage = bea_stage(title),
-      release_date = date, release_time = clock$time,
+      release_date = date, release_time = clock$time, target_month = target_month,
       schedule_status = if (date_tba || clock$tba) "TBA" else status_from_text(paste(title, time_txt)),
       source_url = link, source_kind = kind, source_row = i,
       parse_issue = if (length(issue)) paste(issue, collapse = "; ") else NA_character_)

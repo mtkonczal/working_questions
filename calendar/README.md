@@ -56,7 +56,8 @@ agency has not published the year, the import fails with that message and nothin
 `event_id` is `agency:release_type:reference-period[:estimate-stage]`, independent of the scheduled date, so
 rescheduling keeps identity. Neither agency's annual page supplies a UID (the BLS ICS has them but is not primary).
 Publication date is separate from reference period. Missing times stay empty, TBA stays TBA, and no event is marked
-"released". `starts_at_utc` is derived from `America/New_York`.
+"released". An undated TBA row keeps the agency's stated target month in `target_month` (`YYYY-MM`, first seen on BEA's 2027
+page as "To Be Announced, November 2027"); it is never turned into a date, and the calendar page lists the event only in that month. `starts_at_utc` is derived from `America/New_York`.
 
 ## Coverage
 

@@ -30,6 +30,18 @@
   function passes(e) {
     return (state.agency === 'all' || e.agency === state.agency) && (!state.covered || e.covered);
   }
+  // Undated (TBA) events belong to the month the agency targets (target_month, YYYY-MM). One with no
+  // target month is listed in every month of the year its snapshot covers, never in other years.
+  function tbaEvents() {
+    var ym = state.y + '-' + pad(state.m);
+    return state.data.events.filter(function (e) {
+      if (e.release_date) return false;
+      if (e.target_month) return e.target_month === ym;
+      var sy = /-(\d{4})$/.exec(e.snapshot_id || '');
+      return !!sy && +sy[1] === state.y;
+    });
+  }
+  function monthLabel(ym) { return MONTHS[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4); }
   function monthEvents() {
     var prefix = state.y + '-' + pad(state.m) + '-';
     return state.data.events.filter(function (e) { return e.release_date && e.release_date.indexOf(prefix) === 0; });
@@ -65,7 +77,8 @@
     function row(k, v) { if (v) { dl.appendChild(el('dt', { text: k })); dl.appendChild(typeof v === 'string' ? el('dd', { text: v }) : el('dd', {}, [v])); } }
     row('Release', e.official_title);
     row('Agency', e.agency);
-    row('When', e.release_date ? longDate(e.release_date) + (e.release_time ? ', ' + clock(e.release_time) + ' ET' : ', time not listed') : 'Date to be announced');
+    row('When', e.release_date ? longDate(e.release_date) + (e.release_time ? ', ' + clock(e.release_time) + ' ET' : ', time not listed')
+      : 'Date to be announced' + (e.target_month ? ' (' + e.agency + ' expects ' + monthLabel(e.target_month) + ')' : ''));
     row('Period', e.reference_period);
     row('Estimate', e.estimate_stage ? e.estimate_stage.charAt(0).toUpperCase() + e.estimate_stage.slice(1) : null);
     row('Status', e.schedule_status === 'scheduled' ? null : e.schedule_status.charAt(0).toUpperCase() + e.schedule_status.slice(1));
@@ -77,7 +90,7 @@
   function renderAgenda(evs) {
     var host = $('agenda'); host.innerHTML = '';
     var list = evs.filter(passes);
-    var tba = state.data.events.filter(function (e) { return !e.release_date && passes(e); });
+    var tba = tbaEvents().filter(passes);
     if (state.day) list = list.filter(function (e) { return +e.release_date.slice(8) === state.day; });
     var label = MONTHS[state.m - 1] + ' ' + state.y;
     $('dayfilter').hidden = !state.day;
@@ -90,12 +103,12 @@
     });
     if (tba.length && !state.day) {
       var u = el('ul', { 'class': 'items' }); tba.forEach(function (e) { u.appendChild(eventNode(e)); });
-      host.appendChild(el('div', { 'class': 'dategroup' }, [el('h3', { text: 'Date to be announced' }), u]));
+      host.appendChild(el('div', { 'class': 'dategroup' }, [el('h3', { text: tba.every(function (e) { return e.target_month; }) ? 'Expected in ' + label + ', date to be announced' : 'Date to be announced' }), u]));
     }
     var msg = '';
     var all = monthEvents();
     if (!importedYears()[state.y]) msg = state.y + ' has not been imported, so no releases are shown. This does not mean there are none. It can be imported with calendar/scripts/import.R (see calendar/README.md).';
-    else if (!all.length) msg = 'No imported releases in ' + label + '.';
+    else if (!all.length && !tba.length) msg = 'No imported releases in ' + label + '.';
     else if (!list.length && !tba.length) msg = state.day ? 'No releases match the filters on this day.' : 'No releases in ' + label + ' match the filters. Clear a filter to see the ' + all.length + ' imported releases.';
     else msg = list.length + (list.length === 1 ? ' release' : ' releases') + (state.day ? '' : ' in ' + label) + '.';
     $('status').textContent = msg;

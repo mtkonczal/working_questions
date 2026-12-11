@@ -4,7 +4,7 @@ invisible(suppressWarnings(Sys.setlocale("LC_CTYPE", "en_US.UTF-8")))
 
 COVERAGE_COLS <- c("agency", "release_type", "display_name", "analysis_url", "analysis_period", "analysis_status")
 JSON_EVENT_COLS <- c("event_id", "agency", "release_type", "official_title", "reference_period", "estimate_stage",
-                     "release_date", "release_time", "starts_at_utc", "timezone", "schedule_status", "source_url", "source_kind",
+                     "release_date", "release_time", "target_month", "starts_at_utc", "timezone", "schedule_status", "source_url", "source_kind",
                      "retrieved_at", "snapshot_id", "covered", "display_name", "analysis_url", "analysis_label")
 
 read_coverage <- function(path, root) {
@@ -34,7 +34,8 @@ apply_coverage <- function(ev, cov) {
 assemble_calendar <- function(snapshots, current, cov) {
   keys <- vapply(snapshots, function(s) paste(s$manifest$agency, s$manifest$year), "")
   if (anyDuplicated(keys)) stop("Two selected snapshots cover the same agency and year: ", paste(keys[duplicated(keys)], collapse = ", "))
-  new_ev <- do.call(rbind, lapply(snapshots, function(s) s$events[, c(EVENT_COLS, "starts_at_utc")]))
+  with_cols <- function(e) { if (!"target_month" %in% names(e)) e$target_month <- NA_character_; e[, c(EVENT_COLS, "starts_at_utc")] }
+  new_ev <- do.call(rbind, lapply(snapshots, function(s) with_cols(s$events)))
   parts <- list(new_ev)
   agencies <- list()
   for (s in snapshots) {
@@ -48,7 +49,7 @@ assemble_calendar <- function(snapshots, current, cov) {
       agencies[[a]]$retrieved_at[[y]] <- current$agencies[[a]]$retrieved_at[[y]]
       agencies[[a]]$snapshot_id[[y]] <- current$agencies[[a]]$snapshot_id[[y]]
       keep <- current$events[current$events$snapshot_id == current$agencies[[a]]$snapshot_id[[y]], ]
-      parts[[length(parts) + 1]] <- keep[, c(EVENT_COLS, "starts_at_utc")]
+      parts[[length(parts) + 1]] <- with_cols(keep)
     }
   }
   ev <- do.call(rbind, parts)

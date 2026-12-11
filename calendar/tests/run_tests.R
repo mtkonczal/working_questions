@@ -65,6 +65,16 @@ check("same-day releases of one family have distinct ids", nrow(trade) == 2 && l
 check("BEA date TBA retained with TBA status", with(bn[bn$official_title == "Future Satellite Account, 2025", ], schedule_status == "TBA" && is.na(release_date) && is.na(release_time)))
 check("BEA unmatched types visible", "experimental-super-intelligence-economic-statistics" %in% bn$release_type)
 check("BEA source_kind preserved", setequal(unique(bn$source_kind), c("press", "article", "data")))
+u <- normalize_events(bea_parse_schedule(fx("bea_undated_tba.html"), 2027, "u"), "2027-01-01T00:00:00Z", "snap-test")
+ut <- u[is.na(u$release_date), ]
+check("BEA undated 'To Be Announced <month>' rows kept as TBA with no date or time (2027 layout)",
+      nrow(u) == 3 && nrow(ut) == 2 && all(ut$schedule_status == "TBA") && all(is.na(ut$release_time)) && all(is.na(ut$starts_at_utc)) &&
+        length(validate_events(u, "BEA", 2027)$errors) == 0)
+check("BEA target month kept as YYYY-MM on undated rows only, never as a date",
+      setequal(ut$target_month, c("2027-11", "2027-04")) && all(is.na(u$target_month[!is.na(u$release_date)])))
+check("target month on a dated event is a validation error",
+      { bad <- u; bad$target_month[!is.na(bad$release_date)] <- "2027-12"; any(grepl("dated event", validate_events(bad, "BEA", 2027)$errors)) })
+check("BEA row with no date and no TBA text still fails loudly", fails(bea_parse_schedule(fx("bea_undated_unknown.html"), 2027, "u"), "layout changed"))
 
 ## --- Validation ------------------------------------------------------------------------------------------------
 v <- validate_events(ev, "BLS", 2026, months_found = c("January 2026", "March 2026"))
@@ -118,6 +128,12 @@ check("agencies record per-agency retrieval snapshots", setequal(names(cal2$agen
 check("same agency-year selected twice is rejected", fails(assemble_calendar(list(mk_snap(ev, "BLS", "x"), mk_snap(ev, "BLS", "y")), NULL, cov), "same agency and year"))
 out <- file.path(tmp, "built.json"); write_calendar_json(cal2, out)
 check("built file validates", length(validate_built(out, tmp, nrow(cal2$events))) == 0)
+check("build accepts a current calendar that predates target_month",
+      { old_cur <- list(agencies = list(BLS = list(retrieved_at = list(`2026` = "x"), snapshot_id = list(`2026` = "snap-old"))),
+                        events = transform(as.data.frame(ev[, setdiff(c(EVENT_COLS, "starts_at_utc"), "target_month")]), snapshot_id = "snap-old"))
+        r <- assemble_calendar(list(list(manifest = list(agency = "BEA", year = 2027, retrieved_at = "y", snapshot_id = "snap-u"), events = u)), old_cur,
+                               read_coverage(write_cov(""), tmp))
+        nrow(r$events) == nrow(ev) + nrow(u) && "target_month" %in% names(r$events) })
 check("built file with wrong count fails validation", length(validate_built(out, tmp, 1)) > 0)
 
 cat(sprintf("\n%d passed, %d failed\n", n_pass, n_fail))

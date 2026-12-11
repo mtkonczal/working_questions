@@ -1,0 +1,40 @@
+{
+  "snapshot_id": "snap-20261211T043856Z-bls-2027",
+  "agency": "BLS",
+  "year": 2027,
+  "parser": "bls-annual-html/1",
+  "started_at": "2026-12-11T04:38:56Z",
+  "sources": [
+    {
+      "name": "annual.html",
+      "url": "https://www.bls.gov/schedule/2027/home.htm",
+      "final_url": "https://www.bls.gov/schedule/2027/home.htm",
+      "status": 200,
+      "retrieved_at": "2026-12-11T04:38:56Z",
+      "bytes": 94808,
+      "sha256": "887dadf3af775676f04f32477bf744fc9dd46059c63119c84f28ccc081e40d5b"
+    },
+    {
+      "name": "bls.ics",
+      "url": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "final_url": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "status": 200,
+      "retrieved_at": "2026-12-11T04:38:59Z",
+      "bytes": 80672,
+      "sha256": "92a350111ace106deaab5584e4084366bd367b594a0d0bad116008d82d63e501"
+    }
+  ],
+  "status": "candidate",
+  "validation": "pass",
+  "holidays_excluded": 12,
+  "ics_events_in_year": 0,
+  "retrieved_at": "2026-12-11T04:38:56Z",
+  "event_count": 142,
+  "errors": [],
+  "warnings": [
+    "annual page has 142 events not in the ICS feed, e.g. 2027-01-05 10:00 Job Openings and Labor Turnover Survey"
+  ],
+  "review_required": false,
+  "review_reasons": [],
+  "finished_at": "2026-12-11T04:39:00Z"
+}

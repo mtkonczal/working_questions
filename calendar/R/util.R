@@ -103,5 +103,5 @@ load_calendar_json <- function(path) {
 }
 
 EVENT_COLS <- c("event_id", "agency", "release_type", "official_title", "reference_period", "estimate_stage",
-                "release_date", "release_time", "timezone", "schedule_status", "source_url", "source_kind",
+                "release_date", "release_time", "target_month", "timezone", "schedule_status", "source_url", "source_kind",
                 "retrieved_at", "snapshot_id")

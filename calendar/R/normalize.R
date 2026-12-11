@@ -45,7 +45,8 @@ normalize_events <- function(raw, retrieved_at, snapshot_id) {
   ev <- tibble::tibble(
     event_id = unname(id), agency = raw$agency, release_type = unname(type), official_title = raw$official_title,
     reference_period = raw$reference_period, estimate_stage = raw$estimate_stage,
-    release_date = format(raw$release_date, "%Y-%m-%d"), release_time = raw$release_time, timezone = TIMEZONE,
+    release_date = format(raw$release_date, "%Y-%m-%d"), release_time = raw$release_time,
+    target_month = if ("target_month" %in% names(raw)) raw$target_month else NA_character_, timezone = TIMEZONE,
     schedule_status = raw$schedule_status, source_url = raw$source_url, source_kind = raw$source_kind,
     retrieved_at = retrieved_at, snapshot_id = snapshot_id)
   ev$starts_at_utc <- eastern_to_utc(raw$release_date, raw$release_time)

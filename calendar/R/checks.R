@@ -15,6 +15,13 @@ validate_events <- function(ev, agency, year, previous = NULL, months_found = NU
   tba <- ev$schedule_status == "TBA"
   if (any(!dated & !tba)) err <- c(err, "undated events that are not marked TBA")
   if (any(tba & dated)) warn <- c(warn, "TBA events carry a date")
+  if ("target_month" %in% names(ev)) {
+    tm <- ev$target_month
+    if (any(!is.na(tm) & dated)) err <- c(err, "target_month set on a dated event")
+    if (any(!is.na(tm) & !grepl("^[0-9]{4}-(0[1-9]|1[0-2])$", tm))) err <- c(err, "target_month not in YYYY-MM form")
+    off <- !is.na(tm) & substr(tm, 1, 4) != as.character(year)
+    if (any(off)) warn <- c(warn, sprintf("%d TBA events target another year, e.g. %s", sum(off), tm[off][1]))
+  }
 
   dup_rows <- duplicated(ev[c("release_date", "release_time", "official_title")])
   if (any(dup_rows)) err <- c(err, sprintf("%d duplicate source rows (same date, time, title), e.g. '%s' on %s", sum(dup_rows), ev$official_title[dup_rows][1], ev$release_date[dup_rows][1]))

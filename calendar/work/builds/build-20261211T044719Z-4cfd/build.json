@@ -1,0 +1,10 @@
+{
+  "build_id": "build-20261211T044719Z-4cfd",
+  "built_at": "2026-12-11T04:47:19Z",
+  "content_hash": "4cfd9ab91d486e7ccc630a1a6988f7d201833ecd81c2a5ff246baa8f2f5c0937",
+  "snapshots": ["snap-20261211T043856Z-bls-2027", "snap-20261211T044703Z-bea-2027"],
+  "accepted_review": false,
+  "coverage_sha256": "4ea4e07299543cc01e7d16f4d795b730004376fb3392b8e005c03841068707e6",
+  "event_count": 425,
+  "covered_events": 130
+}

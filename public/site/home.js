@@ -119,7 +119,34 @@ var WQ = (function () {
       if (tr.children.length === 7) { tbody.appendChild(tr); tr = el('tr'); }
       var iso = y + '-' + pad(m) + '-' + pad(d), evs = byDate[iso], td = el('td'), c;
       var isToday = now.y === y && now.m === m && now.d === d;
-      if (evs) {
+      // One covered release per collection; a shared day (GDP and PCE) gives each its own link.
+      var seenColl = {}, targets = (evs || []).filter(function (e) { var k = e.covered && WQ.collectionOf(e.analysis_url); return k && !seenColl[k] && (seenColl[k] = 1); });
+      if (evs && targets.length > 1) {
+        var dayHref = 'calendar/index.html#' + iso, info2 = dayLink(evs, iso, d);
+        c = el('div', 'd split' + (isToday ? ' today' : ''));
+        var num = el('a', 'day-number', String(d)); num.href = dayHref;
+        num.setAttribute('aria-label', info2.label.replace(/\. Opens the full calendar\.$/, '') + '. Opens the full calendar for this day.');
+        c.appendChild(num);
+        targets.forEach(function (e) {
+          var posted = idx && WQ.briefingFor(e, idx), a = el('a', 'release-name', shortName(e));
+          a.href = posted || WQ.latestFor(e) || dayHref;
+          a.setAttribute('aria-label', MONTHS[m - 1] + ' ' + d + ': ' + WQ.nameOf(e) + (posted ? '. Opens the briefing.' : '. Opens the latest ' + WQ.nameOf(e) + ' briefing.'));
+          c.appendChild(a);
+        });
+        td.className = 'covered-day';
+        (function (box, dn, s) {
+          box.addEventListener('mouseenter', function () { if (!pinned) show(box, s); });
+          box.addEventListener('mouseleave', function () { hide(); });
+          box.addEventListener('focusin', function () { if (!pinned) show(box, s); });
+          box.addEventListener('focusout', function (ev) { if (!box.contains(ev.relatedTarget)) hide(); });
+          // Touch: the day number opens the pinned list first (second tap follows); release names go straight to their briefing.
+          dn.addEventListener('click', function (ev) {
+            if (lastPointer !== 'touch' && lastPointer !== 'pen') return;
+            if (pinned === box) return;
+            ev.preventDefault(); show(box, s, true);
+          });
+        })(c, num, iso);
+      } else if (evs) {
         var info = dayLink(evs, iso, d);
         c = el('a', 'd' + (isToday ? ' today' : '')); c.href = info.href;
         c.appendChild(el('span', 'day-number', String(d)));
@@ -476,8 +503,16 @@ var WQ = (function () {
       var colls = {}; sameTime.forEach(function (e) { colls[WQ.collectionOf(e.analysis_url)] = 1; });
       when.href = (Object.keys(colls).length === 1 && WQ.latestFor(first)) || 'calendar/index.html#' + first.release_date; dd.appendChild(when);
       // Short names only ("GDP and PCE"): the full titles, periods and estimate stage wrapped the desk line. The calendar has the detail.
-      var seenShort = {};
-      dd.appendChild(document.createTextNode(sameTime.map(WQ.shortName).filter(function (s) { return seenShort[s] ? false : (seenShort[s] = 1); }).join(' and ')));
+      var seenShort = {}, named = sameTime.filter(function (e) { var s = WQ.shortName(e); return seenShort[s] ? false : (seenShort[s] = 1); });
+      if (Object.keys(colls).length > 1) {
+        named.forEach(function (e, i) {
+          if (i) dd.appendChild(document.createTextNode(i === named.length - 1 ? ' and ' : ', '));
+          var posted = idx && WQ.briefingFor(e, idx), link = el('a', 'desk-release', WQ.shortName(e));
+          link.href = posted || WQ.latestFor(e) || when.href;
+          link.setAttribute('aria-label', 'Latest ' + WQ.nameOf(e) + ' briefing');
+          dd.appendChild(link);
+        });
+      } else dd.appendChild(document.createTextNode(named.map(WQ.shortName).join(' and ')));
       hasNext = true;
     }
     if (nextItem) nextItem.hidden = !hasNext;

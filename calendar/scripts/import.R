@@ -18,7 +18,10 @@ snap_root <- file.path(cal, "work", "snapshots")
 current <- load_calendar_json(current_path)
 prev_for <- function(agency) {
   if (is.null(current) || is.null(current$events) || !nrow(current$events)) return(NULL)
-  e <- current$events; e <- e[e$agency == agency & substr(e$release_date, 1, 4) == as.character(year) & !is.na(e$release_date), ]
+  # The agency-year's events are those from its recorded snapshot, so undated (TBA) rows are compared too.
+  sid <- current$agencies[[agency]]$snapshot_id[[as.character(year)]]
+  e <- current$events
+  e <- if (!is.null(sid)) e[e$snapshot_id == sid, ] else e[e$agency == agency & substr(e$release_date, 1, 4) == as.character(year) & !is.na(e$release_date), ]
   if (nrow(e)) e else NULL
 }
 
