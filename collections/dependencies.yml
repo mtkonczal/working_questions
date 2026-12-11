@@ -40,7 +40,7 @@
 cpi:
   frequency: monthly
   period_flag: --reference-month
-  needs_env: [BLS_CONTACT_EMAIL]
+  needs_env: [BLS_CONTACT_EMAIL, BLS_KEY]   # BLS_KEY: average hourly earnings for the real-wage charts (BLS API)
   wait: true
   refresh_cmd: Rscript collections/cpi/scripts/refresh.R --reference-month {period} {rehearsal}
   build_cmd: Rscript collections/cpi/scripts/build.R --run-id {run_id}
@@ -58,8 +58,9 @@ cpi:
       build_cmd: python3 collections/wageprices/scripts/build.py
     - name: labormarket             # CUSR0000SA0 from the newest complete CPI run (wages vs. CPI)
       build_cmd: python3 collections/labormarket/scripts/build.py
-  # affordability is not downstream of a CPI run: it reads the dated real-wage export (collections/cpi/support/real_wages_*.csv), which
-  # needs the jobs release's AHE too and is made by hand. Its build picks the newest export whenever it next runs (pce below).
+    - name: affordability           # wages-real-yoy reads this release's cpi-real-wages-yoy chart data; reuses the newest Michigan inputs
+      build_cmd: Rscript collections/affordability/scripts/build.R --cpi-build-id {build_id} {rehearsal}
+      rehearsal_safe: true
 
 pce:
   frequency: monthly

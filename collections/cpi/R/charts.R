@@ -5,13 +5,14 @@
 pal <- function(cfg) cfg$display$palette
 
 # ---- context ---------------------------------------------------------------------------------------------------------
-make_context <- function(cpi, cfg, root, ref) {
+make_context <- function(cpi, cfg, root, ref, wages = NULL) {
   sa <- us_series(cpi, "S"); sa <- sa[!is.na(sa$date), ]
   # Working value = the stored interpolated series (see interpolate_index); older runs without it are interpolated on the fly.
   if (!"value_interp" %in% names(sa)) sa <- interpolate_index(sa)
   sa$value_published <- sa$value; sa$value <- sa$value_interp
   sa <- add_changes(sa)
   list(cfg = cfg, root = root, ref = ref, sa = sa, sa_raw = sa,       # sa_raw kept as an alias: every figure now uses the interpolated series
+       wages = wages,                                                    # the run's average hourly earnings (NULL for runs before Dec 2026)
        nsa = add_changes(us_series(cpi, "U")[!is.na(us_series(cpi, "U")$date), ]),
        support = list(most_prices = readr::read_csv(file.path(root, "collections/cpi/support/most_prices.csv"), show_col_types = FALSE),
                       median = readr::read_csv(file.path(root, "collections/cpi/support/mediancpi_component_table.csv"), show_col_types = FALSE)))
@@ -245,8 +246,7 @@ chart_item_names <- function(ctx, ch) {
 }
 series_for_chart <- function(ctx, ch) {
   if (identical(ch$calc, "real_wages")) {
-    provenance <- jsonlite::fromJSON(file.path(ctx$root, "collections/cpi/support", sub("\\.csv$", ".json", ch$params$input)))
-    return(list(series_id = c(provenance$deflator, provenance$earnings_series),
+    return(list(series_id = c("CUSR0000SA0", unname(WAGE_SERIES)),
       item_names = c("All items", "All Employees", "Production and Nonsupervisory Workers"), unmatched = character()))
   }
   nm <- chart_item_names(ctx, ch); nm <- nm[!is.na(nm)]

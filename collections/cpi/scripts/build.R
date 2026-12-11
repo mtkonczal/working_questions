@@ -22,7 +22,7 @@ if (!is.null(getarg("--charts"))) { w <- strsplit(getarg("--charts"), ",")[[1]];
 
 present <- setNames(vapply(man$inputs, \(x) isTRUE(x$present), logical(1)), vapply(man$inputs, \(x) x$input, ""))
 need_map <- c(index = "index_sa", weight = "weight_1m", effect = "effect_1m_sa")
-ctx <- make_context(cpi, cfg, root, ref)
+ctx <- make_context(cpi, cfg, root, ref, run$wages)
 
 build_id <- new_id("build"); bdir <- file.path(root, "collections/cpi/work/builds", build_id); create_immutable_dir(bdir)
 ok <- FALSE; on.exit(if (!ok && dir.exists(bdir)) { Sys.chmod(bdir, "0755"); unlink(bdir, recursive = TRUE) }, add = TRUE)   # a failed build leaves nothing behind

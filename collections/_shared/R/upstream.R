@@ -40,3 +40,29 @@ verified_file <- function(run, name) {
   path
 }
 
+
+# A collection's canonical BUILD: an explicit id, else the build= named in work/latest.txt (written only after a real release).
+# Returns list(id, dir, manifest, source). Downstream builders read chart data from it with verified_build_file().
+upstream_build <- function(collection, explicit = NULL) {
+  builds <- file.path("collections", collection, "work/builds")
+  id <- explicit
+  source <- "argument"
+  if (is.null(id)) {
+    lt <- file.path("collections", collection, "work/latest.txt")
+    if (!file.exists(lt)) stop(collection, ": no work/latest.txt; pass --", collection, "-build-id")
+    txt <- paste(readLines(lt, warn = FALSE), collapse = " ")
+    m <- regmatches(txt, regexpr("\\bbuild=build-[^ ]+", txt))
+    if (!length(m)) stop(collection, ": work/latest.txt names no build; pass --", collection, "-build-id")
+    id <- sub("^build=", "", m); source <- "latest.txt"
+  }
+  if (!grepl("^build-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4}$", id)) stop("Invalid ", collection, " build id: ", id)
+  f <- file.path(builds, id, "manifest.json"); if (!file.exists(f)) stop(collection, " build not found: ", id)
+  list(id = id, dir = file.path(builds, id), manifest = jsonlite::fromJSON(f, simplifyVector = FALSE), source = source)
+}
+verified_build_file <- function(build, name) {
+  sums <- readLines(file.path(build$dir, "SHA256SUMS")); hit <- sums[sub("^[^ ]+ +", "", sums) == name]
+  if (length(hit) != 1) stop(name, " is not listed in ", build$id, "/SHA256SUMS")
+  p <- file.path(build$dir, name)
+  if (!identical(sha256_file(p), sub(" .*", "", hit))) stop("Hash mismatch for ", p)
+  p
+}

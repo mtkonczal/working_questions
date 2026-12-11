@@ -71,12 +71,12 @@ test_that("a saved run reloads, verifies, and a later month is PENDING, never cu
   skip_if(!length(runs), "no saved run")
   rid <- tail(runs, 1); run <- load_run(root, rid); expect_length(verify_run_hashes(run$dir), 0)
   ref <- as.Date(paste0(run$manifest$reference_month, "-01")); later <- seq_months(ref, 1)
-  ctx <- make_context(run$cpi, cfg, root, later)                 # ask for a month the data do not contain
+  ctx <- make_context(run$cpi, cfg, root, later, run$wages)      # ask for a month the data do not contain
   reg <- load_registry(root, "cpi")
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
     res <- tryCatch(BUILDERS[[ch$calc]](ctx, ch), error = function(e) conditionMessage(e))
     expect_true(is.character(res), info = paste(id, "must not build for a month beyond the data")) }
-  ctx0 <- make_context(run$cpi, cfg, root, ref)                  # and every migrated figure builds at the true reference month
+  ctx0 <- make_context(run$cpi, cfg, root, ref, run$wages)       # and every migrated figure builds at the true reference month
   for (id in names(reg)) { ch <- reg[[id]]; if (!identical(ch$status, "migrated")) next
     res <- BUILDERS[[ch$calc]](ctx0, ch); expect_equal(res$summary$latest_observation, format(ref, "%Y-%m"), info = id) }
   expect_equal(run$cpi$weight[run$cpi$item_code == "SA0" & run$cpi$seasonal == "S" & run$cpi$area_code == "0000" & !is.na(run$cpi$date) & run$cpi$date == ref][1], 100)
@@ -91,3 +91,6 @@ test_that("chart text follows the one-line standard", {
 })
 
 source(file.path(root, "collections/cpi/tests/poll.R"), local = TRUE)   # release-morning polling (offline, fake clock)
+test_that("real wages rebuild from the CPI run's own earnings (separate process: it skips with quit() when no run has wages.csv)", {
+  expect_equal(system2("Rscript", file.path(root, "collections/cpi/tests/real_wages.R"), stdout = FALSE, stderr = FALSE), 0L)
+})

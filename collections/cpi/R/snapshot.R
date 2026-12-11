@@ -43,6 +43,15 @@ with_bls_replay <- function(raw_dir, fn) {
 }
 
 WEIGHTED_FILE <- "cpi_weighted.csv.gz"
+# Average hourly earnings for the real-wage charts (CES, SA), pulled through the BLS API with the CPI on release day. Saved beside the
+# CPI table as series_id, date, value; the verbatim API response is in raw/WAGES_RAW_FILE.
+WAGE_SERIES <- c(all = "CES0500000003", production = "CES0500000008")   # all employees; production and nonsupervisory (FRED AHETPI)
+WAGES_FILE <- "wages.csv"
+WAGES_RAW_FILE <- "bls_api_wages.json"
+wages_from_raw <- function(txt) {
+  df <- normalize_bls(list(jsonlite::fromJSON(txt, simplifyVector = FALSE)))
+  df[df$series_id %in% WAGE_SERIES & !is.na(df$value), c("series_id", "date", "value")]
+}
 write_weighted <- function(df, path) { readr::write_csv(df, path, na = ""); invisible(path) }
 read_weighted <- function(path) {
   d <- readr::read_csv(path, col_types = readr::cols(.default = readr::col_guess(), series_id = "c", period = "c", area_code = "c",
@@ -53,8 +62,10 @@ read_weighted <- function(path) {
 load_run <- function(root, run_id) {
   dir <- file.path(root, "collections/cpi/data/runs", run_id)
   if (!dir.exists(dir)) stop("Run not found: ", run_id)
+  wf <- file.path(dir, WAGES_FILE)   # runs before December 2026 have no earnings file; the real-wage charts then cannot build
   list(dir = dir, manifest = jsonlite::fromJSON(file.path(dir, "manifest.json"), simplifyVector = FALSE),
-       cpi = read_weighted(file.path(dir, WEIGHTED_FILE)))
+       cpi = read_weighted(file.path(dir, WEIGHTED_FILE)),
+       wages = if (file.exists(wf)) readr::read_csv(wf, col_types = readr::cols(series_id = "c", date = "D", value = "d")) else NULL)
 }
 verify_run_hashes <- function(dir) {
   sums <- readLines(file.path(dir, "SHA256SUMS")); bad <- character()

@@ -15,11 +15,10 @@ denominator: Each group's average hourly earnings divided by CPI-U, 12 months ea
 horizon: 12 months
 weight_column: none
 params:
-  input: real_wages_2026-12-10.csv
   mode: yoy
   display_start: '2024-01-01'
 source:
   script: 9_real_wages_yoy.R
   outputs: [graphics/real_wages_yoy.png]
-  note: Both groups use CPI-U, including production workers; not the BLS CPI-W convention. October 2025 CPI is geometrically interpolated, making October 2026 year-over-year growth an estimate. Source-export 2024 YoY results retained; calendar ratios independently checked for 2025 onward.
+  note: Both groups use CPI-U, including production workers; not the BLS CPI-W convention. October 2025 CPI is geometrically interpolated, making October 2026 year-over-year growth an estimate. Earnings (CES0500000003, CES0500000008) are pulled through the BLS API into each CPI run from 2019, so every year-over-year value, 2024 included, is a calendar-matched ratio computed here.
 section: '06'

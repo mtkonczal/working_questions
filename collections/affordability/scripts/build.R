@@ -3,12 +3,12 @@ suppressPackageStartupMessages(library(tidyverse))
 source("collections/_shared/R/utils.R")
 source("collections/_shared/R/registry.R")
 source("collections/_shared/R/upstream.R")   # upstream_run(), verified_file()
-# Usage: Rscript collections/affordability/scripts/build.R [MICHIGAN_VINTAGE_DIR] [--pce-run-id RUN] [--rehearsal]
+# Usage: Rscript collections/affordability/scripts/build.R [MICHIGAN_VINTAGE_DIR] [--pce-run-id RUN] [--cpi-build-id BUILD] [--rehearsal]
 # MICHIGAN_VINTAGE_DIR: a dated University of Michigan download (sources.csv + the files it lists). Omitted (a downstream rebuild after a
 # CPI or PCE release), the newest complete affordability run is used: every run keeps a hash-checked copy of the Michigan files it read.
 args <- commandArgs(TRUE)
 getarg <- function(k) { i <- which(args == k); if (length(i)) args[i + 1] else NULL }
-pos <- args[!args %in% c("--pce-run-id", getarg("--pce-run-id"), "--rehearsal")]
+pos <- args[!args %in% c("--pce-run-id", getarg("--pce-run-id"), "--cpi-build-id", getarg("--cpi-build-id"), "--rehearsal")]
 if (length(pos) > 1) stop("Supply at most one dated Michigan vintage directory.")
 input <- if (length(pos)) pos[1] else upstream_run("affordability")$dir
 message("Michigan inputs: ", input)
@@ -107,26 +107,22 @@ emit("reasons", "line", "Respondents citing each reason for worse household fina
      "University of Michigan, Table 7. Respondents can give multiple reasons. Mike Konczal.",
      reasons, max(reasons$date), list(data = reasons, y = list(suffix = "%", decimals = 0L),
        series = series(c("higher_prices_pct","lower_income_pct"), c("Higher prices","Lower income"))))
-# ---- Supplemental, frozen inputs (hash-checked, offline). Real wages come from the CPI collection's dated export; the three
-# cost series are copies of the affordability dashboard's national data (collections/affordability/support/cost_drivers.json).
+# ---- Real wages come from the canonical CPI build (its cpi-real-wages-yoy chart data, computed from the CPI run's average hourly
+# earnings and CPI-U); the three cost series are copies of the affordability dashboard's national data (support/cost_drivers.json).
 read_checked <- function(path, sha) {
   if (!identical(sha256_file(path), sha)) stop("Hash mismatch for ", path)
   read_csv(path, show_col_types = FALSE)
 }
-# The newest dated real-wage export (CPI collection's support/, made after a jobs or CPI release; its .json sidecar carries the hash).
-wage_path <- file.path("collections/cpi/support", tail(sort(list.files("collections/cpi/support", pattern = "^real_wages_[0-9]{4}-[0-9]{2}-[0-9]{2}\\.csv$")), 1))
-stopifnot(length(wage_path) == 1L, file.exists(wage_path))
-wage_meta <- jsonlite::fromJSON(sub("\\.csv$", ".json", wage_path))
-w <- read_checked(wage_path, wage_meta$sha256)
-wage_labels <- c("All Employees" = "all", "Production and Nonsupervisory Workers" = "nonsup")
-stopifnot(setequal(unique(w$series), names(wage_labels)), !anyDuplicated(w[c("series", "date")]))
+cpi_build <- upstream_build("cpi", getarg("--cpi-build-id"))
+wage_file <- verified_build_file(cpi_build, "charts/cpi-real-wages-yoy/data.csv")
+w <- read_csv(wage_file, show_col_types = FALSE)
+stopifnot(setequal(names(w), c("date", "all", "production")), !anyDuplicated(w$date))
 # Year-over-year change in average hourly earnings divided by CPI-U (SA, CUSR0000SA0), in percent. Both groups use CPI-U.
 wages <- w |> filter(date >= as.Date("2024-01-01")) |>
-  transmute(date, key = unname(wage_labels[series]), value = round(100 * real_wages12m, 2)) |>
-  pivot_wider(names_from = key, values_from = value) |> arrange(date)
+  transmute(date, all = round(all, 2), nonsup = round(production, 2)) |> arrange(date)
 stopifnot(!anyNA(wages), !anyDuplicated(wages$date))
 emit("wages", "line", "Year-over-year percent change in average hourly earnings, deflated by CPI-U.",
-     "BLS average hourly earnings (CES0500000003 and AHETPI) and CPI-U, seasonally adjusted. October 2025 CPI is interpolated. Mike Konczal.",
+     "BLS average hourly earnings (CES0500000003 and CES0500000008) and CPI-U, seasonally adjusted. October 2025 CPI is interpolated. Mike Konczal.",
      wages, max(wages$date),
      list(data = wages, y = list(suffix = "%", decimals = 1L, signed = TRUE), show_latest = TRUE,
           series = list(list(key = "all", label = "All workers", color = "#0f5c66"),
@@ -170,7 +166,7 @@ emit("drivers", "line", "Three costs that have climbed.",
 # (--pce-run-id, else collections/pce/work/latest.txt, else the newest complete non-rehearsal run), hash-checked.
 pce_run <- upstream_run("pce", getarg("--pce-run-id"))
 pce_raw_path <- verified_file(pce_run, "pce_tables.csv.gz")
-message("PCE run: ", pce_run$id, " (", pce_run$source, ", reference ", pce_run$manifest$reference_month, "); real wages: ", basename(wage_path))
+message("PCE run: ", pce_run$id, " (", pce_run$source, ", reference ", pce_run$manifest$reference_month, "); real wages: CPI ", cpi_build$id, " (", cpi_build$source, ")")
 ess_items_core <- c("Housing and utilities", "Food and beverages purchased for off-premises consumption")
 ess_items_all <- c(ess_items_core, "Health care", "Transportation services", "Motor vehicles and parts")
 pce_ess_raw <- read_csv(pce_raw_path, show_col_types = FALSE) |>
@@ -259,11 +255,12 @@ retrieved <- format(as.POSIXct(stamp, format="%Y%m%dT%H%M%SZ", tz="UTC"), "%Y-%m
 period <- format(max(headline$date), "%Y-%m")
 inputs <- c(sources$file, "sources.csv","indices.csv","subgroup_indices.csv","finance_reasons.csv")
 stopifnot(all(file.copy(file.path(input, inputs), run)))
-# Rehearsal when asked, or when the PCE run it read is a rehearsal pull (a rehearsal upstream must never feed a publishable build).
-rehearsal <- "--rehearsal" %in% args || isTRUE(pce_run$manifest$rehearsal)
+# Rehearsal when asked, or when an upstream it read is a rehearsal (a rehearsal upstream must never feed a publishable build).
+rehearsal <- "--rehearsal" %in% args || isTRUE(pce_run$manifest$rehearsal) || isTRUE(cpi_build$manifest$rehearsal)
 upstream <- list(pce = list(run_id = pce_run$id, source = pce_run$source, reference_month = pce_run$manifest$reference_month,
                             sha256 = sha256_file(pce_raw_path)),
-                 real_wages = list(file = basename(wage_path), sha256 = wage_meta$sha256))
+                 real_wages = list(cpi_build_id = cpi_build$id, source = cpi_build$source, file = "charts/cpi-real-wages-yoy/data.csv",
+                                   sha256 = sha256_file(wage_file)))
 write_json_pretty(list(status="complete", reference_month=period, retrieved_utc=retrieved, rehearsal=rehearsal, upstream=upstream,
   inputs_sha256=as.list(setNames(map_chr(file.path(run, inputs), sha256_file), inputs))),
   file.path(run,"manifest.json"))

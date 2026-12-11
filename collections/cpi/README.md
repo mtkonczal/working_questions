@@ -58,11 +58,11 @@ contains the reference month; every figure with its status and basket denominato
 
 ## Tests
 
-### Real wage supplements
+### Real wages
 
-The two real-hourly-earnings charts use a frozen, dated export from the source CPI repository in `collections/cpi/support/real_wages_2026-11-10.csv`, with source commit, series IDs and SHA-256 in the adjacent JSON. Both worker groups use CPI-U, matching the source; production-worker results therefore differ from BLS's CPI-W-deflated convention. October 2025 CPI is interpolated as in the source, so October 2026 year-over-year growth is an estimate.
+The two real-hourly-earnings charts are computed from the CPI run itself. On release day `refresh.R` pulls average hourly earnings for all private employees (CES0500000003) and for production and nonsupervisory employees (CES0500000008, FRED's AHETPI) from the BLS API, from 2019 on, and saves them as `wages.csv` beside the CPI table, with the verbatim API response in `raw/`. The jobs report for the same month is out before CPI day, so the earnings reach the CPI month. Both worker groups use CPI-U, matching the source; production-worker results therefore differ from BLS's CPI-W-deflated convention. October 2025 CPI is interpolated, so October 2026 year-over-year growth is an estimate.
 
-The cumulative chart uses December 2024 as its baseline and starts there, per Mike's request (the source uses January 2025); the year-over-year chart starts in 2024. The latter retains source-export year-over-year results for 2024 (whose 2023 denominator levels are not in the export) and checks calendar-matched ratios independently wherever both months are present. Every supplemental CPI value must match the selected CPI snapshot exactly. Builds never download wages. For a later release, import that release's dated export and provenance, then update both registry `params.input` values; a stale wage export is marked pending rather than carried forward as current.
+The cumulative chart uses December 2024 as its baseline and starts there, per Mike's request (the source uses January 2025); the year-over-year chart starts in 2024. Every year-over-year value is a calendar-matched 12-month ratio. If the earnings do not reach the CPI month, both charts are held rather than carried forward. Affordability's `wages-real-yoy` chart reads this collection's `cpi-real-wages-yoy` data from the canonical build. Runs saved before December 11, 2026 have no `wages.csv`; their real-wage charts cannot rebuild.
 
 ```sh
 Rscript collections/cpi/tests/run_tests.R                  # rules: calendar lags, gap handling, stale inputs, offline replay, October 2026 year-over-year
