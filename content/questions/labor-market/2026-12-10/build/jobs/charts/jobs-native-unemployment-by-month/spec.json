@@ -3,7 +3,7 @@
   "id": "jobs-native-unemployment-by-month",
   "type": "month_lines",
   "title": "Native-born unemployment rate by calendar month, not seasonally adjusted",
-  "subtitle": "Seasonally unadjusted; calculated from CPS levels (unemployed / labor force) for extra digits. November 2026: 3.90%.",
+  "subtitle": "Seasonally unadjusted; calculated from CPS levels (unemployed / labor force) for extra digits.",
   "caption": "BLS, CPS, native-born civilian labor force, NOT seasonally adjusted. Inspired by Ben Zipperer, EPI. Mike Konczal. No observation for October 2025 (no household survey). The line is drawn straight across the missing month for display only.",
   "series": [
     {

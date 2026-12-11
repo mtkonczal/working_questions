@@ -72,8 +72,7 @@ build_chart <- function(long, chart, cfg, run) {
   spec <- list(
     schema = 1L, id = chart$id, type = "line",
     title = chart$title_neutral,
-    subtitle = sprintf("Latest (%s): %.2f percentage points. The 3-month average unemployment rate minus its lowest value over the prior 12 months; the rule's recession signal is at 0.5.",
-                       format(latest$date, "%B %Y"), round(latest$diff * 100, 2) + 0),   # + 0 turns a rounded -0.00 into 0.00
+    subtitle = "The 3-month average unemployment rate minus its lowest value over the prior 12 months; the rule's recession signal is at 0.5.",
     caption = caption,
     series = list(list(key = "sahm", label = "Sahm rule indicator (pp)", color = pal$navy)),
     y = list(suffix = " pp", decimals = 2),

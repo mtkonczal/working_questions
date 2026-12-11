@@ -3,7 +3,7 @@
   "id": "jobs-youth-unemployment",
   "type": "line",
   "title": "Unemployment rate, ages 20-24, men and women",
-  "subtitle": "Seasonally adjusted. November 2026: men 7.4%, women 7.9%. December 2019: men 7.4%, women 6.0%. ",
+  "subtitle": "Seasonally adjusted. Dots mark December 2019.",
   "caption": "BLS, CPS, ages 20-24, seasonally adjusted. Mike Konczal. The line is drawn straight across the missing month for display only.",
   "series": [
     {

@@ -35,9 +35,8 @@ build_chart <- function(long, chart, cfg, run) {
     "The 3-month average is the mean of the latest three months.",
     if (length(miss)) paste0(" No observation for ", paste(format(miss, "%B %Y"), collapse = ", "), "."),
     " ", cfg$display$byline, ".")
-  subtitle <- sprintf(paste0("Latest month (%s): %.1f%%. 3-month average: %.1f%%. The index counts industries with no change as half, ",
-                             "so 50 means as many industries added jobs as cut them. A reading above 50 does not mean a majority added jobs."),
-                      format(latest$date, "%B %Y"), latest$diffusion * 100, latest3$diffusion_3m * 100)
+  subtitle <- paste0("The index counts industries with no change as half, ",
+                     "so 50 means as many industries added jobs as cut them. A reading above 50 does not mean a majority added jobs.")
   spec <- list(
     schema = 1L, id = chart$id, type = "line",
     title = chart$title_neutral, subtitle = subtitle, caption = caption,

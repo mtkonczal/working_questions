@@ -3,7 +3,7 @@
   "id": "jobs-sahm-rule",
   "type": "line",
   "title": "Sahm rule indicator: 3-month average unemployment minus its prior-year low",
-  "subtitle": "Latest (November 2026): -0.02 percentage points. The 3-month average unemployment rate minus its lowest value over the prior 12 months; the rule's recession signal is at 0.5.",
+  "subtitle": "The 3-month average unemployment rate minus its lowest value over the prior 12 months; the rule's recession signal is at 0.5.",
   "caption": "BLS, CPS, seasonally adjusted. Unemployment rate computed from unrounded unemployed and labor force levels. No observation for October 2025; averages and prior-year lows use the available months in each calendar window. The line is drawn straight across the missing month for display only. Mike Konczal.",
   "series": [
     {

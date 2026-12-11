@@ -3,7 +3,7 @@
   "id": "jobs-diffusion-index",
   "type": "line",
   "title": "Share of private industries adding jobs (CES 1-month diffusion index)",
-  "subtitle": "Latest month (November 2026): 56.8%. 3-month average: 55.1%. The index counts industries with no change as half, so 50 means as many industries added jobs as cut them. A reading above 50 does not mean a majority added jobs.",
+  "subtitle": "The index counts industries with no change as half, so 50 means as many industries added jobs as cut them. A reading above 50 does not mean a majority added jobs.",
   "caption": "BLS, CES, 1-month diffusion index, total private, seasonally adjusted. The 3-month average is the mean of the latest three months. Mike Konczal.",
   "series": [
     {

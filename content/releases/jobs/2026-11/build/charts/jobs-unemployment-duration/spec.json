@@ -3,7 +3,7 @@
   "id": "jobs-unemployment-duration",
   "type": "line",
   "title": "Duration of unemployment: average and median weeks",
-  "subtitle": "Average and median weeks of unemployment duration, with each series' 2024 average dashed. Latest November 2026: average 27.4 weeks, median 12.2 weeks.",
+  "subtitle": "Average and median weeks of unemployment duration, with each series' 2024 average dashed.",
   "caption": "BLS, CPS, seasonally adjusted. No observation for January 1967, February 1967, March 1967, April 1967, May 1967, June 1967, October 2025. The line is drawn straight across the missing month for display only. Mike Konczal.",
   "series": [
     {
@@ -24,11 +24,13 @@
   "ref_lines": [
     {
       "value": 21.6583,
-      "color": "#2D779C"
+      "color": "#2D779C",
+      "series": "average_weeks"
     },
     {
       "value": 9.6667,
-      "color": "#97BC56"
+      "color": "#97BC56",
+      "series": "median_weeks"
     }
   ],
   "show_latest": true,

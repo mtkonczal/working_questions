@@ -27,14 +27,14 @@ build_chart <- function(long, chart, cfg, run) {
   spec <- list(
     schema = 1L, id = chart$id, type = "line",
     title = chart$title_neutral,
-    subtitle = sprintf("Average and median weeks of unemployment duration, with each series' %d average dashed. Latest %s: average %.1f weeks, median %.1f weeks.",
-                       res$benchmark_year, format(last, "%B %Y"), lr$average_weeks, lr$median_weeks),
+    subtitle = sprintf("Average and median weeks of unemployment duration, with each series' %d average dashed.", res$benchmark_year),
     caption = paste0("BLS, CPS, seasonally adjusted.", if (length(miss)) paste0(" No observation for ", paste(format(miss, "%B %Y"), collapse = ", "), "."), " ", cfg$display$byline, "."),
     series = list(list(key = "average_weeks", label = "Average Weeks Unemployed", color = "#2D779C"),
                   list(key = "median_weeks", label = "Median Weeks Unemployed", color = "#97BC56")),
     y = list(suffix = "", decimals = 1),
-    ref_lines = list(list(value = round(unname(b["average_weeks"]), 4), color = "#2D779C"),
-                     list(value = round(unname(b["median_weeks"]), 4), color = "#97BC56")),
+    # series: each dashed average belongs to its line, so hiding a line in the legend hides its average too.
+    ref_lines = list(list(value = round(unname(b["average_weeks"]), 4), color = "#2D779C", series = "average_weeks"),
+                     list(value = round(unname(b["median_weeks"]), 4), color = "#97BC56", series = "median_weeks")),
     show_latest = TRUE,
     windows = wins,
     default_window = "2022",

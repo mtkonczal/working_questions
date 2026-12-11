@@ -250,7 +250,7 @@ build_u_to_nlf <- function(wide, chart, cfg, ref) {
   d <- d[lubridate::year(d$date) >= 2022, ]
   latest <- max(d$date[!is.na(d$value)]); v <- d$value[d$date == latest]
   spec <- list(schema = 1L, id = chart$id, type = "line", title = chart$title_neutral,
-    subtitle = sprintf("%s: %.2f%% of the labor force moved from unemployed to not in the labor force.", month_phrase(latest), 100 * v),
+    subtitle = "Monthly flow from unemployed to not in the labor force, percent of the labor force.",
     caption = paste0("BLS CPS, seasonally adjusted. Monthly flow divided by the current civilian labor force. ", gap_note(), " ", cfg$display$byline, "."),
     series = list(list(key = "v", label = "Unemployed to not in LF, % of labor force", color = "#d93b8e")),
     y = list(suffix = "%", decimals = 2), show_latest = TRUE,

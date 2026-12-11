@@ -11,7 +11,7 @@
       "answer": "Employment is holding up, but hiring is slow, job searches take longer, and real wages are negative.",
       "href": null,
       "latest": "2026-12-10",
-      "last_published_at": "2026-12-10T13:36:50Z",
+      "last_published_at": "2026-12-11T00:47:54Z",
       "snapshots": [
         "2026-12-10",
         "2026-12-04",
@@ -201,9 +201,10 @@
       "summary": "Cumulative payroll gains by gender and a shift-share decomposition across historical windows since 2015.",
       "answer": "Women have accounted for 91.7% of net payroll gains since December 2024, driven overwhelmingly by faster growth in female-heavy industries such as health care rather than shifts within industries.",
       "href": null,
-      "latest": "2026-12-06",
-      "last_published_at": "2026-12-06T13:00:28Z",
+      "latest": "2026-12-10",
+      "last_published_at": "2026-12-11T00:47:55Z",
       "snapshots": [
+        "2026-12-10",
         "2026-12-06",
         "2026-12-05"
       ]
@@ -218,9 +219,10 @@
       "summary": "Unemployment, prime-age employment, education groups, state exposure, bottom-half wages, and job-finding rates for native-born workers.",
       "answer": "Across unemployment, prime-age employment, non-college workers, state comparisons, bottom-half wages, and job-finding rates, the data show no broad employment or wage payoff for native-born workers.",
       "href": null,
-      "latest": "2026-12-06",
-      "last_published_at": "2026-12-06T13:00:29Z",
+      "latest": "2026-12-10",
+      "last_published_at": "2026-12-11T00:47:56Z",
       "snapshots": [
+        "2026-12-10",
         "2026-12-06",
         "2026-12-05"
       ]

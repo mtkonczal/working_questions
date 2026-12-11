@@ -36,8 +36,7 @@ build_chart <- function(long, chart, cfg, run) {
     r })
   lp <- res$label_pt
   spec <- list(schema = 1L, id = chart$id, type = "month_lines", title = chart$title_neutral,
-    subtitle = sprintf("Seasonally unadjusted; calculated from CPS levels (unemployed / labor force) for extra digits. %s %d: %.2f%%.",
-                       month.name[lp$m_num], lp$yr, lp$native_unrate_manual * 100),
+    subtitle = "Seasonally unadjusted; calculated from CPS levels (unemployed / labor force) for extra digits.",
     caption = paste0("BLS, CPS, native-born civilian labor force, NOT seasonally adjusted. Inspired by Ben Zipperer, EPI. ", cfg$display$byline, ". No observation for October 2025 (no household survey)."),
     series = lapply(seq_along(yrs), \(i) list(key = keys[i], label = as.character(yrs[i]), color = cols[i])),
     y = list(suffix = "%", decimals = 1, tip_decimals = 2), no_windows = TRUE,

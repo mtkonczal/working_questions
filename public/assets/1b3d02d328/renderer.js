@@ -7,7 +7,8 @@
  *   id, type: "line" | "column" | "stacked_column", title, subtitle, caption
  *   series: [{key,label,color}], data: [{date:"YYYY-MM-DD", <key>: number|null}]
  *   y: {suffix,prefix,decimals,signed,domain,zero}   (formats ticks and tooltips)
- *   ref_lines: [{value,label,color,series?,solid?}]   (solid: true draws a firm, unbroken line instead of the dotted default)
+ *   ref_lines: [{value,label,color,series?,solid?}]   (solid: true draws a firm, unbroken line instead of the dotted default;
+ *     series: a series key; the line draws only while that series is shown)
  *   views[].y overrides y for that view (tabbed charts whose tabs have different units)
  *   show_latest: bool, windows: [{id,label,start|months|null}], default_window: id
  *   [G1 additive] type "grouped_column": side-by-side bars per month (one per series; null = no bar).
@@ -227,10 +228,20 @@
     });
   }
 
+  // ref_lines[].series names the series a line belongs to (e.g. that series' benchmark average). When the legend hides the
+  // series, its line goes too. Lines without a series key (zero, targets, index bases) always draw.
+  function withSeriesRefLines(spec) {
+    var rls = spec.ref_lines;
+    if (!rls || !rls.some(function (r) { return r.series; })) return spec;
+    var keys = (spec.series || []).map(function (s) { return s.key; });
+    return Object.assign({}, spec, { ref_lines: rls.filter(function (r) { return !r.series || keys.indexOf(r.series) >= 0; }) });
+  }
+
   function buildPlot(spec, rows, start, width, opts) {
     opts = opts || {};
     var view = rows.filter(function (r) { return r.date >= start; });
     var y = spec.y || {}, series = spec.series, marks = [];
+    spec = withSeriesRefLines(spec);   // drop ref lines whose series (ref_lines[].series) is hidden
     var height = opts.height || Math.round(Math.max(300, Math.min(560, width * 0.56)));   // [G3 additive] opts.height for facet panels
     var yDomain = y.domain || null;
     // [G3 additive] vlines: [{date,label,color}] dotted vertical markers (descriptive date annotations).
@@ -2603,7 +2614,7 @@
         series: exp.series,
         overlay_lines: spec.overlay_lines,
         y: spec.y,
-        ref_lines: spec.ref_lines,
+        ref_lines: withSeriesRefLines(exp).ref_lines,
         bands: spec.bands,
         vlines: spec.vlines,
         mark_dates: spec.mark_dates,

@@ -23,9 +23,10 @@ build_chart <- function(long, chart, cfg, run) {
   pal <- cfg$display$palette
   latest <- max(y$date[!is.na(y$men) & !is.na(y$women)])
   at <- function(d) y[y$date == d, ]
-  l <- at(latest); m <- at(YOUTH_MARK_DATE)
-  sub <- sprintf("Seasonally adjusted. %s: men %.1f%%, women %.1f%%. %s: men %.1f%%, women %.1f%%. %s",
-                 format(latest, "%B %Y"), l$men * 100, l$women * 100, format(YOUTH_MARK_DATE, "%B %Y"), m$men * 100, m$women * 100, if (length(hide)) paste0(paste(range(hide), collapse = "-"), " omitted for visibility (pandemic months).") else "")
+  l <- at(latest)
+  # The end labels and the mark_dates dots already show both months' values; the subtitle only says what the dots are.
+  sub <- trimws(sprintf("Seasonally adjusted. Dots mark %s. %s", format(YOUTH_MARK_DATE, "%B %Y"),
+                        if (length(hide)) paste0(paste(range(hide), collapse = "-"), " omitted for visibility (pandemic months).") else ""))
   rd <- function(x) if (is.na(x)) NULL else round(x * 100, 4)
   spec <- list(schema = 1L, id = chart$id, type = "line", title = chart$title_neutral, subtitle = sub,
     caption = paste0("BLS, CPS, ages 20-24, seasonally adjusted. ", if (length(hide)) paste0(paste(range(hide), collapse = "-"), " omitted for visibility. ") else "", cfg$display$byline, "."),
