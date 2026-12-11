@@ -1,9 +1,22 @@
 {
-  "build_id": "build-20261206T041350Z-8f9f",
-  "run_id": "run-20261206T041350Z-f37d",
+  "build_id": "build-20261210T235318Z-7208",
+  "run_id": "run-20261210T235318Z-ef08",
   "reference_month": "2026-11",
-  "built_at": "2026-12-06T04:13:51Z",
+  "built_at": "2026-12-10T23:53:18Z",
   "retrieved_utc": "2026-11-25T16:10:59Z",
+  "rehearsal": false,
+  "upstream": {
+    "pce": {
+      "run_id": "run-20261125T134949Z-219e",
+      "source": "latest.txt",
+      "reference_month": "2026-10",
+      "sha256": "98ae15eeee2a6884a75a0fafaffe006548af00e5c932b8f7acd08b97d7eacf8a"
+    },
+    "real_wages": {
+      "file": "real_wages_2026-12-10.csv",
+      "sha256": "9f46af12aa2c0b85101e41569675a10f75a40cc6b1fc77a1b987c9580b008076"
+    }
+  },
   "run_status": "complete",
   "results": {
     "sentiment-headline": {
@@ -33,7 +46,7 @@
     "wages-real-yoy": {
       "status": "built",
       "summary": {
-        "latest_observation": "2026-10-01"
+        "latest_observation": "2026-11-01"
       }
     },
     "cost-drivers": {

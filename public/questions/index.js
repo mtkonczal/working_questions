@@ -71,7 +71,7 @@ window.QUESTIONS_INDEX = {
       "answer": "Real wages have fallen over the past year, but even before that, some key elements of modern life have gotten quite unaffordable.",
       "href": null,
       "latest": "2026-12-10",
-      "last_published_at": "2026-12-10T13:36:52Z",
+      "last_published_at": "2026-12-11T00:36:41Z",
       "snapshots": [
         "2026-12-10",
         "2026-12-06",
