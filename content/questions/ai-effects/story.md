@@ -2,41 +2,33 @@
 title: Can We See the Effects of AI?
 answer: Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.
 ---
-*(This is more AI-driven than the rest of the site for now.)* If AI is reshaping the job market, the place to look first is directly at the occupations most exposed to it—and then at whether any shift shows up in the broader employment numbers or among young college graduates.
-
-## Are AI-exposed occupations losing jobs?
-
-Using trailing 12-month averages from IPUMS CPS microdata through October 2026, the interactive scatter below plots occupation-level employment growth against the Anthropic Economic Index observed AI exposure score. Click any occupation bubble or row to see which major group it belongs to and inspect its longer-term 12-month average employment level alongside its year-over-year growth rate.
-
-{{embed lab/ai-occupations}}
-
-Comparing occupations within the same major job category changes the picture. Adding major-occupation fixed effects produces a statistically significant negative slope of -1.51 percentage points per 10 points of AI exposure from October 2025 to October 2026 (p < 0.001; -1.37, p = 0.03 for detailed occupations), and controlling for each occupation’s pre-2025 growth trend leaves the estimate unchanged (-1.57, p < 0.001). That within-group drop also holds when adding industry-sector controls, and it does not appear in a pre-ChatGPT placebo over December 2020 to November 2022 (-0.73, p = 0.29). While point estimates sit near -2.0 across Tech, Business and Finance, Sales, and Office and Administrative Support, statistical significance leans heavily on Sales and Office/Admin.
-
-## Does the aggregate labor market move around AI launches?
+For now, we can't see a large aggregate effect of AI. Look below to see prime-age (25-54) employment and participation rates alongside major releases of ChatGPT and Claude, and you will see no discernible effect.
 
 {{chart aieffects/aieffects-model-releases}}
 
-In November 2026, 80.7% of adults ages 25–54 were employed and 83.5% were in the labor force. Overlaying headline releases from ChatGPT and GPT-4 through Claude 4, GPT-5, and Opus 5 shows no clear break in either measure. If AI is already changing hiring, it is not yet visible in the aggregate employment rate.
+However, slicing more narrowly, we can start to see some things in the labor market. Using GitHub Copilot AI adoption as an instrument, ([Raymond and Dillon 2026](https://www.lindseyrraymond.com/assets/LaborDemand_6Nov2026.pdf)) find AI usage reduces the hiring of entry-level coders, though does not find an overall lower level of technical headcount, implying a shift towards experience and broader responsibilities.
+
+We won't do anything that pyrotechnic here, but here are some things I'm watching.
+
+## Are AI-exposed occupations losing jobs?
+
+Let's put this up top because I'll be referencing it. Using trailing 12-month averages from IPUMS CPS microdata (so not seasonally-adjusted and with a lag from jobs day), the interactive scatter below plots occupation-level employment growth against the Anthropic Economic Index [observed AI exposure score](https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/main/robot_exposure/robot_exposure_occupations.csv). As opposed to other, more theorectical measures, this one uses O*NET tasks against observed Claude usage.
+
+Click any occupation bubble or row to see which major group it belongs to and inspect its longer-term 12-month average employment level alongside its year-over-year growth rate.
+
+{{embed lab/ai-occupations}}
+
+An overall regression (weighted or not) finds no significant relationship. However comparing occupations within the same major job category, that is having major-occupation fixed effects, finds a statistically significant negative slope of -1.51 percentage points per 10 points of AI exposure from October 2025 to October 2026 (p < 0.001; -1.37, p = 0.03 for detailed occupations), and controlling for each occupation’s pre-2025 growth trend leaves the estimate unchanged (-1.57, p < 0.001). That within-group drop also holds when adding industry-sector controls, and it does not appear in a pre-ChatGPT placebo over December 2020 to November 2022 (-0.73, p = 0.29).
 
 ## Are young college graduates losing ground relative to the overall market?
 
 {{chart ipums/ipums-young-unemployment-relative}}
 
-If AI is making it harder to get a first job, young college graduates are one of the first places we’d see it. Comparing each group’s unemployment rate with the overall rate (including students) shows a sharp split. For graduates ages 22–27, the ratio climbed from 1.04 in September 2019 to 1.28 in September 2026, averaging the latest 12 observed months each time. For peers without a bachelor’s degree, it barely moved, from 1.65 to 1.67. The group with the higher unemployment rate and the group losing ground are different.
-
-## Is the entry-level market getting worse?
-
-{{chart aieffects/aieffects-young-college}}
-
-Among 22- to 27-year-olds with at least a bachelor’s degree who were out of school, unemployment averaged 4.1% in January–September 2019 and 5.6% in the same months of both 2025 and 2026. Narrow the comparison to ages 22–25 with a bachelor’s as their highest degree and unemployment edged down over the past year.
-
-Switch to employment to include people who have stopped looking. Among the out-of-school graduate group ages 22–27, 87.5% were employed in January–September 2026, compared with 87.7% a year earlier and 88.1% in 2019. That broader measure also shows a softer market than before the pandemic, with little further deterioration over the past year.
-
-## Can we see predictable misses from what we’d expect?
+If AI is making it harder to get a first job, young college graduates are one of the first places we’d see it. Historically young people's unemployment, like most categories, has a pretty consistent ratio with the overall unemployment rate. Yet there's a sharp split now. For graduates ages 22–27, the ratio climbed from 1.04 in September 2019 to 1.28 in September 2026, averaging the latest 12 observed months each time. For peers without a bachelor’s degree, it barely moved, from 1.65 to 1.67. The group with the higher unemployment rate and the group losing ground are different.
 
 {{chart aieffects/aieffects-young-college-predicted}}
 
-Using pre-pandemic log-log relationships (1992–2019) to predict group unemployment from the overall rate makes the divergence concrete. For college graduates ages 22–27, the trailing 12-month unemployment rate stood at 5.6% through September 2026 against a predicted 3.4%, a gap of 2.3 percentage points that began opening up well before recent model releases. I first introduced this regression-miss approach for young college graduates on my Substack in [Young College Graduate Unemployment Is Worse Than the Slowdown Explains](https://newsletter.mikekonczal.com/p/young-college-graduate-unemployment) (January 2026).
+To get a sense of the numbers here, we can use pre-pandemic log-log relationships (1992–2019) to predict group unemployment from the overall rate makes the divergence concrete. For college graduates ages 22–27, the trailing 12-month unemployment rate stood at 5.6% through September 2026 against a predicted 3.4%, a gap of 2.3 percentage points that began opening up well before recent model releases. I first introduced this regression-miss approach for young college graduates on my Substack in [Young College Graduate Unemployment Is Worse Than the Slowdown Explains](https://newsletter.mikekonczal.com/p/young-college-graduate-unemployment) (January 2026).
 
 {{chart aieffects/aieffects-unrate-misses}}
 
@@ -45,3 +37,5 @@ Most other demographic groups still track the overall unemployment rate closely,
 {{chart aieffects/aieffects-age-misses}}
 
 Breaking those residuals down by single-year age bands in IPUMS CPS microdata through September 2026 shows where the gap sits. The 3- and 6-month views adjust for seasonality with calendar-month fixed effects trained on 1992–2019; the 12-month view uses the unadjusted trailing 12-month average rate at the latest endpoint. Across all three windows, the miss spikes among the youngest college graduates: around age 22, college-educated unemployment ran 2.8 percentage points above projection over the past six months (and 3.4 points on the unadjusted 12-month average), compared with 0.4 points for high-school-plus peers without a bachelor’s degree.
+
+One should notice from earlier graphics that that the timing of when this was introduced doesn't fit AI exactly. It does have a closer fit with remote work. Remote work occupations, however, are closely tied to occupations with high exposure to AI. Exploring that more will be done in future updates to this question, stay tuned!
