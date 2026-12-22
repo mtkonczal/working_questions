@@ -50,6 +50,9 @@ editor/node_modules/
 # Labor share Lab piece: saved input vintages (raw BEA/BLS bytes); back up with the code, not in git
 /content/lab/labor-share/runs/
 
+# CES Industry Explorer companion PNG outputs (regenerable via scripts/plot_most_exposed.R)
+/content/lab/ces-industry-explorer/output/
+
 # Reference literature PDFs (kept locally, not tracked in git)
 /literature/
 

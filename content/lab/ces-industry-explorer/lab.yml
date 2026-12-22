@@ -4,7 +4,7 @@
 #   Rscript content/lab/ces-industry-explorer/scripts/build_data.R --ces-rds <path-to-ces-rds>
 #   (or pass --refresh to pull fresh BLS CES flat files via tidyusmacro::getBLSFiles("ces"))
 title: Jobs and Wages Across Industries
-description: Seasonally adjusted BLS payroll growth versus hourly earnings across industry levels, with Anthropic Economic Index observed AI exposure.
+description: Seasonally adjusted BLS payroll growth versus hourly earnings across private industries (supersectors through detailed non-overlapping leaves), with five AI exposure benchmarks, OpenAI transition tier shares, and multi-industry highlight export.
 status: published
 listed: false
 versions: single

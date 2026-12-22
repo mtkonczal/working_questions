@@ -53,6 +53,7 @@ update_ces_industry_lab() {
     echo "Shared CES RDS not found at $CES_RDS; falling back to --refresh."
     Rscript content/lab/ces-industry-explorer/scripts/build_data.R --refresh || return $?
   fi
+  Rscript content/lab/ces-industry-explorer/tests/run_tests.R --release --expected-headline "$REF" || return $?
   if grep -Eq '^status:[[:space:]]*published' content/lab/ces-industry-explorer/lab.yml; then
     python3 -m editor lab publish ces-industry-explorer
   else

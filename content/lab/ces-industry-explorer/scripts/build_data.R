@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# scripts/build_data.R
+# content/lab/ces-industry-explorer/scripts/build_data.R
 # Self-contained monthly data builder for the Working Questions CES Industry Explorer Lab.
 #
 # Usage (from any working directory):
@@ -7,9 +7,9 @@
 #   Rscript content/lab/ces-industry-explorer/scripts/build_data.R --refresh
 #
 # When --refresh is passed, pulls fresh BLS CES flat files via tidyusmacro::getBLSFiles("ces")
-# using Sys.getenv("BLS_CONTACT_EMAIL"). Otherwise reads --ces-rds (defaulting to
-# data/ces_2018_latest.rds if present). Joins the frozen AEI Observed Exposure CSV in
-# <lab-dir>/data/ces_ai_exposure.csv and writes <lab-dir>/data/ces_explorer.json.
+# using Sys.getenv("BLS_CONTACT_EMAIL"). Otherwise reads --ces-rds. Joins the frozen
+# multi-metric AI exposure CSV in <lab-dir>/data/ces_ai_exposure.csv and writes
+# <lab-dir>/data/ces_explorer.json.
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -28,6 +28,8 @@ get_script_dir <- function() {
   }
   normalizePath("content/lab/ces-industry-explorer/scripts", mustWork = FALSE)
 }
+
+source(file.path(get_script_dir(), "universe.R"))
 
 build_ces_explorer_data <- function(
   rds_path = "data/ces_2018_latest.rds",
@@ -60,73 +62,39 @@ build_ces_explorer_data <- function(
     dplyr::summarise(d = max(date, na.rm = TRUE)) |>
     dplyr::pull(d)
 
-  latest_detail <- emp_sa |>
-    dplyr::count(date) |>
-    dplyr::filter(n >= 400L) |>
-    dplyr::summarise(d = max(date, na.rm = TRUE)) |>
-    dplyr::pull(d)
-
-  diff_codes <- tidyusmacro::cesDiffusionIndex$industry_code
-
-  ahe_latest_codes <- ahe_sa |>
-    dplyr::filter(date == latest_detail, !is.na(value)) |>
-    dplyr::pull(industry_code) |>
-    unique()
-
-  items <- emp_sa |>
-    dplyr::filter(date == latest_detail, !is.na(value)) |>
-    dplyr::mutate(
-      in_diff = industry_code %in% diff_codes,
-      s2 = dplyr::case_when(
-        supersector_code %in% c("30", "31", "32") ~ "30",
-        TRUE ~ supersector_code
-      ),
-      s2_name = dplyr::case_when(
-        s2 == "10" ~ "Mining & logging",
-        s2 == "20" ~ "Construction",
-        s2 == "30" ~ "Manufacturing",
-        s2 == "40" ~ "Trade, trans. & utilities",
-        s2 == "50" ~ "Information",
-        s2 == "55" ~ "Financial activities",
-        s2 == "60" ~ "Prof. & business services",
-        s2 == "65" ~ "Education & health",
-        s2 == "70" ~ "Leisure & hospitality",
-        s2 == "80" ~ "Other services",
-        TRUE ~ supersector_name
-      ),
-      broad = dplyr::case_when(
-        s2 %in% c("10", "20", "30") ~ "Goods-producing",
-        s2 %in% c("50", "55", "60") ~ "White-collar services",
-        TRUE ~ "Consumer & care services"
-      )
-    ) |>
-    dplyr::filter(
-      s2 %in% c("10", "20", "30", "40", "50", "55", "60", "65", "70", "80"),
-      (industry_display_level %in% c(2L, 4L, 6L) | in_diff),
-      industry_code %in% ahe_latest_codes
-    ) |>
-    dplyr::arrange(industry_display_level, s2, desc(value)) |>
-    dplyr::select(
-      code = industry_code,
-      name = industry_name,
-      lvl = industry_display_level,
-      in_diff,
-      s2,
-      s2_name,
-      broad
-    )
+  uni <- select_ces_explorer_universe(ces)
+  items <- uni$items
+  latest_detail <- uni$latest_detail
 
   if (file.exists(ai_csv)) {
     ai_tbl <- readr::read_csv(
       ai_csv,
-      col_types = readr::cols(.default = readr::col_guess(), code = readr::col_character()),
+      col_types = readr::cols(.default = readr::col_guess(), code = readr::col_character(), own_code = readr::col_character()),
       show_col_types = FALSE
     ) |>
-      dplyr::select(code, ai_exp, ai_high25, ai_match = match_level)
+      dplyr::select(
+        code,
+        ai_exp, s_pca, s_aei, s_eloundou, s_msft, s_felten_lm,
+        t_grow, t_reorg, t_auto, t_less, t_cov,
+        pca_cov, aei_cov, pca_fallback_share,
+        ai_own = own_code,
+        ai_match = match_level
+      )
     items <- items |> dplyr::left_join(ai_tbl, by = "code")
+    n_miss_pca <- sum(is.na(items$s_pca))
+    if (n_miss_pca > 0L) {
+      miss_codes <- paste(items$code[is.na(items$s_pca)], collapse = ", ")
+      stop(sprintf("%d plotted CES industries lack AI exposure in %s (re-run build_ai_exposure.R): %s", n_miss_pca, ai_csv, miss_codes))
+    }
   } else {
-    warning("AEI exposure CSV not found at ", ai_csv, "; writing NAs for ai_exp.")
-    items <- items |> dplyr::mutate(ai_exp = NA_real_, ai_high25 = NA_real_, ai_match = NA_character_)
+    warning("AI exposure CSV not found at ", ai_csv, "; writing NAs for exposure fields.")
+    items <- items |> dplyr::mutate(
+      ai_exp = NA_real_, s_pca = NA_real_, s_aei = NA_real_, s_eloundou = NA_real_,
+      s_msft = NA_real_, s_felten_lm = NA_real_,
+      t_grow = NA_real_, t_reorg = NA_real_, t_auto = NA_real_, t_less = NA_real_, t_cov = NA_real_,
+      pca_cov = NA_real_, aei_cov = NA_real_, pca_fallback_share = NA_real_,
+      ai_own = NA_character_, ai_match = NA_character_
+    )
   }
 
   dates_seq   <- seq(start_date, latest_detail, by = "month")
@@ -179,8 +147,10 @@ build_ces_explorer_data <- function(
   dir.create(dirname(json_out), recursive = TRUE, showWarnings = FALSE)
   jsonlite::write_json(payload, json_out, auto_unbox = TRUE, na = "null", pretty = FALSE)
   message(
-    "Built ", json_out, ": ", nrow(items), " industries x ", length(date_labels),
-    " months (", round(file.size(json_out) / 1024, 1), " KB)"
+    "Built ", json_out, ": ", nrow(items), " industries (",
+    sum(items$lvl == 2L), " supersectors, ", sum(items$in_3d), " 3-digit, ",
+    sum(items$in_diff), " 4-digit/diffusion, ", sum(items$in_leaf), " most-detailed leaves) x ",
+    length(date_labels), " months (", round(file.size(json_out) / 1024, 1), " KB)"
   )
   invisible(payload)
 }
