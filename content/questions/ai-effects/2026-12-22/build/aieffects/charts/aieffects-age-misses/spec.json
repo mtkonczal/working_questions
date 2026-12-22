@@ -3,7 +3,7 @@
   "id": "aieffects-age-misses",
   "type": "numeric_line",
   "title": "Actual minus projected unemployment by age",
-  "subtitle": "Average residual over Jun 2026–Nov 2026 (calendar-month seasonal controls), percentage points.",
+  "subtitle": "Gap from rate implied by overall unemployment, Jun 2026–Nov 2026 average (seasonal controls), percentage points.",
   "caption": "CPS microdata via IPUMS (includes students). Log-log model trained 1992–2019; Oct 2025 missing. Mike Konczal.",
   "x_key": "age",
   "x_label": "Center age (3-year band)",
@@ -36,7 +36,7 @@
   "views": [
     {
       "label": "Last 6 months",
-      "subtitle": "Average residual over Jun 2026–Nov 2026 (calendar-month seasonal controls), percentage points.",
+      "subtitle": "Gap from rate implied by overall unemployment, Jun 2026–Nov 2026 average (seasonal controls), percentage points.",
       "series": [
         {
           "key": "college",
@@ -281,7 +281,7 @@
     },
     {
       "label": "Last 3 months",
-      "subtitle": "Average residual over Sep 2026–Nov 2026 (calendar-month seasonal controls), percentage points.",
+      "subtitle": "Gap from rate implied by overall unemployment, Sep 2026–Nov 2026 average (seasonal controls), percentage points.",
       "series": [
         {
           "key": "college",
@@ -526,7 +526,7 @@
     },
     {
       "label": "Last 12 months (unadjusted)",
-      "subtitle": "Trailing 12-month average residual (Dec 2025–Nov 2026, not seasonally adjusted), percentage points.",
+      "subtitle": "Gap from rate implied by overall unemployment, Dec 2025–Nov 2026 average (not seasonally adjusted), percentage points.",
       "series": [
         {
           "key": "college",

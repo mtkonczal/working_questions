@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261222T020511Z-5b25",
+  "run_id": "run-20261222T192938Z-acbe",
   "reference_month": "2026-11",
   "rehearsal": false,
   "retrieved_utc": "2026-12-22T02:04:29Z",
@@ -23,9 +23,9 @@
       "sha256": "3631cb0834ade1118cdb91889afb79287e8d47cfb003475950cd76f48a97d254"
     }
   },
-  "build_id": "build-20261222T020511Z-e44e",
+  "build_id": "build-20261222T192938Z-a903",
   "run_status": "complete",
-  "built_at": "2026-12-22T02:05:11Z",
+  "built_at": "2026-12-22T19:29:38Z",
   "results": {
     "aieffects-model-releases": {
       "status": "built",
