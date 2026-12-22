@@ -127,6 +127,18 @@ def run():
         assert_eq("1 highlighted" in page.text_content("#pick-bar-stat"),
                   "Unknown URL pick code 99999999 silently dropped")
 
+        # 11. PNG popover lets user edit both Chart title and Subtitle
+        page.click("#dl-scatter-png")
+        page.wait_for_selector(".fig-title-pop:not([hidden])")
+        inputs = page.locator(".fig-title-pop:not([hidden]) input.fig-pop-input")
+        assert_eq(inputs.count() == 2, f"PNG popover has both title and subtitle inputs (got {inputs.count()})")
+        inputs.nth(1).fill("Custom Substack subtitle for testing.")
+        with page.expect_download() as dl_png:
+            page.click(".fig-title-pop:not([hidden]) .fig-pop-submit")
+        last_exp = page.evaluate("() => window.MacroDeskPng && window.MacroDeskPng._lastExport")
+        assert_eq(dl_png.value.suggested_filename.endswith(".png") and last_exp is not None,
+                  "PNG download succeeds with custom subtitle")
+
         assert_eq(len(errs) == 0, f"Zero console/page errors (got {errs})")
         browser.close()
     print("\nALL BROWSER TESTS PASSED.")

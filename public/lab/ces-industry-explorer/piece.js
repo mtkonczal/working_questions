@@ -1568,12 +1568,13 @@
       videoBtnId: `dl-${prefix}-video`,
       statusEl: document.getElementById(`${prefix}-status`),
       getDefaultTitle: () => currentSelected ? `${currentSelected.name}: ${cfg.titleSuffix}` : cfg.titleSuffix,
+      getDefaultSubtitle: () => document.getElementById(`${prefix}-sub`).textContent,
       getContextKey: () => currentSelected ? currentSelected.code : "",
-      onExport: ({ title, mode }) => {
+      onExport: ({ title, subtitle, mode }) => {
         if (!currentSelected) return Promise.resolve();
         const opts = {
           title,
-          subtitle: document.getElementById(`${prefix}-sub`).textContent,
+          subtitle: subtitle !== undefined ? subtitle : document.getElementById(`${prefix}-sub`).textContent,
           caption: "BLS, Current Employment Statistics, seasonally adjusted.",
           legend: inspectorLegendItems(svgId),
           buildSvg: () => buildExportLineSvg(svgId),
@@ -1582,17 +1583,17 @@
         };
         return mode === "copy" ? MacroDeskPng.copyPng(opts) : MacroDeskPng.exportPng(opts);
       },
-      onVideo: ({ title, triggerBtn, onTitleChange }) => {
+      onVideo: ({ title, subtitle, triggerBtn, onTitleChange, onSubtitleChange }) => {
         if (!currentSelected || !window.MacroDeskVideo) return;
         const spec = buildInspectorVideoSpec(
           svgId,
           title,
-          document.getElementById(`${prefix}-sub`).textContent,
+          subtitle !== undefined ? subtitle : document.getElementById(`${prefix}-sub`).textContent,
           ySpec,
           `ces_${cfg.filePrefix}_${currentSelected.code}_${END_DATE}`
         );
         if (spec && MacroDeskVideo.isEligible(spec)) {
-          MacroDeskVideo.openVideoDialog(spec, { title, triggerBtn, onTitleChange });
+          MacroDeskVideo.openVideoDialog(spec, { title, subtitle: spec.subtitle, triggerBtn, onTitleChange, onSubtitleChange });
         }
       }
     });
@@ -1872,16 +1873,19 @@
         }
         return `Jobs and Wages Across ${lvlName}`;
       },
-      getContextKey: () => [st.lvl, st.hl, st.metric, st.lvl === "2" ? st.superCut : st.aiCut, st.sector, Array.from(st.picks).sort().join(","), st.hideBg ? "0" : "1", st.win].join("|"),
-      onExport: ({ title, mode }) => {
-        const svg = document.getElementById("scatter-svg");
-        if (!svg) return Promise.resolve();
+      getDefaultSubtitle: () => {
         const subParts = [`${winPhrase(st.win)} payroll and hourly earnings change through ${DATA.meta.detail_label} (seasonally adjusted).`];
         if (st.hl === "ai") subParts.push(`Highlighted by ${activeMetric().label}.`);
+        return subParts.join(" ");
+      },
+      getContextKey: () => [st.lvl, st.hl, st.metric, st.lvl === "2" ? st.superCut : st.aiCut, st.sector, Array.from(st.picks).sort().join(","), st.hideBg ? "0" : "1", st.win].join("|"),
+      onExport: ({ title, subtitle, mode }) => {
+        const svg = document.getElementById("scatter-svg");
+        if (!svg) return Promise.resolve();
         const hideBgActive = st.hl === "pick" && st.hideBg && lastHlInfo && lastHlInfo.targetN > 0;
         const opts = {
           title,
-          subtitle: subParts.join(" "),
+          subtitle: subtitle !== undefined ? subtitle : `${winPhrase(st.win)} payroll and hourly earnings change through ${DATA.meta.detail_label} (seasonally adjusted).`,
           caption: document.getElementById("scatter-cap").textContent,
           legend: scatterLegendItems(lastHlInfo, hideBgActive, true),
           buildSvg: () => {

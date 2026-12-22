@@ -3,10 +3,10 @@
   "title": "Jobs and Wages Across Industries",
   "description": "Seasonally adjusted BLS payroll growth versus hourly earnings across private industries (supersectors through detailed non-overlapping leaves), with five AI exposure benchmarks, OpenAI transition tier shares, and multi-industry highlight export.",
   "date": "2026-12-22",
-  "published_at": "2026-12-22T14:04:04-05:00",
+  "published_at": "2026-12-22T14:15:42-05:00",
   "data_mode": "static",
   "thumbnail": "thumb.png",
-  "assets": "a1bf4e3d8e",
+  "assets": "0b464f238e",
   "data": {
     "ces_explorer.json": "d7f882b596610c7c75c958a80a57880860c485b1b38d31ae51aca9e82d099ec7"
   },

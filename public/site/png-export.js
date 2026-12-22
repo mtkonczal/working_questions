@@ -533,6 +533,10 @@
     function readDefaultTitle() {
       return typeof opts.getDefaultTitle === "function" ? String(opts.getDefaultTitle() || "") : String(opts.defaultTitle || "");
     }
+    var hasSubtitleField = typeof opts.getDefaultSubtitle === "function" || opts.defaultSubtitle !== undefined;
+    function readDefaultSubtitle() {
+      return typeof opts.getDefaultSubtitle === "function" ? String(opts.getDefaultSubtitle() || "") : String(opts.defaultSubtitle || "");
+    }
     function readContextKey() {
       return typeof opts.getContextKey === "function" ? String(opts.getContextKey() || "") : "";
     }
@@ -540,18 +544,29 @@
     var lastContextKey = readContextKey();
     var defaultTitle = readDefaultTitle();
     var customTitle = defaultTitle;
+    var defaultSubtitle = hasSubtitleField ? readDefaultSubtitle() : "";
+    var customSubtitle = null;
     var armed = null;
 
     function syncContext() {
       var key = readContextKey();
       var nextDefault = readDefaultTitle();
+      var nextSubDefault = hasSubtitleField ? readDefaultSubtitle() : "";
       if (key !== lastContextKey) {
         lastContextKey = key;
         defaultTitle = nextDefault;
         customTitle = nextDefault;
-      } else if (nextDefault && nextDefault !== defaultTitle) {
-        if (!customTitle || customTitle === defaultTitle) customTitle = nextDefault;
-        defaultTitle = nextDefault;
+        defaultSubtitle = nextSubDefault;
+        customSubtitle = null;
+      } else {
+        if (nextDefault && nextDefault !== defaultTitle) {
+          if (!customTitle || customTitle === defaultTitle) customTitle = nextDefault;
+          defaultTitle = nextDefault;
+        }
+        if (hasSubtitleField && nextSubDefault !== defaultSubtitle) {
+          if (customSubtitle === null || customSubtitle.trim() === defaultSubtitle.trim()) customSubtitle = null;
+          defaultSubtitle = nextSubDefault;
+        }
       }
     }
 
@@ -574,7 +589,7 @@
     if (videoBtn) actChildren.push(videoBtn);
     var actGroup = el("div", { class: "fig-act-group" }, actChildren);
 
-    var titlePop = el("div", { class: "fig-title-pop", role: "dialog", "aria-label": "Confirm or edit chart title" });
+    var titlePop = el("div", { class: "fig-title-pop", role: "dialog", "aria-label": hasSubtitleField ? "Confirm or edit chart title and subtitle" : "Confirm or edit chart title" });
     titlePop.hidden = true;
     var popPrompt = el("p", { class: "fig-pop-prompt" });
     var titleInputId = "fig-title-" + Math.random().toString(36).slice(2, 9);
@@ -583,21 +598,38 @@
     titleReset.hidden = true;
     var titleInput = el("input", { id: titleInputId, type: "text", class: "fig-pop-input" });
     titleInput.value = customTitle;
-    var popSubmit = el("button", { type: "submit", class: "fig-pop-submit" });
-    var popForm = el("form", {}, [
+    var subReset = null;
+    var subInput = null;
+    var formKids = [
       popPrompt,
       el("div", { class: "fig-pop-head" }, [titleLabel, titleReset]),
-      titleInput,
-      el("div", { class: "fig-pop-actions" }, [
-        el("span", { class: "fig-pop-hint", text: "Press Enter or click again" }),
-        popSubmit
-      ])
-    ]);
+      titleInput
+    ];
+    if (hasSubtitleField) {
+      var subInputId = "fig-sub-" + Math.random().toString(36).slice(2, 9);
+      var subLabel = el("label", { "for": subInputId, text: "Subtitle" });
+      subReset = el("button", { type: "button", class: "fig-pop-reset", text: "Reset" });
+      subReset.hidden = true;
+      subInput = el("input", { id: subInputId, type: "text", class: "fig-pop-input" });
+      subInput.value = defaultSubtitle;
+      formKids.push(el("div", { class: "fig-pop-head fig-pop-sub-head" }, [subLabel, subReset]));
+      formKids.push(subInput);
+    }
+    var popSubmit = el("button", { type: "submit", class: "fig-pop-submit" });
+    formKids.push(el("div", { class: "fig-pop-actions" }, [
+      el("span", { class: "fig-pop-hint", text: "Press Enter or click again" }),
+      popSubmit
+    ]));
+    var popForm = el("form", {}, formKids);
     titlePop.appendChild(popForm);
 
     function syncTitleReset() {
       var cur = titleInput.value.trim() || defaultTitle;
       titleReset.hidden = cur === defaultTitle;
+    }
+    function syncSubReset() {
+      if (!subInput || !subReset) return;
+      subReset.hidden = subInput.value.trim() === defaultSubtitle.trim();
     }
 
     titleInput.addEventListener("input", function () {
@@ -614,6 +646,22 @@
         titleInput.select();
       }
     });
+    if (subInput && subReset) {
+      subInput.addEventListener("input", function () {
+        customSubtitle = subInput.value.trim() === defaultSubtitle.trim() ? null : subInput.value;
+        syncSubReset();
+      });
+      subReset.addEventListener("click", function () {
+        syncContext();
+        customSubtitle = null;
+        subInput.value = defaultSubtitle;
+        syncSubReset();
+        if (global.matchMedia && global.matchMedia("(pointer: fine)").matches) {
+          subInput.focus();
+          subInput.select();
+        }
+      });
+    }
 
     function closePop(restoreFocus) {
       var prev = armed;
@@ -646,10 +694,15 @@
       syncContext();
       var chosen = titleInput.value.trim() || defaultTitle;
       customTitle = chosen;
+      var chosenSub = hasSubtitleField ? subInput.value.trim() : undefined;
+      if (hasSubtitleField) {
+        customSubtitle = chosenSub === defaultSubtitle.trim() ? null : chosenSub;
+      }
       closePop(false);
       if (typeof opts.onExport !== "function") return;
       try {
-        Promise.resolve(opts.onExport({ title: chosen, mode: mode })).then(function () {
+        var payload = hasSubtitleField ? { title: chosen, subtitle: chosenSub, mode: mode } : { title: chosen, mode: mode };
+        Promise.resolve(opts.onExport(payload)).then(function () {
           setStatus(mode === "copy" ? "Copied PNG to clipboard" : "Downloaded PNG", mode === "copy" ? 2500 : 2000);
         }).catch(function (err) {
           if (mode === "copy") {
@@ -673,12 +726,17 @@
       closeAllExportPopovers(false);
       armed = mode;
       var btn = mode === "copy" ? copyBtn : pngBtn;
+      var what = hasSubtitleField ? "current text" : "current title";
       popPrompt.textContent = mode === "copy"
-        ? "Click Copy again for current title, or edit below:"
-        : "Click PNG again for current title, or edit below:";
+        ? "Click Copy again for " + what + ", or edit below:"
+        : "Click PNG again for " + what + ", or edit below:";
       popSubmit.textContent = mode === "copy" ? "Copy PNG" : "Download PNG";
       titleInput.value = customTitle || defaultTitle;
       syncTitleReset();
+      if (hasSubtitleField && subInput) {
+        subInput.value = customSubtitle !== null ? customSubtitle : defaultSubtitle;
+        syncSubReset();
+      }
       titlePop.hidden = false;
       btn.setAttribute("aria-expanded", "true");
       if (global.matchMedia && global.matchMedia("(pointer: fine)").matches) {
@@ -694,7 +752,7 @@
         ev.stopPropagation();
         syncContext();
         closeAllExportPopovers(false);
-        opts.onVideo({
+        var vidOpts = {
           title: (titleInput.value.trim() || customTitle || defaultTitle),
           triggerBtn: videoBtn,
           onTitleChange: function (t) {
@@ -702,7 +760,16 @@
             titleInput.value = t;
             syncTitleReset();
           }
-        });
+        };
+        if (hasSubtitleField && subInput) {
+          vidOpts.subtitle = customSubtitle !== null ? customSubtitle : defaultSubtitle;
+          vidOpts.onSubtitleChange = function (s) {
+            customSubtitle = s.trim() === defaultSubtitle.trim() ? null : s;
+            subInput.value = s;
+            syncSubReset();
+          };
+        }
+        opts.onVideo(vidOpts);
       });
     }
     popForm.addEventListener("submit", function (ev) {
