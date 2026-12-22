@@ -1,8 +1,8 @@
 ---
 name: update-data
-description: Release-day data update for Working Questions. Mike names a scheduled release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", or the "month-end" sweep of third-party inputs) and the agent runs scripts/release.sh, which pulls the new numbers, builds every graphic and its downstream collections, publishes immediately with no draft step (briefing, All graphics, homepage date, Lab pieces, stale questions), commits and pushes, and writes a handoff for the text pass. The agent then checks the headline figures and reports. Use for "update jobs", "update the CPI numbers", "new numbers are out", "run the jobs numbers", or a bare release name on release day. Briefing prose is a separate later step (monthly-data-writeup).
+description: Release-day data update for Working Questions. Mike names a scheduled release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", "IPUMS", or the "month-end" sweep of third-party inputs) and the agent runs scripts/release.sh, which pulls the new numbers, builds every graphic and its downstream collections, publishes immediately with no draft step (briefing, All graphics, homepage date, Lab pieces, stale questions), commits and pushes, and writes a handoff for the text pass. The agent then checks the headline figures and reports. Use for "update jobs", "update the CPI numbers", "update IPUMS", "new numbers are out", "run the jobs numbers", or a bare release name on release day. Briefing prose is a separate later step (monthly-data-writeup).
 metadata:
-  version: "0.3"
+  version: "0.4"
 ---
 
 # Update data
@@ -48,7 +48,7 @@ In order, every step timed in the log:
 2. **Build** the charts offline and write `collections/<collection>/work/latest.txt`.
 3. **Publish the briefing first** (rollover, then `publish-graphics`), so no downstream failure can hold it back. On a same-month re-run (GDP second or third estimate), it republishes that edition's existing text with the new build.
 4. **Lab pieces** fed by the release are updated and published.
-5. **Downstream builds** from `collections/dependencies.yml` (inflation, affordability, wageprices, labormarket, aieffects). A failure is a warning, not a stop: questions keep that collection's last-good build. Then `questions refresh --all-stale`.
+5. **Downstream builds** from `collections/dependencies.yml` (inflation, affordability, wageprices, labormarket, aieffects, deportations). A failure is a warning, not a stop: questions keep that collection's last-good build. Then `questions refresh --all-stale`.
 6. **Verify**: every new build passes `collections/_shared/scripts/resolve.R`, and published HTML references only assets on disk.
 7. **Handoff**: `work/release_handoff/<collection>-<period>[-<estimate>].md` lists the IDs, every chart's latest observation, the stories to review, step timings and warnings.
 8. **Commit and push** only the release paths (`public/`, `content/questions/`, `content/releases/<collection>/`, the Lab data), as `Release: <collection> <period> (graphics)`.
@@ -71,11 +71,18 @@ collections/jobs/scripts/release_flatfiles.sh <YYYY-MM>
 
 Pass 1 (`release.sh`) has already committed and pushed; do **not** wait for Pass 2. When Pass 2 completes, it builds `immigration` (verifying `CROSS-CHECK PASSED`), rebuilds `content/lab/ces-industry-explorer/data/ces_explorer.json` (reusing the Pass 2 CES flat-file RDS or falling back to `--refresh`) and republishes `ces-industry-explorer` when `status: published`, and automatically runs `python3 -m editor questions refresh --all-stale`. Commit and push those updated question and Lab files as a second commit once notified (do not poll).
 
+### IPUMS specifics
+
+- **Credentials & runtime:** Requires `IPUMS_API_KEY` and `BLS_KEY` in `~/.Renviron`. `collections/ipums/scripts/refresh.R` submits and downloads two IPUMS CPS extracts (Extract A 1989+, Extract B 2011+) plus 7 auxiliary BLS series and collapses them in chunks. Expect 5–15 minutes depending on the IPUMS queue; always run `scripts/release.sh ipums YYYY-MM --wait-timeout 600` in the background. If IPUMS has not posted `cpsYYYY_MMb` yet, `refresh.R` cleans its staging dir and exits `75` before submitting any extract.
+- **Resume cache & disk:** Extract numbers and raw downloads are cached under `collections/ipums/work/extract_cache/<YYYY-MM>/` so interrupted downloads resume without re-submitting, then APFS-cloned into the immutable run in `collections/ipums/data/runs/`. Never delete `collections/ipums/data/runs/`; `work/extract_cache/<YYYY-MM>/` (~1.6 GB) can be removed once the run is verified.
+- **What updates automatically:** All 25 IPUMS charts (`ipums-telework-by-age` stays frozen annual; `ipums-job-finding-by-nativity` and `dep-job-finding` lag 1 month because they track month-to-month flows; `ipums-linked-wage-growth` has a legitimate gap at `2026-10` from the missing October 2025 CPS), `content/lab/ai-occupations` (rerunning all five AI exposure regression ladders—Consensus PCA, Anthropic AEI, Eloundou, Copilot, Felten—and OpenAI transition tiers from Extract B), downstream `aieffects` and `deportations`, and stale questions (`ai-effects`, `immigration-jobs`, `deportations-native-workers`).
+- **Prose sync after IPUMS:** Because `ai-effects`, `immigration-jobs`, and `deportations-native-workers` cite specific IPUMS numbers, regression slopes, and months in their text—and `releases/ipums` rolls over to charts-only—flag any prose mismatches from the handoff's "Prose to review" list in your report. If Mike asks for the surgical prose pass (`monthly-data-writeup`), edit the `story.md` files and publish them via `editor.service.publish()` (not `questions refresh`, which carries the prior frozen snapshot's text forward unchanged). Run `Rscript collections/ipums/tests/run_tests.R` if any IPUMS code changed.
+
 ## 3. Check the data (no browser check needed)
 
 Verify data presence and freshness from the handoff and the build report. Do **not** open browser pages to inspect visual layout:
 - Confirm all expected charts built (zero unexpected `PENDING`/`HELD` charts), Lab updated (if applicable), downstream builds succeeded, no questions were `REFUSED`, and no asset links are missing. The handoff has all of this.
-- Read the headline figures from `collections/<collection>/work/builds/<build>/report.md` and the build log. For `jobs`, pull payroll change, prior-two-month revision, unrounded unemployment rate, prime-age EPOP and LFPR, AHE growth (1-, 3-, and 6-month annualized), diffusion index, and Sahm.
+- Read the headline figures from `collections/<collection>/work/builds/<build>/report.md` and the build log. For `jobs`, pull payroll change, prior-two-month revision, unrounded unemployment rate, prime-age EPOP and LFPR, AHE growth (1-, 3-, and 6-month annualized), diffusion index, and Sahm. For `ipums`, pull the young-graduate relative ratio and pooled unemployment rates, age-22 residual, mothers' participation, foreign-born share in construction, native-born real/nominal wage percentiles, job-finding rate (1-month lag), `deportations` education unemployment and state OLS slopes, and `ai-occupations` PCA and AEI fixed-effects slopes (plus Office & Administrative Support Major 43 sensitivity and OpenAI transition tiers).
 - State clearly that numbers were not verified against the agency release unless you actually checked them.
 
 ## 4. Commit and push

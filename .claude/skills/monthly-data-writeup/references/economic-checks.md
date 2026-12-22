@@ -22,6 +22,16 @@ Job openings are a stock measured on the last business day; hires, quits, layoff
 
 Openings, hiring, quits, layoffs, and labor-market matching are different claims and need appropriate graphics. A vacancy/unemployment ratio or Beveridge curve additionally needs a compatible unemployment series and observation month. Identify lagged inputs, preliminary revisions, and any source-specific smoothing before interpreting a move.
 
+## IPUMS CPS
+
+Keep variable definitions exact: native-born is `CITIZEN %in% 1:3` (never `NATIVITY`, which shifts employment by ~2.6–3.0M); `ACTSAME` codes `1 = same duties, 2 = changed`. Keep November 2025 uniformly across all IPUMS and `aieffects` series.
+
+Pooled annual charts use calendar years for history and the trailing 12 calendar months for the latest reading (pooling observed months). Disclose overlapping months with the prior calendar year and the 11-month 2025 pool due to missing October 2025. Pooled rates (`sum(unemp)/sum(lf)`) are pooled ratios rather than simple averages of monthly rates—describe them as "was", not "averaged", and distinguish trailing 12-month ratios from single-month values.
+
+Construction is tracked as the foreign-born share of construction employment rather than raw CPS levels, with the caveat that annual CPS population-control updates can affect shares too. Job-finding flows (`ipums-job-finding-by-nativity`, `dep-job-finding`) lag the CPS reference month by one month and use a 12-calendar-month moving average (`min_obs = 10` around the October 2025 gap).
+
+For `ai-occupations` regressions on `ai-effects`, verify all five exposure metrics (Consensus PCA, Anthropic AEI, Eloundou, Copilot, Felten), check Office & Administrative Support (Major 43) drop-one sensitivity, and check OpenAI transition tier growth from unrounded `ts.emp12` to avoid double-rounding. When publishing prose updates to question pages (`ai-effects`, `immigration-jobs`, `deportations-native-workers`), publish via `editor.service.publish()`—never `questions refresh`, which carries the prior frozen snapshot's text forward unchanged.
+
 ## Other releases
 
 Apply the same units/universe/weights/time-aggregation/vintage check. Read the relevant source methodology rather than assuming CPI, PCE, jobs, or JOLTS conventions apply. Keep original specifications intact until reproduced; bring proposed changes to Mike explicitly.
