@@ -130,7 +130,9 @@ class RealBuild(unittest.TestCase):
         def specs(h): return json.loads(re.search(r'<script id="specs" type="application/json">(.*?)</script>', h, re.S).group(1).replace("<\\/", "</"))
         si, sl = specs(idx), specs(lib)
         for occ, sp in si.items():                      # every briefing figure is the SAME frozen spec as on the full page (same build)
-            self.assertEqual(sp["data"], sl[sp["id"]]["data"], sp["id"])
+            key = "data" if "data" in sp else "baskets"
+            self.assertIn(key, sp, sp["id"])
+            self.assertEqual(sp[key], sl[sp["id"]][key], sp["id"])
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 {
-  "build_id": "build-20261216T235837Z-a3eb",
+  "build_id": "build-20261218T145415Z-ef55",
   "run_id": "run-20261216T235806Z-ef9d",
   "reference_month": "2026-11",
-  "built_at": "2026-12-16T23:58:46Z",
+  "built_at": "2026-12-18T14:55:33Z",
   "run_status": "complete",
   "rehearsal": false,
   "run_note": null,
@@ -17,8 +17,9 @@
   },
   "code_sha256": {
     "collections/cpi/R/bls_api.R": "3e47283b026ab541e6903a3f8580266c941c88d192bf629a550b426f01b1cd85",
+    "collections/cpi/R/breadth_interactive.R": "bb89d4a1f9e4d2ae11d4a938124eb153c03073a8fa169f87040aa111915a86a7",
     "collections/cpi/R/calc.R": "b8fd19f0477308c344e157c50e85337a37309b2dc37cfaf50142e10eaaf1b1de",
-    "collections/cpi/R/charts.R": "eb4a656b35077684f715f3caad761c6612a3c7374812ce059bdc4d613fd390d4",
+    "collections/cpi/R/charts.R": "5df9d2dc269cccc04e8d22643385954e1e56656815d42f21be877f821a9488b2",
     "collections/cpi/R/checks.R": "09f22968059af7dc3d055904f89725d07578fec3dbe823d88e0db42e592f74a2",
     "collections/cpi/R/real_wages.R": "07f0e317c1b0fec24fafbd17f19124df18c392de734dc14b3894e4cb8f19f14b",
     "collections/cpi/R/review_html.R": "ae53ecfca9bb423002c3c88056dce138a694ca0afac8700e62576e436f056edb",
@@ -26,6 +27,7 @@
     "collections/cpi/R/snapshot.R": "0065aeb0eded1e5762162636aa6565c77dc3beb04c27ee6ea3dc333ed6f3088b",
     "collections/cpi/charts/cpi-breadth-all.yml": "27b4a8d5601ab4fbeb948e0a2336097e4533328df01738f30af58362f980e4ca",
     "collections/cpi/charts/cpi-breadth-core.yml": "2c28b97be01d1ff7d51394cc40aec6165330b7a7f1fe64ba5e8c4d8cba1a5e56",
+    "collections/cpi/charts/cpi-breadth-interactive.yml": "5f9f7d561daf717cc064ad9057ba2a0e5d558a30770ca3eb476411db7267b738",
     "collections/cpi/charts/cpi-breadth-weighted.yml": "802c1f574a56b29dadfcb2de33ba59811a4564e8fb562cf01c0878733f96fade",
     "collections/cpi/charts/cpi-core-goods-breakdown.yml": "76d9c82dbb6e7196f402ade1495e8d719d23c58a59a9c4ffed52d41e64268ab8",
     "collections/cpi/charts/cpi-core-momentum.yml": "bd79209c2b1ec554394639e08ec625ea6c735fb5c004e2fcd3c1cf5f6a86d38c",
@@ -47,7 +49,7 @@
     "collections/cpi/support/most_prices.csv": "21b8cbce87107a4dd0273da3e20c50bda2c244f2c3c63b53a9b632ecf35823b4",
     "collections/cpi/briefing_default.yml": "43a255ed7ba8ccabef6148dd0760738267791285481b1c3e0d40033ba95e0bb3",
     "collections/cpi/config.yml": "e286d5ff4b8e1f90c38ff077c0d3076712ab4d1939248eb9131be5e219533bf5",
-    "public/site/renderer.js": "ca28d8326314f68f7319442d35ef0b396af878859d867629f576c72c82bc04bf"
+    "public/site/renderer.js": "6977ffa1ad22ad54ca6ec3a709586613e2124c8a9f017e4da57f3686318c46fa"
   },
   "results": {
     "cpi-breadth-all": {
@@ -68,6 +70,17 @@
         "items_with_data": 79,
         "items_listed": 115,
         "denominator": "79 of 115 listed core items have data this month (unweighted count)."
+      }
+    },
+    "cpi-breadth-interactive": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11",
+        "items": 182,
+        "ua1_pct": 45.5,
+        "ua3_pct": 51.1,
+        "wa1_pct": 55.2,
+        "wa3_pct": 65.8
       }
     },
     "cpi-breadth-weighted": {
@@ -223,5 +236,5 @@
       }
     }
   },
-  "build_seconds": 13.8
+  "build_seconds": 106.5
 }

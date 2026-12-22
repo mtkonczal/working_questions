@@ -12,7 +12,7 @@ This is true if you look narrowly, such as supercore inflation, which is all ite
 
 {{chart cpi/cpi-supercore-momentum}}
 
-AI PUT THE INFLATION BREADTH INTERACTIVE GRAPHIC HERE
+{{chart cpi/cpi-breadth-interactive}}
 
 ## Will Wages Catch Up?
 
