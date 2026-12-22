@@ -182,7 +182,7 @@ class PngExportBrowserTests(unittest.TestCase):
         self.assertEqual(res["errors"], [], f"browser errors: {res['errors']}")
         self.assertEqual(len(res["exports"]), expected_count)
         for exp in res["exports"]:
-            self.assertEqual(exp["brandText"], "Mike Konczal")
+            self.assertEqual(exp["brandText"], "Mike Konczal | workingmacro.org")
             self.assertGreaterEqual(exp["width"], 2160)
             self.assertGreater(exp["height"], 600)
             self.assertGreater(exp["blobSize"], 5000)

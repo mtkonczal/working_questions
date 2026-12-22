@@ -2,7 +2,7 @@
  * Produces a 2x retina social-ready PNG: 1200px wide (or natural/wider when needed),
  * Newsreader display title, Jost subtitle/legend/caption, 1px footer rule,
  * left-aligned source caption (stripping trailing Mike Konczal attribution),
- * and right-aligned "Mike Konczal" mark in Deep Teal Newsreader.
+ * and right-aligned "Mike Konczal | workingmacro.org" mark (Charcoal Newsreader, #b2c2c4 hairline, Deep Teal Jost).
  * Zero external network calls. */
 (function (global) {
   "use strict";
@@ -215,6 +215,7 @@
     var MUTED = tok("--muted", "#4e5c5e");
     var RULE = tok("--rule", "#d2dfe0");
     var ACCENT = tok("--accent", "#0f5c66");
+    var PIPE = "#b2c2c4";
     var displayFont = tok("--display", "'Newsreader', Georgia, serif");
 
     var PAD = 56, TOP = 42, BOT = 32, S = 2;
@@ -223,7 +224,12 @@
     var subFont = "400 17px " + FONT;
     var legFont = "500 15px " + FONT;
     var capFont = "400 13.5px " + FONT;
-    var brandFont = "500 16px " + displayFont;
+    var brandName = "Mike Konczal";
+    var brandSite = "workingmacro.org";
+    var brandText = brandName + " | " + brandSite;
+    var brandNameFont = "500 15.5px " + displayFont;
+    var brandSiteFont = "500 14px " + FONT;
+    var pipeGap = 9.5, pipeW = 1, pipeH = 14;
 
     var initialSvg = opts.svg || null;
     var initialDims = initialSvg ? parseSvgDims(initialSvg, 900, 420) : { width: 900, height: 420 };
@@ -235,9 +241,13 @@
     var titleLines = wrapLines(probe, opts.title || "", plotW);
     probe.font = subFont;
     var subLines = wrapLines(probe, opts.subtitle || "", plotW);
-    probe.font = brandFont;
-    var brandText = "Mike Konczal";
-    var brandW = probe.measureText(brandText).width + 28;
+    probe.font = brandNameFont;
+    var brandNameW = probe.measureText(brandName).width;
+    probe.font = brandSiteFont;
+    if ("letterSpacing" in probe) probe.letterSpacing = "0.14px";
+    var brandSiteW = probe.measureText(brandSite).width;
+    if ("letterSpacing" in probe) probe.letterSpacing = "0px";
+    var brandW = brandNameW + pipeGap + pipeW + pipeGap + brandSiteW + 28;
     var pngCaption = stripAttribution(opts.caption || "");
     probe.font = capFont;
     var capLines = wrapLines(probe, pngCaption, Math.max(260, plotW - brandW));
@@ -346,15 +356,29 @@
       g.lineTo(w - PAD, headH + contentH + 10);
       g.stroke();
 
+      var baseY = headH + contentH + 31;
       g.fillStyle = MUTED;
       g.font = capFont;
-      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, headH + contentH + 31 + i * 19); });
+      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, baseY + i * 19); });
 
-      g.fillStyle = ACCENT;
-      g.font = brandFont;
+      g.save();
+      g.textBaseline = "alphabetic";
       g.textAlign = "right";
-      g.fillText(brandText, w - PAD, headH + contentH + 31);
-      g.textAlign = "left";
+      g.fillStyle = ACCENT;
+      g.font = brandSiteFont;
+      if ("letterSpacing" in g) g.letterSpacing = "0.14px";
+      var drawnSiteW = g.measureText(brandSite).width;
+      g.fillText(brandSite, w - PAD, baseY);
+      if ("letterSpacing" in g) g.letterSpacing = "0px";
+
+      var pipeX = Math.round((w - PAD) - drawnSiteW - pipeGap - pipeW);
+      g.fillStyle = PIPE;
+      g.fillRect(pipeX, baseY - 12, pipeW, pipeH);
+
+      g.fillStyle = NAVY;
+      g.font = brandNameFont;
+      g.fillText(brandName, pipeX - pipeGap, baseY);
+      g.restore();
 
       return new Promise(function (resolve, reject) {
         c.toBlob(function (blob) {

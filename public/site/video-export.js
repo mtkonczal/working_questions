@@ -13,6 +13,8 @@
   var MAX_HOLD_SEC = 12;
   var LATEST_DUR = 0.40;
   var ELIGIBLE_TYPES = { line: 1, column: 1, stacked_column: 1, grouped_column: 1 };
+  var BRAND_NAME = "Mike Konczal";
+  var BRAND_SITE = "workingmacro.org";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var ROOM = { top: 250, bottom: 560, left: 76, right: 180 };
   var FORMATS = {
@@ -125,6 +127,7 @@
     }
     var grid = mix(bg, ink, dark ? 0.22 : 0.15);
     var rule = mix(bg, ink, dark ? 0.34 : 0.24);
+    var pipe = bg === "#ffffff" ? "#b2c2c4" : mix(bg, ink, dark ? 0.42 : 0.32);
     var sig = dark
       ? ensureContrast("#8fd0d6", bg, ink, 3)
       : ensureContrast("#0f5c66", bg, ink, 3);
@@ -148,7 +151,7 @@
       return ensureContrast(base, bg, ink, 3);
     }
 
-    return { bg: bg, dark: dark, ink: ink, muted: muted, grid: grid, rule: rule, sig: sig, weak: weak, adaptColor: adaptColor };
+    return { bg: bg, dark: dark, ink: ink, muted: muted, grid: grid, rule: rule, pipe: pipe, sig: sig, weak: weak, adaptColor: adaptColor };
   }
 
   // ── Formatting & text helpers ─────────────────────────────────────────
@@ -430,11 +433,29 @@
     var capRaw = (global.MacroDeskPng && global.MacroDeskPng.stripAttribution)
       ? global.MacroDeskPng.stripAttribution(spec.caption || "")
       : (spec.caption || "").replace(/(?:^|\s+)(?:Calculations by\s+)?Mike Konczal\.?\s*$/i, "").trim();
-    ctx.font = "600 " + F.sigPx + "px Newsreader, Georgia, serif";
-    var sigW = opts.credit ? ctx.measureText("Mike Konczal").width + 32 : 0;
+    var stackCredit = maxW < 1200;
+    var nameFont = "600 " + F.sigPx + "px Newsreader, Georgia, serif";
+    var urlPx = Math.round(F.sigPx * (stackCredit ? 0.82 : 0.86));
+    var urlFont = "500 " + urlPx + "px Jost, Arial, sans-serif";
+    var urlTracking = (urlPx * 0.01).toFixed(2) + "px";
+    var pipeGap = Math.round(F.sigPx * 0.56), pipeW = 2, pipeH = Math.round(F.sigPx * 0.86);
+    var stackStep = Math.round(F.sigPx * 1.08);
+    var sigW = 0;
+    if (opts.credit) {
+      ctx.font = nameFont;
+      var nameW = ctx.measureText(BRAND_NAME).width;
+      ctx.font = urlFont;
+      if ("letterSpacing" in ctx) ctx.letterSpacing = urlTracking;
+      var urlW = ctx.measureText(BRAND_SITE).width;
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+      sigW = stackCredit ? (Math.max(nameW, urlW) + 32) : (nameW + pipeGap + pipeW + pipeGap + urlW + 32);
+    }
     ctx.font = "400 " + F.sourcePx + "px Jost, Arial, sans-serif";
     var capLines = wrap(ctx, capRaw, Math.max(260, maxW - sigW)).slice(0, F.sourceLines === 2 ? 2 : 2);
     var footH = 26 + Math.max(1, capLines.length) * (F.sourcePx * 1.28);
+    if (opts.credit && stackCredit) {
+      footH = Math.max(footH, 24 + F.sourcePx + stackStep + Math.round(urlPx * 0.25) + 4);
+    }
 
     // 4. Plot box & axes
     var plotTop = y + 36;
@@ -786,10 +807,33 @@
     });
 
     if (opts.credit) {
+      ctx.save();
       ctx.textAlign = "right";
-      ctx.font = "600 " + F.sigPx + "px Newsreader, Georgia, serif";
-      ctx.fillStyle = P.sig;
-      ctx.fillText("Mike Konczal", F.right, capY);
+      ctx.textBaseline = "alphabetic";
+      if (stackCredit) {
+        ctx.font = nameFont;
+        ctx.fillStyle = P.ink;
+        ctx.fillText(BRAND_NAME, F.right, capY);
+        ctx.font = urlFont;
+        ctx.fillStyle = P.sig;
+        if ("letterSpacing" in ctx) ctx.letterSpacing = urlTracking;
+        ctx.fillText(BRAND_SITE, F.right, capY + stackStep);
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+      } else {
+        ctx.font = urlFont;
+        ctx.fillStyle = P.sig;
+        if ("letterSpacing" in ctx) ctx.letterSpacing = urlTracking;
+        var drawnUrlW = ctx.measureText(BRAND_SITE).width;
+        ctx.fillText(BRAND_SITE, F.right, capY);
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+        var pipeX = Math.round(F.right - drawnUrlW - pipeGap - pipeW);
+        ctx.fillStyle = P.pipe;
+        ctx.fillRect(pipeX, Math.round(capY - pipeH * 0.84), pipeW, pipeH);
+        ctx.font = nameFont;
+        ctx.fillStyle = P.ink;
+        ctx.fillText(BRAND_NAME, pipeX - pipeGap, capY);
+      }
+      ctx.restore();
     }
 
     if (opts.safeOverlay && F.overlay) {
@@ -916,7 +960,7 @@
 
     var creditCb = el("input", { type: "checkbox" });
     creditCb.checked = true;
-    var creditLbl = el("label", { class: "vd-check" }, [creditCb, document.createTextNode("Include “Mike Konczal” credit")]);
+    var creditLbl = el("label", { class: "vd-check" }, [creditCb, document.createTextNode("Include “Mike Konczal | workingmacro.org” credit")]);
 
     var safeCb = el("input", { type: "checkbox" });
     var safeWrap = el("label", { class: "vd-check" }, [safeCb, document.createTextNode("Show app button safe zones (preview only)")]);
