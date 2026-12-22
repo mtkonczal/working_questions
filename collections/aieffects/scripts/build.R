@@ -399,21 +399,21 @@ fig5_series <- list(
 
 v5_6 <- list(
   label = "Last 6 months",
-  subtitle = sprintf("Average residual over %s–%s (calendar-month seasonal controls), percentage points.",
+  subtitle = sprintf("Gap from rate implied by overall unemployment, %s–%s average (seasonal controls), percentage points.",
                      format(min(obs_6), "%b %Y"), format(max(obs_6), "%b %Y")),
   series = fig5_series,
   data = make_fig5_rows("r6_college", "r6_hs_plus")
 )
 v5_3 <- list(
   label = "Last 3 months",
-  subtitle = sprintf("Average residual over %s–%s (calendar-month seasonal controls), percentage points.",
+  subtitle = sprintf("Gap from rate implied by overall unemployment, %s–%s average (seasonal controls), percentage points.",
                      format(min(obs_3), "%b %Y"), format(max(obs_3), "%b %Y")),
   series = fig5_series,
   data = make_fig5_rows("r3_college", "r3_hs_plus")
 )
 v5_12 <- list(
   label = "Last 12 months (unadjusted)",
-  subtitle = sprintf("Trailing 12-month average residual (%s–%s, not seasonally adjusted), percentage points.",
+  subtitle = sprintf("Gap from rate implied by overall unemployment, %s–%s average (not seasonally adjusted), percentage points.",
                      format(start_12, "%b %Y"), format(latest_ipums, "%b %Y")),
   series = fig5_series,
   data = make_fig5_rows("r12_college", "r12_hs_plus")

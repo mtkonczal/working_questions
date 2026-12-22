@@ -9,10 +9,11 @@ seq: 9
 source: age_unemployment
 calc: youth_ratio
 units: ratio
-subtitle: Unemployment rate at ages 22–27 divided by the overall rate.
-caption: CPS via IPUMS, trailing 12 calendar months. Oct 2025 missing. Mike Konczal.
+subtitle: Unemployment rate at ages 22–27 divided by the overall rate, trailing 12-month average.
+caption: CPS via IPUMS. Oct 2025 missing. Mike Konczal.
 params:
   first_year: 1992
   ages: [22, 27]
   college_min_code: 111
   observed_months: 12
+  seasonal_train: [1992, 2019]

@@ -15,16 +15,29 @@ readable_samples <- c(
   "22-27 BA+, all enrollment" = "Ages 22–27, BA or higher, all"
 )
 
-# Calendar-month trailing 12-month average over observed months (Oct 2025 missing => 11 months).
-cal_ma12 <- function(dates, vals) {
+# Calendar-month trailing k-month average over observed months; tolerates one missing month (Oct 2025).
+cal_ma <- function(dates, vals, k_months) {
   n <- length(dates)
   out <- rep(NA_real_, n)
   for (k in seq_len(n)) {
-    start_d <- seq(dates[k], by = "-11 months", length.out = 2L)[2L]
+    start_d <- seq(dates[k], by = sprintf("-%d months", k_months - 1L), length.out = 2L)[2L]
     idx <- which(dates >= start_d & dates <= dates[k])
-    if (length(idx) >= 11L && dates[1L] <= start_d) out[k] <- mean(vals[idx], na.rm = TRUE)
+    if (length(idx) >= k_months - 1L && dates[1L] <= start_d) out[k] <- mean(vals[idx], na.rm = TRUE)
   }
   out
+}
+cal_ma12 <- function(dates, vals) cal_ma(dates, vals, 12L)
+
+# Multiplicative calendar-month factors, averaging 1 across months. Year effects keep trends and
+# recessions out of the seasonal; training stops in 2019 so recent changes are not absorbed into it.
+seasonal_factors <- function(dates, vals, train_years) {
+  yr <- as.integer(format(dates, "%Y")); mo <- as.integer(format(dates, "%m"))
+  tr <- data.frame(y = log(vals), yr = factor(yr), mo = factor(mo, levels = 1:12))[
+    yr >= train_years[[1]] & yr <= train_years[[2]], ]
+  stopifnot(all(is.finite(tr$y)), all(table(tr$mo) >= 10L))
+  b <- coef(lm(y ~ yr + mo, data = tr))
+  f <- exp(c(0, unname(b[paste0("mo", 2:12)])))
+  (f / mean(f))[mo]
 }
 
 latest_span_caption <- function(latest_label, extra = NULL) {
@@ -121,11 +134,27 @@ youth_ratio <- function(d, ch, ref) {
   stopifnot(all(is.finite(z$monthly_ratio)), all(z$overall_rate > 0),
             all(table(z$date) == 2L))
   # Trailing 12 calendar months over observed months (Nov 2025 retained; Oct 2025 missing).
+  # Raw 3- and 6-month ratios are dominated by the graduation calendar, so those tabs are adjusted;
+  # a full 12 months already averages the seasonal out.
   z <- z |> group_by(series) |>
-    mutate(value = cal_ma12(date, monthly_ratio)) |>
-    ungroup() |> filter(!is.na(value))
-  out <- line(z, c(noncollege = "No bachelor’s degree", college = "Bachelor’s degree or higher"))
+    mutate(value = cal_ma12(date, monthly_ratio),
+           seasonal_factor = seasonal_factors(date, monthly_ratio, p$seasonal_train),
+           ratio_sa = monthly_ratio / seasonal_factor,
+           value_sa3 = cal_ma(date, ratio_sa, 3L), value_sa6 = cal_ma(date, ratio_sa, 6L)) |>
+    ungroup()
+  labels <- c(noncollege = "No bachelor’s degree", college = "Bachelor’s degree or higher")
+  sa_rows <- function(col) line(filter(mutate(z, value = .data[[col]]), !is.na(value)), labels)$spec$data
+  view_sa3 <- sa_rows("value_sa3"); view_sa6 <- sa_rows("value_sa6")
+  z <- filter(z, !is.na(value))
+  out <- line(z, labels)
   out$spec$ref_lines <- list(list(value = 1, label = "Overall rate"))
+  out$spec$series <- lapply(out$spec$series, function(s) { s$dash <- NULL; s }) # both lines solid
+  sa_sub <- "Unemployment rate at ages 22–27 divided by the overall rate, %d-month average, seasonally adjusted."
+  out$spec$views <- list(
+    list(label = "12-month", subtitle = ch$subtitle, series = out$spec$series, data = out$spec$data),
+    list(label = "6-month", subtitle = sprintf(sa_sub, 6L), series = out$spec$series, data = view_sa6),
+    list(label = "3-month", subtitle = sprintf(sa_sub, 3L), series = out$spec$series, data = view_sa3)
+  )
   out$spec$y <- list(suffix = "×", decimals = 2L, tick_decimals = 1L)
   out
 }

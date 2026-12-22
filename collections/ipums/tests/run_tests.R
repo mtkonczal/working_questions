@@ -92,6 +92,19 @@ check("cal_ma12_oct_2025_gap", {
   stopifnot(abs(m[dates == as.Date("2026-11-01")] - 5.0) < 1e-12)
 })
 
+# 4b. Seasonal factors recover a known pattern, ignore a level shift after training, and average 1
+check("seasonal_factors_recover_known_pattern", {
+  dates <- seq(as.Date("1992-01-01"), as.Date("2026-11-01"), by = "month")
+  dates <- dates[dates != as.Date("2025-10-01")]
+  mo <- as.integer(format(dates, "%m")); yr <- as.integer(format(dates, "%Y"))
+  truth <- 1 + 0.1 * sin(2 * pi * (1:12) / 12); truth <- truth / mean(truth)
+  level <- 1 + 0.01 * (yr - 1992) + 0.3 * (yr >= 2020)
+  f <- seasonal_factors(dates, level * truth[mo], c(1992L, 2019L))
+  stopifnot(max(abs(f - truth[mo])) < 1e-10, abs(mean(f[1:12]) - 1) < 1e-12)
+  m3 <- cal_ma(dates, level * truth[mo] / f, 3L)
+  stopifnot(all(is.na(m3[1:2])), abs(m3[dates == as.Date("2025-12-01")] - level[yr == 2025][1]) < 1e-10)
+})
+
 # 5. Chart registry & chart-text standard for all 25 charts
 check("registry_chart_text_and_metadata", {
   reg <- load_registry(ROOT, "ipums")
