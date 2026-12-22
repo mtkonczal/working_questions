@@ -1,0 +1,808 @@
+ind,naics,description,vintage,group
+170,111,Crop production,2012,111
+180,112,Animal production and aquaculture,2012,112
+190,"1131, 1132",Forestry except logging,2012,113
+270,1133,Logging,2012,113
+280,114,"Fishing, hunting and trapping",2012,114
+290,115,Support activities for agriculture and forestry,2012,115
+370,211,Oil and gas extraction,2012,211
+380,2121,Coal mining,2012,212+unspecified
+390,2122,Metal ore mining,2012,212+unspecified
+470,2123,Nonmetallic mineral mining and quarrying,2012,212+unspecified
+480,Part of 21,Not specified type of mining,2012,212+unspecified
+490,213,Support activities for mining,2012,213
+570,2211,"Electric power generation, transmission and distribution",2012,221
+580,2212,Natural gas distribution,2012,221
+590,"Pts. 2211, 2212","Electric and gas, and other combinations",2012,221
+670,"22131, 22133","Water, steam, air-conditioning, and irrigation systems",2012,221
+680,22132,Sewage treatment facilities,2012,221
+690,Part of 22,Not specified utilities,2012,221
+770,23,Construction (the cleaning of buildings and dwellings is incidental during construction and immediately after construction),2012,23
+1070,"3111, 3112","Animal food, grain and oilseed milling",2012,311
+1080,3113,Sugar and confectionery products,2012,311
+1090,3114,Fruit and vegetable preserving and specialty food manufacturing,2012,311
+1170,3115,Dairy product manufacturing,2012,311
+1180,3116,Animal slaughtering and processing,2012,311
+1190,311811,Retail bakeries,2012,311
+1270,3118 exc. 311811,"Bakeries and tortilla manufacturing, except retail bakeries",2012,311
+1280,"3117, 3119","Seafood and other miscellaneous foods, n.e.c.",2012,311
+1290,Part of 311,Not specified food industries,2012,311
+1370,3121,Beverage manufacturing,2012,312
+1390,3122,Tobacco manufacturing,2012,312
+1470,3131,"Fiber, yarn, and thread mills",2012,313+315
+1480,3132 exc. 31324,"Fabric mills, except knitting mills",2012,313+315
+1490,3133,Textile and fabric finishing and fabric coating mills,2012,313+315
+1570,31411,Carpet and rug mills,2012,314
+1590,314 exc. 31411,"Textile product mills, except carpet and rug",2012,314
+1670,"31324, 3151","Knitting fabric mills, and apparel knitting mills",2012,313+315
+1680,3152,Cut and sew apparel manufacturing,2012,313+315
+1690,3159,Apparel accessories and other apparel manufacturing,2012,313+315
+1770,3162,Footwear manufacturing,2012,316
+1790,"3161, 3169",Leather tanning and finishing and other allied products manufacturing,2012,316
+1870,3221,"Pulp, paper, and paperboard mills",2012,322
+1880,32221,Paperboard container manufacturing,2012,322
+1890,"32222,32223, 32229",Miscellaneous paper and pulp products,2012,322
+1990,3231,Printing and related support activities,2012,323
+2070,32411,Petroleum refining,2012,324
+2090,"32412, 32419",Miscellaneous petroleum and coal products,2012,324
+2170,3252,"Resin, synthetic rubber, and fibers and filaments manufacturing",2012,325
+2180,3253,Agricultural chemical manufacturing,2012,325
+2190,3254,Pharmaceutical and medicine manufacturing,2012,325
+2270,3255,"Paint, coating, and adhesive manufacturing",2012,325
+2280,3256,"Soap, cleaning compound, and cosmetics manufacturing",2012,325
+2290,"3251, 3259",Industrial and miscellaneous chemicals,2012,325
+2370,3261,Plastics product manufacturing,2012,326
+2380,32621,Tire manufacturing,2012,326
+2390,"32622, 32629","Rubber products, except tires, manufacturing",2012,326
+2470,32711,"Pottery, ceramics, and plumbing fixture manufacturing",2012,327
+2480,32712,Clay building material and refractories manufacturing,2012,327
+2490,3272,Glass and glass product manufacturing,2012,327
+2570,"3273, 3274","Cement, concrete, lime, and gypsum product manufacturing",2012,327
+2590,3279,Miscellaneous nonmetallic mineral product manufacturing,2012,327
+2670,"3311, 3312",Iron and steel mills and steel product manufacturing,2012,331
+2680,3313,Aluminum production and processing,2012,331
+2690,3314,Nonferrous metal (except aluminum) production and processing,2012,331
+2770,3315,Foundries,2012,331
+2780,3321,Metal forgings and stampings,2012,332
+2790,3322,Cutlery and hand tool manufacturing,2012,332
+2870,"3323, 3324","Structural metals, and boiler, tank, and shipping container manufacturing",2012,332
+2880,3327,"Machine shops; turned product; screw, nut, and bolt manufacturing",2012,332
+2890,3328,"Coating, engraving, heat treating, and allied activities",2012,332
+2970,"332992, 332993, 332994",Ordnance,2012,332
+2980,"3325, 3326, 3329 exc. 332992, 332993, 332994",Miscellaneous fabricated metal products manufacturing,2012,332
+2990,Part of 331 and 332,Not specified metal industries,2012,M-unspecified-metals
+3070,33311,Agricultural implement manufacturing,2012,333
+3080,"33312, 33313","Construction, and mining and oil and gas field machinery manufacturing",2012,333
+3095,3333,Commercial and service industry machinery manufacturing,2012,333
+3170,3335,Metalworking machinery manufacturing,2012,333
+3180,3336,"Engine, turbine, and power transmission equipment manufacturing",2012,333
+3190,"3332, 3334, 3339","Machinery manufacturing, n.e.c.",2012,333
+3290,Part of 333,Not specified machinery manufacturing,2012,333
+3365,3341,Computer and peripheral equipment manufacturing,2012,334
+3370,"3342, 3343","Communications, and audio and video equipment manufacturing",2012,334
+3380,3345,"Navigational, measuring, electromedical, and control instruments manufacturing",2012,334
+3390,"3344, 3346","Electronic component and product manufacturing, n.e.c.",2012,334
+3470,3352,Household appliance manufacturing,2012,335
+3490,"3351, 3353, 3359","Electric lighting and electrical equipment manufacturing, and other electrical component manufacturing, n.e.c.",2012,335
+3570,"3361, 3362, 3363",Motor vehicles and motor vehicle equipment manufacturing,2012,336
+3580,"336411, 336412, 336413",Aircraft and parts manufacturing,2012,336
+3590,"336414, 336415, 336419",Aerospace products and parts manufacturing,2012,336
+3670,3365,Railroad rolling stock manufacturing,2012,336
+3680,3366,Ship and boat building,2012,336
+3690,3369,Other transportation equipment manufacturing,2012,336
+3770,3211,Sawmills and wood preservation,2012,321
+3780,3212,"Veneer, plywood, and engineered wood products",2012,321
+3790,"321991, 321992",Prefabricated wood buildings and mobile homes manufacturing,2012,321
+3875,"3219 exc. 321991, 321992",Miscellaneous wood products,2012,321
+3895,337,Furniture and related product manufacturing,2012,337
+3960,3391,Medical equipment and supplies manufacturing,2012,339
+3970,"33992, 33993","Sporting and athletic goods, and doll, toy and game manufacturing",2012,339
+3980,"3399 exc. 33992, 33993","Miscellaneous manufacturing, n.e.c.",2012,339
+3990,"Part of 31, 32, 33",Not specified manufacturing industries,2012,M-unspecified-manufacturing
+4070,4231,Motor vehicle and motor vehicle parts and supplies merchant wholesalers,2012,423
+4080,4232,Furniture and home furnishing merchant wholesalers,2012,423
+4090,4233,Lumber and other construction materials merchant wholesalers,2012,423
+4170,4234,Professional and commercial equipment and supplies merchant wholesalers,2012,423
+4180,4235,"Metals and minerals, except petroleum, merchant wholesalers",2012,423
+4195,4236,Household appliances and electrical and electronic goods merchant wholesalers,2012,423
+4265,4237,"Hardware, plumbing and heating equipment, and supplies merchant wholesalers",2012,423
+4270,4238,"Machinery, equipment, and supplies merchant wholesalers",2012,423
+4280,42393,Recyclable material merchant wholesalers,2012,423
+4290,4239 exc. 42393,Miscellaneous durable goods merchant wholesalers,2012,423
+4370,4241,Paper and paper products merchant wholesalers,2012,424
+4380,"4242, 4246","Drugs, sundries, and chemical and allied products merchant  wholesalers",2012,424
+4390,4243,"Apparel, piece goods, and notions merchant wholesalers",2012,424
+4470,4244,Grocery and related product merchant wholesalers,2012,424
+4480,4245,Farm product raw material merchant wholesalers,2012,424
+4490,4247,Petroleum and petroleum products merchant wholesalers,2012,424
+4560,4248,Alcoholic beverages merchant wholesalers,2012,424
+4570,42491,Farm supplies merchant wholesalers,2012,424
+4580,4249 exc. 42491,Miscellaneous  nondurable goods merchant wholesalers,2012,424
+4585,4251,Wholesale electronic markets and agents and brokers,2012,425
+4590,Part of 42,Not specified wholesale trade,2012,W-unspecified-wholesale
+4670,4411,Automobile dealers,2012,44-45
+4680,4412,Other motor vehicle dealers,2012,44-45
+4690,4413,"Automotive parts, accessories, and tire stores",2012,44-45
+4770,442,Furniture and home furnishings stores,2012,44-45
+4780,443141,Household appliance stores,2012,44-45
+4795,443142,Electronics stores,2012,44-45
+4870,4441 exc. 44413,Building material and supplies dealers,2012,44-45
+4880,44413,Hardware stores,2012,44-45
+4890,4442,Lawn and garden equipment and supplies stores,2012,44-45
+4970,4451,Grocery stores,2012,44-45
+4980,4452,Specialty food stores,2012,44-45
+4990,4453,"Beer, wine, and liquor stores",2012,44-45
+5070,44611,Pharmacies and drug stores,2012,44-45
+5080,446 exc. 44611,"Health and personal care, except drug, stores",2012,44-45
+5090,447,Gasoline stations,2012,44-45
+5170,4481,Clothing stores,2012,44-45
+5180,44821,Shoe stores,2012,44-45
+5190,4483,"Jewelry, luggage, and leather goods stores",2012,44-45
+5275,"45111, 45112","Sporting goods, and hobby and toy stores",2012,44-45
+5280,45113,"Sewing, needlework, and piece goods stores",2012,44-45
+5295,45114,Musical instrument and supplies stores,2012,44-45
+5370,45121,Book stores and news dealers,2012,44-45
+5380,45211,Department stores and discount stores,2012,44-45
+5390,4529,Miscellaneous general merchandise stores,2012,44-45
+5470,4531,Retail florists,2012,44-45
+5480,45321,Office supplies and stationery stores,2012,44-45
+5490,4533,Used merchandise stores,2012,44-45
+5570,45322,"Gift, novelty, and souvenir shops",2012,44-45
+5580,4539,Miscellaneous retail stores,2012,44-45
+5590,454111,Electronic shopping,2012,44-45
+5591,454112,Electronic auctions,2012,44-45
+5592,454113,Mail-order houses,2012,44-45
+5670,4542,Vending machine operators,2012,44-45
+5680,454310,Fuel dealers,2012,44-45
+5690,45439,Other direct selling establishments,2012,44-45
+5790,"Part of 44, 45",Not specified retail trade,2012,44-45
+6070,481,Air transportation,2012,481
+6080,482,Rail transportation,2012,482
+6090,483,Water transportation,2012,483
+6170,484,Truck transportation,2012,484
+6180,"4851, 4852, 4854, 4855, 4859",Bus service and urban transit,2012,485
+6190,4853,Taxi and limousine service,2012,485
+6270,486,Pipeline transportation,2012,486
+6280,487,Scenic and sightseeing transportation,2012,487
+6290,488,Services incidental to transportation,2012,488
+6370,491,Postal Service,2012,491
+6380,492,Couriers and messengers,2012,492
+6390,493,Warehousing and storage,2012,493
+6470,51111,Newspaper publishers,2012,51
+6480,5111 exc. 51111,"Periodical, book, and directory publishers",2012,51
+6490,5112,Software publishers,2012,51
+6570,5121,Motion pictures and video industries,2012,51
+6590,5122,Sound recording industries,2012,51
+6670,515,Radio and television broadcasting and cable subscription programming,2012,51
+6672,51913,Internet publishing and broadcasting and web search portals,2012,51
+6680,5171,Wired telecommunications carriers,2012,51
+6690,517 exc. 5171,Other telecommunications services,2012,51
+6695,5182,"Data processing, hosting, and related services",2012,51
+6770,51912,Libraries and archives,2012,51
+6780,"5191 exc. 51912, 51913","Other information services, except libraries and archives, and internet publishing and broadcasting and web search portals",2012,51
+6870,"521, 52211,52219",Banking and related activities,2012,521+522
+6880,"52212, 52213","Savings institutions, including credit unions",2012,521+522
+6890,"5222, 5223",Nondepository credit and related activities,2012,521+522
+6970,"523, 525","Securities, commodities, funds, trusts, and other financial investments",2012,523+525
+6990,524,Insurance carriers and related activities,2012,524
+7070,531,Real estate,2012,531
+7080,5321,Automotive equipment rental and leasing,2012,532+533
+7170,53223,Video tape and disk rental,2012,532+533
+7180,"53221, 53222, 53229, 5323",Other consumer goods rental,2012,532+533
+7190,"5324, 533","Commercial, industrial, and other intangible assets rental and leasing",2012,532+533
+7270,5411,Legal services,2012,541
+7280,5412,"Accounting, tax preparation, bookkeeping, and payroll services",2012,541
+7290,5413,"Architectural, engineering, and related services",2012,541
+7370,5414,Specialized design services,2012,541
+7380,5415,Computer systems design and related services,2012,541
+7390,5416,"Management, scientific, and technical consulting services",2012,541
+7460,5417,Scientific research and development services,2012,541
+7470,5418,"Advertising, public relations, and related services",2012,541
+7480,54194,Veterinary services,2012,541
+7490,5419 exc. 54194,"Other professional, scientific, and technical services",2012,541
+7570,55,Management of companies and enterprises,2012,551
+7580,5613,Employment services,2012,561
+7590,5614,Business support services,2012,561
+7670,5615,Travel arrangements and reservation services,2012,561
+7680,5616,Investigation and security services,2012,561
+7690,5617 exc. 56173,Services to buildings and dwellings (except cleaning during construction and immediately after construction),2012,561
+7770,56173,Landscaping services,2012,561
+7780,"5611, 5612, 5619",Other administrative and other support services,2012,561
+7790,562,Waste management and remediation services,2012,562
+7860,6111,Elementary and secondary schools,2012,611
+7870,"6112, 6113","Colleges, universities, and professional schools, including junior colleges",2012,611
+7880,"6114, 6115","Business, technical, and trade schools and training",2012,611
+7890,"6116, 6117","Other schools and instruction, and educational support services",2012,611
+7970,6211,Offices of physicians,2012,621
+7980,6212,Offices of dentists,2012,621
+7990,62131,Offices of chiropractors,2012,621
+8070,62132,Offices of optometrists,2012,621
+8080,"6213 exc. 62131, 62132",Offices of other health practitioners,2012,621
+8090,6214,Outpatient care centers,2012,621
+8170,6216,Home health care services,2012,621
+8180,"6215, 6219",Other health care services,2012,621
+8190,622,Hospitals,2012,622
+8270,6231,Nursing care facilities (skilled nursing facilities),2012,623
+8290,"6232, 6233, 6239","Residential care facilities, except skilled nursing facilities",2012,623
+8370,6241,Individual and family services,2012,624
+8380,6242,"Community food and housing, and emergency services",2012,624
+8390,6243,Vocational rehabilitation services,2012,624
+8470,6244,Child day care services,2012,624
+8560,711,"Performing arts, spectator sports, and related industries",2012,711
+8570,712,"Museums, art galleries, historical sites, and similar institutions",2012,712
+8580,71395,Bowling centers,2012,713
+8590,713 exc. 71395,"Other amusement, gambling, and recreation industries",2012,713
+8660,7211,Traveler accommodation,2012,721
+8670,"7212, 7213","Recreational vehicle parks and camps, and rooming and boarding houses",2012,721
+8680,722 exc. 7224,Restaurants and other food services,2012,722
+8690,7224,"Drinking places, alcoholic beverages",2012,722
+8770,8111 exc. 811192,Automotive repair and maintenance,2012,811
+8780,811192,Car washes,2012,811
+8790,8112,Electronic and precision equipment repair and maintenance,2012,811
+8870,8113,Commercial and industrial machinery and equipment repair and maintenance,2012,811
+8880,8114 exc. 81143,Personal and household goods repair and maintenance,2012,811
+8890,81143,Footwear and leather goods repair,2012,811
+8970,812111,Barber shops,2012,812
+8980,812112,Beauty salons,2012,812
+8990,"812113, 81219",Nail salons and other personal care services,2012,812
+9070,8123,Drycleaning and laundry services,2012,812
+9080,8122,"Funeral homes, and cemeteries and crematories",2012,812
+9090,8129,Other personal services,2012,812
+9160,8131,Religious organizations,2012,813
+9170,"8132, 8133, 8134","Civic, social, advocacy organizations, and grantmaking and giving services",2012,813
+9180,81393,Labor unions,2012,813
+9190,8139 exc. 81393,"Business, professional, political, and similar organizations",2012,813
+9290,814,Private households,2012,814
+9370,"92111, 92112, 92114, pt. 92115",Executive offices and legislative bodies,2012,92
+9380,92113,Public finance activities,2012,92
+9390,92119,Other general government and support,2012,92
+9470,"922, pt. 92115","Justice, public order, and safety activities",2012,92
+9480,923,Administration of human resource programs,2012,92
+9490,"924, 925",Administration of environmental quality and housing programs,2012,92
+9570,"926, 927",Administration of economic programs and space research,2012,92
+9590,928,National security and international affairs,2012,92
+9670,928110,U. S. Army,2012,92
+9680,928110,U. S. Air Force,2012,92
+9690,928110,U. S. Navy,2012,92
+9770,928110,U. S. Marines,2012,92
+9780,928110,U. S. Coast Guard,2012,92
+9790,928110,"Armed Forces, Branch not specified",2012,92
+9870,928110,Military Reserves or National Guard,2012,92
+9920,,"Unemployed, last worked 5 years ago or earlier or never worked",2012,X-unclassified-9920
+170,111,Crop production,2017,111
+180,112,Animal production and aquaculture,2017,112
+190,"1131, 1132",Forestry except logging,2017,113
+270,1133,Logging,2017,113
+280,114,"Fishing, hunting and trapping",2017,114
+290,115,Support activities for agriculture and forestry,2017,115
+370,211,Oil and gas extraction,2017,211
+380,2121,Coal mining,2017,212+unspecified
+390,2122,Metal ore mining,2017,212+unspecified
+470,2123,Nonmetallic mineral mining and quarrying,2017,212+unspecified
+480,Part of 21,Not specified type of mining,2017,212+unspecified
+490,213,Support activities for mining,2017,213
+570,2211,"Electric power generation, transmission and distribution",2017,221
+580,2212,Natural gas distribution,2017,221
+590,"Pts. 2211, 2212","Electric and gas, and other combinations",2017,221
+670,"22131, 22133","Water, steam, air-conditioning, and irrigation systems",2017,221
+680,22132,Sewage treatment facilities,2017,221
+690,Part of 22,Not specified utilities,2017,221
+770,23,Construction (the cleaning of buildings and dwellings is incidental during construction and immediately after construction),2017,23
+1070,"3111, 3112","Animal food, grain and oilseed milling",2017,311
+1080,3113,Sugar and confectionery products,2017,311
+1090,3114,Fruit and vegetable preserving and specialty food manufacturing,2017,311
+1170,3115,Dairy product manufacturing,2017,311
+1180,3116,Animal slaughtering and processing,2017,311
+1190,311811,Retail bakeries,2017,311
+1270,3118 exc. 311811,"Bakeries and tortilla manufacturing, except retail bakeries",2017,311
+1280,"3117, 3119","Seafood and other miscellaneous foods, n.e.c.",2017,311
+1290,Part of 311,Not specified food industries,2017,311
+1370,3121,Beverage manufacturing,2017,312
+1390,3122,Tobacco manufacturing,2017,312
+1470,3131,"Fiber, yarn, and thread mills",2017,313+315
+1480,3132 exc. 31324,"Fabric mills, except knitting mills",2017,313+315
+1490,3133,Textile and fabric finishing and fabric coating mills,2017,313+315
+1570,31411,Carpet and rug mills,2017,314
+1590,314 exc. 31411,"Textile product mills, except carpet and rug",2017,314
+1670,"31324, 3151","Knitting fabric mills, and apparel knitting mills",2017,313+315
+1691,"3152, 3159","Cut and sew, and apparel accessories and other apparel manufacturing",2017,313+315
+1770,3162,Footwear manufacturing,2017,316
+1790,"3161, 3169","Leather and hide tanning and finishing, and other leather and allied product manufacturing",2017,316
+1870,3221,"Pulp, paper, and paperboard mills",2017,322
+1880,32221,Paperboard container manufacturing,2017,322
+1890,"32222,32223, 32229",Miscellaneous paper and pulp products,2017,322
+1990,3231,Printing and related support activities,2017,323
+2070,32411,Petroleum refining,2017,324
+2090,"32412, 32419",Miscellaneous petroleum and coal products,2017,324
+2170,3252,"Resin, synthetic rubber, and fibers and filaments manufacturing",2017,325
+2180,3253,Agricultural chemical manufacturing,2017,325
+2190,3254,Pharmaceutical and medicine manufacturing,2017,325
+2270,3255,"Paint, coating, and adhesive manufacturing",2017,325
+2280,3256,"Soap, cleaning compound, and cosmetics manufacturing",2017,325
+2290,"3251, 3259",Industrial and miscellaneous chemicals,2017,325
+2370,3261,Plastics product manufacturing,2017,326
+2380,32621,Tire manufacturing,2017,326
+2390,"32622, 32629","Rubber products, except tires, manufacturing",2017,326
+2470,32711,"Pottery, ceramics, and plumbing fixture manufacturing",2017,327
+2480,327120,Clay building material and refractories manufacturing,2017,327
+2490,3272,Glass and glass product manufacturing,2017,327
+2570,"3273, 3274","Cement, concrete, lime, and gypsum product manufacturing",2017,327
+2590,3279,Miscellaneous nonmetallic mineral product manufacturing,2017,327
+2670,"3311, 3312",Iron and steel mills and steel product manufacturing,2017,331
+2680,3313,Aluminum production and processing,2017,331
+2690,3314,Nonferrous metal (except aluminum) production and processing,2017,331
+2770,3315,Foundries,2017,331
+2780,3321,Metal forgings and stampings,2017,332
+2790,3322,Cutlery and hand tool manufacturing,2017,332
+2870,"3323, 3324","Structural metals, and boiler, tank, and shipping container manufacturing",2017,332
+2880,3327,"Machine shops; turned product; screw, nut, and bolt manufacturing",2017,332
+2890,3328,"Coating, engraving, heat treating, and allied activities",2017,332
+2970,"332992, 332993, 332994",Ordnance,2017,332
+2980,"3325, 3326, 3329 exc. 332992, 332993, 332994, 332996",Miscellaneous fabricated metal products manufacturing,2017,332
+2990,Part of 331 and 332,Not specified metal industries,2017,M-unspecified-metals
+3070,33311,Agricultural implement manufacturing,2017,333
+3080,"33312, 33313","Construction, and mining and oil and gas field machinery manufacturing",2017,333
+3095,3333,Commercial and service industry machinery manufacturing,2017,333
+3170,3335,Metalworking machinery manufacturing,2017,333
+3180,3336,"Engine, turbine, and power transmission equipment manufacturing",2017,333
+3291,"3332, 3334, 3339, Part of 333","Machinery manufacturing, n.e.c. or not specified",2017,333
+3365,3341,Computer and peripheral equipment manufacturing,2017,334
+3370,"3342, 3343","Communications, audio, and video equipment manufacturing",2017,334
+3380,3345,"Navigational, measuring, electromedical, and control instruments manufacturing",2017,334
+3390,"3344, 3346","Electronic component and product manufacturing, n.e.c.",2017,334
+3470,3352,Household appliance manufacturing,2017,335
+3490,"3351, 3353, 3359","Electric lighting and electrical equipment manufacturing, and other electrical component manufacturing, n.e.c.",2017,335
+3570,"3361, 3362, 3363",Motor vehicles and motor vehicle equipment manufacturing,2017,336
+3580,"336411, 336412, 336413",Aircraft and parts manufacturing,2017,336
+3590,"336414, 336415, 336419",Aerospace products and parts manufacturing,2017,336
+3670,3365,Railroad rolling stock manufacturing,2017,336
+3680,3366,Ship and boat building,2017,336
+3690,3369,Other transportation equipment manufacturing,2017,336
+3770,3211,Sawmills and wood preservation,2017,321
+3780,3212,"Veneer, plywood, and engineered wood products",2017,321
+3790,"321991, 321992",Prefabricated wood buildings and mobile homes manufacturing,2017,321
+3875,"3219 exc. 321991, 321992",Miscellaneous wood products,2017,321
+3895,337,Furniture and related product manufacturing,2017,337
+3960,3391,Medical equipment and supplies manufacturing,2017,339
+3970,"33992, 33993","Sporting and athletic goods, and doll, toy and game manufacturing",2017,339
+3980,"3399 exc. 33992, 33993","Miscellaneous manufacturing, n.e.c.",2017,339
+3990,"Part of 31, 32, 33",Not specified manufacturing industries,2017,M-unspecified-manufacturing
+4070,4231,Motor vehicle and motor vehicle parts and supplies merchant wholesalers,2017,423
+4080,4232,Furniture and home furnishing merchant wholesalers,2017,423
+4090,4233,Lumber and other construction materials merchant wholesalers,2017,423
+4170,4234,Professional and commercial equipment and supplies merchant wholesalers,2017,423
+4180,4235,"Metals and minerals, except petroleum, merchant wholesalers",2017,423
+4195,4236,Household appliances and electrical and electronic goods merchant wholesalers,2017,423
+4265,4237,"Hardware, and plumbing and heating equipment, and supplies merchant wholesalers",2017,423
+4270,4238,"Machinery, equipment, and supplies merchant wholesalers",2017,423
+4280,42393,Recyclable material merchant wholesalers,2017,423
+4290,4239 exc. 42393,Miscellaneous durable goods merchant wholesalers,2017,423
+4370,4241,Paper and paper products merchant wholesalers,2017,424
+4380,"4242, 4246","Drugs, sundries, and chemical and allied products merchant  wholesalers",2017,424
+4390,4243,"Apparel, piece goods, and notions merchant wholesalers",2017,424
+4470,4244,Grocery and related product merchant wholesalers,2017,424
+4480,4245,Farm product raw material merchant wholesalers,2017,424
+4490,4247,Petroleum and petroleum products merchant wholesalers,2017,424
+4560,4248,Alcoholic beverages merchant wholesalers,2017,424
+4570,42491,Farm supplies merchant wholesalers,2017,424
+4580,4249 exc. 42491,Miscellaneous nondurable goods merchant wholesalers,2017,424
+4585,4251,Wholesale electronic markets and agents and brokers,2017,425
+4590,Part of 42,Not specified wholesale trade,2017,W-unspecified-wholesale
+4670,4411,Automobile dealers,2017,44-45
+4680,4412,Other motor vehicle dealers,2017,44-45
+4690,4413,"Automotive parts, accessories, and tire stores",2017,44-45
+4770,442,Furniture and home furnishings stores,2017,44-45
+4780,443141,Household appliance stores,2017,44-45
+4795,443142,Electronics stores,2017,44-45
+4870,4441 exc. 44413,Building material and supplies dealers,2017,44-45
+4880,44413,Hardware stores,2017,44-45
+4890,4442,Lawn and garden equipment and supplies stores,2017,44-45
+4971,44511,Supermarkets and other grocery (except convenience) stores,2017,44-45
+4972,44512,Convenience stores,2017,44-45
+4980,4452,Specialty food stores,2017,44-45
+4990,4453,"Beer, wine, and liquor stores",2017,44-45
+5070,44611,Pharmacies and drug stores,2017,44-45
+5080,446 exc. 44611,"Health and personal care, except drug, stores",2017,44-45
+5090,447,Gasoline stations,2017,44-45
+5170,4481,Clothing stores,2017,44-45
+5180,44821,Shoe stores,2017,44-45
+5190,4483,"Jewelry, luggage, and leather goods stores",2017,44-45
+5275,"45111, 45112","Sporting goods, and hobby and toy stores",2017,44-45
+5280,45113,"Sewing, needlework, and piece goods stores",2017,44-45
+5295,45114,Musical instrument and supplies stores,2017,44-45
+5370,45121,Book stores and news dealers,2017,44-45
+5381,45221,Department stores,2017,44-45
+5391,4523,"General merchandise stores, including warehouse clubs and supercenters",2017,44-45
+5470,4531,Florists,2017,44-45
+5480,45321,Office supplies and stationery stores,2017,44-45
+5490,4533,Used merchandise stores,2017,44-45
+5570,45322,"Gift, novelty, and souvenir shops",2017,44-45
+5580,4539,Miscellaneous retail stores,2017,44-45
+5593,454110,Electronic shopping and mail-order houses,2017,44-45
+5670,4542,Vending machine operators,2017,44-45
+5680,454310,Fuel dealers,2017,44-45
+5690,45439,Other direct selling establishments,2017,44-45
+5790,"Part of 44, 45",Not specified retail trade,2017,44-45
+6070,481,Air transportation,2017,481
+6080,482,Rail transportation,2017,482
+6090,483,Water transportation,2017,483
+6170,484,Truck transportation,2017,484
+6180,"4851, 4852, 4854, 4855, 4859",Bus service and urban transit,2017,485
+6190,4853,Taxi and limousine service,2017,485
+6270,486,Pipeline transportation,2017,486
+6280,487,Scenic and sightseeing transportation,2017,487
+6290,488,Services incidental to transportation,2017,488
+6370,491,Postal Service,2017,491
+6380,492,Couriers and messengers,2017,492
+6390,493,Warehousing and storage,2017,493
+6470,51111,Newspaper publishers,2017,51
+6480,5111 exc. 51111,"Periodical, book, and directory publishers",2017,51
+6490,5112,Software publishers,2017,51
+6570,5121,Motion pictures and video industries,2017,51
+6590,5122,Sound recording industries,2017,51
+6670,515,Broadcasting (except internet),2017,51
+6672,51913,Internet publishing and broadcasting and web search portals,2017,51
+6680,517311,Wired telecommunications carriers,2017,51
+6690,517 exc. 517311,"Telecommunications, except wired telecommunications carriers",2017,51
+6695,5182,"Data processing, hosting, and related services",2017,51
+6770,51912,Libraries and archives,2017,51
+6780,"5191 exc. 51912, 51913","Other information services, except libraries and archives, and internet publishing and broadcasting and web search portals",2017,51
+6870,"521, 52211,52219",Banking and related activities,2017,521+522
+6880,"52212, 52213","Savings institutions, including credit unions",2017,521+522
+6890,"5222, 5223",Nondepository credit and related activities,2017,521+522
+6970,"523, 525","Securities, commodities, funds, trusts, and other financial investments",2017,523+525
+6991,5241,Insurance carriers,2017,524
+6992,5242,"Agencies, brokerages, and other insurance related activities",2017,524
+7071,"5311, 5312","Lessors of real estate, and offices of real estate agents and brokers",2017,531
+7072,5313,"Real estate property managers, offices of real estate appraisers, and other activities related to real estate",2017,531
+7080,5321,Automotive equipment rental and leasing,2017,532+533
+7181,"53221, 532281, 532282, 532283, 532284, 532289, 5323",Other consumer goods rental,2017,532+533
+7190,"5324, 533","Commercial, industrial, and other intangible assets rental and leasing",2017,532+533
+7270,5411,Legal services,2017,541
+7280,5412,"Accounting, tax preparation, bookkeeping, and payroll services",2017,541
+7290,5413,"Architectural, engineering, and related services",2017,541
+7370,5414,Specialized design services,2017,541
+7380,5415,Computer systems design and related services,2017,541
+7390,5416,"Management, scientific, and technical consulting services",2017,541
+7460,5417,Scientific research and development services,2017,541
+7470,5418,"Advertising, public relations, and related services",2017,541
+7480,54194,Veterinary services,2017,541
+7490,5419 exc. 54194,"Other professional, scientific, and technical services",2017,541
+7570,55,Management of companies and enterprises,2017,551
+7580,5613,Employment services,2017,561
+7590,5614,Business support services,2017,561
+7670,5615,Travel arrangements and reservation services,2017,561
+7680,5616,Investigation and security services,2017,561
+7690,5617 exc. 56173,Services to buildings and dwellings (except cleaning during construction and immediately after construction),2017,561
+7770,56173,Landscaping services,2017,561
+7780,"5611, 5612, 5619",Other administrative and other support services,2017,561
+7790,562,Waste management and remediation services,2017,562
+7860,6111,Elementary and secondary schools,2017,611
+7870,"6112, 6113","Colleges, universities, and professional schools, including junior colleges",2017,611
+7880,"6114, 6115","Business, technical, and trade schools and training",2017,611
+7890,"6116, 6117","Other schools and instruction, and educational support services",2017,611
+7970,6211,Offices of physicians,2017,621
+7980,6212,Offices of dentists,2017,621
+7990,62131,Offices of chiropractors,2017,621
+8070,62132,Offices of optometrists,2017,621
+8080,"6213 exc. 62131, 62132",Offices of other health practitioners,2017,621
+8090,6214,Outpatient care centers,2017,621
+8170,6216,Home health care services,2017,621
+8180,"6215, 6219",Other health care services,2017,621
+8191,"6221, 6223","General medical and surgical hospitals, and specialty (except psychiatric and substance abuse) hospitals",2017,622
+8192,6222,Psychiatric and substance abuse hospitals,2017,622
+8270,6231,Nursing care facilities (skilled nursing facilities),2017,623
+8290,"6232, 6233, 6239","Residential care facilities, except skilled nursing facilities",2017,623
+8370,6241,Individual and family services,2017,624
+8380,6242,"Community food and housing, and emergency services",2017,624
+8390,6243,Vocational rehabilitation services,2017,624
+8470,6244,Child day care services,2017,624
+8561,7111,Performing arts companies,2017,711
+8562,7112,Spectator sports,2017,711
+8563,"7113, 7114","Promoters of performing arts, sports, and similar events, agents and managers for artists, athletes, entertainers, and other public figures",2017,711
+8564,7115,"Independent artists, writers, and performers",2017,711
+8570,712,"Museums, art galleries, historical sites, and similar institutions",2017,712
+8580,71395,Bowling centers,2017,713
+8590,713 exc. 71395,"Other amusement, gambling, and recreation industries",2017,713
+8660,7211,Traveler accommodation,2017,721
+8670,"7212, 7213","Recreational vehicle parks and camps, and rooming and boarding houses, dormitories, and workers' camps",2017,721
+8680,722 exc. 7224,Restaurants and other food services,2017,722
+8690,7224,"Drinking places, alcoholic beverages",2017,722
+8770,8111 exc. 811192,Automotive repair and maintenance,2017,811
+8780,811192,Car washes,2017,811
+8790,8112,Electronic and precision equipment repair and maintenance,2017,811
+8870,8113,Commercial and industrial machinery and equipment repair and maintenance,2017,811
+8891,8114,Personal and household goods repair and maintenance,2017,811
+8970,812111,Barber shops,2017,812
+8980,812112,Beauty salons,2017,812
+8990,"812113, 81219",Nail salons and other personal care services,2017,812
+9070,8123,Drycleaning and laundry services,2017,812
+9080,8122,"Funeral homes, and cemeteries and crematories",2017,812
+9090,8129,Other personal services,2017,812
+9160,8131,Religious organizations,2017,813
+9170,"8132, 8133, 8134","Civic, social, advocacy organizations, and grantmaking and giving services",2017,813
+9180,81393,Labor unions,2017,813
+9190,8139 exc. 81393,"Business, professional, political, and similar organizations",2017,813
+9290,814,Private households,2017,814
+9370,"92111, 92112, 92114, pt. 92115",Executive offices and legislative bodies,2017,92
+9380,92113,Public finance activities,2017,92
+9390,92119,Other general government and support,2017,92
+9470,"922, pt. 92115","Justice, public order, and safety activities",2017,92
+9480,923,Administration of human resource programs,2017,92
+9490,"924, 925",Administration of environmental quality and housing programs,2017,92
+9570,"926, 927",Administration of economic programs and space research,2017,92
+9590,928,National security and international affairs,2017,92
+9670,928110,U. S. Army,2017,92
+9680,928110,U. S. Air Force,2017,92
+9690,928110,U. S. Navy,2017,92
+9770,928110,U. S. Marines,2017,92
+9780,928110,U. S. Coast Guard,2017,92
+9790,928110,"Armed Forces, Branch not specified",2017,92
+9870,928110,Military Reserves or National Guard,2017,92
+9920,,"Unemployed, last worked 5 years ago or earlier or never worked",2017,X-unclassified-9920
+170,111,Crop production,2022,111
+180,112,Animal production and aquaculture,2022,112
+190,"1131, 1132",Forestry except logging,2022,113
+270,1133,Logging,2022,113
+280,114,"Fishing, hunting and trapping",2022,114
+290,115,Support activities for agriculture and forestry,2022,115
+370,211,Oil and gas extraction,2022,211
+380,2121,Coal mining,2022,212+unspecified
+390,2122,Metal ore mining,2022,212+unspecified
+470,2123,Nonmetallic mineral mining and quarrying,2022,212+unspecified
+480,Part of 21,Not specified type of mining,2022,212+unspecified
+490,213,Support activities for mining,2022,213
+570,2211,"Electric power generation, transmission and distribution",2022,221
+580,2212,Natural gas distribution,2022,221
+590,"Pts. 2211, 2212","Electric and gas, and other combinations",2022,221
+670,"22131, 22133","Water supply and irrigation systems, and steam and air-conditioning supply",2022,221
+680,22132,Sewage treatment facilities,2022,221
+690,Part of 22,Not specified utilities,2022,221
+770,23,Construction (the cleaning of buildings and dwellings is incidental during construction and immediately after construction),2022,23
+1070,"3111, 3112","Animal food, grain and oilseed milling",2022,311
+1080,3113,Sugar and confectionery products,2022,311
+1090,3114,Fruit and vegetable preserving and specialty food manufacturing,2022,311
+1170,3115,Dairy product manufacturing,2022,311
+1180,3116,Animal slaughtering and processing,2022,311
+1190,311811,Retail bakeries,2022,311
+1270,3118 exc. 311811,"Bakeries and tortilla manufacturing, except retail bakeries",2022,311
+1280,"3117, 3119","Seafood and other miscellaneous foods, n.e.c.",2022,311
+1290,Part of 311,Not specified food industries,2022,311
+1370,3121,Beverage manufacturing,2022,312
+1390,3122,Tobacco manufacturing,2022,312
+1470,3131,"Fiber, yarn, and thread mills",2022,313+315
+1480,3132 exc. 31324,"Fabric mills, except knit fabric mills",2022,313+315
+1490,3133,Textile and fabric finishing and fabric coating mills,2022,313+315
+1570,31411,Carpet and rug mills,2022,314
+1590,314 exc. 31411,"Textile product mills, except carpet and rug",2022,314
+1670,"31324, 3151","Knit fabric mills, and apparel knitting mills",2022,313+315
+1691,"3152, 3159","Cut and sew, and apparel accessories and other apparel manufacturing",2022,313+315
+1770,3162,Footwear manufacturing,2022,316
+1790,"3161, 3169","Leather and hide tanning and finishing, and other leather and allied product manufacturing",2022,316
+1870,3221,"Pulp, paper, and paperboard mills",2022,322
+1880,32221,Paperboard container manufacturing,2022,322
+1890,"32222,32223, 32229",Miscellaneous paper and pulp products manufacturing,2022,322
+1990,3231,Printing and related support activities,2022,323
+2070,32411,Petroleum refineries,2022,324
+2090,"32412, 32419","Petroleum and coal products manufacturing, except petroleum refineries",2022,324
+2170,3252,"Resin, synthetic rubber, and artificial and synthetic fibers and filaments manufacturing",2022,325
+2180,3253,"Pesticide, fertilizer, and other agricultural chemical manufacturing",2022,325
+2190,3254,Pharmaceutical and medicine manufacturing,2022,325
+2270,3255,"Paint, coating, and adhesive manufacturing",2022,325
+2280,3256,"Soap, cleaning compound, and toilet preparation manufacturing",2022,325
+2290,"3251, 3259","Basic chemical manufacturing, and other chemical product and preparation manufacturing",2022,325
+2370,3261,Plastics product manufacturing,2022,326
+2380,32621,Tire manufacturing,2022,326
+2390,"32622, 32629","Rubber products, except tires, manufacturing",2022,326
+2470,32711,"Pottery, ceramics, and plumbing fixture manufacturing",2022,327
+2480,32712,Clay building material and refractories manufacturing,2022,327
+2490,3272,Glass and glass product manufacturing,2022,327
+2570,"3273, 3274","Cement, concrete, lime, and gypsum product manufacturing",2022,327
+2590,3279,Other nonmetallic mineral product manufacturing,2022,327
+2670,"3311, 3312",Iron and steel mills and steel product manufacturing,2022,331
+2680,3313,Alumina and aluminum production and processing,2022,331
+2690,3314,Nonferrous metal (except aluminum) production and processing,2022,331
+2770,3315,Foundries,2022,331
+2780,3321,Forging and stamping,2022,332
+2790,3322,Cutlery and handtool manufacturing,2022,332
+2870,"3323, 3324","Architectural and structural metals, and boiler, tank, and shipping container manufacturing",2022,332
+2880,3327,"Machine shops; turned product; screw, nut, and bolt manufacturing",2022,332
+2890,3328,"Coating, engraving, heat treating, and allied activities",2022,332
+2970,"332992, 332993, 332994",Ordnance,2022,332
+2980,"3325, 3326, 3329 exc. 332992, 332993, 332994",Miscellaneous fabricated metal product manufacturing,2022,332
+2990,Part of 331 and 332,Not specified metal industries,2022,M-unspecified-metals
+3070,33311,Agricultural implement manufacturing,2022,333
+3080,"33312, 33313","Construction, and mining and oil and gas field machinery manufacturing",2022,333
+3095,3333,Commercial and service industry machinery manufacturing,2022,333
+3170,3335,Metalworking machinery manufacturing,2022,333
+3180,3336,"Engine, turbine, and power transmission equipment manufacturing",2022,333
+3291,"3332, 3334, 3339, Part of 333","Machinery manufacturing, n.e.c. or not specified",2022,333
+3365,3341,Computer and peripheral equipment manufacturing,2022,334
+3370,"3342, 3343","Communications, audio, and video equipment manufacturing",2022,334
+3380,3345,"Navigational, measuring, electromedical, and control instruments manufacturing",2022,334
+3390,"3344, 3346","Semiconductor, magnetic and optical media, and other electronic component manufacturing",2022,334
+3470,3352,Household appliance manufacturing,2022,335
+3490,"3351, 3353, 3359","Electric lighting and electrical equipment manufacturing, and other electrical component manufacturing, n.e.c.",2022,335
+3570,"3361, 3362, 3363",Motor vehicles and motor vehicle equipment manufacturing,2022,336
+3580,"336411, 336412, 336413","Aircraft, aircraft engine, and aircraft parts manufacturing",2022,336
+3590,"336414, 336415, 336419",Guided missile and space vehicle and parts manufacturing,2022,336
+3670,3365,Railroad rolling stock manufacturing,2022,336
+3680,3366,Ship and boat building,2022,336
+3690,3369,Other transportation equipment manufacturing,2022,336
+3770,3211,Sawmills and wood preservation,2022,321
+3780,3212,"Veneer, plywood, and engineered wood product manufacturing",2022,321
+3790,"321991, 321992",Manufactured home (mobile home) and prefabricated wood building manufacturing,2022,321
+3875,"3219 exc. 321991, 321992",Miscellaneous wood product manufacturing,2022,321
+3895,337,Furniture and related product manufacturing,2022,337
+3960,3391,Medical equipment and supplies manufacturing,2022,339
+3970,"33992, 33993","Sporting and athletic goods, and doll, toy and game manufacturing",2022,339
+3980,"3399 exc. 33992, 33993","Miscellaneous manufacturing, n.e.c.",2022,339
+3990,"Part of 31, 32, 33",Not specified manufacturing industries,2022,M-unspecified-manufacturing
+4070,4231,Motor vehicle and motor vehicle parts and supplies merchant wholesalers,2022,423
+4080,4232,Furniture and home furnishing merchant wholesalers,2022,423
+4090,4233,Lumber and other construction materials merchant wholesalers,2022,423
+4170,4234,Professional and commercial equipment and supplies merchant wholesalers,2022,423
+4180,4235,"Metal and mineral, except petroleum, merchant wholesalers",2022,423
+4195,4236,Household appliances and electrical and electronic goods merchant wholesalers,2022,423
+4265,4237,"Hardware, and plumbing and heating equipment, and supplies merchant wholesalers",2022,423
+4270,4238,"Machinery, equipment, and supplies merchant wholesalers",2022,423
+4280,42393,Recyclable material merchant wholesalers,2022,423
+4290,4239 exc. 42393,"Miscellaneous durable goods, except recyclable material, merchant wholesalers",2022,423
+4370,4241,Paper and paper product merchant wholesalers,2022,424
+4380,"4242, 4246","Drugs, druggists' sundries, and chemical and allied products merchant  wholesalers",2022,424
+4390,4243,"Apparel, piece goods, and notions merchant wholesalers",2022,424
+4470,4244,Grocery and related product merchant wholesalers,2022,424
+4480,4245,Farm product raw material merchant wholesalers,2022,424
+4490,4247,Petroleum and petroleum products merchant wholesalers,2022,424
+4560,4248,"Beer, wine, and distilled alcoholic beverage merchant wholesalers",2022,424
+4570,42491,Farm supplies merchant wholesalers,2022,424
+4580,4249 exc. 42491,"Miscellaneous nondurable goods merchant, except farm supplies, wholesalers",2022,424
+4585,4251,Wholesale trade agents and brokers,2022,425
+4590,Part of 42,Not specified wholesale trade,2022,W-unspecified-wholesale
+4670,4411,Automobile dealers,2022,44-45
+4681,4412,Other motor vehicle dealers,2022,44-45
+4691,4413,"Automotive parts, accessories, and tire retailers",2022,44-45
+4771,4491,Furniture and home furnishings retailers,2022,44-45
+4796,4492,Electronics and appliance retailers,2022,44-45
+4871,4441 exc. 44414,"Building material and supplies dealers, except hardware retailers",2022,44-45
+4881,44414,Hardware retailers,2022,44-45
+4891,4442,Lawn and garden equipment and supplies retailers,2022,44-45
+4971,44511,Supermarkets and other grocery (except convenience) retailers,2022,44-45
+4973,44513,Convenience retailers and vending machine operators,2022,44-45
+4981,4452,Specialty food retailers,2022,44-45
+4991,4453,"Beer, wine, and liquor retailers",2022,44-45
+5071,45611,Pharmacies and drug retailers,2022,44-45
+5081,4561 exc. 45611,"Health and personal care, except pharmacies and drug, retailers",2022,44-45
+5090,4571,Gasoline stations,2022,44-45
+5171,4581,Clothing and clothing accessories retailers,2022,44-45
+5181,4582,Shoe retailers,2022,44-45
+5191,4583,"Jewelry, luggage, and leather goods retailers",2022,44-45
+5276,"45911, 45912","Sporting goods, and hobby, toy, and game retailers",2022,44-45
+5281,45913,"Sewing, needlework, and piece goods retailers",2022,44-45
+5296,45914,Musical instrument and supplies retailers,2022,44-45
+5371,45921,Book retailers and news dealers,2022,44-45
+5382,4551,Department stores,2022,44-45
+5392,4552,"Warehouse clubs, supercenters, and other general merchandise retailers",2022,44-45
+5471,4593,Florists,2022,44-45
+5481,45941,Office supplies and stationery retailers,2022,44-45
+5491,4595,Used merchandise retailers,2022,44-45
+5571,45942,"Gift, novelty, and souvenir retailers",2022,44-45
+5581,4599,Other miscellaneous retailers,2022,44-45
+5791,"Part of 44, 45",Not specified retail trade,2022,44-45
+5680,4572,Fuel dealers,2022,44-45
+6070,481,Air transportation,2022,481
+6080,482,Rail transportation,2022,482
+6090,483,Water transportation,2022,483
+6170,484,Truck transportation,2022,484
+6180,"4851, 4852, 4854, 4855, 4859","Transit and ground passenger transportation, except taxi and limousine service",2022,485
+6190,4853,Taxi and limousine service,2022,485
+6270,486,Pipeline transportation,2022,486
+6280,487,Scenic and sightseeing transportation,2022,487
+6290,488,Support activities for transportation,2022,488
+6370,491,Postal Service,2022,491
+6380,492,Couriers and messengers,2022,492
+6390,493,Warehousing and storage,2022,493
+6471,51311,Newspaper publishers,2022,51
+6481,5131 exc. 51311,"Periodical, book, and directory and mailing list, and other publishers",2022,51
+6490,5132,Software publishers,2022,51
+6570,5121,Motion pictures and video industries,2022,51
+6590,5122,Sound recording industries,2022,51
+6671,516,Broadcasting and content providers,2022,51
+6781,51929,Web search portals and all other information services,2022,51
+6680,517111,Wired telecommunications carriers,2022,51
+6690,517 exc. 517111,"Telecommunications, except wired telecommunications carriers",2022,51
+6695,5182,"Computing infrastructure providers, data processing, web hosting, and related services",2022,51
+6770,51921,Libraries and archives,2022,51
+6871,"521, 52211","Monetary authorities-central bank, and commercial banking",2022,521+522
+6881,"52213, 52218","Credit unions, and savings institutions and other depository credit intermediation",2022,521+522
+6890,"5222, 5223",Nondepository credit intermediation and related activities,2022,521+522
+6970,"523, 525","Securities, commodities, funds, trusts, and other financial investments",2022,523+525
+6991,5241,Insurance carriers,2022,524
+6992,5242,"Agencies, brokerages, and other insurance related activities",2022,524
+7071,"5311, 5312","Lessors of real estate, and offices of real estate agents and brokers",2022,531
+7072,5313,Activities related to real estate,2022,531
+7080,5321,Automotive equipment rental and leasing,2022,532+533
+7181,"5322, 5323","Consumer goods rental, and general rental centers",2022,532+533
+7190,"5324, 533","Commercial and industrial machinery and equipment, and nonfinancial intangible assets rental and leasing",2022,532+533
+7270,5411,Legal services,2022,541
+7280,5412,"Accounting, tax preparation, bookkeeping, and payroll services",2022,541
+7290,5413,"Architectural, engineering, and related services",2022,541
+7370,5414,Specialized design services,2022,541
+7380,5415,Computer systems design and related services,2022,541
+7390,5416,"Management, scientific, and technical consulting services",2022,541
+7460,5417,Scientific research and development services,2022,541
+7470,5418,"Advertising, public relations, and related services",2022,541
+7480,54194,Veterinary services,2022,541
+7490,5419 exc. 54194,"Other professional, scientific, and technical, except veterinary, services",2022,541
+7570,55,Management of companies and enterprises,2022,551
+7580,5613,Employment services,2022,561
+7590,5614,Business support services,2022,561
+7670,5615,Travel arrangements and reservation services,2022,561
+7680,5616,Investigation and security services,2022,561
+7690,5617 exc. 56173,"Services to buildings and dwellings, except landscaping services",2022,561
+7770,56173,Landscaping services,2022,561
+7780,"5611, 5612, 5619",Other administrative and other support services,2022,561
+7790,562,Waste management and remediation services,2022,562
+7860,6111,Elementary and secondary schools,2022,611
+7870,"6112, 6113","Junior colleges, colleges, universities, and professional schools",2022,611
+7880,"6114, 6115","Business, trade and technical schools, and computer and management training",2022,611
+7890,"6116, 6117","Other schools and instruction, and educational support services",2022,611
+7970,6211,Offices of physicians,2022,621
+7980,6212,Offices of dentists,2022,621
+7990,62131,Offices of chiropractors,2022,621
+8070,62132,Offices of optometrists,2022,621
+8080,"6213 exc. 62131, 62132",Offices of other health practitioners,2022,621
+8090,6214,Outpatient care centers,2022,621
+8170,6216,Home health care services,2022,621
+8180,"6215, 6219",Other health care services,2022,621
+8191,"6221, 6223","General medical and surgical hospitals, and specialty (except psychiatric and substance abuse) hospitals",2022,622
+8192,6222,Psychiatric and substance abuse hospitals,2022,622
+8270,6231,Nursing care facilities (skilled nursing facilities),2022,623
+8290,"6232, 6233, 6239","Residential care facilities, except skilled nursing facilities",2022,623
+8370,6241,Individual and family services,2022,624
+8380,6242,"Community food and housing, and emergency and other relief services",2022,624
+8390,6243,Vocational rehabilitation services,2022,624
+8470,6244,Child care services,2022,624
+8561,7111,Performing arts companies,2022,711
+8562,7112,Spectator sports,2022,711
+8563,"7113, 7114","Promoters of performing arts, sports, and similar events, agents and managers for artists, athletes, entertainers, and other public figures",2022,711
+8564,7115,"Independent artists, writers, and performers",2022,711
+8570,712,"Museums, historical sites, and similar institutions",2022,712
+8580,71395,Bowling centers,2022,713
+8590,713 exc. 71395,"Other amusement, gambling, and recreation industries",2022,713
+8660,7211,Traveler accommodation,2022,721
+8670,"7212, 7213","Recreational vehicle parks and camps, and rooming and boarding houses, dormitories, and workers' camps",2022,721
+8680,722 exc. 7224,"Food services and drinking places, except alcoholic beverages",2022,722
+8690,7224,Drinking places (alcoholic beverages),2022,722
+8770,8111 exc. 811192,"Automotive repair and maintenance, except car washes",2022,811
+8780,811192,Car washes,2022,811
+8790,8112,Electronic and precision equipment repair and maintenance,2022,811
+8870,8113,Commercial and industrial machinery and equipment repair and maintenance,2022,811
+8891,8114,Personal and household goods repair and maintenance,2022,811
+8970,812111,Barber shops,2022,812
+8980,812112,Beauty salons,2022,812
+8990,"812113, 81219",Nail salons and other personal care services,2022,812
+9070,8123,Drycleaning and laundry services,2022,812
+9080,8122,Death care services,2022,812
+9090,8129,Other personal services,2022,812
+9160,8131,Religious organizations,2022,813
+9170,"8132, 8133, 8134","Civic, social, advocacy organizations, and grantmaking and giving services",2022,813
+9180,81393,Labor unions and similar labor organizations,2022,813
+9190,8139 exc. 81393,"Business, professional, political, and similar organizations",2022,813
+9290,814,Private households,2022,814
+9370,"92111, 92112, 92114, pt. 92115",Executive offices and legislative bodies,2022,92
+9380,92113,Public finance activities,2022,92
+9390,92119,Other general government and support,2022,92
+9470,"922, pt. 92115","Justice, public order, and safety activities",2022,92
+9480,923,Administration of human resource programs,2022,92
+9490,"924, 925","Administration of environmental quality, and housing programs, urban planning and community development",2022,92
+9570,"926, 927",Administration of economic programs and space research and technology,2022,92
+9590,"92812, pt. 92811",National security and international affairs,2022,92
+9670,pt. 92811,U. S. Army,2022,92
+9680,pt. 92811,U. S. Air Force,2022,92
+9690,pt. 92811,U. S. Navy,2022,92
+9770,pt. 92811,U. S. Marines,2022,92
+9780,pt. 92811,U. S. Coast Guard,2022,92
+9790,pt. 92811,"Armed Forces, Branch not specified",2022,92
+9870,pt. 92811,Military Reserves or National Guard,2022,92
+9920,,"Unemployed, last worked 5 years ago or earlier or never worked",2022,X-unclassified-9920

@@ -1,0 +1,18 @@
+{
+  "id": "ipums-nominal-hourly-wage-growth",
+  "source": {
+    "file": "wage_nominal.csv",
+    "sha256": "006f882c3587c0d28f23ec5320ae145ca1ce3666ff8578018b31f2fbce45eebc",
+    "rows": 376,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "window": 6
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 188
+  }
+}

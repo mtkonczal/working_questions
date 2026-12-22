@@ -1,0 +1,13 @@
+{
+  "id": "aieffects-age-misses",
+  "run_id": "run-20261222T020511Z-5b25",
+  "summary": {
+    "latest_observation": "2026-11",
+    "age22_college_6m_pp": 3.2,
+    "age22_hs_6m_pp": 0.17,
+    "age22_college_3m_pp": 3.52,
+    "age22_hs_3m_pp": 0.42,
+    "age22_college_12m_pp": 2.83,
+    "age22_hs_12m_pp": 0.16
+  }
+}

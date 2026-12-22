@@ -1,0 +1,25 @@
+{
+  "id": "ipums-unemployment-duration",
+  "source": {
+    "file": "duration.csv",
+    "sha256": "bb944e3393e3b43e518a4d5a63b0926f13d9b2a9207ba78dc30bab524503cc01",
+    "rows": 24,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "date": "yr",
+    "scale": 100,
+    "group": "grp",
+    "measure": "share_27plus",
+    "labels": {
+      "Native": "Native-born",
+      "Foreign-born": "Foreign-born"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 24
+  }
+}

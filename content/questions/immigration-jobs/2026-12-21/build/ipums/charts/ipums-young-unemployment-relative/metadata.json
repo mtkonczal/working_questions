@@ -1,0 +1,21 @@
+{
+  "id": "ipums-young-unemployment-relative",
+  "source": {
+    "file": "age_unemployment.csv",
+    "sha256": "c855ba22df626f23a25f95fd00f76ef9836acf24a7c3d330961704deffc5c244",
+    "rows": 500500,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "ratio",
+  "params": {
+    "first_year": 1992,
+    "ages": [22, 27],
+    "college_min_code": 111,
+    "observed_months": 12
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 814
+  }
+}

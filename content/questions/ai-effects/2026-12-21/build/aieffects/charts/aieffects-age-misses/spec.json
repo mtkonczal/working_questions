@@ -1,0 +1,1002 @@
+{
+  "schema": 1,
+  "id": "aieffects-age-misses",
+  "type": "numeric_line",
+  "title": "Actual minus projected unemployment by age",
+  "subtitle": "Average residual over Jun 2026–Nov 2026 (calendar-month seasonal controls), percentage points.",
+  "caption": "CPS microdata via IPUMS (includes students). Log-log model trained 1992–2019; Oct 2025 missing. Mike Konczal.",
+  "x_key": "age",
+  "x_label": "Center age (3-year band)",
+  "x_domain": [19, 64],
+  "x_band_half": 1,
+  "series": [
+    {
+      "key": "college",
+      "label": "College+",
+      "color": "#0f5c66"
+    },
+    {
+      "key": "hs_plus",
+      "label": "HS+ (no BA)",
+      "color": "#d55e00"
+    }
+  ],
+  "y": {
+    "suffix": " pp",
+    "decimals": 1,
+    "signed": true
+  },
+  "ref_lines": [
+    {
+      "value": 0,
+      "color": "#444444",
+      "solid": true
+    }
+  ],
+  "views": [
+    {
+      "label": "Last 6 months",
+      "subtitle": "Average residual over Jun 2026–Nov 2026 (calendar-month seasonal controls), percentage points.",
+      "series": [
+        {
+          "key": "college",
+          "label": "College+",
+          "color": "#0f5c66"
+        },
+        {
+          "key": "hs_plus",
+          "label": "HS+ (no BA)",
+          "color": "#d55e00"
+        }
+      ],
+      "data": [
+        {
+          "age": 19,
+          "hs_plus": 1.47
+        },
+        {
+          "age": 20,
+          "hs_plus": 0.773
+        },
+        {
+          "age": 21,
+          "hs_plus": 0.742
+        },
+        {
+          "age": 22,
+          "college": 3.201,
+          "hs_plus": 0.175
+        },
+        {
+          "age": 23,
+          "college": 2.505,
+          "hs_plus": 0.365
+        },
+        {
+          "age": 24,
+          "college": 1.799,
+          "hs_plus": 0.318
+        },
+        {
+          "age": 25,
+          "college": 1.507,
+          "hs_plus": 0.704
+        },
+        {
+          "age": 26,
+          "college": 1.631,
+          "hs_plus": 1.227
+        },
+        {
+          "age": 27,
+          "college": 1.57,
+          "hs_plus": 1.304
+        },
+        {
+          "age": 28,
+          "college": 1.244,
+          "hs_plus": 1.419
+        },
+        {
+          "age": 29,
+          "college": 0.975,
+          "hs_plus": 1.097
+        },
+        {
+          "age": 30,
+          "college": 0.811,
+          "hs_plus": 0.896
+        },
+        {
+          "age": 31,
+          "college": 0.707,
+          "hs_plus": 0.758
+        },
+        {
+          "age": 32,
+          "college": 0.702,
+          "hs_plus": 0.307
+        },
+        {
+          "age": 33,
+          "college": 0.544,
+          "hs_plus": 0.434
+        },
+        {
+          "age": 34,
+          "college": 0.517,
+          "hs_plus": 0.33
+        },
+        {
+          "age": 35,
+          "college": 0.438,
+          "hs_plus": 0.123
+        },
+        {
+          "age": 36,
+          "college": 0.6,
+          "hs_plus": 0.061
+        },
+        {
+          "age": 37,
+          "college": 0.613,
+          "hs_plus": -0.106
+        },
+        {
+          "age": 38,
+          "college": 0.396,
+          "hs_plus": -0.018
+        },
+        {
+          "age": 39,
+          "college": 0.329,
+          "hs_plus": -0.109
+        },
+        {
+          "age": 40,
+          "college": 0.402,
+          "hs_plus": 0.245
+        },
+        {
+          "age": 41,
+          "college": 0.919,
+          "hs_plus": 0.777
+        },
+        {
+          "age": 42,
+          "college": 1.107,
+          "hs_plus": 1.575
+        },
+        {
+          "age": 43,
+          "college": 0.82,
+          "hs_plus": 1.572
+        },
+        {
+          "age": 44,
+          "college": 0.479,
+          "hs_plus": 1.291
+        },
+        {
+          "age": 45,
+          "college": 0.446,
+          "hs_plus": 0.62
+        },
+        {
+          "age": 46,
+          "college": 1.191,
+          "hs_plus": 0.947
+        },
+        {
+          "age": 47,
+          "college": 0.928,
+          "hs_plus": 1.094
+        },
+        {
+          "age": 48,
+          "college": 0.828,
+          "hs_plus": 0.986
+        },
+        {
+          "age": 49,
+          "college": -0.067,
+          "hs_plus": 0.921
+        },
+        {
+          "age": 50,
+          "college": 0.233,
+          "hs_plus": 0.577
+        },
+        {
+          "age": 51,
+          "college": 0.052,
+          "hs_plus": 0.724
+        },
+        {
+          "age": 52,
+          "college": 0.374,
+          "hs_plus": 0.024
+        },
+        {
+          "age": 53,
+          "college": 0.436,
+          "hs_plus": 0.19
+        },
+        {
+          "age": 54,
+          "college": 0.795,
+          "hs_plus": -0.206
+        },
+        {
+          "age": 55,
+          "college": 0.525,
+          "hs_plus": -0.041
+        },
+        {
+          "age": 56,
+          "college": 0.773,
+          "hs_plus": 0.081
+        },
+        {
+          "age": 57,
+          "college": 0.655,
+          "hs_plus": 0.204
+        },
+        {
+          "age": 58,
+          "college": 0.889,
+          "hs_plus": 0.071
+        },
+        {
+          "age": 59,
+          "college": 0.745,
+          "hs_plus": -0.102
+        },
+        {
+          "age": 60,
+          "college": 0.329,
+          "hs_plus": -0.137
+        },
+        {
+          "age": 61,
+          "college": 0.036,
+          "hs_plus": -0.137
+        },
+        {
+          "age": 62,
+          "college": -0.156,
+          "hs_plus": -0.521
+        },
+        {
+          "age": 63,
+          "college": -0.16,
+          "hs_plus": -0.769
+        },
+        {
+          "age": 64,
+          "college": 0.442,
+          "hs_plus": -0.561
+        }
+      ]
+    },
+    {
+      "label": "Last 3 months",
+      "subtitle": "Average residual over Sep 2026–Nov 2026 (calendar-month seasonal controls), percentage points.",
+      "series": [
+        {
+          "key": "college",
+          "label": "College+",
+          "color": "#0f5c66"
+        },
+        {
+          "key": "hs_plus",
+          "label": "HS+ (no BA)",
+          "color": "#d55e00"
+        }
+      ],
+      "data": [
+        {
+          "age": 19,
+          "hs_plus": 2.1
+        },
+        {
+          "age": 20,
+          "hs_plus": 1.174
+        },
+        {
+          "age": 21,
+          "hs_plus": 1.341
+        },
+        {
+          "age": 22,
+          "college": 3.518,
+          "hs_plus": 0.425
+        },
+        {
+          "age": 23,
+          "college": 2.291,
+          "hs_plus": 0.822
+        },
+        {
+          "age": 24,
+          "college": 1.398,
+          "hs_plus": 0.753
+        },
+        {
+          "age": 25,
+          "college": 0.971,
+          "hs_plus": 0.86
+        },
+        {
+          "age": 26,
+          "college": 1.081,
+          "hs_plus": 0.917
+        },
+        {
+          "age": 27,
+          "college": 1.464,
+          "hs_plus": 1.327
+        },
+        {
+          "age": 28,
+          "college": 1.006,
+          "hs_plus": 1.83
+        },
+        {
+          "age": 29,
+          "college": 0.884,
+          "hs_plus": 1.622
+        },
+        {
+          "age": 30,
+          "college": 0.697,
+          "hs_plus": 0.949
+        },
+        {
+          "age": 31,
+          "college": 0.774,
+          "hs_plus": 0.714
+        },
+        {
+          "age": 32,
+          "college": 0.584,
+          "hs_plus": 0.115
+        },
+        {
+          "age": 33,
+          "college": 0.054,
+          "hs_plus": 0.544
+        },
+        {
+          "age": 34,
+          "college": 0.046,
+          "hs_plus": 0.056
+        },
+        {
+          "age": 35,
+          "college": 0.472,
+          "hs_plus": 0.118
+        },
+        {
+          "age": 36,
+          "college": 0.945,
+          "hs_plus": -0.239
+        },
+        {
+          "age": 37,
+          "college": 0.829,
+          "hs_plus": -0.275
+        },
+        {
+          "age": 38,
+          "college": 0.505,
+          "hs_plus": -0.052
+        },
+        {
+          "age": 39,
+          "college": 0.265,
+          "hs_plus": 0.016
+        },
+        {
+          "age": 40,
+          "college": 0.458,
+          "hs_plus": 0.63
+        },
+        {
+          "age": 41,
+          "college": 0.905,
+          "hs_plus": 1.379
+        },
+        {
+          "age": 42,
+          "college": 1.235,
+          "hs_plus": 2.376
+        },
+        {
+          "age": 43,
+          "college": 0.702,
+          "hs_plus": 2.262
+        },
+        {
+          "age": 44,
+          "college": 0.256,
+          "hs_plus": 1.283
+        },
+        {
+          "age": 45,
+          "college": 0.053,
+          "hs_plus": 0.544
+        },
+        {
+          "age": 46,
+          "college": 0.72,
+          "hs_plus": 0.849
+        },
+        {
+          "age": 47,
+          "college": 0.21,
+          "hs_plus": 1.285
+        },
+        {
+          "age": 48,
+          "college": 0.084,
+          "hs_plus": 0.811
+        },
+        {
+          "age": 49,
+          "college": -0.485,
+          "hs_plus": 0.486
+        },
+        {
+          "age": 50,
+          "college": 0.141,
+          "hs_plus": 0.095
+        },
+        {
+          "age": 51,
+          "college": -0.037,
+          "hs_plus": 0.257
+        },
+        {
+          "age": 52,
+          "college": 0.383,
+          "hs_plus": -0.089
+        },
+        {
+          "age": 53,
+          "college": 0.613,
+          "hs_plus": 0.155
+        },
+        {
+          "age": 54,
+          "college": 0.841,
+          "hs_plus": 0.045
+        },
+        {
+          "age": 55,
+          "college": 0.529,
+          "hs_plus": -0.112
+        },
+        {
+          "age": 56,
+          "college": 0.547,
+          "hs_plus": -0.208
+        },
+        {
+          "age": 57,
+          "college": 0.863,
+          "hs_plus": -0.264
+        },
+        {
+          "age": 58,
+          "college": 1.01,
+          "hs_plus": -0.323
+        },
+        {
+          "age": 59,
+          "college": 0.933,
+          "hs_plus": -0.514
+        },
+        {
+          "age": 60,
+          "college": 0.288,
+          "hs_plus": -0.572
+        },
+        {
+          "age": 61,
+          "college": 0.026,
+          "hs_plus": -0.475
+        },
+        {
+          "age": 62,
+          "college": -0.303,
+          "hs_plus": -0.578
+        },
+        {
+          "age": 63,
+          "college": -0.273,
+          "hs_plus": -0.594
+        },
+        {
+          "age": 64,
+          "college": 0.502,
+          "hs_plus": -0.411
+        }
+      ]
+    },
+    {
+      "label": "Last 12 months (unadjusted)",
+      "subtitle": "Trailing 12-month average residual (Dec 2025–Nov 2026, not seasonally adjusted), percentage points.",
+      "series": [
+        {
+          "key": "college",
+          "label": "College+",
+          "color": "#0f5c66"
+        },
+        {
+          "key": "hs_plus",
+          "label": "HS+ (no BA)",
+          "color": "#d55e00"
+        }
+      ],
+      "data": [
+        {
+          "age": 19,
+          "hs_plus": 0.929
+        },
+        {
+          "age": 20,
+          "hs_plus": 0.533
+        },
+        {
+          "age": 21,
+          "hs_plus": 0.268
+        },
+        {
+          "age": 22,
+          "college": 2.829,
+          "hs_plus": 0.16
+        },
+        {
+          "age": 23,
+          "college": 2.173,
+          "hs_plus": 0.463
+        },
+        {
+          "age": 24,
+          "college": 1.913,
+          "hs_plus": 0.282
+        },
+        {
+          "age": 25,
+          "college": 1.671,
+          "hs_plus": 0.647
+        },
+        {
+          "age": 26,
+          "college": 1.815,
+          "hs_plus": 1
+        },
+        {
+          "age": 27,
+          "college": 1.557,
+          "hs_plus": 1.216
+        },
+        {
+          "age": 28,
+          "college": 1.15,
+          "hs_plus": 1.283
+        },
+        {
+          "age": 29,
+          "college": 0.937,
+          "hs_plus": 1.117
+        },
+        {
+          "age": 30,
+          "college": 0.835,
+          "hs_plus": 0.955
+        },
+        {
+          "age": 31,
+          "college": 0.852,
+          "hs_plus": 0.805
+        },
+        {
+          "age": 32,
+          "college": 0.825,
+          "hs_plus": 0.591
+        },
+        {
+          "age": 33,
+          "college": 0.787,
+          "hs_plus": 0.523
+        },
+        {
+          "age": 34,
+          "college": 0.713,
+          "hs_plus": 0.701
+        },
+        {
+          "age": 35,
+          "college": 0.598,
+          "hs_plus": 0.571
+        },
+        {
+          "age": 36,
+          "college": 0.572,
+          "hs_plus": 0.546
+        },
+        {
+          "age": 37,
+          "college": 0.531,
+          "hs_plus": 0.288
+        },
+        {
+          "age": 38,
+          "college": 0.435,
+          "hs_plus": 0.144
+        },
+        {
+          "age": 39,
+          "college": 0.415,
+          "hs_plus": 0.181
+        },
+        {
+          "age": 40,
+          "college": 0.491,
+          "hs_plus": 0.159
+        },
+        {
+          "age": 41,
+          "college": 0.695,
+          "hs_plus": 0.513
+        },
+        {
+          "age": 42,
+          "college": 0.843,
+          "hs_plus": 0.848
+        },
+        {
+          "age": 43,
+          "college": 0.794,
+          "hs_plus": 0.876
+        },
+        {
+          "age": 44,
+          "college": 0.629,
+          "hs_plus": 0.645
+        },
+        {
+          "age": 45,
+          "college": 0.684,
+          "hs_plus": 0.303
+        },
+        {
+          "age": 46,
+          "college": 0.966,
+          "hs_plus": 0.598
+        },
+        {
+          "age": 47,
+          "college": 0.883,
+          "hs_plus": 0.762
+        },
+        {
+          "age": 48,
+          "college": 0.962,
+          "hs_plus": 0.711
+        },
+        {
+          "age": 49,
+          "college": 0.426,
+          "hs_plus": 0.805
+        },
+        {
+          "age": 50,
+          "college": 0.398,
+          "hs_plus": 0.738
+        },
+        {
+          "age": 51,
+          "college": 0.085,
+          "hs_plus": 0.887
+        },
+        {
+          "age": 52,
+          "college": 0.308,
+          "hs_plus": 0.414
+        },
+        {
+          "age": 53,
+          "college": 0.545,
+          "hs_plus": 0.369
+        },
+        {
+          "age": 54,
+          "college": 0.641,
+          "hs_plus": 0.025
+        },
+        {
+          "age": 55,
+          "college": 0.513,
+          "hs_plus": -0.034
+        },
+        {
+          "age": 56,
+          "college": 0.881,
+          "hs_plus": 0.255
+        },
+        {
+          "age": 57,
+          "college": 1.008,
+          "hs_plus": 0.253
+        },
+        {
+          "age": 58,
+          "college": 1.243,
+          "hs_plus": 0.101
+        },
+        {
+          "age": 59,
+          "college": 0.933,
+          "hs_plus": -0.132
+        },
+        {
+          "age": 60,
+          "college": 0.639,
+          "hs_plus": -0.026
+        },
+        {
+          "age": 61,
+          "college": 0.57,
+          "hs_plus": 0.155
+        },
+        {
+          "age": 62,
+          "college": 0.26,
+          "hs_plus": -0.249
+        },
+        {
+          "age": 63,
+          "college": 0.191,
+          "hs_plus": -0.284
+        },
+        {
+          "age": 64,
+          "college": 0.409,
+          "hs_plus": -0.355
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "age": 19,
+      "hs_plus": 1.47
+    },
+    {
+      "age": 20,
+      "hs_plus": 0.773
+    },
+    {
+      "age": 21,
+      "hs_plus": 0.742
+    },
+    {
+      "age": 22,
+      "college": 3.201,
+      "hs_plus": 0.175
+    },
+    {
+      "age": 23,
+      "college": 2.505,
+      "hs_plus": 0.365
+    },
+    {
+      "age": 24,
+      "college": 1.799,
+      "hs_plus": 0.318
+    },
+    {
+      "age": 25,
+      "college": 1.507,
+      "hs_plus": 0.704
+    },
+    {
+      "age": 26,
+      "college": 1.631,
+      "hs_plus": 1.227
+    },
+    {
+      "age": 27,
+      "college": 1.57,
+      "hs_plus": 1.304
+    },
+    {
+      "age": 28,
+      "college": 1.244,
+      "hs_plus": 1.419
+    },
+    {
+      "age": 29,
+      "college": 0.975,
+      "hs_plus": 1.097
+    },
+    {
+      "age": 30,
+      "college": 0.811,
+      "hs_plus": 0.896
+    },
+    {
+      "age": 31,
+      "college": 0.707,
+      "hs_plus": 0.758
+    },
+    {
+      "age": 32,
+      "college": 0.702,
+      "hs_plus": 0.307
+    },
+    {
+      "age": 33,
+      "college": 0.544,
+      "hs_plus": 0.434
+    },
+    {
+      "age": 34,
+      "college": 0.517,
+      "hs_plus": 0.33
+    },
+    {
+      "age": 35,
+      "college": 0.438,
+      "hs_plus": 0.123
+    },
+    {
+      "age": 36,
+      "college": 0.6,
+      "hs_plus": 0.061
+    },
+    {
+      "age": 37,
+      "college": 0.613,
+      "hs_plus": -0.106
+    },
+    {
+      "age": 38,
+      "college": 0.396,
+      "hs_plus": -0.018
+    },
+    {
+      "age": 39,
+      "college": 0.329,
+      "hs_plus": -0.109
+    },
+    {
+      "age": 40,
+      "college": 0.402,
+      "hs_plus": 0.245
+    },
+    {
+      "age": 41,
+      "college": 0.919,
+      "hs_plus": 0.777
+    },
+    {
+      "age": 42,
+      "college": 1.107,
+      "hs_plus": 1.575
+    },
+    {
+      "age": 43,
+      "college": 0.82,
+      "hs_plus": 1.572
+    },
+    {
+      "age": 44,
+      "college": 0.479,
+      "hs_plus": 1.291
+    },
+    {
+      "age": 45,
+      "college": 0.446,
+      "hs_plus": 0.62
+    },
+    {
+      "age": 46,
+      "college": 1.191,
+      "hs_plus": 0.947
+    },
+    {
+      "age": 47,
+      "college": 0.928,
+      "hs_plus": 1.094
+    },
+    {
+      "age": 48,
+      "college": 0.828,
+      "hs_plus": 0.986
+    },
+    {
+      "age": 49,
+      "college": -0.067,
+      "hs_plus": 0.921
+    },
+    {
+      "age": 50,
+      "college": 0.233,
+      "hs_plus": 0.577
+    },
+    {
+      "age": 51,
+      "college": 0.052,
+      "hs_plus": 0.724
+    },
+    {
+      "age": 52,
+      "college": 0.374,
+      "hs_plus": 0.024
+    },
+    {
+      "age": 53,
+      "college": 0.436,
+      "hs_plus": 0.19
+    },
+    {
+      "age": 54,
+      "college": 0.795,
+      "hs_plus": -0.206
+    },
+    {
+      "age": 55,
+      "college": 0.525,
+      "hs_plus": -0.041
+    },
+    {
+      "age": 56,
+      "college": 0.773,
+      "hs_plus": 0.081
+    },
+    {
+      "age": 57,
+      "college": 0.655,
+      "hs_plus": 0.204
+    },
+    {
+      "age": 58,
+      "college": 0.889,
+      "hs_plus": 0.071
+    },
+    {
+      "age": 59,
+      "college": 0.745,
+      "hs_plus": -0.102
+    },
+    {
+      "age": 60,
+      "college": 0.329,
+      "hs_plus": -0.137
+    },
+    {
+      "age": 61,
+      "college": 0.036,
+      "hs_plus": -0.137
+    },
+    {
+      "age": 62,
+      "college": -0.156,
+      "hs_plus": -0.521
+    },
+    {
+      "age": 63,
+      "college": -0.16,
+      "hs_plus": -0.769
+    },
+    {
+      "age": 64,
+      "college": 0.442,
+      "hs_plus": -0.561
+    }
+  ]
+}

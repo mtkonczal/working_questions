@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "ipums-workforce-age-distribution",
+  "title": "Age distribution of the U.S. workforce",
+  "subtitle": "Share of employed people (%).",
+  "caption": "CPS via IPUMS, 2019 vs. Dec 2025–Nov 2026. Mike Konczal.",
+  "y": {
+    "decimals": 1,
+    "suffix": "%"
+  },
+  "type": "category_bar",
+  "panel_columns": 2,
+  "color": "#2c3254",
+  "groups": [
+    {
+      "id": "2019",
+      "label": "2019"
+    },
+    {
+      "id": "2026",
+      "label": "Dec 2025–Nov 2026"
+    }
+  ],
+  "data": [
+    {
+      "group": "2019",
+      "name": "16–21",
+      "value": 6.51268953143434,
+      "order": 1,
+      "tip": "2019\nAges 16–21: 6.5%"
+    },
+    {
+      "group": "2019",
+      "name": "22–27",
+      "value": 12.4158016785519,
+      "order": 2,
+      "tip": "2019\nAges 22–27: 12.4%"
+    },
+    {
+      "group": "2019",
+      "name": "28–34",
+      "value": 16.0013045304327,
+      "order": 3,
+      "tip": "2019\nAges 28–34: 16.0%"
+    },
+    {
+      "group": "2019",
+      "name": "35–44",
+      "value": 20.9773176714164,
+      "order": 4,
+      "tip": "2019\nAges 35–44: 21.0%"
+    },
+    {
+      "group": "2019",
+      "name": "45–54",
+      "value": 20.3036740968957,
+      "order": 5,
+      "tip": "2019\nAges 45–54: 20.3%"
+    },
+    {
+      "group": "2019",
+      "name": "55–64",
+      "value": 17.0885170719876,
+      "order": 6,
+      "tip": "2019\nAges 55–64: 17.1%"
+    },
+    {
+      "group": "2019",
+      "name": "65+",
+      "value": 6.70069541928138,
+      "order": 7,
+      "tip": "2019\nAges 65+: 6.7%"
+    },
+    {
+      "group": "2026",
+      "name": "16–21",
+      "value": 6.57367666242098,
+      "order": 1,
+      "tip": "Dec 2025–Nov 2026\nAges 16–21: 6.6%"
+    },
+    {
+      "group": "2026",
+      "name": "22–27",
+      "value": 12.2207451845799,
+      "order": 2,
+      "tip": "Dec 2025–Nov 2026\nAges 22–27: 12.2%"
+    },
+    {
+      "group": "2026",
+      "name": "28–34",
+      "value": 15.7754555960852,
+      "order": 3,
+      "tip": "Dec 2025–Nov 2026\nAges 28–34: 15.8%"
+    },
+    {
+      "group": "2026",
+      "name": "35–44",
+      "value": 22.4915018970399,
+      "order": 4,
+      "tip": "Dec 2025–Nov 2026\nAges 35–44: 22.5%"
+    },
+    {
+      "group": "2026",
+      "name": "45–54",
+      "value": 19.4929867046908,
+      "order": 5,
+      "tip": "Dec 2025–Nov 2026\nAges 45–54: 19.5%"
+    },
+    {
+      "group": "2026",
+      "name": "55–64",
+      "value": 16.1200998158247,
+      "order": 6,
+      "tip": "Dec 2025–Nov 2026\nAges 55–64: 16.1%"
+    },
+    {
+      "group": "2026",
+      "name": "65+",
+      "value": 7.32553413935849,
+      "order": 7,
+      "tip": "Dec 2025–Nov 2026\nAges 65+: 7.3%"
+    }
+  ]
+}

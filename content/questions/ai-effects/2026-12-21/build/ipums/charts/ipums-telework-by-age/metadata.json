@@ -1,0 +1,22 @@
+{
+  "id": "ipums-telework-by-age",
+  "source": {
+    "file": "telework.csv",
+    "sha256": "bdb0a1ec683cc787525cbcaa1b42dff54d65a5eab5b9881c46d4c234c8845935",
+    "rows": 3,
+    "vintage": "Frozen annual CPS telework table (2023-2025)"
+  },
+  "measure": "percent",
+  "params": {
+    "date": "Year",
+    "labels": {
+      "Younger (<29)": "Ages 22–28",
+      "Experienced (29-64)": "Ages 29–64"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2025-12",
+    "rows": 6
+  }
+}

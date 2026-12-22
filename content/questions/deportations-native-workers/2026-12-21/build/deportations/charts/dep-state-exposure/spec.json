@@ -1,0 +1,939 @@
+{
+  "schema": 1,
+  "id": "dep-state-exposure",
+  "type": "scatter",
+  "title": "State changes in noncitizen employment share vs. native-born employment rate",
+  "subtitle": "Percentage-point change from calendar 2024 to the latest 12 months across 50 states.",
+  "caption": "IPUMS CPS, prime-age adults (25–54), 2024 vs. Dec 2025–Nov 2026. Unweighted OLS fit. Mike Konczal.",
+  "x": {
+    "label": "Change in noncitizen employment share of prime-age pop (pp)",
+    "decimals": 1,
+    "suffix": " pp",
+    "signed": true
+  },
+  "y": {
+    "label": "Change in native-born prime-age EPOP (pp)",
+    "decimals": 1,
+    "suffix": " pp",
+    "signed": true
+  },
+  "color": "#0f5c66",
+  "fit": true,
+  "fit_ci": true,
+  "data": [
+    {
+      "name": "Alabama",
+      "x": 1.26,
+      "y": 0.85,
+      "tip": "Alabama (AL)\nNoncitizen emp/pop change: +1.26 pp\nNative prime-age EPOP change: +0.85 pp"
+    },
+    {
+      "name": "Alaska",
+      "x": -0.45,
+      "y": 1.58,
+      "tip": "Alaska (AK)\nNoncitizen emp/pop change: -0.45 pp\nNative prime-age EPOP change: +1.58 pp"
+    },
+    {
+      "name": "Arizona",
+      "x": -0.57,
+      "y": -3.91,
+      "tip": "Arizona (AZ)\nNoncitizen emp/pop change: -0.57 pp\nNative prime-age EPOP change: -3.91 pp"
+    },
+    {
+      "name": "Arkansas",
+      "x": 0.39,
+      "y": 1.81,
+      "tip": "Arkansas (AR)\nNoncitizen emp/pop change: +0.39 pp\nNative prime-age EPOP change: +1.81 pp"
+    },
+    {
+      "name": "California",
+      "x": -1.45,
+      "y": 0.13,
+      "tip": "California (CA)\nNoncitizen emp/pop change: -1.45 pp\nNative prime-age EPOP change: +0.13 pp"
+    },
+    {
+      "name": "Colorado",
+      "x": 0.06,
+      "y": -1.34,
+      "tip": "Colorado (CO)\nNoncitizen emp/pop change: +0.06 pp\nNative prime-age EPOP change: -1.34 pp"
+    },
+    {
+      "name": "Connecticut",
+      "x": -1.73,
+      "y": -1.52,
+      "tip": "Connecticut (CT)\nNoncitizen emp/pop change: -1.73 pp\nNative prime-age EPOP change: -1.52 pp"
+    },
+    {
+      "name": "Delaware",
+      "x": -1.44,
+      "y": -1.23,
+      "tip": "Delaware (DE)\nNoncitizen emp/pop change: -1.44 pp\nNative prime-age EPOP change: -1.23 pp"
+    },
+    {
+      "name": "Florida",
+      "x": 2.55,
+      "y": 0.09,
+      "tip": "Florida (FL)\nNoncitizen emp/pop change: +2.55 pp\nNative prime-age EPOP change: +0.09 pp"
+    },
+    {
+      "name": "Georgia",
+      "x": -1.07,
+      "y": 0.55,
+      "tip": "Georgia (GA)\nNoncitizen emp/pop change: -1.07 pp\nNative prime-age EPOP change: +0.55 pp"
+    },
+    {
+      "name": "Hawaii",
+      "x": -1.23,
+      "y": 1.64,
+      "tip": "Hawaii (HI)\nNoncitizen emp/pop change: -1.23 pp\nNative prime-age EPOP change: +1.64 pp"
+    },
+    {
+      "name": "Idaho",
+      "x": -1.77,
+      "y": -1.04,
+      "tip": "Idaho (ID)\nNoncitizen emp/pop change: -1.77 pp\nNative prime-age EPOP change: -1.04 pp"
+    },
+    {
+      "name": "Illinois",
+      "x": -0.6,
+      "y": -0.7,
+      "tip": "Illinois (IL)\nNoncitizen emp/pop change: -0.60 pp\nNative prime-age EPOP change: -0.70 pp"
+    },
+    {
+      "name": "Indiana",
+      "x": 0.43,
+      "y": -0.57,
+      "tip": "Indiana (IN)\nNoncitizen emp/pop change: +0.43 pp\nNative prime-age EPOP change: -0.57 pp"
+    },
+    {
+      "name": "Iowa",
+      "x": -1.39,
+      "y": -1.51,
+      "tip": "Iowa (IA)\nNoncitizen emp/pop change: -1.39 pp\nNative prime-age EPOP change: -1.51 pp"
+    },
+    {
+      "name": "Kansas",
+      "x": -2.03,
+      "y": -0.17,
+      "tip": "Kansas (KS)\nNoncitizen emp/pop change: -2.03 pp\nNative prime-age EPOP change: -0.17 pp"
+    },
+    {
+      "name": "Kentucky",
+      "x": -0.68,
+      "y": -1.99,
+      "tip": "Kentucky (KY)\nNoncitizen emp/pop change: -0.68 pp\nNative prime-age EPOP change: -1.99 pp"
+    },
+    {
+      "name": "Louisiana",
+      "x": 0.38,
+      "y": 2.21,
+      "tip": "Louisiana (LA)\nNoncitizen emp/pop change: +0.38 pp\nNative prime-age EPOP change: +2.21 pp"
+    },
+    {
+      "name": "Maine",
+      "x": -0.43,
+      "y": 1.2,
+      "tip": "Maine (ME)\nNoncitizen emp/pop change: -0.43 pp\nNative prime-age EPOP change: +1.20 pp"
+    },
+    {
+      "name": "Maryland",
+      "x": -2.84,
+      "y": -2.35,
+      "tip": "Maryland (MD)\nNoncitizen emp/pop change: -2.84 pp\nNative prime-age EPOP change: -2.35 pp"
+    },
+    {
+      "name": "Massachusetts",
+      "x": 0.61,
+      "y": 1.61,
+      "tip": "Massachusetts (MA)\nNoncitizen emp/pop change: +0.61 pp\nNative prime-age EPOP change: +1.61 pp"
+    },
+    {
+      "name": "Michigan",
+      "x": 0.02,
+      "y": -1.95,
+      "tip": "Michigan (MI)\nNoncitizen emp/pop change: +0.02 pp\nNative prime-age EPOP change: -1.95 pp"
+    },
+    {
+      "name": "Minnesota",
+      "x": -0.98,
+      "y": -1.68,
+      "tip": "Minnesota (MN)\nNoncitizen emp/pop change: -0.98 pp\nNative prime-age EPOP change: -1.68 pp"
+    },
+    {
+      "name": "Mississippi",
+      "x": 0.05,
+      "y": -2.36,
+      "tip": "Mississippi (MS)\nNoncitizen emp/pop change: +0.05 pp\nNative prime-age EPOP change: -2.36 pp"
+    },
+    {
+      "name": "Missouri",
+      "x": 0.97,
+      "y": 1.16,
+      "tip": "Missouri (MO)\nNoncitizen emp/pop change: +0.97 pp\nNative prime-age EPOP change: +1.16 pp"
+    },
+    {
+      "name": "Montana",
+      "x": -0.46,
+      "y": 0.75,
+      "tip": "Montana (MT)\nNoncitizen emp/pop change: -0.46 pp\nNative prime-age EPOP change: +0.75 pp"
+    },
+    {
+      "name": "Nebraska",
+      "x": 1.36,
+      "y": -0.54,
+      "tip": "Nebraska (NE)\nNoncitizen emp/pop change: +1.36 pp\nNative prime-age EPOP change: -0.54 pp"
+    },
+    {
+      "name": "Nevada",
+      "x": -2.79,
+      "y": 0.77,
+      "tip": "Nevada (NV)\nNoncitizen emp/pop change: -2.79 pp\nNative prime-age EPOP change: +0.77 pp"
+    },
+    {
+      "name": "New Hampshire",
+      "x": -0.12,
+      "y": 0.9,
+      "tip": "New Hampshire (NH)\nNoncitizen emp/pop change: -0.12 pp\nNative prime-age EPOP change: +0.90 pp"
+    },
+    {
+      "name": "New Jersey",
+      "x": -0.1,
+      "y": -1.54,
+      "tip": "New Jersey (NJ)\nNoncitizen emp/pop change: -0.10 pp\nNative prime-age EPOP change: -1.54 pp"
+    },
+    {
+      "name": "New Mexico",
+      "x": 1.25,
+      "y": 0.56,
+      "tip": "New Mexico (NM)\nNoncitizen emp/pop change: +1.25 pp\nNative prime-age EPOP change: +0.56 pp"
+    },
+    {
+      "name": "New York",
+      "x": 0.1,
+      "y": -0.23,
+      "tip": "New York (NY)\nNoncitizen emp/pop change: +0.10 pp\nNative prime-age EPOP change: -0.23 pp"
+    },
+    {
+      "name": "North Carolina",
+      "x": -3.48,
+      "y": 0.12,
+      "tip": "North Carolina (NC)\nNoncitizen emp/pop change: -3.48 pp\nNative prime-age EPOP change: +0.12 pp"
+    },
+    {
+      "name": "North Dakota",
+      "x": 0.39,
+      "y": -0.27,
+      "tip": "North Dakota (ND)\nNoncitizen emp/pop change: +0.39 pp\nNative prime-age EPOP change: -0.27 pp"
+    },
+    {
+      "name": "Ohio",
+      "x": -0.21,
+      "y": -0.52,
+      "tip": "Ohio (OH)\nNoncitizen emp/pop change: -0.21 pp\nNative prime-age EPOP change: -0.52 pp"
+    },
+    {
+      "name": "Oklahoma",
+      "x": -0.81,
+      "y": 0.98,
+      "tip": "Oklahoma (OK)\nNoncitizen emp/pop change: -0.81 pp\nNative prime-age EPOP change: +0.98 pp"
+    },
+    {
+      "name": "Oregon",
+      "x": -0.2,
+      "y": -1.63,
+      "tip": "Oregon (OR)\nNoncitizen emp/pop change: -0.20 pp\nNative prime-age EPOP change: -1.63 pp"
+    },
+    {
+      "name": "Pennsylvania",
+      "x": 1.71,
+      "y": 0.81,
+      "tip": "Pennsylvania (PA)\nNoncitizen emp/pop change: +1.71 pp\nNative prime-age EPOP change: +0.81 pp"
+    },
+    {
+      "name": "Rhode Island",
+      "x": -1.3,
+      "y": 0.34,
+      "tip": "Rhode Island (RI)\nNoncitizen emp/pop change: -1.30 pp\nNative prime-age EPOP change: +0.34 pp"
+    },
+    {
+      "name": "South Carolina",
+      "x": -0.14,
+      "y": 3.2,
+      "tip": "South Carolina (SC)\nNoncitizen emp/pop change: -0.14 pp\nNative prime-age EPOP change: +3.20 pp"
+    },
+    {
+      "name": "South Dakota",
+      "x": 0.06,
+      "y": -2.97,
+      "tip": "South Dakota (SD)\nNoncitizen emp/pop change: +0.06 pp\nNative prime-age EPOP change: -2.97 pp"
+    },
+    {
+      "name": "Tennessee",
+      "x": 0.38,
+      "y": -0.9,
+      "tip": "Tennessee (TN)\nNoncitizen emp/pop change: +0.38 pp\nNative prime-age EPOP change: -0.90 pp"
+    },
+    {
+      "name": "Texas",
+      "x": -1.99,
+      "y": -1.36,
+      "tip": "Texas (TX)\nNoncitizen emp/pop change: -1.99 pp\nNative prime-age EPOP change: -1.36 pp"
+    },
+    {
+      "name": "Utah",
+      "x": 0.38,
+      "y": 0.64,
+      "tip": "Utah (UT)\nNoncitizen emp/pop change: +0.38 pp\nNative prime-age EPOP change: +0.64 pp"
+    },
+    {
+      "name": "Vermont",
+      "x": -1.24,
+      "y": -2.51,
+      "tip": "Vermont (VT)\nNoncitizen emp/pop change: -1.24 pp\nNative prime-age EPOP change: -2.51 pp"
+    },
+    {
+      "name": "Virginia",
+      "x": -0.72,
+      "y": -1.83,
+      "tip": "Virginia (VA)\nNoncitizen emp/pop change: -0.72 pp\nNative prime-age EPOP change: -1.83 pp"
+    },
+    {
+      "name": "Washington",
+      "x": 0.13,
+      "y": 0.27,
+      "tip": "Washington (WA)\nNoncitizen emp/pop change: +0.13 pp\nNative prime-age EPOP change: +0.27 pp"
+    },
+    {
+      "name": "West Virginia",
+      "x": -0.57,
+      "y": 0.13,
+      "tip": "West Virginia (WV)\nNoncitizen emp/pop change: -0.57 pp\nNative prime-age EPOP change: +0.13 pp"
+    },
+    {
+      "name": "Wisconsin",
+      "x": 0.1,
+      "y": 0.02,
+      "tip": "Wisconsin (WI)\nNoncitizen emp/pop change: +0.10 pp\nNative prime-age EPOP change: +0.02 pp"
+    },
+    {
+      "name": "Wyoming",
+      "x": 0.52,
+      "y": -2.01,
+      "tip": "Wyoming (WY)\nNoncitizen emp/pop change: +0.52 pp\nNative prime-age EPOP change: -2.01 pp"
+    }
+  ],
+  "views": [
+    {
+      "label": "All native-born (25–54)",
+      "subtitle": "State change in noncitizen employment share vs. native-born prime-age EPOP, percentage points.",
+      "data": [
+        {
+          "name": "Alabama",
+          "x": 1.26,
+          "y": 0.85,
+          "tip": "Alabama (AL)\nNoncitizen emp/pop change: +1.26 pp\nNative prime-age EPOP change: +0.85 pp"
+        },
+        {
+          "name": "Alaska",
+          "x": -0.45,
+          "y": 1.58,
+          "tip": "Alaska (AK)\nNoncitizen emp/pop change: -0.45 pp\nNative prime-age EPOP change: +1.58 pp"
+        },
+        {
+          "name": "Arizona",
+          "x": -0.57,
+          "y": -3.91,
+          "tip": "Arizona (AZ)\nNoncitizen emp/pop change: -0.57 pp\nNative prime-age EPOP change: -3.91 pp"
+        },
+        {
+          "name": "Arkansas",
+          "x": 0.39,
+          "y": 1.81,
+          "tip": "Arkansas (AR)\nNoncitizen emp/pop change: +0.39 pp\nNative prime-age EPOP change: +1.81 pp"
+        },
+        {
+          "name": "California",
+          "x": -1.45,
+          "y": 0.13,
+          "tip": "California (CA)\nNoncitizen emp/pop change: -1.45 pp\nNative prime-age EPOP change: +0.13 pp"
+        },
+        {
+          "name": "Colorado",
+          "x": 0.06,
+          "y": -1.34,
+          "tip": "Colorado (CO)\nNoncitizen emp/pop change: +0.06 pp\nNative prime-age EPOP change: -1.34 pp"
+        },
+        {
+          "name": "Connecticut",
+          "x": -1.73,
+          "y": -1.52,
+          "tip": "Connecticut (CT)\nNoncitizen emp/pop change: -1.73 pp\nNative prime-age EPOP change: -1.52 pp"
+        },
+        {
+          "name": "Delaware",
+          "x": -1.44,
+          "y": -1.23,
+          "tip": "Delaware (DE)\nNoncitizen emp/pop change: -1.44 pp\nNative prime-age EPOP change: -1.23 pp"
+        },
+        {
+          "name": "Florida",
+          "x": 2.55,
+          "y": 0.09,
+          "tip": "Florida (FL)\nNoncitizen emp/pop change: +2.55 pp\nNative prime-age EPOP change: +0.09 pp"
+        },
+        {
+          "name": "Georgia",
+          "x": -1.07,
+          "y": 0.55,
+          "tip": "Georgia (GA)\nNoncitizen emp/pop change: -1.07 pp\nNative prime-age EPOP change: +0.55 pp"
+        },
+        {
+          "name": "Hawaii",
+          "x": -1.23,
+          "y": 1.64,
+          "tip": "Hawaii (HI)\nNoncitizen emp/pop change: -1.23 pp\nNative prime-age EPOP change: +1.64 pp"
+        },
+        {
+          "name": "Idaho",
+          "x": -1.77,
+          "y": -1.04,
+          "tip": "Idaho (ID)\nNoncitizen emp/pop change: -1.77 pp\nNative prime-age EPOP change: -1.04 pp"
+        },
+        {
+          "name": "Illinois",
+          "x": -0.6,
+          "y": -0.7,
+          "tip": "Illinois (IL)\nNoncitizen emp/pop change: -0.60 pp\nNative prime-age EPOP change: -0.70 pp"
+        },
+        {
+          "name": "Indiana",
+          "x": 0.43,
+          "y": -0.57,
+          "tip": "Indiana (IN)\nNoncitizen emp/pop change: +0.43 pp\nNative prime-age EPOP change: -0.57 pp"
+        },
+        {
+          "name": "Iowa",
+          "x": -1.39,
+          "y": -1.51,
+          "tip": "Iowa (IA)\nNoncitizen emp/pop change: -1.39 pp\nNative prime-age EPOP change: -1.51 pp"
+        },
+        {
+          "name": "Kansas",
+          "x": -2.03,
+          "y": -0.17,
+          "tip": "Kansas (KS)\nNoncitizen emp/pop change: -2.03 pp\nNative prime-age EPOP change: -0.17 pp"
+        },
+        {
+          "name": "Kentucky",
+          "x": -0.68,
+          "y": -1.99,
+          "tip": "Kentucky (KY)\nNoncitizen emp/pop change: -0.68 pp\nNative prime-age EPOP change: -1.99 pp"
+        },
+        {
+          "name": "Louisiana",
+          "x": 0.38,
+          "y": 2.21,
+          "tip": "Louisiana (LA)\nNoncitizen emp/pop change: +0.38 pp\nNative prime-age EPOP change: +2.21 pp"
+        },
+        {
+          "name": "Maine",
+          "x": -0.43,
+          "y": 1.2,
+          "tip": "Maine (ME)\nNoncitizen emp/pop change: -0.43 pp\nNative prime-age EPOP change: +1.20 pp"
+        },
+        {
+          "name": "Maryland",
+          "x": -2.84,
+          "y": -2.35,
+          "tip": "Maryland (MD)\nNoncitizen emp/pop change: -2.84 pp\nNative prime-age EPOP change: -2.35 pp"
+        },
+        {
+          "name": "Massachusetts",
+          "x": 0.61,
+          "y": 1.61,
+          "tip": "Massachusetts (MA)\nNoncitizen emp/pop change: +0.61 pp\nNative prime-age EPOP change: +1.61 pp"
+        },
+        {
+          "name": "Michigan",
+          "x": 0.02,
+          "y": -1.95,
+          "tip": "Michigan (MI)\nNoncitizen emp/pop change: +0.02 pp\nNative prime-age EPOP change: -1.95 pp"
+        },
+        {
+          "name": "Minnesota",
+          "x": -0.98,
+          "y": -1.68,
+          "tip": "Minnesota (MN)\nNoncitizen emp/pop change: -0.98 pp\nNative prime-age EPOP change: -1.68 pp"
+        },
+        {
+          "name": "Mississippi",
+          "x": 0.05,
+          "y": -2.36,
+          "tip": "Mississippi (MS)\nNoncitizen emp/pop change: +0.05 pp\nNative prime-age EPOP change: -2.36 pp"
+        },
+        {
+          "name": "Missouri",
+          "x": 0.97,
+          "y": 1.16,
+          "tip": "Missouri (MO)\nNoncitizen emp/pop change: +0.97 pp\nNative prime-age EPOP change: +1.16 pp"
+        },
+        {
+          "name": "Montana",
+          "x": -0.46,
+          "y": 0.75,
+          "tip": "Montana (MT)\nNoncitizen emp/pop change: -0.46 pp\nNative prime-age EPOP change: +0.75 pp"
+        },
+        {
+          "name": "Nebraska",
+          "x": 1.36,
+          "y": -0.54,
+          "tip": "Nebraska (NE)\nNoncitizen emp/pop change: +1.36 pp\nNative prime-age EPOP change: -0.54 pp"
+        },
+        {
+          "name": "Nevada",
+          "x": -2.79,
+          "y": 0.77,
+          "tip": "Nevada (NV)\nNoncitizen emp/pop change: -2.79 pp\nNative prime-age EPOP change: +0.77 pp"
+        },
+        {
+          "name": "New Hampshire",
+          "x": -0.12,
+          "y": 0.9,
+          "tip": "New Hampshire (NH)\nNoncitizen emp/pop change: -0.12 pp\nNative prime-age EPOP change: +0.90 pp"
+        },
+        {
+          "name": "New Jersey",
+          "x": -0.1,
+          "y": -1.54,
+          "tip": "New Jersey (NJ)\nNoncitizen emp/pop change: -0.10 pp\nNative prime-age EPOP change: -1.54 pp"
+        },
+        {
+          "name": "New Mexico",
+          "x": 1.25,
+          "y": 0.56,
+          "tip": "New Mexico (NM)\nNoncitizen emp/pop change: +1.25 pp\nNative prime-age EPOP change: +0.56 pp"
+        },
+        {
+          "name": "New York",
+          "x": 0.1,
+          "y": -0.23,
+          "tip": "New York (NY)\nNoncitizen emp/pop change: +0.10 pp\nNative prime-age EPOP change: -0.23 pp"
+        },
+        {
+          "name": "North Carolina",
+          "x": -3.48,
+          "y": 0.12,
+          "tip": "North Carolina (NC)\nNoncitizen emp/pop change: -3.48 pp\nNative prime-age EPOP change: +0.12 pp"
+        },
+        {
+          "name": "North Dakota",
+          "x": 0.39,
+          "y": -0.27,
+          "tip": "North Dakota (ND)\nNoncitizen emp/pop change: +0.39 pp\nNative prime-age EPOP change: -0.27 pp"
+        },
+        {
+          "name": "Ohio",
+          "x": -0.21,
+          "y": -0.52,
+          "tip": "Ohio (OH)\nNoncitizen emp/pop change: -0.21 pp\nNative prime-age EPOP change: -0.52 pp"
+        },
+        {
+          "name": "Oklahoma",
+          "x": -0.81,
+          "y": 0.98,
+          "tip": "Oklahoma (OK)\nNoncitizen emp/pop change: -0.81 pp\nNative prime-age EPOP change: +0.98 pp"
+        },
+        {
+          "name": "Oregon",
+          "x": -0.2,
+          "y": -1.63,
+          "tip": "Oregon (OR)\nNoncitizen emp/pop change: -0.20 pp\nNative prime-age EPOP change: -1.63 pp"
+        },
+        {
+          "name": "Pennsylvania",
+          "x": 1.71,
+          "y": 0.81,
+          "tip": "Pennsylvania (PA)\nNoncitizen emp/pop change: +1.71 pp\nNative prime-age EPOP change: +0.81 pp"
+        },
+        {
+          "name": "Rhode Island",
+          "x": -1.3,
+          "y": 0.34,
+          "tip": "Rhode Island (RI)\nNoncitizen emp/pop change: -1.30 pp\nNative prime-age EPOP change: +0.34 pp"
+        },
+        {
+          "name": "South Carolina",
+          "x": -0.14,
+          "y": 3.2,
+          "tip": "South Carolina (SC)\nNoncitizen emp/pop change: -0.14 pp\nNative prime-age EPOP change: +3.20 pp"
+        },
+        {
+          "name": "South Dakota",
+          "x": 0.06,
+          "y": -2.97,
+          "tip": "South Dakota (SD)\nNoncitizen emp/pop change: +0.06 pp\nNative prime-age EPOP change: -2.97 pp"
+        },
+        {
+          "name": "Tennessee",
+          "x": 0.38,
+          "y": -0.9,
+          "tip": "Tennessee (TN)\nNoncitizen emp/pop change: +0.38 pp\nNative prime-age EPOP change: -0.90 pp"
+        },
+        {
+          "name": "Texas",
+          "x": -1.99,
+          "y": -1.36,
+          "tip": "Texas (TX)\nNoncitizen emp/pop change: -1.99 pp\nNative prime-age EPOP change: -1.36 pp"
+        },
+        {
+          "name": "Utah",
+          "x": 0.38,
+          "y": 0.64,
+          "tip": "Utah (UT)\nNoncitizen emp/pop change: +0.38 pp\nNative prime-age EPOP change: +0.64 pp"
+        },
+        {
+          "name": "Vermont",
+          "x": -1.24,
+          "y": -2.51,
+          "tip": "Vermont (VT)\nNoncitizen emp/pop change: -1.24 pp\nNative prime-age EPOP change: -2.51 pp"
+        },
+        {
+          "name": "Virginia",
+          "x": -0.72,
+          "y": -1.83,
+          "tip": "Virginia (VA)\nNoncitizen emp/pop change: -0.72 pp\nNative prime-age EPOP change: -1.83 pp"
+        },
+        {
+          "name": "Washington",
+          "x": 0.13,
+          "y": 0.27,
+          "tip": "Washington (WA)\nNoncitizen emp/pop change: +0.13 pp\nNative prime-age EPOP change: +0.27 pp"
+        },
+        {
+          "name": "West Virginia",
+          "x": -0.57,
+          "y": 0.13,
+          "tip": "West Virginia (WV)\nNoncitizen emp/pop change: -0.57 pp\nNative prime-age EPOP change: +0.13 pp"
+        },
+        {
+          "name": "Wisconsin",
+          "x": 0.1,
+          "y": 0.02,
+          "tip": "Wisconsin (WI)\nNoncitizen emp/pop change: +0.10 pp\nNative prime-age EPOP change: +0.02 pp"
+        },
+        {
+          "name": "Wyoming",
+          "x": 0.52,
+          "y": -2.01,
+          "tip": "Wyoming (WY)\nNoncitizen emp/pop change: +0.52 pp\nNative prime-age EPOP change: -2.01 pp"
+        }
+      ]
+    },
+    {
+      "label": "Native non-BA men",
+      "subtitle": "State change in noncitizen employment share vs. native-born non-BA men’s EPOP, percentage points.",
+      "data": [
+        {
+          "name": "Alabama",
+          "x": 1.26,
+          "y": -1.33,
+          "tip": "Alabama (AL)\nNoncitizen emp/pop change: +1.26 pp\nNative non-BA men EPOP change: -1.33 pp"
+        },
+        {
+          "name": "Alaska",
+          "x": -0.45,
+          "y": 3.98,
+          "tip": "Alaska (AK)\nNoncitizen emp/pop change: -0.45 pp\nNative non-BA men EPOP change: +3.98 pp"
+        },
+        {
+          "name": "Arizona",
+          "x": -0.57,
+          "y": -2.47,
+          "tip": "Arizona (AZ)\nNoncitizen emp/pop change: -0.57 pp\nNative non-BA men EPOP change: -2.47 pp"
+        },
+        {
+          "name": "Arkansas",
+          "x": 0.39,
+          "y": 4.44,
+          "tip": "Arkansas (AR)\nNoncitizen emp/pop change: +0.39 pp\nNative non-BA men EPOP change: +4.44 pp"
+        },
+        {
+          "name": "California",
+          "x": -1.45,
+          "y": 1.18,
+          "tip": "California (CA)\nNoncitizen emp/pop change: -1.45 pp\nNative non-BA men EPOP change: +1.18 pp"
+        },
+        {
+          "name": "Colorado",
+          "x": 0.06,
+          "y": 0.46,
+          "tip": "Colorado (CO)\nNoncitizen emp/pop change: +0.06 pp\nNative non-BA men EPOP change: +0.46 pp"
+        },
+        {
+          "name": "Connecticut",
+          "x": -1.73,
+          "y": -4.1,
+          "tip": "Connecticut (CT)\nNoncitizen emp/pop change: -1.73 pp\nNative non-BA men EPOP change: -4.10 pp"
+        },
+        {
+          "name": "Delaware",
+          "x": -1.44,
+          "y": -1.3,
+          "tip": "Delaware (DE)\nNoncitizen emp/pop change: -1.44 pp\nNative non-BA men EPOP change: -1.30 pp"
+        },
+        {
+          "name": "Florida",
+          "x": 2.55,
+          "y": -0.8,
+          "tip": "Florida (FL)\nNoncitizen emp/pop change: +2.55 pp\nNative non-BA men EPOP change: -0.80 pp"
+        },
+        {
+          "name": "Georgia",
+          "x": -1.07,
+          "y": 2.92,
+          "tip": "Georgia (GA)\nNoncitizen emp/pop change: -1.07 pp\nNative non-BA men EPOP change: +2.92 pp"
+        },
+        {
+          "name": "Hawaii",
+          "x": -1.23,
+          "y": 2.33,
+          "tip": "Hawaii (HI)\nNoncitizen emp/pop change: -1.23 pp\nNative non-BA men EPOP change: +2.33 pp"
+        },
+        {
+          "name": "Idaho",
+          "x": -1.77,
+          "y": -1.38,
+          "tip": "Idaho (ID)\nNoncitizen emp/pop change: -1.77 pp\nNative non-BA men EPOP change: -1.38 pp"
+        },
+        {
+          "name": "Illinois",
+          "x": -0.6,
+          "y": -1.23,
+          "tip": "Illinois (IL)\nNoncitizen emp/pop change: -0.60 pp\nNative non-BA men EPOP change: -1.23 pp"
+        },
+        {
+          "name": "Indiana",
+          "x": 0.43,
+          "y": 0.36,
+          "tip": "Indiana (IN)\nNoncitizen emp/pop change: +0.43 pp\nNative non-BA men EPOP change: +0.36 pp"
+        },
+        {
+          "name": "Iowa",
+          "x": -1.39,
+          "y": -3.4,
+          "tip": "Iowa (IA)\nNoncitizen emp/pop change: -1.39 pp\nNative non-BA men EPOP change: -3.40 pp"
+        },
+        {
+          "name": "Kansas",
+          "x": -2.03,
+          "y": -0.36,
+          "tip": "Kansas (KS)\nNoncitizen emp/pop change: -2.03 pp\nNative non-BA men EPOP change: -0.36 pp"
+        },
+        {
+          "name": "Kentucky",
+          "x": -0.68,
+          "y": -3.56,
+          "tip": "Kentucky (KY)\nNoncitizen emp/pop change: -0.68 pp\nNative non-BA men EPOP change: -3.56 pp"
+        },
+        {
+          "name": "Louisiana",
+          "x": 0.38,
+          "y": 4.13,
+          "tip": "Louisiana (LA)\nNoncitizen emp/pop change: +0.38 pp\nNative non-BA men EPOP change: +4.13 pp"
+        },
+        {
+          "name": "Maine",
+          "x": -0.43,
+          "y": 2.34,
+          "tip": "Maine (ME)\nNoncitizen emp/pop change: -0.43 pp\nNative non-BA men EPOP change: +2.34 pp"
+        },
+        {
+          "name": "Maryland",
+          "x": -2.84,
+          "y": -7.47,
+          "tip": "Maryland (MD)\nNoncitizen emp/pop change: -2.84 pp\nNative non-BA men EPOP change: -7.47 pp"
+        },
+        {
+          "name": "Massachusetts",
+          "x": 0.61,
+          "y": -0.51,
+          "tip": "Massachusetts (MA)\nNoncitizen emp/pop change: +0.61 pp\nNative non-BA men EPOP change: -0.51 pp"
+        },
+        {
+          "name": "Michigan",
+          "x": 0.02,
+          "y": -2.61,
+          "tip": "Michigan (MI)\nNoncitizen emp/pop change: +0.02 pp\nNative non-BA men EPOP change: -2.61 pp"
+        },
+        {
+          "name": "Minnesota",
+          "x": -0.98,
+          "y": -0.33,
+          "tip": "Minnesota (MN)\nNoncitizen emp/pop change: -0.98 pp\nNative non-BA men EPOP change: -0.33 pp"
+        },
+        {
+          "name": "Mississippi",
+          "x": 0.05,
+          "y": -1.51,
+          "tip": "Mississippi (MS)\nNoncitizen emp/pop change: +0.05 pp\nNative non-BA men EPOP change: -1.51 pp"
+        },
+        {
+          "name": "Missouri",
+          "x": 0.97,
+          "y": 2.68,
+          "tip": "Missouri (MO)\nNoncitizen emp/pop change: +0.97 pp\nNative non-BA men EPOP change: +2.68 pp"
+        },
+        {
+          "name": "Montana",
+          "x": -0.46,
+          "y": 2.3,
+          "tip": "Montana (MT)\nNoncitizen emp/pop change: -0.46 pp\nNative non-BA men EPOP change: +2.30 pp"
+        },
+        {
+          "name": "Nebraska",
+          "x": 1.36,
+          "y": 0.3,
+          "tip": "Nebraska (NE)\nNoncitizen emp/pop change: +1.36 pp\nNative non-BA men EPOP change: +0.30 pp"
+        },
+        {
+          "name": "Nevada",
+          "x": -2.79,
+          "y": 2.25,
+          "tip": "Nevada (NV)\nNoncitizen emp/pop change: -2.79 pp\nNative non-BA men EPOP change: +2.25 pp"
+        },
+        {
+          "name": "New Hampshire",
+          "x": -0.12,
+          "y": -1.17,
+          "tip": "New Hampshire (NH)\nNoncitizen emp/pop change: -0.12 pp\nNative non-BA men EPOP change: -1.17 pp"
+        },
+        {
+          "name": "New Jersey",
+          "x": -0.1,
+          "y": -2.39,
+          "tip": "New Jersey (NJ)\nNoncitizen emp/pop change: -0.10 pp\nNative non-BA men EPOP change: -2.39 pp"
+        },
+        {
+          "name": "New Mexico",
+          "x": 1.25,
+          "y": -3.11,
+          "tip": "New Mexico (NM)\nNoncitizen emp/pop change: +1.25 pp\nNative non-BA men EPOP change: -3.11 pp"
+        },
+        {
+          "name": "New York",
+          "x": 0.1,
+          "y": -1.02,
+          "tip": "New York (NY)\nNoncitizen emp/pop change: +0.10 pp\nNative non-BA men EPOP change: -1.02 pp"
+        },
+        {
+          "name": "North Carolina",
+          "x": -3.48,
+          "y": 0.29,
+          "tip": "North Carolina (NC)\nNoncitizen emp/pop change: -3.48 pp\nNative non-BA men EPOP change: +0.29 pp"
+        },
+        {
+          "name": "North Dakota",
+          "x": 0.39,
+          "y": -0.78,
+          "tip": "North Dakota (ND)\nNoncitizen emp/pop change: +0.39 pp\nNative non-BA men EPOP change: -0.78 pp"
+        },
+        {
+          "name": "Ohio",
+          "x": -0.21,
+          "y": 1.5,
+          "tip": "Ohio (OH)\nNoncitizen emp/pop change: -0.21 pp\nNative non-BA men EPOP change: +1.50 pp"
+        },
+        {
+          "name": "Oklahoma",
+          "x": -0.81,
+          "y": 2.67,
+          "tip": "Oklahoma (OK)\nNoncitizen emp/pop change: -0.81 pp\nNative non-BA men EPOP change: +2.67 pp"
+        },
+        {
+          "name": "Oregon",
+          "x": -0.2,
+          "y": -3.33,
+          "tip": "Oregon (OR)\nNoncitizen emp/pop change: -0.20 pp\nNative non-BA men EPOP change: -3.33 pp"
+        },
+        {
+          "name": "Pennsylvania",
+          "x": 1.71,
+          "y": 2.05,
+          "tip": "Pennsylvania (PA)\nNoncitizen emp/pop change: +1.71 pp\nNative non-BA men EPOP change: +2.05 pp"
+        },
+        {
+          "name": "Rhode Island",
+          "x": -1.3,
+          "y": 0.67,
+          "tip": "Rhode Island (RI)\nNoncitizen emp/pop change: -1.30 pp\nNative non-BA men EPOP change: +0.67 pp"
+        },
+        {
+          "name": "South Carolina",
+          "x": -0.14,
+          "y": 0.93,
+          "tip": "South Carolina (SC)\nNoncitizen emp/pop change: -0.14 pp\nNative non-BA men EPOP change: +0.93 pp"
+        },
+        {
+          "name": "South Dakota",
+          "x": 0.06,
+          "y": -3.63,
+          "tip": "South Dakota (SD)\nNoncitizen emp/pop change: +0.06 pp\nNative non-BA men EPOP change: -3.63 pp"
+        },
+        {
+          "name": "Tennessee",
+          "x": 0.38,
+          "y": -1.51,
+          "tip": "Tennessee (TN)\nNoncitizen emp/pop change: +0.38 pp\nNative non-BA men EPOP change: -1.51 pp"
+        },
+        {
+          "name": "Texas",
+          "x": -1.99,
+          "y": -2.5,
+          "tip": "Texas (TX)\nNoncitizen emp/pop change: -1.99 pp\nNative non-BA men EPOP change: -2.50 pp"
+        },
+        {
+          "name": "Utah",
+          "x": 0.38,
+          "y": 1,
+          "tip": "Utah (UT)\nNoncitizen emp/pop change: +0.38 pp\nNative non-BA men EPOP change: +1.00 pp"
+        },
+        {
+          "name": "Vermont",
+          "x": -1.24,
+          "y": -4.16,
+          "tip": "Vermont (VT)\nNoncitizen emp/pop change: -1.24 pp\nNative non-BA men EPOP change: -4.16 pp"
+        },
+        {
+          "name": "Virginia",
+          "x": -0.72,
+          "y": 0.39,
+          "tip": "Virginia (VA)\nNoncitizen emp/pop change: -0.72 pp\nNative non-BA men EPOP change: +0.39 pp"
+        },
+        {
+          "name": "Washington",
+          "x": 0.13,
+          "y": -0.94,
+          "tip": "Washington (WA)\nNoncitizen emp/pop change: +0.13 pp\nNative non-BA men EPOP change: -0.94 pp"
+        },
+        {
+          "name": "West Virginia",
+          "x": -0.57,
+          "y": 2.53,
+          "tip": "West Virginia (WV)\nNoncitizen emp/pop change: -0.57 pp\nNative non-BA men EPOP change: +2.53 pp"
+        },
+        {
+          "name": "Wisconsin",
+          "x": 0.1,
+          "y": 0.04,
+          "tip": "Wisconsin (WI)\nNoncitizen emp/pop change: +0.10 pp\nNative non-BA men EPOP change: +0.04 pp"
+        },
+        {
+          "name": "Wyoming",
+          "x": 0.52,
+          "y": -1.15,
+          "tip": "Wyoming (WY)\nNoncitizen emp/pop change: +0.52 pp\nNative non-BA men EPOP change: -1.15 pp"
+        }
+      ]
+    }
+  ]
+}

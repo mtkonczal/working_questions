@@ -1,0 +1,23 @@
+{
+  "id": "ipums-linked-wage-growth",
+  "source": {
+    "file": "wage_linked.csv",
+    "sha256": "b3340db6e2234302a87b6031a58ca1d2ef6564a15c45948ed4ee165eac590612",
+    "rows": 57,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "log points",
+  "params": {
+    "date": "date",
+    "scale": 100,
+    "labels": {
+      "ma6_all": "All linked workers",
+      "ma6_q1": "Bottom starting-wage quartile"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 114
+  }
+}

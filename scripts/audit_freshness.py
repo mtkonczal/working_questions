@@ -39,10 +39,10 @@ CLASSIFICATIONS: dict[str, str] = {
     "immigration": "scheduled_release",
     "rates": "market_month_end",
     "month-end": "market_month_end",
-    "ipums": "manual_microdata",
+    "ipums": "scheduled_release",
     "cex": "frozen_historical",
     "genderjobs": "frozen_historical",
-    "deportations": "frozen_historical",
+    "deportations": "downstream_derived",
     "completed-fertility": "frozen_historical",
     "inflation": "downstream_derived",
     "affordability": "downstream_derived",
@@ -508,8 +508,11 @@ def audit_pages(collections_audit: dict[str, Any]) -> dict[str, list[dict[str, A
             ed_json = json.loads((ed_dir / latest / "edition.json").read_text(encoding="utf-8")) if latest else {}
             stale_sources = []
             sources_summary = {}
+            allowed = set(page.collections)
             for src in ed_json.get("sources") or []:
                 col = src["collection"]
+                if col not in allowed:
+                    continue
                 pub_bid = src.get("build_id")
                 pub_ref = src.get("reference_month")
                 loc_newest = (collections_audit.get(col) or {}).get("newest_valid") or {}

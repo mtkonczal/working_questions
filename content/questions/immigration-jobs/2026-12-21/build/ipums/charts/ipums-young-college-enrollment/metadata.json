@@ -1,0 +1,19 @@
+{
+  "id": "ipums-young-college-enrollment",
+  "source": {
+    "file": "graduates_matched.csv",
+    "sha256": "d97ad78a3c016848281c8ec7e613206d2423b8ca23357e0ce6402e5aa2322c2b",
+    "rows": 50,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "measure": "pooled_unemployment",
+    "samples": ["22-27 BA+, all enrollment", "22-27 BA+, not enrolled"]
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 20
+  }
+}

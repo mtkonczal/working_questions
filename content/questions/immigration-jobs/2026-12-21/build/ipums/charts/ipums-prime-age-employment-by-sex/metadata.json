@@ -1,0 +1,25 @@
+{
+  "id": "ipums-prime-age-employment-by-sex",
+  "source": {
+    "file": "prime_sex.csv",
+    "sha256": "889395895dcedab03c101c3a2cb3494187b584074e828adc3d77a1240a7478b8",
+    "rows": 92,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "date": ["yr", "mo"],
+    "group": "sex",
+    "measure": "epop",
+    "scale": 100,
+    "labels": {
+      "Women": "Women",
+      "Men": "Men"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 92
+  }
+}

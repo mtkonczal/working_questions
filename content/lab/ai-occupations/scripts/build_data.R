@@ -4,8 +4,8 @@
 # for the Working Questions "Can We See the Effects of AI?" embedded Lab piece.
 #
 # Usage:
-#   Rscript content/lab/ai-occupations/scripts/build_data.R \
-#     --cps-xml /path/to/cps_00094.xml
+#   Rscript content/lab/ai-occupations/scripts/build_data.R --ipums-run-id RUN_ID
+#   Rscript content/lab/ai-occupations/scripts/build_data.R --cps-xml /path/to/cps_ddi.xml [--max-ym YYYY-MM]
 #
 # Methodology:
 # - Universe: Civilian population ages 16+ in IPUMS CPS Basic Monthly (Jan 2020 - latest,
@@ -48,13 +48,38 @@ get_script_dir <- function() {
   normalizePath("content/lab/ai-occupations/scripts", mustWork = FALSE)
 }
 
+resolve_extract_b_xml <- function(ipums_run_id = NULL) {
+  root <- normalizePath(file.path(get_script_dir(), "../../../.."), mustWork = TRUE)
+  if (is.null(ipums_run_id) || !nzchar(ipums_run_id)) {
+    latest_txt <- file.path(root, "collections/ipums/work/latest.txt")
+    if (!file.exists(latest_txt)) stop("No --cps-xml or --ipums-run-id supplied and collections/ipums/work/latest.txt not found.")
+    txt <- paste(readLines(latest_txt, warn = FALSE), collapse = "\n")
+    m <- regmatches(txt, regexpr("run=run-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4}", txt))
+    if (length(m) != 1L || !nzchar(m)) stop("Could not parse run=... from collections/ipums/work/latest.txt")
+    ipums_run_id <- sub("^run=", "", m)
+  }
+  rdir <- file.path(root, "collections/ipums/data/runs", ipums_run_id)
+  mp <- file.path(rdir, "manifest.json")
+  if (!file.exists(mp)) stop("IPUMS run manifest not found: ", mp)
+  man <- jsonlite::read_json(mp)
+  rel <- man$raw$extract_b_ddi
+  if (is.null(rel) || !nzchar(rel)) stop("IPUMS run manifest lacks raw.extract_b_ddi: ", mp)
+  ddi_path <- file.path(rdir, rel)
+  if (!file.exists(ddi_path)) stop("Extract B DDI not found: ", ddi_path)
+  ddi_path
+}
+
 build_ai_occupations_data <- function(
-  cps_xml = "/Users/mtkonczal/Documents/command_line_AI_projects/ongoing_young_unrate_college/economists_cps/data/cps_00094.xml",
+  cps_xml = NULL,
+  ipums_run_id = NULL,
+  max_ym = NULL,
+  out_json = NULL,
   oews_xlsx = "/Users/mtkonczal/Documents/command_line_AI_projects/ces_some_ai_exploration/data/external/oesm25in4/natsector_M2025_dl.xlsx",
   lab_dir = normalizePath(file.path(get_script_dir(), ".."), mustWork = FALSE),
   min_minor_emp_k = 150,
   min_detail_emp_k = 150
 ) {
+  if (is.null(cps_xml) || !nzchar(cps_xml)) cps_xml <- resolve_extract_b_xml(ipums_run_id)
   ref_dir     <- file.path(lab_dir, "scripts", "ref")
   xwalk_xl    <- file.path(ref_dir, "census_2018_occ_soc.xlsx")
   aei_csv     <- file.path(ref_dir, "aei_job_exposure.csv")
@@ -63,7 +88,7 @@ build_ai_occupations_data <- function(
   felten_xlsx <- file.path(ref_dir, "felten_lm_aioe.xlsx")
   openai_csv  <- file.path(ref_dir, "openai_transition_archetypes.csv")
   soc_csv     <- file.path(ref_dir, "soc_titles_weights.csv")
-  json_out    <- file.path(lab_dir, "data", "ai_occupations.json")
+  json_out    <- if (!is.null(out_json) && nzchar(out_json)) out_json else file.path(lab_dir, "data", "ai_occupations.json")
 
   # 1. Load or refresh frozen SOC titles & OEWS national employment weights
   if (!file.exists(soc_csv)) {
@@ -269,39 +294,59 @@ build_ai_occupations_data <- function(
     dplyr::left_join(major_titles, by = "major_code") |>
     dplyr::left_join(minor_ref |> dplyr::select(minor_code, minor_name), by = "minor_code")
 
-  # 7. Read IPUMS CPS microdata (Jan 2020 onward, civilian ages 16+)
+  # 7. Read IPUMS CPS microdata in chunks (Jan 2020 onward, civilian ages 16+)
   if (!file.exists(cps_xml)) stop("IPUMS CPS DDI not found at: ", cps_xml)
-  message("Reading IPUMS CPS microdata from ", cps_xml, " ...")
+  message("Reading IPUMS CPS microdata (chunked) from ", cps_xml, " ...")
   ddi <- ipumsr::read_ipums_ddi(cps_xml)
-  cps <- ipumsr::read_ipums_micro(
+  chunk_acc <- list()
+  chunk_i <- 0L
+  cb_occ <- function(x, pos) {
+    chunk_i <<- chunk_i + 1L
+    sub <- x |>
+      dplyr::transmute(
+        YEAR = as.integer(YEAR),
+        MONTH = as.integer(MONTH),
+        AGE = as.integer(AGE),
+        EMPSTAT = as.integer(EMPSTAT),
+        OCC = as.integer(OCC),
+        WTFINL = as.numeric(WTFINL)
+      ) |>
+      dplyr::filter(YEAR >= 2020L, AGE >= 16L, EMPSTAT %in% c(10L, 12L, 20L, 21L, 22L), !is.na(WTFINL))
+    if (!nrow(sub)) return(invisible(NULL))
+    sub <- sub |>
+      dplyr::mutate(
+        ym = sprintf("%04d-%02d", YEAR, MONTH),
+        is_emp = EMPSTAT %in% c(10L, 12L),
+        is_unemp = EMPSTAT %in% c(20L, 21L, 22L)
+      )
+    if (!is.null(max_ym) && nzchar(max_ym)) sub <- dplyr::filter(sub, ym <= max_ym)
+    if (!nrow(sub)) return(invisible(NULL))
+    chunk_acc[[chunk_i]] <<- sub |>
+      dplyr::group_by(ym, OCC) |>
+      dplyr::summarise(
+        emp_k = sum(WTFINL[is_emp]) / 1000,
+        unemp_k = sum(WTFINL[is_unemp]) / 1000,
+        n_emp = sum(is_emp),
+        .groups = "drop"
+      )
+    invisible(NULL)
+  }
+  ipumsr::read_ipums_micro_chunked(
     ddi,
+    callback = ipumsr::IpumsSideEffectCallback$new(cb_occ),
     vars = c("YEAR", "MONTH", "AGE", "EMPSTAT", "OCC", "WTFINL"),
+    chunk_size = 500000L,
     verbose = FALSE
-  ) |>
-    dplyr::mutate(
-      YEAR = as.integer(YEAR),
-      MONTH = as.integer(MONTH),
-      AGE = as.integer(AGE),
-      EMPSTAT = as.integer(EMPSTAT),
-      OCC = as.integer(OCC),
-      WTFINL = as.numeric(WTFINL)
-    ) |>
-    dplyr::filter(YEAR >= 2020L, AGE >= 16L, EMPSTAT %in% c(10L, 12L, 20L, 21L, 22L), !is.na(WTFINL))
-
-  cps_monthly <- cps |>
-    dplyr::mutate(
-      ym = sprintf("%04d-%02d", YEAR, MONTH),
-      is_emp = EMPSTAT %in% c(10L, 12L),
-      is_unemp = EMPSTAT %in% c(20L, 21L, 22L)
-    ) |>
+  )
+  cps_monthly <- dplyr::bind_rows(chunk_acc) |>
     dplyr::group_by(ym, OCC) |>
     dplyr::summarise(
-      emp_k = sum(WTFINL[is_emp]) / 1000,
-      unemp_k = sum(WTFINL[is_unemp]) / 1000,
-      n_emp = sum(is_emp),
+      emp_k = sum(emp_k),
+      unemp_k = sum(unemp_k),
+      n_emp = sum(n_emp),
       .groups = "drop"
     )
-  rm(cps); invisible(gc())
+  rm(chunk_acc); invisible(gc())
 
   obs_months <- sort(unique(cps_monthly$ym))
   latest_ym <- max(obs_months)
@@ -664,11 +709,14 @@ build_ai_occupations_data <- function(
 
 if (sys.nframe() == 0) {
   args <- commandArgs(trailingOnly = TRUE)
-  idx <- which(args == "--cps-xml")
-  cps_xml <- if (length(idx) > 0 && length(args) >= idx[1] + 1) {
-    args[idx[1] + 1]
-  } else {
-    "/Users/mtkonczal/Documents/command_line_AI_projects/ongoing_young_unrate_college/economists_cps/data/cps_00094.xml"
+  get_opt <- function(flag) {
+    idx <- which(args == flag)
+    if (length(idx) > 0L && length(args) >= idx[1L] + 1L) args[idx[1L] + 1L] else NULL
   }
-  build_ai_occupations_data(cps_xml = cps_xml)
+  build_ai_occupations_data(
+    cps_xml = get_opt("--cps-xml"),
+    ipums_run_id = get_opt("--ipums-run-id"),
+    max_ym = get_opt("--max-ym"),
+    out_json = get_opt("--out")
+  )
 }

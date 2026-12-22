@@ -1,0 +1,16 @@
+{
+  "id": "ipums-young-college-age-gap",
+  "source": {
+    "file": "age_residuals.csv",
+    "sha256": "20cb9f439d33b6155b7d9c5250725bade3213095eac130c6e0cd0f2301c30b2b",
+    "rows": 5130,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percentage points",
+  "params": null,
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 114
+  }
+}

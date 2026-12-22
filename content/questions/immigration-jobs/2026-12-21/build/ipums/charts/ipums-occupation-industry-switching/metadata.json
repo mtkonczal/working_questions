@@ -1,0 +1,23 @@
+{
+  "id": "ipums-occupation-industry-switching",
+  "source": {
+    "file": "switching.csv",
+    "sha256": "a40a5f8698ac73268bd26895dc5ba638e4120d3173b76db3e1624c9db00d4e5c",
+    "rows": 185,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "date": "date",
+    "scale": 100,
+    "labels": {
+      "occ_adj": "Major occupation",
+      "ind_adj": "Industry sector"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 370
+  }
+}

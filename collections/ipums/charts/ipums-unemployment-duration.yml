@@ -11,10 +11,9 @@ source: duration
 calc: columns
 units: percent
 subtitle: Prime-age unemployed workers out of work at least 27 weeks (%).
-caption: Current Population Survey via IPUMS. Latest year through August. Mike Konczal.
+caption: CPS via IPUMS, calendar years and trailing 12 months. Oct 2025 missing. Mike Konczal.
 params:
   date: yr
-  end_month: 8
   scale: 100
   group: grp
   measure: share_27plus

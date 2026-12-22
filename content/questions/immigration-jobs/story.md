@@ -28,7 +28,7 @@ Each dot compares an industry’s monthly job growth over the year through Octob
 
 {{chart ipums/ipums-construction-by-nativity}}
 
-The household survey lets us count workers by birthplace. Comparing January–August in both years, foreign-born construction employment fell from 3.54 million in 2025 to 3.22 million in 2026. Native-born employment edged up from 8.61 million to 8.66 million. The foreign-born group includes naturalized citizens, and these counts alone can’t tell us why people entered or left construction.
+The household survey lets us track workers by birthplace. Foreign-born workers accounted for 27.5% of construction employment over the 12 months through November 2026, down from 29.0% in 2025 and 30.4% in 2024 (the highest since at least 2015). The foreign-born group includes naturalized citizens, annual changes to CPS population controls can affect the share too, and the share alone can’t tell us why people entered or left construction.
 
 ## Are employers bidding up pay?
 

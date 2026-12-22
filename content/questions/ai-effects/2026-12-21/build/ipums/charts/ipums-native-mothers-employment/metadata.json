@@ -1,0 +1,16 @@
+{
+  "id": "ipums-native-mothers-employment",
+  "source": {
+    "file": "mothers_native.csv",
+    "sha256": "6cee29baa39b8f879acbc6b50e642b3e975ea8dd4251b53dbfc5e428964499f0",
+    "rows": 428,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": null,
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 214
+  }
+}

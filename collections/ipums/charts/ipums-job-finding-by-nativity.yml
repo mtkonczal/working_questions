@@ -7,6 +7,7 @@ topics:
 - flows
 section: flows
 seq: 51
+max_lag_months: 1
 source: flows
 calc: columns
 units: percent

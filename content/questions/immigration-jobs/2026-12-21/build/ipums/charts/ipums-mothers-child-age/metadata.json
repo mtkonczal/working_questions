@@ -1,0 +1,20 @@
+{
+  "id": "ipums-mothers-child-age",
+  "source": {
+    "file": "mothers.csv",
+    "sha256": "c3a17ff19cec2560f551c590298ebf9177a94d1ef894aaedd16926152222881a",
+    "rows": 12744,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "measure": "participation",
+    "ages": "25-54",
+    "groups": ["Under 3", "Under 5", "Under 6"]
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 354
+  }
+}

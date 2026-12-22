@@ -1,0 +1,18 @@
+{
+  "id": "ipums-real-hourly-wage-growth",
+  "source": {
+    "file": "wage_real.csv",
+    "sha256": "ae4b047d8c477ee2e7a454f69757ccb018e8316c715247be68e0298f0902ec85",
+    "rows": 720,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "window": 6
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 360
+  }
+}

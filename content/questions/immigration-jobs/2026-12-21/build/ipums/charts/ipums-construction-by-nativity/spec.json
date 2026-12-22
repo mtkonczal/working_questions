@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "ipums-construction-by-nativity",
+  "title": "Foreign-born share of construction employment",
+  "subtitle": "Foreign-born share of construction employment (%).",
+  "caption": "CPS via IPUMS, calendar years; latest Dec 2025–Nov 2026, Oct 2025 missing. Mike Konczal.",
+  "y": {
+    "decimals": 1,
+    "suffix": "%"
+  },
+  "type": "line",
+  "series": [
+    {
+      "key": "s1",
+      "label": "Foreign-born share",
+      "color": "#2c3254"
+    }
+  ],
+  "annual": true,
+  "bridge_gaps": false,
+  "show_latest": true,
+  "windows": null,
+  "default_window": null,
+  "data": [
+    {
+      "date": "2015-12-01",
+      "s1": 25.6498633711162
+    },
+    {
+      "date": "2016-12-01",
+      "s1": 25.5583313078423
+    },
+    {
+      "date": "2017-12-01",
+      "s1": 25.4762849246676
+    },
+    {
+      "date": "2018-12-01",
+      "s1": 26.1390567005517
+    },
+    {
+      "date": "2019-12-01",
+      "s1": 25.7302206773752
+    },
+    {
+      "date": "2020-12-01",
+      "s1": 25.2536576913525
+    },
+    {
+      "date": "2021-12-01",
+      "s1": 26.8662527029449
+    },
+    {
+      "date": "2022-12-01",
+      "s1": 28.9907280825538
+    },
+    {
+      "date": "2023-12-01",
+      "s1": 29.2807399941602
+    },
+    {
+      "date": "2024-12-01",
+      "s1": 30.4266302081494
+    },
+    {
+      "date": "2025-12-01",
+      "s1": 28.9996708427823
+    },
+    {
+      "date": "2026-11-01",
+      "s1": 27.4610754776015
+    }
+  ]
+}

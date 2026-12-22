@@ -1,0 +1,74 @@
+{
+  "run_id": "run-20261222T020511Z-5b25",
+  "reference_month": "2026-11",
+  "rehearsal": false,
+  "retrieved_utc": "2026-12-22T02:04:29Z",
+  "inputs": {
+    "jobs": {
+      "run_id": "run-20261216T235500Z-075e",
+      "reference_month": "2026-11",
+      "retrieved_utc": "2026-12-16T23:55:19Z",
+      "file": "series_long.csv",
+      "sha256": "0de72add6ee4172e3629c9c4ec2923f5ef8fe784c1dda617c13cb3d88288d7ea"
+    },
+    "ipums_age": {
+      "run_id": "run-20261222T015917Z-250f",
+      "reference_month": "2026-11",
+      "retrieved_utc": "2026-12-22T02:04:29Z",
+      "file": "age_unemployment.csv",
+      "sha256": "c855ba22df626f23a25f95fd00f76ef9836acf24a7c3d330961704deffc5c244"
+    },
+    "bls_history_1994_2019": {
+      "file": "support/bls_unrate_1994_2019.csv",
+      "sha256": "3631cb0834ade1118cdb91889afb79287e8d47cfb003475950cd76f48a97d254"
+    }
+  },
+  "build_id": "build-20261222T020511Z-e44e",
+  "run_status": "complete",
+  "built_at": "2026-12-22T02:05:11Z",
+  "results": {
+    "aieffects-model-releases": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11",
+        "latest_epop_pct": 80.7,
+        "latest_lfpr_pct": 83.5,
+        "n_openai_releases": 9,
+        "n_anthropic_releases": 7
+      }
+    },
+    "aieffects-unrate-misses": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11",
+        "top_6m_group": "BA+ (25+)",
+        "top_6m_pp": 0.68,
+        "bottom_6m_group": "< High school (25+)",
+        "bottom_6m_pp": -1.16,
+        "ba_plus_6m_pp": 0.68,
+        "age_20_24_6m_pp": 0.1
+      }
+    },
+    "aieffects-age-misses": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11",
+        "age22_college_6m_pp": 3.2,
+        "age22_hs_6m_pp": 0.17,
+        "age22_college_3m_pp": 3.52,
+        "age22_hs_3m_pp": 0.42,
+        "age22_college_12m_pp": 2.83,
+        "age22_hs_12m_pp": 0.16
+      }
+    },
+    "aieffects-young-college-predicted": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11",
+        "actual_pct": 5.3,
+        "predicted_pct": 3.3,
+        "gap_pp": 2
+      }
+    }
+  }
+}

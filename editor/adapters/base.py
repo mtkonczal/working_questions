@@ -152,7 +152,7 @@ class CollectionAdapter:
         rehearsal = self.is_rehearsal(m, run)
         if rehearsal and not self.allow_rehearsal_preview(root):
             raise BuildError("rehearsal build")
-        retrieved = m.get("retrieved_utc") or run.get("retrieved_utc") or run.get("finished_at")
+        retrieved = m.get("retrieved_utc") or run.get("retrieved_utc") or run.get("imported_utc") or run.get("finished_at")
         ref = BuildRef(build_id, run_id, month, m.get("built_at", ""), retrieved_at=retrieved, dir=str(bdir))
         ref.rehearsal = rehearsal
         ref.preview_only = preview_only

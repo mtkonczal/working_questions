@@ -1,0 +1,25 @@
+{
+  "id": "ipums-job-finding-by-nativity",
+  "source": {
+    "file": "flows.csv",
+    "sha256": "e1b67369fecfecd84f66bd8b4549294b4f6ff6fa7c6f4da04743bc92ef98be9b",
+    "rows": 420,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "date": "date",
+    "scale": 100,
+    "group": "grp",
+    "measure": "UE",
+    "labels": {
+      "Native prime-age": "Native-born",
+      "Foreign-born prime-age": "Foreign-born"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-10",
+    "rows": 280
+  }
+}

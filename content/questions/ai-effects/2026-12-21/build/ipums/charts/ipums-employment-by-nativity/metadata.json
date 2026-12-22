@@ -1,0 +1,23 @@
+{
+  "id": "ipums-employment-by-nativity",
+  "source": {
+    "file": "nativity.csv",
+    "sha256": "f4abb17ddb38b3d55cc3da5c2b1aa8366b7af92f961741e6beeac4e7b9c097a7",
+    "rows": 142,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "millions",
+  "params": {
+    "date": ["yr", "mo"],
+    "scale": 0.001,
+    "labels": {
+      "emp_nat": "Native-born",
+      "emp_for": "Foreign-born"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 284
+  }
+}

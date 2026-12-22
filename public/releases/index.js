@@ -3,7 +3,7 @@ window.RELEASES_INDEX = {
     "cpi": {
       "title": "CPI Briefing",
       "latest": "2026-11",
-      "last_published_at": "2026-12-18T14:44:58Z",
+      "last_published_at": "2026-12-19T20:40:49Z",
       "months": [
         "2026-11"
       ],
@@ -29,10 +29,10 @@ window.RELEASES_INDEX = {
     },
     "ipums": {
       "title": "IPUMS",
-      "latest": "2026-09",
-      "last_published_at": "2026-11-23T01:49:51Z",
+      "latest": "2026-11",
+      "last_published_at": "2026-12-22T02:30:47Z",
       "months": [
-        "2026-09"
+        "2026-11"
       ],
       "frequency": "monthly"
     },

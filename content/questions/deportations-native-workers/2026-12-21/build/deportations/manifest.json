@@ -1,0 +1,43 @@
+{
+  "status": "complete",
+  "reference_month": "2026-11",
+  "rehearsal": false,
+  "retrieved_utc": "2026-12-22T02:04:29Z",
+  "upstream_ipums_run": "run-20261222T015917Z-250f",
+  "build_id": "build-20261222T020936Z-0ddc",
+  "run_id": "run-20261222T020936Z-60bd",
+  "built_at": "2026-12-22T02:09:36Z",
+  "run_status": "complete",
+  "results": {
+    "dep-native-prime-epop": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11-01"
+      }
+    },
+    "dep-education-unrate": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11-01"
+      }
+    },
+    "dep-state-exposure": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11-01"
+      }
+    },
+    "dep-wage-percentiles": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-11-01"
+      }
+    },
+    "dep-job-finding": {
+      "status": "built",
+      "summary": {
+        "latest_observation": "2026-10-01"
+      }
+    }
+  }
+}

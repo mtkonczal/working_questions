@@ -1,0 +1,16 @@
+{
+  "id": "ipums-young-workers-by-industry",
+  "source": {
+    "file": "age_profiles.csv",
+    "sha256": "66e511e418e4af48fd5e61b657ffaeb3d7a8d51e7272dabdaa58e3cf17b94efa",
+    "rows": 1584,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": null,
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 36
+  }
+}

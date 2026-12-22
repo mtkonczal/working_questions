@@ -26,6 +26,7 @@ Run `python3 -m editor status` and `TZ=America/New_York date` to see what is cur
 | eci | `eci` | quarter, `YYYY-Qn` | — | 8:30 | none | inflation, wageprices, labormarket |
 | gdp | `gdp` | quarter, `YYYY-Qn` | `--estimate advance\|second\|third` | 8:30 | none | none |
 | productivity | `productivity` | quarter, `YYYY-Qn` | `--estimate preliminary\|revised` | 8:30 | none | none |
+| ipums | `ipums` | previous month, `YYYY-MM` | — | a few days after jobs (when IPUMS posts CPS) | `ai-occupations` | aieffects, deportations |
 | month-end | `month-end` | current month, `YYYY-MM` | — | PCE afternoon or a few days after | none | affordability |
 
 - Confirm the reference month against `calendar/` if anything looks ambiguous. Never pull a reference month older than the currently published month.

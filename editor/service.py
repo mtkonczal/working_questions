@@ -109,6 +109,10 @@ def resolve_page(page, text: str, refs: dict | None = None, min_reference_month:
         result["meta"] = result["meta"] or {"reference_month": ref.reference_month, "build_id": ref.build_id, "run_id": ref.run_id,
                                             "edition_id": out.get("edition_id"), "edition_status": out.get("edition_status"), "built_at": ref.built_at, "retrieved_at": ref.retrieved_at}
         if getattr(ref, "rehearsal", False): result["meta"]["rehearsal"] = True
+    if page.kind == "question" and not page.collections and result["meta"] is None:
+        # Embed-only question pages (e.g., completed-fertility) use no collection charts.
+        result["meta"] = {"reference_month": None, "build_id": None, "run_id": None, "edition_id": None,
+                          "edition_status": None, "built_at": None, "retrieved_at": None}
     for c in parsed.charts:
         if c.collection not in page.collections:
             result["resolved"][c.occurrence] = {"status": "unknown", "reason": f"Collection '{c.collection}' is not allowed on page '{page.id}'."}
@@ -600,9 +604,12 @@ def question_staleness(page, root: Path | None = None, content_root: Path | None
     if not snaps:
         return []
     rec = _read_json(ed_dir / snaps[-1] / "edition.json") or {}
+    allowed = set(page.collections)
     out = []
     for src in rec.get("sources", []):
         c = src["collection"]
+        if c not in allowed:
+            continue
         try:
             latest = ADAPTERS[c].select_build(root or ROOT, [])
         except BuildError:
@@ -629,8 +636,12 @@ def refresh_question(page, public_root: Path | None = None, content_root: Path |
     last = snaps[-1]; rec = _read_json(ed_dir / last / "edition.json") or {}
     text = (ed_dir / last / "story.md").read_text(); titles = _read_json(ed_dir / last / "png-titles.json") or {}
     refs, changes = {}, []
+    allowed = set(page.collections)
     for src in rec.get("sources", []):
-        c = src["collection"]; adapter = ADAPTERS[c]
+        c = src["collection"]
+        if c not in allowed:
+            continue
+        adapter = ADAPTERS[c]
         try:
             ref = adapter.resolve_build(ROOT)
         except BuildError as e:

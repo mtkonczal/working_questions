@@ -2,7 +2,7 @@ release: ipums
 timezone: America/New_York
 library:
   title: All IPUMS graphics
-  dateline_label: Pilot reference month
+  dateline_label: Reference month
   sections:
     youth: Young workers
     parents: Parents and participation
@@ -13,3 +13,4 @@ library:
     work: Telework and switching
 editor:
   data_source: Current Population Survey via IPUMS
+  header_source: IPUMS CPS data through {period}

@@ -251,6 +251,10 @@ class Release:
             self.say(f"STOP: run {self.run_id} has status {man.get('status')!r}, not complete (the agency may still be posting). Nothing was built; "
                      f"re-run without --no-wait, or build it anyway with --run-id after checking the log.")
             return 1
+        if man and self.freq != "ad_hoc" and man.get("reference_month") and man["reference_month"] != self.month:
+            self.say(f"STOP: run {self.run_id} has reference_month {man['reference_month']!r}, which does not match requested period "
+                     f"{self.a.period!r} ({self.month!r}). Nothing was built.")
+            return 1
         if man and self.a.rehearsal and not man.get("rehearsal"):
             self.say(f"STOP: --rehearsal was given but run {self.run_id} is not a rehearsal run; refusing to build a publishable build in a rehearsal.")
             return 1

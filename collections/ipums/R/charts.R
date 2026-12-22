@@ -15,8 +15,26 @@ readable_samples <- c(
   "22-27 BA+, all enrollment" = "Ages 22–27, BA or higher, all"
 )
 
+# Calendar-month trailing 12-month average over observed months (Oct 2025 missing => 11 months).
+cal_ma12 <- function(dates, vals) {
+  n <- length(dates)
+  out <- rep(NA_real_, n)
+  for (k in seq_len(n)) {
+    start_d <- seq(dates[k], by = "-11 months", length.out = 2L)[2L]
+    idx <- which(dates >= start_d & dates <= dates[k])
+    if (length(idx) >= 11L && dates[1L] <= start_d) out[k] <- mean(vals[idx], na.rm = TRUE)
+  }
+  out
+}
+
+latest_span_caption <- function(latest_label, extra = NULL) {
+  parts <- c("CPS via IPUMS", paste0("calendar years; latest ", latest_label))
+  if (!is.null(extra) && nzchar(extra)) parts <- c(parts, extra)
+  paste0(paste(parts, collapse = ", "), ". Mike Konczal.")
+}
+
 # Data already have published units here. Missing calendar months remain null.
-line <- function(d, labels, annual = FALSE, recent = NULL) {
+line <- function(d, labels, annual = FALSE, recent = NULL, caption = NULL) {
   d <- filter(d, series %in% names(labels))
   stopifnot(nrow(d) > 0, !anyNA(d$date), all(is.na(d$value) | is.finite(d$value)),
             !anyDuplicated(d[c("date", "series")]),
@@ -36,13 +54,15 @@ line <- function(d, labels, annual = FALSE, recent = NULL) {
     list(id = "recent", label = paste("Since", recent), start = sprintf("%04d-01-01", recent)),
     list(id = "full", label = "Full history")
   )
-  list(
+  out <- list(
     spec = list(type = "line", series = series, annual = annual, bridge_gaps = FALSE,
                 show_latest = TRUE, windows = windows, default_window = if (!is.null(windows)) "recent",
                 data = wide),
     csv = arrange(d, date, series),
     latest = format(max(d$date[is.finite(d$value)]), "%Y-%m")
   )
+  if (!is.null(caption)) out$caption <- caption
+  out
 }
 
 wide_values <- function(d, labels, scale = 1) {
@@ -54,18 +74,26 @@ graduate <- function(d, ch, ref) {
   p <- ch$params
   d <- filter(d, sample %in% unlist(p$samples))
   annual <- "window" %in% names(d)
+  cap <- NULL
   if (annual) {
-    d <- filter(d, window == "January-September")
-    stopifnot(all(d$n_months == 9L))
-    d$date <- month_date(d$year, 9L)
+    if ("trailing12_calendar" %in% d$window) {
+      d <- filter(d, window == "trailing12_calendar")
+      d$date <- as.Date(d$period_end)
+      latest_lbl <- d$label[which.max(d$date)]
+      cap <- latest_span_caption(latest_lbl, "Oct 2025 missing")
+    } else {
+      d <- filter(d, window == "January-September")
+      stopifnot(all(d$n_months == 9L))
+      d$date <- month_date(d$year, 9L)
+    }
     expected <- if (p$measure == "pooled_epop") 100 * (d$lf - d$unemp) / d$population else 100 * d$unemp / d$lf
   } else {
     d$date <- as.Date(d$date)
     expected <- 100 * d$unemp / d$lf
   }
-  stopifnot(isTRUE(all.equal(d[[p$measure]], expected, tolerance = 1e-10)))
+  stopifnot(nrow(d) > 0L, isTRUE(all.equal(d[[p$measure]], expected, tolerance = 1e-10)))
   line(transmute(d, date, series = sample, value = .data[[p$measure]]), readable_samples[unlist(p$samples)],
-       annual = annual, recent = if (!annual) 2019L)
+       annual = annual, recent = if (!annual) 2019L, caption = cap)
 }
 
 residual <- function(d, ch, ref) {
@@ -86,14 +114,16 @@ youth_ratio <- function(d, ch, ref) {
     group_by(date, series) |>
     summarise(young_lf = sum(lf), young_unemployed = sum(unemp), .groups = "drop") |>
     inner_join(overall, by = "date") |>
-    arrange(date) |>
+    mutate(date = as.Date(date)) |>
+    arrange(series, date) |>
     mutate(overall_rate = overall_unemployed / overall_lf,
            young_rate = young_unemployed / young_lf, monthly_ratio = young_rate / overall_rate)
   stopifnot(all(is.finite(z$monthly_ratio)), all(z$overall_rate > 0),
             all(table(z$date) == 2L))
+  # Trailing 12 calendar months over observed months (Nov 2025 retained; Oct 2025 missing).
   z <- z |> group_by(series) |>
-    mutate(value = as.numeric(stats::filter(monthly_ratio, rep(1 / p$observed_months, p$observed_months), sides = 1))) |>
-    ungroup() |> filter(!is.na(value)) |> mutate(date = as.Date(date))
+    mutate(value = cal_ma12(date, monthly_ratio)) |>
+    ungroup() |> filter(!is.na(value))
   out <- line(z, c(noncollege = "No bachelor’s degree", college = "Bachelor’s degree or higher"))
   out$spec$ref_lines <- list(list(value = 1, label = "Overall rate"))
   out$spec$y <- list(suffix = "×", decimals = 2L, tick_decimals = 1L)
@@ -102,12 +132,12 @@ youth_ratio <- function(d, ch, ref) {
 
 age_profile <- function(d, ch, ref) {
   p <- ch$params
-  end <- as.Date(paste0(ref, "-01"))
-  last_year <- as.integer(substr(ref, 1, 4))
   ages <- seq(p$center_ages[[1]], p$center_ages[[2]])
   monthly <- d |> mutate(date = as.Date(date)) |>
-    filter(date <= end, between(age, min(ages) - 1L, max(ages) + 1L)) |>
+    filter(between(age, min(ages) - 1L, max(ages) + 1L)) |>
     group_by(date, age) |> summarise(employed = sum(employed), population = sum(population), .groups = "drop")
+  end <- max(monthly$date)
+  last_year <- as.integer(format(end, "%Y"))
   years <- seq(as.integer(format(min(monthly$date), "%Y")), last_year)
   expected <- bind_rows(lapply(years, function(year) {
     through <- if (year == last_year) end else month_date(year, 12L)
@@ -138,7 +168,8 @@ age_profile <- function(d, ch, ref) {
                periods = periods,
                data = select(z, year, age = center_age, rate = value))
   list(spec = spec, csv = left_join(select(z, year, center_age, employed, population, value),
-                                   select(periods, -label), by = "year"), latest = ref)
+                                   select(periods, -label), by = "year"),
+       latest = format(end, "%Y-%m"))
 }
 
 mothers <- function(d, ch, ref) {
@@ -160,18 +191,40 @@ native_mothers <- function(d, ch, ref) {
 }
 
 age_distribution <- function(d, ch, ref) {
-  years <- c(2019L, as.integer(substr(ref, 1L, 4L)))
-  d <- filter(d, group == "TOTAL", population == ch$params$population, year %in% years)
+  # Determine true latest period from the data itself (never hardcode latest = ref).
+  d <- filter(d, group == "TOTAL", population == ch$params$population)
+  latest_year <- max(d$year)
+  years <- c(2019L, latest_year)
+  d <- filter(d, year %in% years)
   sums <- summarise(group_by(d, year), total = sum(share), n = n_distinct(age_band))
   stopifnot(nrow(d) == length(years) * length(AGE_BANDS), nrow(sums) == length(years),
             all(sums$n == length(AGE_BANDS)), all(abs(sums$total - 100) < 1e-8))
+  has_meta <- all(c("period_end", "label") %in% names(d))
+  if (has_meta) {
+    latest_rows <- d[d$year == latest_year, ]
+    true_latest <- format(max(as.Date(latest_rows$period_end)), "%Y-%m")
+    grp_labels <- setNames(
+      vapply(years, function(y) as.character(d$label[d$year == y][1L]), character(1L)),
+      as.character(years)
+    )
+    cap <- sprintf("CPS via IPUMS, 2019 vs. %s. Mike Konczal.", grp_labels[[as.character(latest_year)]])
+  } else {
+    true_latest <- sprintf("%04d-09", latest_year)
+    grp_labels <- setNames(as.character(years), as.character(years))
+    cap <- NULL
+  }
   bars <- transmute(d, group = as.character(year), name = gsub("-", "–", age_band, fixed = TRUE),
                     value = share, order = match(age_band, AGE_BANDS),
-                    tip = sprintf("January–September %d\nAges %s: %.1f%%", year, name, value))
-  list(spec = list(type = "category_bar", panel_columns = 2L, color = PALETTE[1],
-                   groups = lapply(as.character(years), function(y) list(id = y, label = y)),
-                   data = arrange(bars, group, order)),
-       csv = arrange(d, year, match(age_band, AGE_BANDS)), latest = ref)
+                    tip = sprintf("%s\nAges %s: %.1f%%", unname(grp_labels[as.character(year)]), name, value))
+  out <- list(
+    spec = list(type = "category_bar", panel_columns = 2L, color = PALETTE[1],
+                groups = lapply(as.character(years), function(y) list(id = y, label = unname(grp_labels[y]))),
+                data = arrange(bars, group, order)),
+    csv = arrange(d, year, match(age_band, AGE_BANDS)),
+    latest = true_latest
+  )
+  if (!is.null(cap)) out$caption <- cap
+  out
 }
 
 employment_by_age <- function(d, ch, ref) {
@@ -186,9 +239,15 @@ employment_by_age <- function(d, ch, ref) {
 industry <- function(d, ch, ref) {
   labels <- c(D7380 = "Computer systems design", D7470 = "Advertising and PR",
               D7580 = "Employment services", D7590 = "Business support")
-  d <- filter(d, population == "All employed")
-  line(transmute(d, date = month_date(year, 9L), series = group, value = young_share),
-       labels, annual = TRUE)
+  d <- filter(d, population == "All employed", group %in% names(labels))
+  cap <- NULL
+  if ("period_end" %in% names(d)) {
+    d$date <- as.Date(d$period_end)
+    cap <- latest_span_caption(d$label[which.max(d$date)], "Oct 2025 missing")
+  } else {
+    d$date <- month_date(d$year, 9L)
+  }
+  line(transmute(d, date, series = group, value = young_share), labels, annual = TRUE, caption = cap)
 }
 
 wages <- function(d, ch, ref) {
@@ -203,10 +262,16 @@ columns <- function(d, ch, ref) {
   labels <- unlist(p$labels)
   fields <- unlist(p$date)
   annual <- length(fields) == 1L && fields[1] != "date"
+  cap <- NULL
   if (annual) {
-    year <- d[[fields[1]]]
-    month <- ifelse(year == max(year), p$end_month %||% 12L, p$comparison_month %||% 12L)
-    d$date <- month_date(year, month)
+    if ("period_end" %in% names(d)) {
+      d$date <- as.Date(d$period_end)
+      if ("label" %in% names(d)) cap <- latest_span_caption(d$label[which.max(d$date)], "Oct 2025 missing")
+    } else {
+      year <- d[[fields[1]]]
+      month <- ifelse(year == max(year), p$end_month %||% 12L, p$comparison_month %||% 12L)
+      d$date <- month_date(year, month)
+    }
   } else {
     d$date <- if (identical(fields, "date")) as.Date(d$date) else month_date(d[[fields[1]]], d[[fields[2]]])
   }
@@ -216,7 +281,7 @@ columns <- function(d, ch, ref) {
   } else {
     z <- wide_values(d, labels, scale)
   }
-  line(z, labels, annual = annual, recent = if (!annual && min(z$date) < as.Date("2019-01-01")) 2019L)
+  line(z, labels, annual = annual, recent = if (!annual && min(z$date) < as.Date("2019-01-01")) 2019L, caption = cap)
 }
 
 BUILDERS <- list(graduate = graduate, residual = residual, youth_ratio = youth_ratio, age_profile = age_profile,

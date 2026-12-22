@@ -1,0 +1,20 @@
+{
+  "id": "ipums-mothers-employment",
+  "source": {
+    "file": "mothers.csv",
+    "sha256": "c3a17ff19cec2560f551c590298ebf9177a94d1ef894aaedd16926152222881a",
+    "rows": 12744,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "measure": "epop",
+    "ages": "25-54",
+    "groups": ["Under 6", "No resident minor children"]
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 236
+  }
+}

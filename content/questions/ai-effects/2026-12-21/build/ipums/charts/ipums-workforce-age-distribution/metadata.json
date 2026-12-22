@@ -1,0 +1,18 @@
+{
+  "id": "ipums-workforce-age-distribution",
+  "source": {
+    "file": "age_distribution.csv",
+    "sha256": "708843b2ce74c706891ac624219776a3495d56896f62ff333cbabfccb94926d8",
+    "rows": 9534,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "population": "All employed"
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 14
+  }
+}

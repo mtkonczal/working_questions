@@ -318,11 +318,16 @@ def print_status() -> int:
     colls = rel_idx.get("collections", {})
 
     print("Working Macro — Release Status")
-    print("Credentials:", ", ".join(f"{k}={'set' if env.get(k) else 'MISSING'}" for k in ("BLS_KEY", "BLS_CONTACT_EMAIL")))
+    print("Credentials:", ", ".join(f"{k}={'set' if env.get(k) else 'MISSING'}" for k in ("BLS_KEY", "BLS_CONTACT_EMAIL", "IPUMS_API_KEY")))
     print()
-    print(f"{'Collection':12} {'Published':12} {'Local latest':14} {'Needs':20}")
-    print("-" * 62)
-    for name, cfg in COLLECTIONS.items():
+    print(f"{'Collection':13} {'Published':12} {'Local latest':14} {'Needs':20}")
+    print("-" * 63)
+    status_items = [
+        *COLLECTIONS.items(),
+        ("productivity", {"needs": ["BLS_KEY"]}),
+        ("ipums", {"needs": ["IPUMS_API_KEY", "BLS_KEY"]}),
+    ]
+    for name, cfg in status_items:
         pub = (colls.get(name) or {}).get("latest") or "none"
         latest_file = ROOT / "collections" / name / "work" / "latest.txt"
         loc = "-"
@@ -331,7 +336,7 @@ def print_status() -> int:
             if m:
                 loc = m.group(1)
         needs = ", ".join(cfg["needs"]) or "(public)"
-        print(f"{name:12} {pub:12} {loc:14} {needs:20}")
+        print(f"{name:13} {pub:12} {loc:14} {needs:20}")
 
     stale = service.stale_questions(pages)
     print()

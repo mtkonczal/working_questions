@@ -56,3 +56,4 @@ editor/node_modules/
 # Release orchestrator (scripts/release.sh): lock and the handoff for the AI text pass are local working files
 /work/
 /collections/*/work/downloads/
+/collections/*/work/extract_cache/

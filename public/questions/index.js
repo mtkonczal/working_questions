@@ -26,10 +26,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Young graduates’ employment, historical benchmarks, and unemployment misses by age.",
       "answer": "Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.",
       "href": null,
-      "latest": "2026-12-18",
-      "last_published_at": "2026-12-18T15:04:59Z",
+      "latest": "2026-12-21",
+      "last_published_at": "2026-12-22T02:35:41Z",
       "snapshots": [
-        "2026-12-18"
+        "2026-12-21"
       ]
     },
     {
@@ -74,10 +74,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Industry payrolls, construction employment by birthplace, wages, and hours.",
       "answer": "The 2025 jobs slowdown was concentrated in industries with the largest shares of non-citizen workers, and the rebound since then has been more uneven.",
       "href": null,
-      "latest": "2026-12-18",
-      "last_published_at": "2026-12-18T14:09:46Z",
+      "latest": "2026-12-21",
+      "last_published_at": "2026-12-22T02:35:42Z",
       "snapshots": [
-        "2026-12-18"
+        "2026-12-21"
       ]
     },
     {
@@ -186,10 +186,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Unemployment, prime-age employment, education groups, state exposure, bottom-half wages, and job-finding rates for native-born workers.",
       "answer": "Across unemployment, prime-age employment, non-college workers, state comparisons, bottom-half wages, and job-finding rates, the data show no broad employment or wage payoff for native-born workers.",
       "href": null,
-      "latest": "2026-12-18",
-      "last_published_at": "2026-12-18T14:09:50Z",
+      "latest": "2026-12-21",
+      "last_published_at": "2026-12-22T02:35:42Z",
       "snapshots": [
-        "2026-12-18"
+        "2026-12-21"
       ]
     }
   ],

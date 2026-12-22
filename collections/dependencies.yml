@@ -34,8 +34,10 @@
 #                           log and handoff say a question page is now behind.
 #
 # Not registered as releases (built by hand or by another release's step; listed so the audit is complete):
-#   aieffects   downstream of jobs and ipums (newest complete run of each, no arguments); registered under jobs and ipums.
-#   Lab pieces with their own network refresh (labor-share, gdp-gdi, ai-occupations, ces-industry-explorer): run by hand, or by jobs Pass 2.
+#   aieffects      downstream of jobs and ipums (--ipums-run-id / newest complete run of each); registered under jobs and ipums.
+#   deportations   downstream of ipums and jobs (--ipums-run-id / newest complete run of each); registered under ipums.
+#   Lab pieces with their own network refresh (labor-share, gdp-gdi, ces-industry-explorer): run by hand, or by jobs Pass 2.
+#   Lab ai-occupations is fed by ipums (Extract B raw DDI in the IPUMS run).
 
 cpi:
   frequency: monthly
@@ -178,18 +180,24 @@ immigration:
   downstream_collections: []
 
 ipums:
-  # Manual microdata import (IPUMS extracts): run collections/ipums/scripts/import.R first, then release with --run-id.
+  # Self-contained IPUMS CPS Basic Monthly microdata pull via ipumsr (Extract A 1989+, Extract B 2011+).
   frequency: monthly
-  period_flag: null
-  needs_env: []
+  period_flag: --reference-month
+  needs_env: [IPUMS_API_KEY, BLS_KEY]
   wait: false
-  refresh_cmd: null
+  refresh_cmd: Rscript collections/ipums/scripts/refresh.R --reference-month {period} {rehearsal}
   build_cmd: Rscript collections/ipums/scripts/build.R --run-id {run_id}
   editor_pages: [ipums]
-  lab_artifacts: []
+  lab_artifacts:
+    - slug: ai-occupations
+      cmd: Rscript content/lab/ai-occupations/scripts/build_data.R --ipums-run-id {run_id}
   downstream_collections:
-    - name: aieffects               # graduates_matched.csv and age_unemployment.csv from the newest complete IPUMS run
-      build_cmd: Rscript collections/aieffects/scripts/build.R
+    - name: aieffects               # age_unemployment.csv from this IPUMS run + newest complete jobs run
+      build_cmd: Rscript collections/aieffects/scripts/build.R --ipums-run-id {run_id} {rehearsal}
+      rehearsal_safe: true
+    - name: deportations            # prime_sex, wage_nominal, flows, educ3 unrate, state panel from this IPUMS run + official native EPOP
+      build_cmd: Rscript collections/deportations/scripts/build.R --ipums-run-id {run_id} {rehearsal}
+      rehearsal_safe: true
 
 month-end:
   # The month-end sweep, run on PCE afternoon or a few days after (the Dallas trimmed mean posts with PCE; the SF Fed and NY Fed measures
@@ -284,13 +292,13 @@ genderjobs:
   downstream_collections: []
 
 deportations:
-  # Frozen CPS/IPUMS analysis exports (inputs/*.csv + PROVENANCE.json). Rebuild after replacing the exports.
-  frequency: ad_hoc
+  # Downstream of ipums (reads from the newest complete IPUMS run, or --ipums-run-id). Can also be rebuilt standalone.
+  frequency: monthly
   period_flag: null
   needs_env: []
   wait: false
   refresh_cmd: null
-  build_cmd: Rscript collections/deportations/scripts/build.R
+  build_cmd: Rscript collections/deportations/scripts/build.R {rehearsal}
   editor_pages: []
   lab_artifacts: []
   downstream_collections: []

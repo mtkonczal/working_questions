@@ -1,0 +1,20 @@
+{
+  "id": "ipums-employment-rate-age-profile",
+  "source": {
+    "file": "age_employment.csv",
+    "sha256": "c4c1882f591911203608e4d0ea9e094858917b3f2acae76b359e90d7c37c08eb",
+    "rows": 134324,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "comparison_year": 2019,
+    "center_ages": [17, 78],
+    "missing_months": "2025-10-01"
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 682
+  }
+}

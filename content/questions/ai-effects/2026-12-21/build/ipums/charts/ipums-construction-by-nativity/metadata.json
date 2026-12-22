@@ -1,0 +1,22 @@
+{
+  "id": "ipums-construction-by-nativity",
+  "source": {
+    "file": "construction.csv",
+    "sha256": "9a943d0f8bd97478482d9ab7431810de9658edbd5bb6ab04c05ccb8b27a47785",
+    "rows": 12,
+    "vintage": "IPUMS CPS through 2026-11"
+  },
+  "measure": "percent",
+  "params": {
+    "date": "yr",
+    "scale": 100,
+    "labels": {
+      "F_for_share_con": "Foreign-born share"
+    }
+  },
+  "run_id": "run-20261222T015917Z-250f",
+  "summary": {
+    "latest_observation": "2026-11",
+    "rows": 12
+  }
+}

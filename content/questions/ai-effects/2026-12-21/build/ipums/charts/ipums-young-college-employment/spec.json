@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "ipums-young-college-employment",
+  "title": "Employment among young college graduates",
+  "subtitle": "Pooled employment-to-population ratio (%).",
+  "caption": "CPS via IPUMS, calendar years; latest Dec 2025–Nov 2026, Oct 2025 missing. Mike Konczal.",
+  "y": {
+    "decimals": 1,
+    "suffix": "%"
+  },
+  "type": "line",
+  "series": [
+    {
+      "key": "s1",
+      "label": "Ages 22–25, BA only, out of school",
+      "color": "#2c3254"
+    },
+    {
+      "key": "s2",
+      "label": "Ages 22–27, BA or higher, out of school",
+      "color": "#19765b",
+      "dash": "7 4"
+    }
+  ],
+  "annual": true,
+  "bridge_gaps": false,
+  "show_latest": true,
+  "windows": null,
+  "default_window": null,
+  "data": [
+    {
+      "date": "2017-12-01",
+      "s1": 88.4554549168469,
+      "s2": 88.8601466234415
+    },
+    {
+      "date": "2018-12-01",
+      "s1": 88.1625375329303,
+      "s2": 89.2441009028924
+    },
+    {
+      "date": "2019-12-01",
+      "s1": 88.2611487943955,
+      "s2": 88.8661667694392
+    },
+    {
+      "date": "2020-12-01",
+      "s1": 81.9040163009456,
+      "s2": 83.5361305115034
+    },
+    {
+      "date": "2021-12-01",
+      "s1": 85.2314103277969,
+      "s2": 87.0462687468473
+    },
+    {
+      "date": "2022-12-01",
+      "s1": 87.5895177515141,
+      "s2": 88.8392202643257
+    },
+    {
+      "date": "2023-12-01",
+      "s1": 87.7836779200264,
+      "s2": 88.7099395297181
+    },
+    {
+      "date": "2024-12-01",
+      "s1": 88.1029287209674,
+      "s2": 88.566438955002
+    },
+    {
+      "date": "2025-12-01",
+      "s1": 87.0159407199767,
+      "s2": 88.0167745705479
+    },
+    {
+      "date": "2026-11-01",
+      "s1": 87.5811217100611,
+      "s2": 88.0927683235659
+    }
+  ]
+}
