@@ -385,7 +385,7 @@
           if (!blob) { reject(new Error("Empty image")); return; }
           var filename = opts.filename || "chart.png";
           if (!opts.noDownload) triggerDownload(blob, filename);
-          var info = { filename: filename, width: c.width, height: c.height, title: opts.title || "", caption: pngCaption, brandText: brandText, blob: blob };
+          var info = { filename: filename, width: c.width, height: c.height, plotWidth: plotW, drawWidth: bodyW, drawX: drawX, title: opts.title || "", caption: pngCaption, brandText: brandText, blob: blob };
           global.MacroDeskPng._lastExport = info;
           if (typeof opts.onDone === "function") opts.onDone(info);
           resolve(info);

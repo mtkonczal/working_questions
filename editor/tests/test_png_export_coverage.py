@@ -124,6 +124,9 @@ document.getElementById("f").addEventListener("load", function () {
           filename: exp.filename,
           width: exp.width,
           height: exp.height,
+          plotWidth: exp.plotWidth,
+          drawWidth: exp.drawWidth,
+          drawX: exp.drawX,
           brandText: exp.brandText,
           caption: exp.caption,
           blobSize: exp.blob ? exp.blob.size : 0,
@@ -244,9 +247,50 @@ class PngExportBrowserTests(unittest.TestCase):
         res = run_browser_export("lab/completed-fertility/index.html", [{"btn": "#dl-png"}])
         self.assertValidExports(res, 1)
 
+    def assertFullWidthExports(self, res, expected_count):
+        self.assertValidExports(res, expected_count)
+        for exp in res["exports"]:
+            self.assertEqual(exp["width"], 2400, f"expected 2400px retina width: {exp}")
+            self.assertEqual(exp["drawWidth"], exp["plotWidth"], f"plot did not fill full PNG width: {exp}")
+            self.assertEqual(exp["plotWidth"], 1128, f"unexpected plotWidth: {exp}")
+            self.assertEqual(exp["drawX"], 36, f"unexpected drawX: {exp}")
+
     def test_main_question_chart_export(self):
         res = run_browser_export("questions/ai-effects/index.html", [{"btn": ".briefing-figure button.dl"}])
-        self.assertValidExports(res, 1)
+        self.assertFullWidthExports(res, 1)
+
+    def test_ai_effects_numeric_line_and_category_bar_full_width(self):
+        res = run_browser_export(
+            "questions/ai-effects/index.html",
+            [{"btn": "#c-o5 button.dl"}, {"btn": "#c-o4 button.dl"}],
+        )
+        self.assertFullWidthExports(res, 2)
+
+    def test_interest_rates_yield_curve_and_waterfall_full_width(self):
+        res = run_browser_export(
+            "questions/interest-rates/index.html",
+            [{"btn": "#c-o1 button.dl"}, {"btn": "#c-o2 button.dl"}],
+        )
+        self.assertFullWidthExports(res, 2)
+
+    def test_deportations_month_lines_and_scatter_full_width(self):
+        res = run_browser_export(
+            "questions/deportations-native-workers/index.html",
+            [{"btn": "#c-o1 button.dl"}, {"btn": "#c-o4 button.dl"}],
+        )
+        self.assertFullWidthExports(res, 2)
+
+    def test_ipums_age_profile_full_width(self):
+        res = run_browser_export("releases/ipums/index.html", [{"btn": "#c-o4 button.dl"}])
+        self.assertFullWidthExports(res, 1)
+
+    def test_wage_price_timing_full_width(self):
+        res = run_browser_export("questions/wage-price-timing/index.html", [{"btn": "#c-o1 button.dl"}])
+        self.assertFullWidthExports(res, 1)
+
+    def test_jobs_table_full_width(self):
+        res = run_browser_export("releases/jobs/index.html", [{"btn": "#c-o8 button.dl"}])
+        self.assertFullWidthExports(res, 1)
 
     def test_visible_footer_click_again_png_export(self):
         chrome = thumbs.chrome_path()

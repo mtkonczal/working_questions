@@ -567,8 +567,8 @@
       png_layout: spec.png_layout,
       filename: filename,
       container: container,
-      preserveWidth: !exportPlot,
-      scaleToPlotWidth: Boolean(exportPlot)
+      preserveWidth: false,
+      scaleToPlotWidth: true
     };
     if (spec._action === "copy" && global.MacroDeskPng.copyPng) {
       return global.MacroDeskPng.copyPng(opts);
@@ -632,56 +632,97 @@
     var grid = el("div", { class: "chart-figure cat-grid", role: "img", "aria-label": spec.title });
     container.replaceChildren(bar, grid);
     var panels = [];
+    function buildPanel(g, pw, lo, hi, pad, rowH, fontPx) {
+      var rows = spec.data.filter(function (r) { return r.group === g.id; }).sort(function (a, b) { return a.order - b.order; });
+      var names = rows.map(function (r) { return r.name; });
+      var mLeft = spec.margin_left || 112;
+      return Plot.plot({
+        width: pw, height: 44 + rows.length * rowH, marginLeft: mLeft, marginRight: 8, marginTop: g.label ? 26 : 10, marginBottom: 26,
+        style: { background: "transparent", fontSize: fontPx, fontFamily: FONT, color: NAVY, overflow: "visible" },
+        x: { label: null, grid: true, domain: [lo - pad, hi + pad], ticks: 3,
+             tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false, suffix: "" })); } },
+        y: { label: null, domain: names, padding: spec.bar_padding != null ? spec.bar_padding : 0.25 },
+        marks: [
+          g.label ? Plot.text([g.label], { frameAnchor: "top-left", dy: -22, dx: -mLeft, fontWeight: 700, fontSize: 14, fill: NAVY }) : null,
+          Plot.ruleX([0], { stroke: "#444" }),
+          spec.marker === "dot" ? Plot.dot(rows, {y: "name", x: "value", r: 5,
+            fill: d => d.name === spec.highlight ? C1 : "#8b95a0", title: "tip", tip: true}) :
+          Plot.barX(rows.filter(function (r) { return r.value != null; }),
+            { y: "name", x: "value", fill: spec.color || NAVY, title: function (d) { return d.tip; }, tip: true }),
+          Plot.text(rows.filter(function (r) { return r.value != null && r.value >= 0; }),
+            { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: spec.marker === "dot" ? 9 : 5, textAnchor: "start", fontWeight: 700, fill: NAVY }),
+          Plot.text(rows.filter(function (r) { return r.value != null && r.value < 0; }),
+            { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: -9, textAnchor: "end", fontWeight: 700, fill: NAVY }),
+          Plot.text(rows.filter(function (r) { return r.value == null; }),
+            { y: "name", x: 0, text: function () { return "No data"; }, dx: 5, textAnchor: "start", fill: "#777" })
+        ].filter(Boolean)
+      });
+    }
+    function domainStats() {
+      var vals = spec.data.filter(function (r) { return r.value != null; }).map(function (r) { return r.value; });
+      var lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals)), pad = (hi - lo) * 0.4 || 0.5;
+      return { lo: lo, hi: hi, pad: pad };
+    }
     function draw() {
       var W = Math.max(320, Math.min(1000, grid.clientWidth || container.clientWidth || 900));
       var cols = W >= 760 ? 3 : (W >= 520 ? 2 : 1), gap = 16;
       if (spec.panel_columns) cols = Math.max(1, Math.min(spec.panel_columns, cols));      // spec.panel_columns caps the columns (fewer, wider panels); never more than the width allows
       var rowH = spec.row_height || 30, fontPx = spec.font_size || "12.5px";
       var pw = Math.floor((W - (cols - 1) * gap) / cols);
-      var vals = spec.data.filter(function (r) { return r.value != null; }).map(function (r) { return r.value; });
-      var lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals)), pad = (hi - lo) * 0.4 || 0.5;
+      var ds = domainStats();
       grid.style.display = "grid"; grid.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))"; grid.style.gap = gap + "px";
       grid.replaceChildren();
       panels = spec.groups.map(function (g) {
-        var rows = spec.data.filter(function (r) { return r.group === g.id; }).sort(function (a, b) { return a.order - b.order; });
-        var names = rows.map(function (r) { return r.name; });
-        var mLeft = spec.margin_left || 112;
-        var svg = Plot.plot({
-          width: pw, height: 44 + rows.length * rowH, marginLeft: mLeft, marginRight: 8, marginTop: g.label ? 26 : 10, marginBottom: 26,
-          style: { background: "transparent", fontSize: fontPx, fontFamily: FONT, color: NAVY, overflow: "visible" },
-          x: { label: null, grid: true, domain: [lo - pad, hi + pad], ticks: 3,
-               tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false, suffix: "" })); } },
-          y: { label: null, domain: names, padding: spec.bar_padding != null ? spec.bar_padding : 0.25 },
-          marks: [
-            g.label ? Plot.text([g.label], { frameAnchor: "top-left", dy: -22, dx: -mLeft, fontWeight: 700, fontSize: 14, fill: NAVY }) : null,
-            Plot.ruleX([0], { stroke: "#444" }),
-            spec.marker === "dot" ? Plot.dot(rows, {y: "name", x: "value", r: 5,
-              fill: d => d.name === spec.highlight ? C1 : "#8b95a0", title: "tip", tip: true}) :
-            Plot.barX(rows.filter(function (r) { return r.value != null; }),
-              { y: "name", x: "value", fill: spec.color || NAVY, title: function (d) { return d.tip; }, tip: true }),
-            Plot.text(rows.filter(function (r) { return r.value != null && r.value >= 0; }),
-              { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: spec.marker === "dot" ? 9 : 5, textAnchor: "start", fontWeight: 700, fill: NAVY }),
-            Plot.text(rows.filter(function (r) { return r.value != null && r.value < 0; }),
-              { y: "name", x: "value", text: function (d) { return fmtValue(d.value, y); }, dx: -9, textAnchor: "end", fontWeight: 700, fill: NAVY }),
-            Plot.text(rows.filter(function (r) { return r.value == null; }),
-              { y: "name", x: 0, text: function () { return "No data"; }, dx: 5, textAnchor: "start", fill: "#777" })
-          ].filter(Boolean)
-        });
+        var svg = buildPanel(g, pw, ds.lo, ds.hi, ds.pad, rowH, fontPx);
         var cell = el("div", { class: "cat-panel" }); cell.appendChild(svg); grid.appendChild(cell);
         return svg;
       });
     }
-    choosePngTitle(dl, spec, function (exportSpec) {
-      // Compose every panel into one SVG at its on-page position, then reuse the shared PNG path.
-      var gr = grid.getBoundingClientRect(), NS = "http://www.w3.org/2000/svg";
+    function buildExportSvg(W) {
+      var cols = W >= 760 ? 3 : (W >= 520 ? 2 : 1), gap = 16;
+      if (spec.panel_columns) cols = Math.max(1, Math.min(spec.panel_columns, cols));
+      cols = Math.max(1, Math.min(spec.groups.length, cols));
+      var rowH = spec.row_height || 30, fontPx = spec.font_size || "12.5px";
+      var pw = Math.floor((W - (cols - 1) * gap) / cols);
+      var ds = domainStats();
+      var NS = "http://www.w3.org/2000/svg";
+      var built = spec.groups.map(function (g) {
+        var p = buildPanel(g, pw, ds.lo, ds.hi, ds.pad, rowH, fontPx);
+        p.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
+        var h = +p.getAttribute("height") || 0;
+        return { svg: p, h: h };
+      });
+      var nrows = Math.ceil(built.length / cols);
+      var rowMaxH = [];
+      for (var r = 0; r < nrows; r++) {
+        var mh = 0;
+        for (var c = 0; c < cols; c++) {
+          var idx = r * cols + c;
+          if (idx < built.length && built[idx].h > mh) mh = built[idx].h;
+        }
+        rowMaxH.push(mh);
+      }
+      var rowTops = [], totalH = 0;
+      for (var rr = 0; rr < nrows; rr++) {
+        rowTops.push(totalH);
+        totalH += rowMaxH[rr] + (rr < nrows - 1 ? gap : 0);
+      }
       var outer = document.createElementNS(NS, "svg");
-      var PADX = 16;   // match the 16px text inset used by the PNG header and caption
-      outer.setAttribute("width", Math.round(gr.width) + 2 * PADX); outer.setAttribute("height", Math.round(gr.height));
-      panels.forEach(function (p) { var r = p.getBoundingClientRect(), c = p.cloneNode(true);
-        // a live hover tooltip must never be baked into the image
-        c.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
-        c.setAttribute("x", r.left - gr.left + PADX); c.setAttribute("y", r.top - gr.top); outer.appendChild(c); });
-      return toPng(exportSpec, outer, spec.id + ".png", container);
+      outer.setAttribute("xmlns", NS);
+      outer.setAttribute("width", W);
+      outer.setAttribute("height", totalH);
+      outer.style.overflow = "visible";
+      built.forEach(function (item, i) {
+        var col = i % cols, row = Math.floor(i / cols);
+        item.svg.setAttribute("x", col * (pw + gap));
+        item.svg.setAttribute("y", rowTops[row]);
+        outer.appendChild(item.svg);
+      });
+      return outer;
+    }
+    choosePngTitle(dl, spec, function (exportSpec) {
+      return toPng(Object.assign({}, exportSpec, { png_layout: spec.png_layout || "natural" }), null, spec.id + ".png", container,
+        function (width) { return buildExportSvg(width); });
     });
     return responsiveChart(draw);
   }
@@ -699,8 +740,7 @@
     var fig = el("div", { class: "chart-figure", role: "img", "aria-label": spec.title });
     container.replaceChildren(bar, legend, fig);
     var svg;
-    function draw() {
-      var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 900));
+    function build(width, height) {
       var rows = spec.data.map(function (r) { return Object.assign({}, r); }), lastY = null;
       rows.forEach(function (r) { var v = null; spec.series.forEach(function (s) { if (v == null && r[s.key] != null) v = r[s.key]; });
         if (v == null) v = lastY; else lastY = v; r._y = v; });      // placement for months with no value
@@ -716,14 +756,20 @@
       spec.series.forEach(function (s) { marks.push(Plot.dot(rows, Plot.pointerX({ x: "month", y: s.key, fill: s.color, r: 5 }))); });
       marks.push(Plot.tip(rows, Plot.pointerX({ x: "month", y: "_y", title: function (d) {
         return [MF[d.month - 1]].concat(spec.series.map(function (s) { return s.label + ": " + fmtValue(d[s.key], ty); })).join("\n"); } })));
-      svg = Plot.plot({ width: width, height: container.closest(".briefing") ? 286 : Math.round(Math.max(300, Math.min(560, width * 0.56))), marginTop: 10, marginRight: 76, marginLeft: 48,
+      return Plot.plot({ width: width, height: height || (container.closest(".briefing") ? 286 : Math.round(Math.max(300, Math.min(560, width * 0.56)))), marginTop: 10, marginRight: 76, marginLeft: 48,
         style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
         x: { label: null, domain: [1, 12], ticks: 12, tickFormat: function (d) { return MN[d - 1]; } },
         y: { label: null, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false })); } },
         marks: marks });
+    }
+    function draw() {
+      var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 900));
+      svg = build(width);
       fig.replaceChildren(svg);
     }
-    choosePngTitle(dl, spec, function (exportSpec) { return toPng(exportSpec, svg, spec.id + ".png", container); });
+    choosePngTitle(dl, spec, function (exportSpec) {
+      return toPng(exportSpec, svg, spec.id + ".png", container, function (width, height) { return build(width, height); });
+    });
     return responsiveChart(draw);
   }
 
@@ -772,11 +818,12 @@
         var f = (r.x - xd[0]) / xspan, anchor = f < 0.3 ? "start" : (f > 0.7 ? "end" : "middle"), low = (r.y - yd[0]) / yspan > 0.9, side = null;
         // row.label_pos ("left", "right", "above", "below") places one label by hand where neighbors would collide.
         // row.label_pos_narrow replaces label_pos on a phone-width plot (under 480px), where the same placement would collide.
-        if (width < 480 && r.label_pos_narrow) r.label_pos = r.label_pos_narrow;
+        var pos = r.label_pos;
+        if (width < 480 && r.label_pos_narrow) pos = r.label_pos_narrow;
         // A hand-placed side label flips to the other side when it would leave the svg (a narrow phone): the dot's x is estimated from the plot margins.
         var fits = function (a) { var px = 52 + f * (width - 52 - 16), tw = probe.measureText(r.label_text || r.name).width; return a === "start" ? px + 7 + tw <= width - 2 : px - 7 - tw >= 2; };
-        if (r.label_pos === "right" && !fits("start")) r.label_pos = "left"; else if (r.label_pos === "left" && !fits("end")) r.label_pos = "right";
-        if (r.label_pos === "left") { anchor = "end"; side = "left"; } else if (r.label_pos === "right") { anchor = "start"; side = "right"; } else if (r.label_pos === "below") { anchor = "middle"; low = true; } else if (r.label_pos === "above") { anchor = "middle"; low = false; }
+        if (pos === "right" && !fits("start")) pos = "left"; else if (pos === "left" && !fits("end")) pos = "right";
+        if (pos === "left") { anchor = "end"; side = "left"; } else if (pos === "right") { anchor = "start"; side = "right"; } else if (pos === "below") { anchor = "middle"; low = true; } else if (pos === "above") { anchor = "middle"; low = false; }
         var key = anchor + (side ? "-side" : (low ? "-below" : "-above"));
         (groups[key] = groups[key] || { anchor: anchor, low: low, side: !!side, rows: [] }).rows.push(r); });
       Object.keys(groups).forEach(function (k) { var g = groups[k];
@@ -797,7 +844,10 @@
     }
     // toPng draws its legend from spec.series; a scatter has groups (and a fit line), so build the legend entries here. Without this the export threw.
     var pngSeries = groups.map(function (g) { return { label: g.label, color: g.color }; }).concat(spec.fit ? [{ label: spec.fit_label || "Linear fit", color: NAVY }] : []);
-    choosePngTitle(dl, spec, function (exportSpec) { return toPng(Object.assign({}, exportSpec, { series: pngSeries }), svg, spec.id + ".png", container); });
+    choosePngTitle(dl, spec, function (exportSpec) {
+      return toPng(Object.assign({}, exportSpec, { series: pngSeries }), svg, spec.id + ".png", container,
+        function (width, height) { return build(width, height || Math.round(Math.max(320, Math.min(600, width * 0.62)))); });
+    });
     return responsiveChart(draw);
   }
 
@@ -902,7 +952,7 @@
       // Tall facet grids (>2 rows) or specs with png_layout: "natural" export at full 1200px width with natural panel heights instead of squashing into 16:9.
       var pngLayout = spec.png_layout || (nrows > 2 ? "natural" : undefined);
       return toPng({ id: spec.id, title: exportSpec.title, subtitle: exportSpec._customSubtitle !== undefined ? exportSpec._customSubtitle : spec.subtitle, caption: spec.caption, series: facetLegend, png_layout: pngLayout, _action: exportSpec._action },
-            outer, spec.id + "_" + current.id + ".png", container, container.closest(".briefing") ? panelPlot : null); });
+            outer, spec.id + "_" + current.id + ".png", container, panelPlot); });
     return responsiveChart(draw);
   }
 
@@ -946,7 +996,7 @@
   }
   function tableSvg(spec, width) {
     var NS = "http://www.w3.org/2000/svg", rowKey = spec.row_key || "industry", cols = spec.columns || [], items = tableRowsByGroup(spec), banded = !!spec.banded;
-    var rowH = banded ? 34 : 28, headH = banded ? 46 : 34, pad = 16, keyH = spec.heat && spec.heat.key_label ? 30 : 0;
+    var rowH = banded ? 34 : 28, headH = banded ? 46 : 34, pad = 0, keyH = spec.heat && spec.heat.key_label ? 30 : 0;
     var labelW = Math.round((width - 2 * pad) * (cols.length > 3 ? 0.30 : 0.42)), colW = (width - 2 * pad - labelW) / Math.max(1, cols.length);
     var lp = document.createElement("canvas").getContext("2d"); lp.font = "14px " + FONT;
     function labelLines(it) {   // a label wider than its column wraps at the space nearest its middle
@@ -1053,7 +1103,8 @@
     container.replaceChildren.apply(container, [bar].concat(fig));
     choosePngTitle(dl, spec, function (exportSpec) {
       var shown = lift ? lift.visible() : null, out = shown ? Object.assign({}, spec, { rows: (spec.rows || []).filter(function (r) { return shown.indexOf(r[rowKey]) >= 0; }) }) : spec;
-      return toPng(Object.assign({}, exportSpec, { series: [] }), tableSvg(out, 900), spec.id + ".png", container); });
+      return toPng(Object.assign({}, exportSpec, { series: [], png_layout: spec.png_layout || "natural" }), null, spec.id + ".png", container,
+        function (width) { return tableSvg(out, width); }); });
     return lift ? { redraw: lift.close, destroy: lift.destroy } : { redraw: function () {}, destroy: function () {} };
   }
 
@@ -1259,15 +1310,14 @@
     const downloads = el("div", {class:"chart-controls"});   // not "primary": the figure footer's Download button opens it as a drawer
     addDownloads(downloads, png, selected);
     container.replaceChildren(controls, figure, note, downloads);
-    let svg;
-    function draw() {
-      const first=start.selectedIndex, last=end.selectedIndex, n=last-first+1;
-      const w=figure.clientWidth || 800, height=486;
+    let svg, buildExport = null;
+    function buildSvg(w, height, first, last, measureKey) {
+      const plotBottom = height - 70;
       const x=d3.scaleBand().domain(lags).range([40,w-12]).padding(.25);
-      const y=d3.scaleLinear().domain([-1,1]).range([416,16]);
-      svg=d3.create("svg").attr("width",w).attr("height",height).attr("viewBox",[0,0,w,height])
+      const y=d3.scaleLinear().domain([-1,1]).range([plotBottom,16]);
+      const node=d3.create("svg").attr("width",w).attr("height",height).attr("viewBox",[0,0,w,height])
         .attr("font-family",FONT).attr("font-size",13).attr("aria-label",spec.title).node();
-      const plot=d3.select(svg);
+      const plot=d3.select(node);
       function text(xPos,yPos,label,anchor) {
         plot.append("text").attr("x",xPos).attr("y",yPos).attr("text-anchor",anchor).attr("fill",NAVY).text(label);
       }
@@ -1277,17 +1327,18 @@
         text(34,y(tick)+4,tick.toFixed(1),"end");
       }
       const output=[];
+      const measureText = measure.selectedOptions[0].text;
       for(const lag of lags){
         const center=x(lag)+x.bandwidth()/2;
-        if(lag%2===0) text(center,440,lag>0?"+"+lag:lag,"middle");
+        if(lag%2===0) text(center,plotBottom+24,lag>0?"+"+lag:lag,"middle");
         const pairs=[];
         for(let i=Math.max(first,first-lag);i<=Math.min(last,last-lag);i++)
-          pairs.push([rows[i].wage,rows[i+lag][measure.value]]);
+          pairs.push([rows[i].wage,rows[i+lag][measureKey]]);
         const wageMean=d3.mean(pairs,p=>p[0]), priceMean=d3.mean(pairs,p=>p[1]);
         const covariance=d3.sum(pairs,p=>(p[0]-wageMean)*(p[1]-priceMean));
         const denominator=Math.sqrt(d3.sum(pairs,p=>(p[0]-wageMean)**2)*d3.sum(pairs,p=>(p[1]-priceMean)**2));
         const r=denominator>0?covariance/denominator:null;
-        output.push({price_measure:measure.selectedOptions[0].text,from:rows[first].quarter,through:rows[last].quarter,
+        output.push({price_measure:measureText,from:rows[first].quarter,through:rows[last].quarter,
           lag_quarters:lag,pairs:pairs.length,correlation:r});
         if(r===null) continue;
         const timing=lag===0?"Same quarter":(lag<0?"Prices":"Wages")+" lead by "+Math.abs(lag)+(Math.abs(lag)===1?" quarter":" quarters");
@@ -1302,19 +1353,29 @@
           .attr("tabindex",0).attr("aria-label",label).on("pointerenter focus click",show)
           .on("pointerleave blur",()=>tip.hidden=true).on("keydown",e=>{if(e.key==="Escape") tip.hidden=true;});
       }
-      text(40,469,"← Prices lead","start");text(w-12,469,"Wages lead →","end");
+      text(40,plotBottom+53,"← Prices lead","start");text(w-12,plotBottom+53,"Wages lead →","end");
+      return {svg: node, output};
+    }
+    function draw() {
+      const first=start.selectedIndex, last=end.selectedIndex, n=last-first+1;
+      const w=figure.clientWidth || 800, height=486;
+      const measureKey=measure.value;
+      const built=buildSvg(w,height,first,last,measureKey);
+      svg=built.svg;
+      buildExport=(ew,eh)=>buildSvg(ew,eh||486,first,last,measureKey).svg;
       figure.replaceChildren(svg,tip);tip.hidden=true;
       buttons.forEach((b,i)=>{const active=first===ranges[i][1]&&last===ranges[i][2];
         b.classList.toggle("on",active);b.setAttribute("aria-pressed",active);});
       note.textContent=n+" quarters selected. Each eight-quarter comparison uses "+Math.max(0,n-8)+" pairs.";
       selected.subtitle=spec.subtitle+" "+measure.selectedOptions[0].text+", "+rows[first].quarter+" to "+rows[last].quarter+".";
       selected.caption=note.textContent+" "+spec.caption;
-      selected.csv=d3.csvFormat(output);
+      selected.csv=d3.csvFormat(built.output);
     }
     start.onchange=()=>{if(start.selectedIndex>end.selectedIndex) end.selectedIndex=start.selectedIndex;draw();};
     end.onchange=()=>{if(end.selectedIndex<start.selectedIndex) start.selectedIndex=end.selectedIndex;draw();};
     measure.onchange=draw;
-    choosePngTitle(png,selected,exportSpec=>toPng(exportSpec,svg,spec.id+".png",container));
+    choosePngTitle(png,selected,exportSpec=>toPng(exportSpec,svg,spec.id+".png",container,
+      (w,h)=>buildExport?buildExport(w,h||486):null));
     return responsiveChart(draw);
   }
 
@@ -1411,7 +1472,7 @@
     const figure = el("div", {class: "chart-figure", role: "img"});
     const legend = el("div", {class: "chart-legend"});
     container.replaceChildren(rowBar, legend, figure, downloads);
-    let svg;
+    let svg, buildExport = null;
     function draw() {
       const a = rows[fromIdx], b = rows[latestIdx];
       const fromDate = dates[fromIdx];
@@ -1442,14 +1503,19 @@
         ]);
       marks.push(Plot.tip(values, Plot.pointerX({x:"label", y:change ? "change" : "to",
         title:d => d.label + ": " + d.from + "% to " + d.to + "% (" + (d.change > 0 ? "+" : "") + d.change + " bp)"})));
-      svg = Plot.plot({width:figure.clientWidth || 800, height:335, marginTop:10,
-        x:{type:"band", domain:values.map(row => row.label), label:null},
-        y:{grid:true, label:null, tickFormat:v => change ? v + " bp" : v + "%"},
-        style:{background:"transparent", fontFamily:FONT, color:NAVY, fontSize:"13px"}, marks});
+      function makeSvg(w, h) {
+        return Plot.plot({width:w, height:h, marginTop:10,
+          x:{type:"band", domain:values.map(row => row.label), label:null},
+          y:{grid:true, label:null, tickFormat:v => change ? v + " bp" : v + "%"},
+          style:{background:"transparent", fontFamily:FONT, color:NAVY, fontSize:"13px"}, marks});
+      }
+      svg = makeSvg(figure.clientWidth || 800, 335);
+      buildExport = (w, h) => makeSvg(w, h || 335);
       figure.setAttribute("aria-label", spec.title + ", " + selected.subtitle);
       figure.replaceChildren(svg);
     }
-    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container));
+    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container,
+      (w, h) => buildExport ? buildExport(w, h) : null));
     return responsiveChart(draw);
   }
 
@@ -1495,7 +1561,7 @@
     const defaultFromIdx = Math.max(0, dates.findLastIndex(d => Date.parse(d) <= Date.parse(defaultTo) - (spec.default_days || 91) * 86400000));
     let curFrom = (window.__wqRatesWindow && spec.sync_from && window.__wqRatesWindow[spec.sync_from]?.from) || dates[defaultFromIdx];
     let curTo   = (window.__wqRatesWindow && spec.sync_from && window.__wqRatesWindow[spec.sync_from]?.to)   || defaultTo;
-    let svg;
+    let svg, buildExport = null, exportNatural = false;
 
     function nearestRow(list, targetDate, checkCol) {
       const valid = checkCol ? list.filter(r => r[checkCol] != null && isFinite(r[checkCol])) : list;
@@ -1522,6 +1588,8 @@
           rangeNote.textContent = "";
           selected.csv = "";
           svg = null;
+          buildExport = null;
+          exportNatural = false;
           figure.replaceChildren(el("p", {text: "No overlapping model estimates for this window."}));
           return;
         }
@@ -1535,13 +1603,18 @@
         selected.subtitle = "Model estimates, basis-point change · " + rangeNote.textContent;
         selected.series = [{label: "ACM", color: C1}, {label: "Kim-Wright", color: C2}];
         selected.csv = d3.csvFormat(points.map(p => ({...p, bp: Math.round(p.bp), from: a.date, to: b.date})));
-        svg = Plot.plot({width: figure.clientWidth || 680, height: 218, marginTop: 30, marginLeft: 76,
-          marginRight: 42, marginBottom: 25, style: {fontFamily: FONT, fontSize: "12px"},
-          fx: {label: null}, y: {label: null}, x: {label: null, grid: true, ticks: 3, zero: true, nice: true, inset: 16},
-          color: {domain: ["ACM", "Kim-Wright"], range: [C1, C2]},
-          marks: [Plot.ruleX([0]), Plot.dot(points, {fx: "component", y: "model", x: "bp", fill: "model", r: 5}),
-            Plot.text(points, {fx: "component", y: "model", x: "bp", dy: -13, textAnchor: "middle",
-              text: p => fmtBp(p.bp), fill: NAVY})]});
+        function makeModelsSvg(w, h) {
+          return Plot.plot({width: w, height: h, marginTop: 30, marginLeft: 76,
+            marginRight: 42, marginBottom: 25, style: {fontFamily: FONT, fontSize: "12px"},
+            fx: {label: null}, y: {label: null}, x: {label: null, grid: true, ticks: 3, zero: true, nice: true, inset: 16},
+            color: {domain: ["ACM", "Kim-Wright"], range: [C1, C2]},
+            marks: [Plot.ruleX([0]), Plot.dot(points, {fx: "component", y: "model", x: "bp", fill: "model", r: 5}),
+              Plot.text(points, {fx: "component", y: "model", x: "bp", dy: -13, textAnchor: "middle",
+                text: p => fmtBp(p.bp), fill: NAVY})]});
+        }
+        svg = makeModelsSvg(figure.clientWidth || 680, 218);
+        exportNatural = true;
+        buildExport = w => makeModelsSvg(w, 228);
         figure.setAttribute("aria-label", spec.title + ", " + selected.subtitle);
         figure.replaceChildren(svg);
         return;
@@ -1641,58 +1714,64 @@
       const lo = Math.floor((rawLo - span * 0.28) * 10) / 10;
       const hi = Math.ceil((rawHi + span * 0.25) * 10) / 10;
 
-      const W = Math.max(360, figure.clientWidth || 800);
-      const H = 315, mL = 56, mR = 18, mT = 26, mB = 58;
-      const plotW = W - mL - mR, plotH = H - mT - mB;
-      const yOf = v => mT + plotH - ((v - lo) / (hi - lo)) * plotH;
-      const yBase = mT + plotH;
-      const slotW = plotW / cols.length;
-      const barW = Math.min(86, slotW * 0.60);
+      function makeWaterfallSvg(W, H) {
+        const mL = 56, mR = 18, mT = 26, mB = 58;
+        const plotW = W - mL - mR, plotH = H - mT - mB;
+        const yOf = v => mT + plotH - ((v - lo) / (hi - lo)) * plotH;
+        const yBase = mT + plotH;
+        const slotW = plotW / cols.length;
+        const barW = Math.min(86, slotW * 0.60);
 
-      const ns = "http://www.w3.org/2000/svg";
-      const sEl = (tag, attrs, text) => {
-        const n = document.createElementNS(ns, tag);
-        if (attrs) Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
-        if (text != null) n.textContent = text;
-        return n;
-      };
-      svg = sEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, style: `font-family:${FONT};display:block;width:100%;height:auto`});
+        const ns = "http://www.w3.org/2000/svg";
+        const sEl = (tag, attrs, text) => {
+          const n = document.createElementNS(ns, tag);
+          if (attrs) Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
+          if (text != null) n.textContent = text;
+          return n;
+        };
+        const outSvg = sEl("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, style: `font-family:${FONT};display:block;width:100%;height:auto`});
 
-      const nTicks = 4;
-      for (let i = 0; i <= nTicks; i++) {
-        const v = lo + (i / nTicks) * (hi - lo);
-        const y = yOf(v);
-        svg.append(sEl("line", {x1: mL, y1: y, x2: W - mR, y2: y, stroke: i === 0 ? "#c5d3d4" : "#e6eeee", "stroke-width": 1}));
-        svg.append(sEl("text", {x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#4e5c5e", "font-size": 12}, v.toFixed(2) + "%"));
+        const nTicks = 4;
+        for (let i = 0; i <= nTicks; i++) {
+          const v = lo + (i / nTicks) * (hi - lo);
+          const y = yOf(v);
+          outSvg.append(sEl("line", {x1: mL, y1: y, x2: W - mR, y2: y, stroke: i === 0 ? "#c5d3d4" : "#e6eeee", "stroke-width": 1}));
+          outSvg.append(sEl("text", {x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#4e5c5e", "font-size": 12}, v.toFixed(2) + "%"));
+        }
+
+        cols.forEach((c, i) => {
+          const cx = mL + slotW * (i + 0.5);
+          if (c.kind === "start" || c.kind === "end") {
+            const y = yOf(c.val);
+            const fill = c.kind === "start" ? "#8b95a0" : NAVY;
+            outSvg.append(sEl("rect", {x: cx - barW / 2, y, width: barW, height: Math.max(2, yBase - y), fill}));
+            outSvg.append(sEl("text", {x: cx, y: y - 7, "text-anchor": "middle", fill, "font-size": 12.5, "font-weight": 600}, c.val.toFixed(2) + "%"));
+            outSvg.append(sEl("text", {x: cx, y: yBase + 19, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 12}, c.label));
+            outSvg.append(sEl("text", {x: cx, y: yBase + 35, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 11}, c.sub));
+          } else {
+            const yA = yOf(c.y0), yB = yOf(c.y1);
+            const top = Math.min(yA, yB), h = Math.max(3, Math.abs(yB - yA));
+            const fill = c.bp >= 0 ? C1 : C2;
+            outSvg.append(sEl("rect", {x: cx - barW / 2, y: top, width: barW, height: h, fill}));
+            const lblY = c.bp >= 0 ? top - 7 : top + h + 15;
+            outSvg.append(sEl("text", {x: cx, y: lblY, "text-anchor": "middle", fill, "font-size": 12.5, "font-weight": 600}, fmtBp(c.bp)));
+            outSvg.append(sEl("text", {x: cx, y: yBase + 19, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 12}, c.label));
+          }
+          if (i < cols.length - 1) {
+            const connY = yOf(c.y1);
+            const nextCx = mL + slotW * (i + 1.5);
+            outSvg.append(sEl("line", {
+              x1: cx + barW / 2, y1: connY, x2: nextCx - barW / 2, y2: connY,
+              stroke: "#8b95a0", "stroke-width": 1.1, "stroke-dasharray": "3,3"
+            }));
+          }
+        });
+        return outSvg;
       }
 
-      cols.forEach((c, i) => {
-        const cx = mL + slotW * (i + 0.5);
-        if (c.kind === "start" || c.kind === "end") {
-          const y = yOf(c.val);
-          const fill = c.kind === "start" ? "#8b95a0" : NAVY;
-          svg.append(sEl("rect", {x: cx - barW / 2, y, width: barW, height: Math.max(2, yBase - y), fill}));
-          svg.append(sEl("text", {x: cx, y: y - 7, "text-anchor": "middle", fill, "font-size": 12.5, "font-weight": 600}, c.val.toFixed(2) + "%"));
-          svg.append(sEl("text", {x: cx, y: yBase + 19, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 12}, c.label));
-          svg.append(sEl("text", {x: cx, y: yBase + 35, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 11}, c.sub));
-        } else {
-          const yA = yOf(c.y0), yB = yOf(c.y1);
-          const top = Math.min(yA, yB), h = Math.max(3, Math.abs(yB - yA));
-          const fill = c.bp >= 0 ? C1 : C2;
-          svg.append(sEl("rect", {x: cx - barW / 2, y: top, width: barW, height: h, fill}));
-          const lblY = c.bp >= 0 ? top - 7 : top + h + 15;
-          svg.append(sEl("text", {x: cx, y: lblY, "text-anchor": "middle", fill, "font-size": 12.5, "font-weight": 600}, fmtBp(c.bp)));
-          svg.append(sEl("text", {x: cx, y: yBase + 19, "text-anchor": "middle", fill: "#4e5c5e", "font-size": 12}, c.label));
-        }
-        if (i < cols.length - 1) {
-          const connY = yOf(c.y1);
-          const nextCx = mL + slotW * (i + 1.5);
-          svg.append(sEl("line", {
-            x1: cx + barW / 2, y1: connY, x2: nextCx - barW / 2, y2: connY,
-            stroke: "#8b95a0", "stroke-width": 1.1, "stroke-dasharray": "3,3"
-          }));
-        }
-      });
+      svg = makeWaterfallSvg(Math.max(360, figure.clientWidth || 800), 315);
+      exportNatural = false;
+      buildExport = (w, h) => makeWaterfallSvg(w, h || 315);
 
       figure.setAttribute("aria-label", spec.title + ", " + selected.subtitle);
       figure.replaceChildren(svg);
@@ -1705,7 +1784,10 @@
       draw();
     };
     document.addEventListener("wq:rates-window", onSync);
-    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container));
+    choosePngTitle(png, selected, exportSpec => toPng(
+      exportNatural ? Object.assign({}, exportSpec, { png_layout: "natural" }) : exportSpec,
+      svg, spec.id + ".png", container,
+      buildExport ? (w, h) => buildExport(w, h) : null));
     const ctrl = responsiveChart(draw);
     return {
       redraw: ctrl.redraw,
@@ -1748,7 +1830,7 @@
     const selected = {...spec, csv: "year,center_age,employment_rate_pct"};
     addDownloads(downloads, png, selected);
     container.replaceChildren(controls, legend, figure, note, downloads);
-    let svg;
+    let svg, buildExport = null;
 
     function draw() {
       const primary = Number(year.value), baseline = Number(comparison.value);
@@ -1780,15 +1862,19 @@
           ...(primary === baseline ? [] : [label(baseline) + ": " + paired.get(row.age).toFixed(1) + "%"])
         ].join("\n")
       })));
-      svg = Plot.plot({
-        width, height: width < 500 ? 280 : 340, marginTop: 10, marginLeft: 46, marginBottom: 42,
-        x: {label: "Center age", domain: first === last ? [first - 1, last + 1] : [first, last],
-          ticks: first === last ? [first] : d3.ticks(first, last, width < 500 ? 5 : 8).filter(Number.isInteger),
-          tickFormat: d3.format("d")},
-        y: {label: null, domain: [0, 100], grid: true, ticks: 5, tickFormat: value => value + "%"},
-        style: {background: "transparent", color: NAVY, fontFamily: FONT, fontSize: 13},
-        marks
-      });
+      function makeSvg(w, h) {
+        return Plot.plot({
+          width: w, height: h || (w < 500 ? 280 : 340), marginTop: 10, marginLeft: 46, marginBottom: 42,
+          x: {label: "Center age", domain: first === last ? [first - 1, last + 1] : [first, last],
+            ticks: first === last ? [first] : d3.ticks(first, last, w < 500 ? 5 : 8).filter(Number.isInteger),
+            tickFormat: d3.format("d")},
+          y: {label: null, domain: [0, 100], grid: true, ticks: 5, tickFormat: value => value + "%"},
+          style: {background: "transparent", color: NAVY, fontFamily: FONT, fontSize: 13},
+          marks
+        });
+      }
+      svg = makeSvg(width);
+      buildExport = (w, h) => makeSvg(w, h);
       legend.replaceChildren(...shown.map(series => {
         const swatch = el("i");
         swatch.style.borderTop = "2px " + (series.dash ? "dashed " : "solid ") + series.color;
@@ -1812,7 +1898,8 @@
       figure.setAttribute("aria-label", spec.title + ". " + selected.subtitle);
       figure.replaceChildren(svg);
     }
-    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container));
+    choosePngTitle(png, selected, exportSpec => toPng(exportSpec, svg, spec.id + ".png", container,
+      (w, h) => buildExport ? buildExport(w, h) : null));
     return responsiveChart(draw);
   }
 
@@ -2787,8 +2874,7 @@
     var fig = el("div", { class: "chart-figure", role: "img", "aria-label": spec.title });
     container.replaceChildren(bar, legend, fig);
     var svg;
-    function draw() {
-      var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 720));
+    function build(width, height) {
       var rows = spec.data.map(function (r) {
         var o = Object.assign({}, r), v = null;
         spec.series.forEach(function (s) { if (v == null && o[s.key] != null) v = o[s.key]; });
@@ -2830,20 +2916,21 @@
           })).join("\n");
         }
       })));
-      svg = Plot.plot({
-        width: width, height: width < 500 ? 300 : 360, marginLeft: 52, marginRight: 16, marginTop: 14, marginBottom: 42,
+      return Plot.plot({
+        width: width, height: height || (width < 500 ? 300 : 360), marginLeft: 52, marginRight: 16, marginTop: 14, marginBottom: 42,
         style: { background: "transparent", color: NAVY, fontFamily: FONT, fontSize: "13px", overflow: "visible" },
         x: { label: spec.x_label || null, domain: spec.x_domain, ticks: spec.x_ticks || (width < 500 ? 6 : 10), tickFormat: d3.format("d") },
         y: { label: null, domain: yDom, grid: true, tickFormat: function (v) { return fmtValue(v, Object.assign({}, y, { signed: false })); } },
         marks: marks
       });
+    }
+    function draw() {
+      var width = Math.max(320, Math.min(1000, fig.clientWidth || container.clientWidth || 720));
+      svg = build(width);
       fig.replaceChildren(svg);
     }
     choosePngTitle(dl, spec, function (exportSpec) {
-      if (!svg) return;
-      var clone = svg.cloneNode(true);
-      clone.querySelectorAll('g[aria-label="tip"]').forEach(function (n) { n.remove(); });
-      return toPng(exportSpec, clone, spec.id + ".png", container);
+      return toPng(exportSpec, svg, spec.id + ".png", container, function (width, height) { return build(width, height); });
     });
     return responsiveChart(draw);
   }
@@ -3076,9 +3163,9 @@
       var pngName = [spec.id, current.id].concat(selectedKeys || []).join("_") + ".png";
       var sub = exportSpec._customSubtitle !== undefined ? exportSpec._customSubtitle : exp.subtitle;
       return toPng(Object.assign({}, exportSpec, { series: exp.series, subtitle: sub }), svg, pngName, container,
-        container.closest(".briefing") ? function (width, height) {
+        function (width, height) {
           return buildPlot(exp, rows, windowStart(spec, rows, current), width, {height: height});
-        } : null); });
+        }); });
     dl._wqActiveSubtitle = function () {
       return activeSpec().subtitle || "";
     };
