@@ -12,27 +12,44 @@
   // Concise editorial names for crowded scatter labels (full BLS names stay in tooltips & inspector)
   const SHORT_NAMES = {
     "60561400": "Business support services",
+    "60561410": "Document preparation",
+    "60561420": "Telephone call centers",
+    "60561430": "Business service centers",
+    "60561440": "Collection agencies",
     "50518000": "Data processing & hosting",
     "55523200": "Securities & commodity brokerage",
+    "55523900": "Funds, trusts & vehicles",
+    "55523940": "Portfolio management & advice",
     "50513200": "Software publishers",
     "60541500": "Computer systems design",
     "60541511": "Custom computer programming",
-    "60541512": "Computer systems design svcs",
+    "60541512": "Computer systems design",
     "60541519": "Other computer services",
     "55524200": "Insurance agencies",
+    "55524210": "Insurance agencies & brokerages",
+    "55524291": "Claims adjusting",
     "60561500": "Travel arrangement",
+    "60561510": "Travel agencies",
     "50519000": "Web search portals & info",
     "55522200": "Nondepository credit",
-    "50513100": "Newspaper & book publishers",
+    "50513100": "Book & newspaper publishers",
+    "50513110": "Newspaper publishers",
+    "50513120": "Periodical publishers",
     "60541200": "Accounting & tax prep",
+    "60541211": "Offices of CPAs",
     "55522100": "Depository credit (banking)",
+    "55522110": "Commercial banking",
     "55522300": "Credit intermediation svcs",
+    "55522320": "Financial transactions processing",
     "55524100": "Insurance carriers",
     "50516200": "Streaming & social media",
-    "55523900": "Funds, trusts & vehicles",
     "60541800": "Advertising & PR",
+    "60541810": "Advertising agencies",
+    "60541820": "PR agencies",
+    "60541430": "Graphic design services",
     "60561100": "Office admin services",
     "60541600": "Management & tech consulting",
+    "60541610": "Management consulting",
     "41425000": "Wholesale agents & brokers"
   };
 
@@ -559,12 +576,11 @@
     });
   }
 
-  function scatterLegendItems(hlInfo, hideBgActive = false) {
+  function scatterLegendItems(hlInfo, hideBgActive = false, omitSelection = false) {
     if (!hlInfo || !hlInfo.isHighlightActive) {
-      return [
-        { label: "Industries", color: "#0f5c66", mark: "dot" },
-        { label: "Selected industry", color: "#d55e00", mark: "dot" }
-      ];
+      const base = [{ label: "Industries", color: "#0f5c66", mark: "dot" }];
+      if (!omitSelection) base.push({ label: "Selected industry", color: "#d55e00", mark: "dot" });
+      return base;
     }
     let activeLbl = "Highlighted industries";
     if (st.hl === "ai") {
@@ -584,10 +600,8 @@
     } else if (st.hl === "pick") {
       activeLbl = `Picked industries (${hlInfo.targetN})`;
     }
-    const base = [
-      { label: activeLbl, color: "#0f5c66", mark: "dot" },
-      { label: "Selected industry", color: "#d55e00", mark: "dot" }
-    ];
+    const base = [{ label: activeLbl, color: "#0f5c66", mark: "dot" }];
+    if (!omitSelection) base.push({ label: "Selected industry", color: "#d55e00", mark: "dot" });
     if (!hideBgActive) base.push({ label: "Other industries", color: "#c4ccd1", mark: "dot" });
     return base;
   }
@@ -616,10 +630,15 @@
   }
 
   let lastHlInfo = null;
+  let lastScatterItems = null;
 
-  function renderScatter(items, hlInfo) {
-    lastHlInfo = hlInfo;
-    const svg = document.getElementById("scatter-svg");
+  function renderScatter(items, hlInfo, opts = {}) {
+    const exportMode = Boolean(opts.exportMode);
+    if (!exportMode) {
+      lastHlInfo = hlInfo;
+      lastScatterItems = items;
+    }
+    const svg = opts.svgTarget || document.getElementById("scatter-svg");
     svg.innerHTML = "";
     const W = 1000, H = 435;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -628,17 +647,19 @@
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
-    const bgRect = svgEl("rect", {
-      x: 0, y: 0, width: W, height: H, fill: "transparent",
-      style: st.hl === "sector" ? "cursor:pointer" : "cursor:default"
-    });
-    bgRect.addEventListener("click", () => {
-      if (st.hl === "sector") {
-        st.hl = "none";
-        renderAll();
-      }
-    });
-    svg.appendChild(bgRect);
+    if (!exportMode) {
+      const bgRect = svgEl("rect", {
+        x: 0, y: 0, width: W, height: H, fill: "transparent",
+        style: st.hl === "sector" ? "cursor:pointer" : "cursor:default"
+      });
+      bgRect.addEventListener("click", () => {
+        if (st.hl === "sector") {
+          st.hl = "none";
+          renderAll();
+        }
+      });
+      svg.appendChild(bgRect);
+    }
 
     const valid = items.filter(d => d.emp != null && d.empChgPct != null && d.ahePct != null);
     if (!valid.length) return;
@@ -681,7 +702,7 @@
 
     const isOffScale = d => d.empChgPct < xMin || d.empChgPct > xMax || d.ahePct < yMin || d.ahePct > yMax;
     const offScaleCount = plotted.filter(isOffScale).length;
-    updateLegend(maxEmp, hlInfo, offScaleCount, hideBgActive);
+    if (!exportMode) updateLegend(maxEmp, hlInfo, offScaleCount, hideBgActive);
 
     const sx = x => pad.left + ((Math.max(xMin, Math.min(xMax, x)) - xMin) / (xMax - xMin)) * plotW;
     const sy = y => pad.top + plotH - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * plotH;
@@ -761,8 +782,8 @@
     });
 
     const ordered = [...plotted].sort((a, b) => {
-      const aT = a.code === st.selectedCode ? 3 : (a.code === st.hoveredCode ? 2 : (isActiveDot(a) ? 1 : 0));
-      const bT = b.code === st.selectedCode ? 3 : (b.code === st.hoveredCode ? 2 : (isActiveDot(b) ? 1 : 0));
+      const aT = (!exportMode && a.code === st.selectedCode) ? 3 : ((!exportMode && a.code === st.hoveredCode) ? 2 : (isActiveDot(a) ? 1 : 0));
+      const bT = (!exportMode && b.code === st.selectedCode) ? 3 : ((!exportMode && b.code === st.hoveredCode) ? 2 : (isActiveDot(b) ? 1 : 0));
       return aT !== bT ? aT - bT : b.emp - a.emp;
     });
 
@@ -776,9 +797,9 @@
       const cap = activeSet.length <= 20 ? activeSet.length : 12;
       autoLbl = new Set(byScore.slice(0, cap).map(d => d.code));
     } else if (st.hl === "pick" && hlInfo.isHighlightActive) {
-      // Label up to 15 picked industries (largest first if more than 15)
+      // Label up to 25 picked industries (largest first if more than 25)
       const bySize = [...activeSet].sort((a, b) => b.emp - a.emp);
-      autoLbl = new Set(bySize.slice(0, 15).map(d => d.code));
+      autoLbl = new Set(bySize.slice(0, 25).map(d => d.code));
     } else if (st.hl === "sector" && activeSet.length <= 14) {
       autoLbl = new Set(activeSet.map(d => d.code));
     } else {
@@ -793,7 +814,7 @@
       ...(yB != null ? [{ x1: pad.left, y1: yB - 4, x2: W - pad.right, y2: yB + 4 }] : []),
       ...(avgLblBox ? [avgLblBox] : []),
       ...corners.map(q => ({ x1: q.x - 6, y1: q.y - 6, x2: q.x + boxW + 6, y2: q.y + boxH + 6 })),
-      ...(activeSet.length <= 15 ? activeSet.map(d => {
+      ...(activeSet.length <= 25 ? activeSet.map(d => {
         const bx = sx(d.empChgPct), by = sy(d.ahePct), br = sr(d.emp) + 2;
         return { x1: bx - br, y1: by - br, x2: bx + br, y2: by + br };
       }) : [])
@@ -805,8 +826,8 @@
 
     ordered.forEach(d => {
       const active = isActiveDot(d);
-      const isSel = d.code === st.selectedCode;
-      const isHov = d.code === st.hoveredCode;
+      const isSel = !exportMode && d.code === st.selectedCode;
+      const isHov = !exportMode && d.code === st.hoveredCode;
       const clamped = isOffScale(d);
       const cx = sx(d.empChgPct), cy = sy(d.ahePct), r = sr(d.emp);
 
@@ -849,19 +870,21 @@
         tip.style.left = left + "px"; tip.style.top = Math.max(6, top) + "px";
         tip.classList.add("visible");
       };
-      c.addEventListener("mouseenter", showTip);
-      c.addEventListener("mousemove", showTip);
-      c.addEventListener("mouseleave", () => tip.classList.remove("visible"));
-      c.addEventListener("click", evt => {
-        evt.stopPropagation();
-        if (st.hl === "pick" && !st.picks.has(d.code)) {
-          st.picks.add(d.code);
-        }
-        st.lastUnpickedCode = null;
-        st.selectedCode = d.code;
-        st.scrollToSelected = true;
-        renderAll();
-      });
+      if (!exportMode) {
+        c.addEventListener("mouseenter", showTip);
+        c.addEventListener("mousemove", showTip);
+        c.addEventListener("mouseleave", () => tip.classList.remove("visible"));
+        c.addEventListener("click", evt => {
+          evt.stopPropagation();
+          if (st.hl === "pick" && !st.picks.has(d.code)) {
+            st.picks.add(d.code);
+          }
+          st.lastUnpickedCode = null;
+          st.selectedCode = d.code;
+          st.scrollToSelected = true;
+          renderAll();
+        });
+      }
       svg.appendChild(c);
 
       if (isSel || isHov || (active && (st.lvl === "2" || autoLbl.has(d.code)))) {
@@ -1860,8 +1883,12 @@
           title,
           subtitle: subParts.join(" "),
           caption: document.getElementById("scatter-cap").textContent,
-          legend: scatterLegendItems(lastHlInfo, hideBgActive),
-          svg,
+          legend: scatterLegendItems(lastHlInfo, hideBgActive, true),
+          buildSvg: () => {
+            const out = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            renderScatter(lastScatterItems || getPickView().viewItems, lastHlInfo, { svgTarget: out, exportMode: true });
+            return out;
+          },
           scaleToPlotWidth: true,
           filename: `ces_scatter_${st.lvl}_${st.hl}_${st.win}_${END_DATE}.png`
         };
