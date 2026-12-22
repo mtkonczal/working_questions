@@ -252,8 +252,8 @@ class PngExportBrowserTests(unittest.TestCase):
         for exp in res["exports"]:
             self.assertEqual(exp["width"], 2400, f"expected 2400px retina width: {exp}")
             self.assertEqual(exp["drawWidth"], exp["plotWidth"], f"plot did not fill full PNG width: {exp}")
-            self.assertEqual(exp["plotWidth"], 1128, f"unexpected plotWidth: {exp}")
-            self.assertEqual(exp["drawX"], 36, f"unexpected drawX: {exp}")
+            self.assertEqual(exp["plotWidth"], 760, f"unexpected plotWidth: {exp}")
+            self.assertEqual(exp["drawX"], 20, f"unexpected drawX: {exp}")
 
     def test_main_question_chart_export(self):
         res = run_browser_export("questions/ai-effects/index.html", [{"btn": ".briefing-figure button.dl"}])

@@ -277,7 +277,7 @@ function downloadPNG(){
    btn.disabled=true;
    try{
     const c=palette(),rows=resultRows(),embedded=document.documentElement.classList.contains('embedded');
-    const afterH=embedded?0:(68+rows.length*44+12);
+    const afterH=embedded?0:(56+rows.length*36+10);
     const caption=[MacroDeskPng.stripAttribution($('caption').textContent),$('cropnote').textContent,$('coverage').textContent,$('comparison-note').textContent].filter(Boolean).join(' ');
     await MacroDeskPng.exportPng({
      title,
@@ -290,19 +290,20 @@ function downloadPNG(){
      afterPlot:embedded?null:{
       height:afterH,
       draw:(g,x,y,plotW)=>{
-       let py=y+26;
-       g.fillStyle='#16191d';g.font='600 20px Jost, Arial, sans-serif';g.fillText($('result-title').textContent,x,py,plotW);
-       py+=30;
-       g.fillStyle='#4e5c5e';g.font='500 14px Jost, Arial, sans-serif';
+       const col2=Math.round(plotW*0.28),col3=Math.round(plotW*0.70);
+       let py=y+22;
+       g.fillStyle='#16191d';g.font='600 16px Jost, Arial, sans-serif';g.fillText($('result-title').textContent,x,py,plotW);
+       py+=24;
+       g.fillStyle='#4e5c5e';g.font='500 13px Jost, Arial, sans-serif';
        g.fillText('Ending month',x,py);
-       g.fillText('Categories',x+260,py);
-       g.fillText('Covered basket weight',x+620,py);
+       g.fillText('Categories',x+col2,py);
+       g.fillText('Covered basket weight',x+col3,py);
        rows.forEach(r=>{
-        py+=42;
-        g.strokeStyle='#d2dfe0';g.lineWidth=1;g.beginPath();g.moveTo(x,py-26);g.lineTo(x+plotW,py-26);g.stroke();
-        g.fillStyle='#16191d';g.font='500 18px Jost, Arial, sans-serif';g.fillText(r.date,x,py);
-        g.font='600 22px Jost, Arial, sans-serif';g.fillText(pct(r.item)+'  ('+r.n+' of '+r.total+')',x+260,py);
-        g.fillText(pct(r.weight),x+620,py);
+        py+=34;
+        g.strokeStyle='#d2dfe0';g.lineWidth=1;g.beginPath();g.moveTo(x,py-21);g.lineTo(x+plotW,py-21);g.stroke();
+        g.fillStyle='#16191d';g.font='500 15px Jost, Arial, sans-serif';g.fillText(r.date,x,py);
+        g.font='600 17px Jost, Arial, sans-serif';g.fillText(pct(r.item)+'  ('+r.n+' of '+r.total+')',x+col2,py);
+        g.fillText(pct(r.weight),x+col3,py);
        });
       }
      },

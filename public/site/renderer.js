@@ -542,7 +542,7 @@
         ticks: colTicks || Math.max(4, Math.floor(width / 90)) };
     }
     if (yDomain) conf.y.domain = yDomain;
-    if (y.ticks) conf.y.ticks = y.ticks;   // G1 additive: approximate tick count hint
+    conf.y.ticks = y.ticks || Math.min(7, Math.max(4, Math.round(height / 58)));   // G1 additive: cap default ticks so taller plots stay airy
     // [G5 fix] was `else if (y.zero)`, which after G1's `if (y.ticks)` line bound to the wrong `if` and overwrote an explicit/stacked domain.
     if (!yDomain && y.zero) { var vals = []; view.forEach(function (r) { series.concat(spec.overlay_lines || []).forEach(function (s) { if (r[s.key] != null) vals.push(r[s.key]); }); });
       conf.y.domain = [Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))]; }
@@ -553,7 +553,7 @@
     return global.MacroDeskPng.embeddedFontCss(FONT);
   }
 
-  // Social-ready PNG (1200px wide at 2x retina, 16:9-friendly Twitter/X margins, or natural height when png_layout === "natural"):
+  // Canonical PNG (800px logical wide at 3x retina = 2400px physical, ~3:2 target for Substack/email/social, or natural height when png_layout === "natural"):
   // editorial Newsreader display title + Jost subtitle/axes + clean white canvas + Mike Konczal mark.
   function toPng(spec, svgNode, filename, container, exportPlot) {
     var legendItems = (spec.series || []).concat(spec.overlay_lines || []);

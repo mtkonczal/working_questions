@@ -1,6 +1,6 @@
 /* Shared canonical PNG export for Working Macro (briefings, questions, releases, and Data Visualization Lab).
- * Produces a 2x retina social-ready PNG: 1200px wide (or natural/wider when needed),
- * Newsreader display title, Jost subtitle/legend/caption, 1px footer rule,
+ * Produces a 3x retina 800px-logical (2400px-wide, ~3:2 target) PNG tuned for Substack, email, and social:
+ * optional Deep Teal accent rule, Newsreader display title, Jost subtitle/legend/caption, 1px footer rule,
  * left-aligned source caption (stripping trailing Mike Konczal attribution),
  * and right-aligned "Mike Konczal | workingmacro.org" mark (Charcoal Newsreader, #b2c2c4 hairline, Deep Teal Jost).
  * Zero external network calls. */
@@ -218,22 +218,27 @@
     var PIPE = "#b2c2c4";
     var displayFont = tok("--display", "'Newsreader', Georgia, serif");
 
-    var PAD = 36, TOP = 16, BOT = 24, S = 2;
-    var titleFont = "500 38px " + displayFont;
-    var titleStep = 44;
-    var subFont = "400 17px " + FONT;
-    var legFont = "500 15px " + FONT;
-    var capFont = "400 13.5px " + FONT;
+    var PAD = 20, TOP = 20, BOT = 16;
+    var barW = 32, barH = 3, barGap = 6;
+    var titleFont = "500 26px " + displayFont;
+    var titleStep = 31;
+    var subFont = "400 15px " + FONT;
+    var subStep = 21;
+    var legFont = "500 13.5px " + FONT;
+    var legStep = 20;
+    var capFont = "400 13px " + FONT;
+    var capStep = 17;
     var brandName = "Mike Konczal";
     var brandSite = "workingmacro.org";
     var brandText = brandName + " | " + brandSite;
-    var brandNameFont = "500 15.5px " + displayFont;
-    var brandSiteFont = "500 14px " + FONT;
-    var pipeGap = 9.5, pipeW = 1, pipeH = 14;
+    var brandNameFont = "500 14px " + displayFont;
+    var brandSiteFont = "500 13px " + FONT;
+    var pipeGap = 8, pipeW = 1, pipeH = 12;
 
     var initialSvg = opts.svg || null;
     var initialDims = initialSvg ? parseSvgDims(initialSvg, 900, 420) : { width: 900, height: 420 };
-    var w = opts.width || (opts.preserveWidth && !opts.buildSvg ? Math.max(1080, initialDims.width + PAD * 2) : 1200);
+    var w = opts.width || (opts.preserveWidth && !opts.buildSvg ? Math.max(800, initialDims.width + PAD * 2) : 800);
+    var S = w <= 900 ? 3 : 2;
     var plotW = w - PAD * 2;
 
     var probe = doc.createElement("canvas").getContext("2d");
@@ -244,13 +249,13 @@
     probe.font = brandNameFont;
     var brandNameW = probe.measureText(brandName).width;
     probe.font = brandSiteFont;
-    if ("letterSpacing" in probe) probe.letterSpacing = "0.14px";
+    if ("letterSpacing" in probe) probe.letterSpacing = "0.1px";
     var brandSiteW = probe.measureText(brandSite).width;
     if ("letterSpacing" in probe) probe.letterSpacing = "0px";
-    var brandW = brandNameW + pipeGap + pipeW + pipeGap + brandSiteW + 28;
+    var brandW = brandNameW + pipeGap + pipeW + pipeGap + brandSiteW + 20;
     var pngCaption = stripAttribution(opts.caption || "");
     probe.font = capFont;
-    var capLines = wrapLines(probe, pngCaption, Math.max(260, plotW - brandW));
+    var capLines = wrapLines(probe, pngCaption, Math.max(220, plotW - brandW));
 
     var legendItems = (opts.legend || []).filter(function (q) {
       return q && q.label && !(q.opacity != null && q.opacity < 1);
@@ -258,24 +263,26 @@
     probe.font = legFont;
     var legendRows = legendItems.length ? 1 : 0, lx = PAD;
     legendItems.forEach(function (q) {
-      var ww = 22 + probe.measureText(q.label).width + 24;
+      var ww = 20 + probe.measureText(q.label).width + 20;
       if (lx + ww > w - PAD && lx > PAD) { legendRows++; lx = PAD; }
       lx += ww;
     });
 
+    var showBar = opts.accentBar !== false && titleLines.length > 0;
     var headH = TOP
+      + (showBar ? barH + barGap : 0)
       + titleLines.length * titleStep
-      + (subLines.length ? 4 + subLines.length * 24 : 0)
-      + (legendRows ? 16 + legendRows * 22 : 4)
-      + 12;
-    var footH = 22 + Math.max(1, capLines.length) * 19 + BOT;
+      + (subLines.length ? 3 + subLines.length * subStep : 0)
+      + (legendRows ? 10 + legendRows * legStep : 2)
+      + 8;
+    var footH = 26 + Math.max(0, capLines.length - 1) * capStep + BOT;
 
     var svgNode = initialSvg;
     var svgW = initialDims.width;
     var svgH = initialDims.height;
 
     if (typeof opts.buildSvg === "function") {
-      var targetH = opts.png_layout === "natural" ? null : Math.max(360, Math.round(675 - headH - footH));
+      var targetH = opts.png_layout === "natural" ? null : Math.max(320, Math.round(533 - headH - footH));
       svgNode = opts.buildSvg(plotW, targetH);
       var builtDims = parseSvgDims(svgNode, plotW, targetH || 420);
       svgW = builtDims.width;
@@ -297,46 +304,51 @@
       g.fillRect(0, 0, w, totalH);
 
       var y0 = TOP;
+      if (showBar) {
+        g.fillStyle = ACCENT;
+        g.fillRect(PAD, y0, barW, barH);
+        y0 += barH + barGap;
+      }
       if (titleLines.length) {
         g.fillStyle = NAVY;
         g.font = titleFont;
-        titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 10); });
+        titleLines.forEach(function (ln) { y0 += titleStep; g.fillText(ln, PAD, y0 - 7); });
       }
       if (subLines.length) {
-        y0 += 4;
+        y0 += 3;
         g.fillStyle = MUTED;
         g.font = subFont;
-        subLines.forEach(function (ln) { y0 += 24; g.fillText(ln, PAD, y0 - 6); });
+        subLines.forEach(function (ln) { y0 += subStep; g.fillText(ln, PAD, y0 - 5); });
       }
       if (legendItems.length) {
         var x = PAD;
         g.font = legFont;
-        y0 += 26;
+        y0 += 10 + legStep;
         legendItems.forEach(function (s) {
-          var ww = 22 + g.measureText(s.label).width + 24;
-          if (x + ww > w - PAD && x > PAD) { x = PAD; y0 += 22; }
+          var ww = 20 + g.measureText(s.label).width + 20;
+          if (x + ww > w - PAD && x > PAD) { x = PAD; y0 += legStep; }
           g.save();
           if (s.mark === "dot") {
             g.fillStyle = s.color;
             g.beginPath();
-            g.arc(x + 7, y0 - 8, 5, 0, Math.PI * 2);
+            g.arc(x + 6, y0 - 8, 4.5, 0, Math.PI * 2);
             g.fill();
           } else if (s.dash) {
             g.strokeStyle = s.color;
-            g.lineWidth = 3;
+            g.lineWidth = 2.6;
             g.setLineDash([4, 3]);
             g.beginPath();
             g.moveTo(x, y0 - 8);
-            g.lineTo(x + 16, y0 - 8);
+            g.lineTo(x + 14, y0 - 8);
             g.stroke();
           } else {
             g.fillStyle = s.color;
             if (s.mark === "bar") g.globalAlpha = 0.35;
-            g.fillRect(x, y0 - 10, 15, 4);
+            g.fillRect(x, y0 - 10, 14, 4);
           }
           g.restore();
           g.fillStyle = NAVY;
-          g.fillText(s.label, x + 22, y0 - 3);
+          g.fillText(s.label, x + 20, y0 - 4);
           x += ww;
         });
       }
@@ -352,28 +364,28 @@
       g.strokeStyle = RULE;
       g.lineWidth = 1;
       g.beginPath();
-      g.moveTo(PAD, headH + contentH + 10);
-      g.lineTo(w - PAD, headH + contentH + 10);
+      g.moveTo(PAD, headH + contentH + 8);
+      g.lineTo(w - PAD, headH + contentH + 8);
       g.stroke();
 
-      var baseY = headH + contentH + 31;
+      var baseY = headH + contentH + 26;
       g.fillStyle = MUTED;
       g.font = capFont;
-      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, baseY + i * 19); });
+      capLines.forEach(function (ln, i) { g.fillText(ln, PAD, baseY + i * capStep); });
 
       g.save();
       g.textBaseline = "alphabetic";
       g.textAlign = "right";
       g.fillStyle = ACCENT;
       g.font = brandSiteFont;
-      if ("letterSpacing" in g) g.letterSpacing = "0.14px";
+      if ("letterSpacing" in g) g.letterSpacing = "0.1px";
       var drawnSiteW = g.measureText(brandSite).width;
       g.fillText(brandSite, w - PAD, baseY);
       if ("letterSpacing" in g) g.letterSpacing = "0px";
 
       var pipeX = Math.round((w - PAD) - drawnSiteW - pipeGap - pipeW);
       g.fillStyle = PIPE;
-      g.fillRect(pipeX, baseY - 12, pipeW, pipeH);
+      g.fillRect(pipeX, baseY - 10, pipeW, pipeH);
 
       g.fillStyle = NAVY;
       g.font = brandNameFont;
