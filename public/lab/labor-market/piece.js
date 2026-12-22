@@ -1458,7 +1458,7 @@ async function runHistoryPngExport(title, mode) {
   try {
     let opts;
     if (grid) {
-      const tableW = Math.max(1200, grid.columns.length * 165);
+      const tableW = Math.max(800, grid.columns.length * 145);
       const rowStep = 34;
       const bodyH = 44 + grid.rows.length * rowStep + 12;
       opts = {
@@ -1500,8 +1500,13 @@ async function runHistoryPngExport(title, mode) {
       svg.setAttribute("width", host.clientWidth);
       svg.setAttribute("height", host.clientHeight);
       const legend = !model.snapshot && Array.isArray(model.series) && model.series.length > 1
-        ? model.series.filter(s => s && s.label).map(s => ({ label: s.label, color: s.color }))
+        ? model.series.filter(s => s && s.label).map(s => ({ label: s.label, color: s.color || "#16191d" }))
         : [];
+      if (legend.length) {
+        svg.querySelectorAll("text.lbl.t").forEach(n => {
+          if (legend.some(l => l.label === n.textContent)) n.remove();
+        });
+      }
       opts = {
         title,
         subtitle,

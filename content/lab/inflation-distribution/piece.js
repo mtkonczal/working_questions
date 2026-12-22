@@ -178,14 +178,36 @@ function year(){const [y,m]=$('month').value.split('-'),v=(+y-1)+'-'+m; if([...$
 function quantile(items,p){return d3.quantileSorted(items.map(i=>i.rate).sort((a,b)=>a-b),p);}
 function palette(){const s=getComputedStyle(document.body);return Object.fromEntries(['ink','muted','accent','second','rule','surface'].map(k=>[k,s.getPropertyValue('--'+k).trim()]));}
 let committedTail=3;
+function renderDistributionSvg(svg, W, H, opts){
+ const {sets,lo,hi,annual,fontSize,xTickCount,c}=opts;
+ const margin={left:55,right:18,top:25,bottom:56};
+ svg.attr('viewBox',`0 0 ${W} ${H}`);svg.selectAll('*').remove();
+ const x=d3.scaleLinear().domain([lo*100,hi*100]).range([margin.left,W-margin.right]);
+ let paths=[],bins=[];
+ if(state.form==='density')paths=sets.map(s=>InflationMath.density(s.items.map(i=>i.rate),s.w,lo,hi,state.mode==='spend'));
+ else bins=sets.map(s=>{const map=new Map();s.items.forEach((it,i)=>{const b=Math.floor(it.rate*100);map.set(b,(map.get(b)||0)+s.w[i]*100);});return [...map].map(([a,v])=>({a,b:a+1,v})).filter(b=>b.b>lo*100&&b.a<hi*100);});
+ const max=state.form==='density'?d3.max(paths,p=>d3.max(p.y)/100):d3.max(bins,b=>d3.max(b,d=>d.v));
+ const y=d3.scaleLinear().domain([0,max*1.1||1]).nice().range([H-margin.bottom,margin.top]);
+ svg.append('defs').append('clipPath').attr('id','plotclip').append('rect').attr('x',margin.left).attr('y',margin.top).attr('width',W-margin.left-margin.right).attr('height',H-margin.top-margin.bottom);
+ for(const tick of y.ticks(4)){svg.append('line').attr('x1',margin.left).attr('x2',W-margin.right).attr('y1',y(tick)).attr('y2',y(tick)).attr('stroke',c.rule).attr('stroke-width',1);svg.append('text').attr('x',margin.left-10).attr('y',y(tick)+5).attr('text-anchor','end').text(d3.format('.2~f')(tick));}
+ const plot=svg.append('g').attr('clip-path','url(#plotclip)');
+ if(paths.length)paths.forEach((p,i)=>{const line=d3.line().x((v,j)=>x(p.x[j]*100)).y(v=>y(v/100));plot.append('path').attr('d',line(p.y)).attr('fill','none').attr('stroke',i?c.second:c.accent).attr('stroke-width',i?2.6:3.2).attr('stroke-dasharray',i?'9 6':null);});
+ else bins.forEach((bs,i)=>bs.forEach(b=>plot.append('rect').attr('x',x(b.a)+1).attr('width',Math.max(1,x(b.b)-x(b.a)-2)).attr('y',y(b.v)).attr('height',y(0)-y(b.v)).attr('fill',i?'none':c.accent).attr('stroke',i?c.second:c.accent).attr('stroke-width',i?2:0).attr('stroke-dasharray',i?'5 3':null)));
+ const t=x(state.threshold);if(t>=margin.left&&t<=W-margin.right){plot.append('line').attr('x1',t).attr('x2',t).attr('y1',margin.top).attr('y2',H-margin.bottom).attr('stroke',c.ink).attr('stroke-width',1.2).attr('stroke-dasharray','3 5');svg.append('text').attr('x',Math.min(t+8,W-110)).attr('y',18).text(state.threshold+'% threshold');}
+ for(const tick of x.ticks(xTickCount)){svg.append('text').attr('x',x(tick)).attr('y',H-margin.bottom+22).attr('text-anchor','middle').text(d3.format('.2~f')(tick)+'%');}
+ svg.append('text').attr('x',(W+margin.left)/2).attr('y',H-10).attr('text-anchor','middle').text(annual);
+ svg.selectAll('text').attr('font-family',"'Jost', Arial, sans-serif").attr('font-size',fontSize).attr('fill',c.ink);
+ return {x,paths,bins};
+}
+let lastDistView=null;
 function draw(){
  $('chart-tip').hidden=true;
  for(const event of ['pointermove','pointerdown','focus','keydown'])$('chart')['on'+event]=null;
  const measure=$('measure').value,m=DATA.measures[measure],k=+$('window').value;
  current=InflationMath.sliceStats(m,m.months.indexOf($('month').value),k,{mode:state.mode,threshold:state.threshold/100});
  comparison=$('comparison').value?InflationMath.sliceStats(m,m.months.indexOf($('comparison').value),k,{mode:state.mode,threshold:state.threshold/100}):null;
- const c=palette(),small=$('chart').parentElement.clientWidth<550,W=small?620:1100,H=small?410:345,margin={left:55,right:18,top:25,bottom:60};
- const svg=d3.select('#chart').attr('viewBox',`0 0 ${W} ${H}`);svg.selectAll('*').remove();
+ const c=palette(),small=$('chart').parentElement.clientWidth<550,W=small?620:1100,H=small?410:345;
+ const svg=d3.select('#chart');svg.selectAll('*').remove();
  const annual=k<12?'Annualized price change (%)':'12-month price change (%)';
  $('subtitle').textContent=state.form==='density'?`${state.mode==='spend'?'Basket-weighted':'Equal-item'} density (per pp) · ${annual}`:`${state.mode==='spend'?'Covered basket':'Items'} per 1 pp bin (%) · ${annual}`;
  $('caption').textContent=`${measure==='CPI'?'BLS, CPI-U, '+(k===12?'unadjusted':'mixed seasonal adjustment'):'BEA, PCE'}. No price interpolation. Mike Konczal.`;
@@ -195,25 +217,12 @@ function draw(){
  $('coverage').textContent=`${current.nItems} eligible items cover ${pct(current.covered)} of the basket. ${InflationMath.weightNote(current)} Every date uses its own eligible basket.`;
  $('comparison-note').textContent=comparison&&!comparison.available?'Comparison unavailable: '+InflationMath.reason(m,comparison,k):comparison?`${monthLabel($('comparison').value)}: ${comparison.nItems} items, ${pct(comparison.covered)} coverage. ${InflationMath.weightNote(comparison)}`:'Add an earlier month to compare the shape and spread.';
  $('vintage').textContent=Object.entries(META.sources).map(([key,v])=>`${key}: ${v.run_id}, retrieved ${v.retrieved_utc}.`).join(' ');
- if(!current.available){$('cropnote').textContent='Choose another month or window. No missing prices are filled.';renderResults();return;}
+ if(!current.available){lastDistView=null;$('cropnote').textContent='Choose another month or window. No missing prices are filled.';renderResults();return;}
  const sets=[current,...(comparison?.available?[comparison]:[])],tail=committedTail/100;
  let lo=d3.min(sets,s=>quantile(s.items,tail)),hi=d3.max(sets,s=>quantile(s.items,1-tail));
  const pad=Math.max((hi-lo)*.06,.002);lo-=pad;hi+=pad;
- const x=d3.scaleLinear().domain([lo*100,hi*100]).range([margin.left,W-margin.right]);
- let paths=[],bins=[];
- if(state.form==='density')paths=sets.map(s=>InflationMath.density(s.items.map(i=>i.rate),s.w,lo,hi,state.mode==='spend'));
- else bins=sets.map(s=>{const map=new Map();s.items.forEach((it,i)=>{const b=Math.floor(it.rate*100);map.set(b,(map.get(b)||0)+s.w[i]*100);});return [...map].map(([a,v])=>({a,b:a+1,v})).filter(b=>b.b>lo*100&&b.a<hi*100);});
- const max=state.form==='density'?d3.max(paths,p=>d3.max(p.y)/100):d3.max(bins,b=>d3.max(b,d=>d.v));
- const y=d3.scaleLinear().domain([0,max*1.1||1]).nice().range([H-margin.bottom,margin.top]);
- svg.append('defs').append('clipPath').attr('id','plotclip').append('rect').attr('x',margin.left).attr('y',margin.top).attr('width',W-margin.left-margin.right).attr('height',H-margin.top-margin.bottom);
- for(const tick of y.ticks(4)){svg.append('line').attr('x1',margin.left).attr('x2',W-margin.right).attr('y1',y(tick)).attr('y2',y(tick)).attr('stroke',c.rule);svg.append('text').attr('x',margin.left-10).attr('y',y(tick)+5).attr('text-anchor','end').text(d3.format('.2~f')(tick));}
- const plot=svg.append('g').attr('clip-path','url(#plotclip)');
- if(paths.length)paths.forEach((p,i)=>{const line=d3.line().x((v,j)=>x(p.x[j]*100)).y(v=>y(v/100));plot.append('path').attr('d',line(p.y)).attr('fill','none').attr('stroke',i?c.second:c.accent).attr('stroke-width',i?3:4).attr('stroke-dasharray',i?'9 6':null);});
- else bins.forEach((bs,i)=>bs.forEach(b=>plot.append('rect').attr('x',x(b.a)+1).attr('width',Math.max(1,x(b.b)-x(b.a)-2)).attr('y',y(b.v)).attr('height',y(0)-y(b.v)).attr('fill',i?'none':c.accent).attr('stroke',i?c.second:c.accent).attr('stroke-width',i?2:0).attr('stroke-dasharray',i?'5 3':null)));
- const t=x(state.threshold);if(t>=margin.left&&t<=W-margin.right){plot.append('line').attr('x1',t).attr('x2',t).attr('y1',margin.top).attr('y2',H-margin.bottom).attr('stroke',c.ink).attr('stroke-dasharray','3 5');svg.append('text').attr('x',Math.min(t+8,W-110)).attr('y',18).text(state.threshold+'% threshold');}
- for(const tick of x.ticks(small?5:9)){svg.append('text').attr('x',x(tick)).attr('y',H-margin.bottom+25).attr('text-anchor','middle').text(d3.format('.2~f')(tick)+'%');}
- svg.append('text').attr('x',(W+margin.left)/2).attr('y',H-10).attr('text-anchor','middle').text(annual);
- svg.selectAll('text').attr('font-family',"'Jost', Arial, sans-serif").attr('font-size',small?20:15).attr('fill',c.ink);
+ lastDistView={sets,lo,hi,annual,c};
+ const {x,paths,bins}=renderDistributionSvg(svg,W,H,{sets,lo,hi,annual,c,fontSize:small?20:15,xTickCount:small?5:9});
  enableInspection(svg,x,paths,bins,[$('month').value,...(comparison?.available?[$('comparison').value]:[])]);
  const hidden=sets.map((s,i)=>{const outside=s.items.filter(it=>it.rate<lo||it.rate>hi);return `${monthLabel(i?$('comparison').value:$('month').value)}: ${outside.length} items, ${pct(outside.reduce((a,it)=>a+it.weight,0))} of covered weight outside view`;});
  $('cropnote').textContent=`${tail?`View uses the central ${+(100-2*committedTail).toFixed(8)}% of items for each date, with shared axes and a small margin.`:'Full item range shown.'} ${hidden.join('; ')}. Statistics use all eligible items.`;
@@ -284,8 +293,12 @@ function downloadPNG(){
      subtitle:$('subtitle').textContent,
      caption,
      legend:rows.map((r,i)=>({label:r.date,color:i?c.second:c.accent,dash:i?'9 6':null})),
-     svg:$('chart'),
-     inlineStyles:true,
+     buildSvg:plotW=>{
+      const expH=300;
+      const svg=d3.create('svg').attr('width',plotW).attr('height',expH);
+      if(lastDistView)renderDistributionSvg(svg,plotW,expH,{...lastDistView,fontSize:13,xTickCount:7});
+      return svg.node();
+     },
      scaleToPlotWidth:true,
      afterPlot:embedded?null:{
       height:afterH,

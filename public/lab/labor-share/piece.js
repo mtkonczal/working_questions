@@ -575,8 +575,8 @@
         activeAnims.delete(svgEl);
       }
 
-      const W = 960, H = 370;
-      const pad = { top: 20, right: 190, bottom: 32, left: 44 };
+      const W = opts.width || 960, H = opts.height || 370;
+      const pad = { top: 20, right: opts.width && opts.width < 840 ? 175 : 190, bottom: 32, left: 44 };
       const startYear = opts.startYear || 1980;
       const endYear = 2026.75;
       const plotW = W - pad.left - pad.right;
@@ -1348,11 +1348,12 @@
           subtitle: meta.subtitle,
           caption: meta.captionPng,
           legend: visible.length > 1 ? visible.map(s => ({ label: s.label, color: s.color })) : [],
-          buildSvg: () => {
+          buildSvg: (plotW, targetH) => {
+            const h = Math.max(340, targetH || 355);
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            drawChart(svg, { series: ctx.series, startYear: state.startYear, animate: false });
-            svg.setAttribute('width', '960');
-            svg.setAttribute('height', '370');
+            drawChart(svg, { series: ctx.series, startYear: state.startYear, animate: false, width: plotW, height: h });
+            svg.setAttribute('width', String(plotW));
+            svg.setAttribute('height', String(h));
             return svg;
           },
           scaleToPlotWidth: true,

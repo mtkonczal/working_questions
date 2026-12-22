@@ -203,7 +203,9 @@ body:not(.sel) .tile[data-slot="5"] {order:-1}
 .history-large { height:clamp(168px,32vh,300px); margin:16px 0 }
 #history-dialog footer { margin-top:14px; border-top:1px solid var(--rule); padding-top:8px; font-size:13px }
 .history-error:not(:empty) { margin-top:6px }
-.history-export { position:fixed; left:-10000px; top:0; width:1088px; height:420px }
+.history-export { position:fixed; left:-10000px; top:0; width:760px; height:360px }
+.history-export .ax text { font-size: 12.5px }
+.history-export .lbl { font-size: 12.5px }
 
 .chart-title-open { background:none; border:0; padding:0; font:inherit; color:inherit; text-align:left }
 #history-dialog form[hidden], #history-dialog label[hidden] { display:none }

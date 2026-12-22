@@ -233,37 +233,48 @@
     document.getElementById("size-key").innerHTML = `<span>Bubble area = 12m avg workers:</span> ${chips}`;
   }
 
-  function renderScatter(items) {
-    const svg = document.getElementById("scatter-svg");
+  let lastScatterItems = null;
+
+  function renderScatter(items, opts = {}) {
+    const exportMode = Boolean(opts.exportMode);
+    if (!exportMode) lastScatterItems = items;
+    const svg = opts.svgTarget || document.getElementById("scatter-svg");
     svg.innerHTML = "";
-    const W = 960, H = 405;
+    const W = exportMode ? (opts.exportWidth || 760) : 960;
+    const H = exportMode ? (opts.exportHeight || 375) : 405;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if (exportMode) {
+      svg.setAttribute("width", String(W));
+      svg.setAttribute("height", String(H));
+    }
 
     const pad = { top: 26, right: 28, bottom: 44, left: 58 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
-    const bgRect = svgEl("rect", {
-      x: 0, y: 0, width: W, height: H, fill: "transparent",
-      style: (st.major !== "all" || st.tier !== "all") ? "cursor:pointer" : "cursor:default"
-    });
-    bgRect.addEventListener("click", () => {
-      if (st.major !== "all" || (st.tier !== "all" && st.tier !== "color")) {
-        st.major = "all";
-        document.getElementById("major-sel").value = "all";
-        if (st.tier !== "color") {
-          st.tier = "all";
-          document.getElementById("tier-sel").value = "all";
+    if (!exportMode) {
+      const bgRect = svgEl("rect", {
+        x: 0, y: 0, width: W, height: H, fill: "transparent",
+        style: (st.major !== "all" || st.tier !== "all") ? "cursor:pointer" : "cursor:default"
+      });
+      bgRect.addEventListener("click", () => {
+        if (st.major !== "all" || (st.tier !== "all" && st.tier !== "color")) {
+          st.major = "all";
+          document.getElementById("major-sel").value = "all";
+          if (st.tier !== "color") {
+            st.tier = "all";
+            document.getElementById("tier-sel").value = "all";
+          }
+          renderAll();
         }
-        renderAll();
-      }
-    });
-    svg.appendChild(bgRect);
+      });
+      svg.appendChild(bgRect);
+    }
 
     const valid = items.filter(d => d.emp != null && d.empChgPct != null && d.xVal != null);
     if (!valid.length) return;
     const maxEmp = Math.max(...valid.map(d => d.emp));
-    updateLegend(maxEmp);
+    if (!exportMode) updateLegend(maxEmp);
 
     const m = activeMetric();
     const xs = valid.map(d => d.xVal);
@@ -319,7 +330,9 @@
         svg.appendChild(svgEl("text", {
           x: W - pad.right - 6, y: lblY,
           "text-anchor": "end",
-          "font-family": "Jost, sans-serif", "font-size": "11", fill: "#4e5c5e", "pointer-events": "none"
+          "font-family": "Jost, sans-serif", "font-size": "11", fill: "#4e5c5e",
+          "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "3.5", "stroke-linejoin": "round",
+          "pointer-events": "none"
         }, `All employed (${fmtPct(totPct)})`));
         placed.push({ x1: W - pad.right - 150, y1: lblY - 12, x2: W - pad.right, y2: lblY + 4 });
       }
@@ -342,8 +355,8 @@
     const tierFiltered = st.tier !== "all" && st.tier !== "color";
     const isActiveDot = d => (st.major === "all" || d.major === st.major) && (!tierFiltered || d.openai_tier === st.tier);
     const ordered = [...valid].sort((a, b) => {
-      const aT = a.code === st.selectedCode ? 3 : (a.code === st.hoveredCode ? 2 : (isActiveDot(a) ? 1 : 0));
-      const bT = b.code === st.selectedCode ? 3 : (b.code === st.hoveredCode ? 2 : (isActiveDot(b) ? 1 : 0));
+      const aT = a.code === st.selectedCode ? 3 : ((!exportMode && a.code === st.hoveredCode) ? 2 : (isActiveDot(a) ? 1 : 0));
+      const bT = b.code === st.selectedCode ? 3 : ((!exportMode && b.code === st.hoveredCode) ? 2 : (isActiveDot(b) ? 1 : 0));
       return aT !== bT ? aT - bT : b.emp - a.emp;
     });
 
@@ -364,7 +377,7 @@
     ordered.forEach(d => {
       const active = isActiveDot(d);
       const isSel = d.code === st.selectedCode;
-      const isHov = d.code === st.hoveredCode;
+      const isHov = !exportMode && d.code === st.hoveredCode;
       const cx = sx(d.xVal), cy = sy(d.empChgPct), r = sr(d.emp);
       const dotFill = st.tier === "all" ? (isSel ? "#d55e00" : "#0f5c66") : tierColor(d.openai_tier);
 
@@ -393,23 +406,25 @@
         tip.style.left = left + "px"; tip.style.top = Math.max(6, top) + "px";
         tip.classList.add("visible");
       };
-      c.addEventListener("mouseenter", showTip);
-      c.addEventListener("mousemove", showTip);
-      c.addEventListener("mouseleave", () => tip.classList.remove("visible"));
-      c.addEventListener("click", evt => {
-        evt.stopPropagation();
-        st.selectedCode = d.code;
-        st.scrollToSelected = true;
-        if (st.major !== "all" && d.major !== st.major) {
-          st.major = "all";
-          document.getElementById("major-sel").value = "all";
-        }
-        if (tierFiltered && d.openai_tier !== st.tier) {
-          st.tier = "color";
-          document.getElementById("tier-sel").value = "color";
-        }
-        renderAll();
-      });
+      if (!exportMode) {
+        c.addEventListener("mouseenter", showTip);
+        c.addEventListener("mousemove", showTip);
+        c.addEventListener("mouseleave", () => tip.classList.remove("visible"));
+        c.addEventListener("click", evt => {
+          evt.stopPropagation();
+          st.selectedCode = d.code;
+          st.scrollToSelected = true;
+          if (st.major !== "all" && d.major !== st.major) {
+            st.major = "all";
+            document.getElementById("major-sel").value = "all";
+          }
+          if (tierFiltered && d.openai_tier !== st.tier) {
+            st.tier = "color";
+            document.getElementById("tier-sel").value = "color";
+          }
+          renderAll();
+        });
+      }
       svg.appendChild(c);
 
       if (isSel || isHov || (active && (st.lvl === "2" || autoLbl.has(d.code)))) {
@@ -437,7 +452,9 @@
             x: chosen.lx, y: chosen.ly, "text-anchor": chosen.a,
             "font-family": "Jost, sans-serif", "font-size": "11",
             "font-weight": (isSel || isHov) ? "600" : "400",
-            fill: "#16191d", "pointer-events": "none"
+            fill: "#16191d",
+            "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "3.5", "stroke-linejoin": "round",
+            "pointer-events": "none"
           }, txt));
         }
       }
@@ -536,9 +553,9 @@
     if (tip) tip.classList.remove("visible");
 
     const isExport = Boolean(opts && opts.exportMode);
-    const W = isExport ? 900 : 460;
-    const H = isExport ? 375 : 198;
-    const pad = isExport ? { top: 18, right: 125, bottom: 34, left: 66 } : { top: 14, right: 86, bottom: 26, left: 54 };
+    const W = isExport ? (opts.exportWidth || 760) : 460;
+    const H = isExport ? (opts.exportHeight || 355) : 198;
+    const pad = isExport ? { top: 16, right: 112, bottom: 32, left: 60 } : { top: 14, right: 86, bottom: 26, left: 54 };
     const fontSize = isExport ? "12.5" : "10.5";
     const minEndGap = isExport ? 19 : 16;
     if (isExport) {
@@ -830,11 +847,11 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
 
-  function buildExportLineSvg(svgId) {
+  function buildExportLineSvg(svgId, exportWidth, exportHeight) {
     const rec = inspectorCharts[svgId];
     if (!rec) return document.getElementById(svgId);
     const out = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    drawLineChart(out, null, rec.dates, rec.seriesList, Object.assign({}, rec.opts, { exportMode: true }));
+    drawLineChart(out, null, rec.dates, rec.seriesList, Object.assign({}, rec.opts, { exportMode: true, exportWidth, exportHeight }));
     return out;
   }
 
@@ -918,7 +935,7 @@
           subtitle: document.getElementById(`${prefix}-sub`).textContent,
           caption: CAPTION_TS[prefix],
           legend: inspectorLegendItems(svgId),
-          buildSvg: () => buildExportLineSvg(svgId),
+          buildSvg: (plotW, targetH) => buildExportLineSvg(svgId, plotW, targetH),
           scaleToPlotWidth: true,
           filename: fileId() + ".png"
         };
@@ -1117,7 +1134,13 @@
           subtitle: document.getElementById("viz-sub").textContent + ` (${winLabel(st.win)}).`,
           caption: `IPUMS CPS Basic Monthly (trailing 12-month average) and ${m.sourceNote}`,
           legend: dotLegendItems(),
-          svg,
+          buildSvg: (plotW, targetH) => {
+            const out = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            renderScatter(lastScatterItems || [], {
+              svgTarget: out, exportMode: true, exportWidth: plotW, exportHeight: Math.max(360, targetH || 375)
+            });
+            return out;
+          },
           scaleToPlotWidth: true,
           filename: `cps_occ_scatter_${st.metric}_${st.lvl}_${st.win}_${END_DATE}.png`
         };

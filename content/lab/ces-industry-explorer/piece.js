@@ -640,8 +640,13 @@
     }
     const svg = opts.svgTarget || document.getElementById("scatter-svg");
     svg.innerHTML = "";
-    const W = 1000, H = 435;
+    const W = exportMode ? (opts.exportWidth || 760) : 1000;
+    const H = exportMode ? (opts.exportHeight || 380) : 435;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if (exportMode) {
+      svg.setAttribute("width", String(W));
+      svg.setAttribute("height", String(H));
+    }
 
     const pad = { top: 44, right: 24, bottom: 46, left: 48 };
     const plotW = W - pad.left - pad.right;
@@ -695,8 +700,8 @@
       yRawMax = Math.min(st.win === "24" ? 24 : 18, Math.max(st.win === "6" ? 6 : 8, Math.max(...ys)));
     }
 
-    const xGrid = niceTicks(xRawMin, xRawMax, 9);
-    const yGrid = niceTicks(yRawMin, yRawMax, 8);
+    const xGrid = niceTicks(xRawMin, xRawMax, exportMode ? 7 : 9);
+    const yGrid = niceTicks(yRawMin, yRawMax, exportMode ? 6 : 8);
     const xMin = xGrid.min, xMax = xGrid.max;
     const yMin = yGrid.min, yMax = yGrid.max;
 
@@ -1088,9 +1093,9 @@
     if (tip) tip.classList.remove("visible");
 
     const isExport = Boolean(opts && opts.exportMode);
-    const W = isExport ? 900 : 460;
-    const H = isExport ? 375 : 198;
-    const pad = isExport ? { top: 18, right: 125, bottom: 34, left: 66 } : { top: 14, right: 94, bottom: 26, left: 54 };
+    const W = isExport ? (opts.exportWidth || 760) : 460;
+    const H = isExport ? (opts.exportHeight || 355) : 198;
+    const pad = isExport ? { top: 16, right: 112, bottom: 32, left: 60 } : { top: 14, right: 94, bottom: 26, left: 54 };
     const fontSize = isExport ? "12.5" : "10.5";
     const minEndGap = isExport ? 19 : 16;
     if (isExport) {
@@ -1506,11 +1511,11 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
 
-  function buildExportLineSvg(svgId) {
+  function buildExportLineSvg(svgId, exportWidth, exportHeight) {
     const rec = inspectorCharts[svgId];
     if (!rec) return document.getElementById(svgId);
     const out = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    drawLineChart(out, null, rec.dates, rec.seriesList, Object.assign({}, rec.opts, { exportMode: true }));
+    drawLineChart(out, null, rec.dates, rec.seriesList, Object.assign({}, rec.opts, { exportMode: true, exportWidth, exportHeight }));
     return out;
   }
 
@@ -1577,7 +1582,7 @@
           subtitle: subtitle !== undefined ? subtitle : document.getElementById(`${prefix}-sub`).textContent,
           caption: "BLS, Current Employment Statistics, seasonally adjusted.",
           legend: inspectorLegendItems(svgId),
-          buildSvg: () => buildExportLineSvg(svgId),
+          buildSvg: (plotW, targetH) => buildExportLineSvg(svgId, plotW, targetH),
           scaleToPlotWidth: true,
           filename: `ces_${cfg.filePrefix}_${currentSelected.code}_${END_DATE}.png`
         };
@@ -1888,9 +1893,11 @@
           subtitle: subtitle !== undefined ? subtitle : `${winPhrase(st.win)} payroll and hourly earnings change through ${DATA.meta.detail_label} (seasonally adjusted).`,
           caption: document.getElementById("scatter-cap").textContent,
           legend: scatterLegendItems(lastHlInfo, hideBgActive, true),
-          buildSvg: () => {
+          buildSvg: (plotW, targetH) => {
             const out = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            renderScatter(lastScatterItems || getPickView().viewItems, lastHlInfo, { svgTarget: out, exportMode: true });
+            renderScatter(lastScatterItems || getPickView().viewItems, lastHlInfo, {
+              svgTarget: out, exportMode: true, exportWidth: plotW, exportHeight: Math.max(360, targetH || 380)
+            });
             return out;
           },
           scaleToPlotWidth: true,
