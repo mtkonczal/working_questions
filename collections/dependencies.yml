@@ -198,6 +198,8 @@ ipums:
     - name: deportations            # prime_sex, wage_nominal, flows, educ3 unrate, state panel from this IPUMS run + official native EPOP
       build_cmd: Rscript collections/deportations/scripts/build.R --ipums-run-id {run_id} {rehearsal}
       rehearsal_safe: true
+  post_verify_cmds:
+    - Rscript collections/ipums/scripts/prune_raw.R
 
 month-end:
   # The month-end sweep, run on PCE afternoon or a few days after (the Dallas trimmed mean posts with PCE; the SF Fed and NY Fed measures

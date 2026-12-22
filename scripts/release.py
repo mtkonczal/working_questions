@@ -590,6 +590,11 @@ class Release:
                 self.downstream()
                 self.questions_refresh()
                 self.verify()
+                if not self.a.rehearsal and not self.a.dry_run and not self.warnings:
+                    for cmd in self.spec.get("post_verify_cmds") or []:
+                        rc_pv, _ = self.step("6b. post-verify cleanup", shlex.split(cmd))
+                        if rc_pv != 0:
+                            self.warnings.append(f"post-verify cleanup failed (exit {rc_pv}): {cmd}")
                 rc = self.commit_push(dirty_before)
         finally:
             path = self.handoff(rc)

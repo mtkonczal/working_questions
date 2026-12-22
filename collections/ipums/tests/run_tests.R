@@ -179,4 +179,56 @@ check("chunk_invariance_with_warn_as_error", {
   stopifnot(isTRUE(all.equal(r1$st, r2$st, tolerance = 1e-12)))
 })
 
+check("prune_raw_keeps_latest_and_preserves_checksums", {
+  source(file.path(ROOT, "collections/ipums/R/artifacts.R"))
+  source(file.path(ROOT, "collections/ipums/scripts/prune_raw.R"))
+  td <- tempfile("ipums_prune_test_")
+  dir.create(td, recursive = TRUE)
+  on.exit(unlink(td, recursive = TRUE, force = TRUE), add = TRUE)
+  runs_dir <- file.path(td, "runs")
+  cache_dir <- file.path(td, "extract_cache")
+  latest_file <- file.path(td, "latest.txt")
+  dir.create(file.path(cache_dir, "2026-11"), recursive = TRUE)
+  writeLines("cached-bytes", file.path(cache_dir, "2026-11", "cps_00096.dat.gz"))
+
+  make_run <- function(rid, ref, rehearsal = FALSE) {
+    rd <- file.path(runs_dir, rid)
+    dir.create(file.path(rd, "raw", "extract_a"), recursive = TRUE)
+    dir.create(file.path(rd, "raw", "extract_b"), recursive = TRUE)
+    writeLines("x,y\n1,2", file.path(rd, "nativity.csv"))
+    writeLines("<ddi/>", file.path(rd, "raw", "extract_a", "cps_a.xml"))
+    writeLines("big-raw-a", file.path(rd, "raw", "extract_a", "cps_a.dat.gz"))
+    writeLines("<ddi/>", file.path(rd, "raw", "extract_b", "cps_b.xml"))
+    writeLines("big-raw-b", file.path(rd, "raw", "extract_b", "cps_b.dat.gz"))
+    write_json_pretty(list(run_id = rid, status = "complete", reference_month = ref, rehearsal = rehearsal),
+                      file.path(rd, "manifest.json"))
+    write_sums(rd)
+    lock_dir(rd)
+    rd
+  }
+  old_rd <- make_run("run-20261101T000000Z-aaaa", "2026-10")
+  new_rd <- make_run("run-20261201T000000Z-bbbb", "2026-11")
+  writeLines("run=run-20261201T000000Z-bbbb build=build-20261201T000001Z-cccc ref=2026-11", latest_file)
+
+  res <- prune_ipums_raw(runs_dir, cache_dir, latest_file, dry_run = FALSE)
+  stopifnot(identical(res$kept, "run-20261201T000000Z-bbbb"))
+  stopifnot(identical(res$pruned_runs, "run-20261101T000000Z-aaaa"))
+  stopifnot(identical(res$pruned_caches, "2026-11"))
+  # Latest run keeps its raw .dat.gz intact
+  stopifnot(file.exists(file.path(new_rd, "raw", "extract_a", "cps_a.dat.gz")))
+  stopifnot(file.exists(file.path(new_rd, "raw", "extract_b", "cps_b.dat.gz")))
+  verify_sums(new_rd)
+  # Older run pruned .dat.gz but kept CSVs, XMLs, manifest (with raw_pruned_utc), and valid SHA256SUMS
+  stopifnot(!file.exists(file.path(old_rd, "raw", "extract_a", "cps_a.dat.gz")))
+  stopifnot(!file.exists(file.path(old_rd, "raw", "extract_b", "cps_b.dat.gz")))
+  stopifnot(file.exists(file.path(old_rd, "nativity.csv")))
+  stopifnot(file.exists(file.path(old_rd, "raw", "extract_b", "cps_b.xml")))
+  stopifnot(!is.null(jsonlite::read_json(file.path(old_rd, "manifest.json"))$raw_pruned_utc))
+  verify_sums(old_rd)
+  # Cache removed
+  stopifnot(!dir.exists(file.path(cache_dir, "2026-11")))
+  # Cleanup unlock for temp removal
+  unlock_dir(old_rd); unlock_dir(new_rd)
+})
+
 cat(sprintf("\nAll %d IPUMS tests passed.\n", passed))
