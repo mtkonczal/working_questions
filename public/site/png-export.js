@@ -218,7 +218,7 @@
     var PIPE = "#b2c2c4";
     var displayFont = tok("--display", "'Newsreader', Georgia, serif");
 
-    var PAD = 56, TOP = 42, BOT = 32, S = 2;
+    var PAD = 36, TOP = 16, BOT = 24, S = 2;
     var titleFont = "500 38px " + displayFont;
     var titleStep = 44;
     var subFont = "400 17px " + FONT;
@@ -266,7 +266,7 @@
     var headH = TOP
       + titleLines.length * titleStep
       + (subLines.length ? 4 + subLines.length * 24 : 0)
-      + (legendRows ? 16 + legendRows * 22 : 10)
+      + (legendRows ? 16 + legendRows * 22 : 4)
       + 12;
     var footH = 22 + Math.max(1, capLines.length) * 19 + BOT;
 

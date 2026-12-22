@@ -512,6 +512,7 @@
     var tyFmt = tickYFormat(spec, y);
     var conf = {
       // Month and year occupy two lines, both of which must fit inside the exported SVG.
+      marginTop: (spec.point_labels || (spec.mark_dates && spec.mark_dates.length)) ? 20 : 10,
       marginBottom: opts.compact ? 40 : 46,
       width: width, height: height, marginRight: spec.show_latest ? 64 : 20, marginLeft: Math.max(48, 16 + 7.4 * fmtValue(-8.88, tyFmt).length),   // [G5 additive] fit long tick labels
       style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
@@ -715,7 +716,7 @@
       spec.series.forEach(function (s) { marks.push(Plot.dot(rows, Plot.pointerX({ x: "month", y: s.key, fill: s.color, r: 5 }))); });
       marks.push(Plot.tip(rows, Plot.pointerX({ x: "month", y: "_y", title: function (d) {
         return [MF[d.month - 1]].concat(spec.series.map(function (s) { return s.label + ": " + fmtValue(d[s.key], ty); })).join("\n"); } })));
-      svg = Plot.plot({ width: width, height: container.closest(".briefing") ? 286 : Math.round(Math.max(300, Math.min(560, width * 0.56))), marginRight: 76, marginLeft: 48,
+      svg = Plot.plot({ width: width, height: container.closest(".briefing") ? 286 : Math.round(Math.max(300, Math.min(560, width * 0.56))), marginTop: 10, marginRight: 76, marginLeft: 48,
         style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
         x: { label: null, domain: [1, 12], ticks: 12, tickFormat: function (d) { return MN[d - 1]; } },
         y: { label: null, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, y, { signed: false })); } },
@@ -783,7 +784,7 @@
           fontSize: 11.5, fontWeight: 600, fill: NAVY, stroke: "white", strokeWidth: 3, paintOrder: "stroke" })); });
       marks.push(Plot.tip(rows, Plot.pointer({ x: "x", y: "y", title: function (d) {
         return (d.tip || [d.name, (xf.label || "x") + ": " + fmtValue(d.x, xf), (yf.label || "y") + ": " + fmtValue(d.y, yf)].join("\n")); } })));
-      return Plot.plot({ width: width, height: height, marginLeft: 52, marginBottom: 44, marginRight: 16,
+      return Plot.plot({ width: width, height: height, marginTop: yf.label ? 20 : 10, marginLeft: 52, marginBottom: 44, marginRight: 16,
         style: { background: "transparent", fontSize: "13px", fontFamily: FONT, color: NAVY, overflow: "visible" },
         x: { label: xf.label ? xf.label + " \u2192" : null, labelAnchor: "center", domain: xd, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, xf, { signed: false })); } },
         y: { label: yf.label ? "\u2191 " + yf.label : null, domain: yd, grid: true, tickFormat: function (d) { return fmtValue(d, Object.assign({}, yf, { signed: false })); } },
@@ -1441,7 +1442,7 @@
         ]);
       marks.push(Plot.tip(values, Plot.pointerX({x:"label", y:change ? "change" : "to",
         title:d => d.label + ": " + d.from + "% to " + d.to + "% (" + (d.change > 0 ? "+" : "") + d.change + " bp)"})));
-      svg = Plot.plot({width:figure.clientWidth || 800, height:335,
+      svg = Plot.plot({width:figure.clientWidth || 800, height:335, marginTop:10,
         x:{type:"band", domain:values.map(row => row.label), label:null},
         y:{grid:true, label:null, tickFormat:v => change ? v + " bp" : v + "%"},
         style:{background:"transparent", fontFamily:FONT, color:NAVY, fontSize:"13px"}, marks});
@@ -1780,7 +1781,7 @@
         ].join("\n")
       })));
       svg = Plot.plot({
-        width, height: width < 500 ? 280 : 340, marginLeft: 46, marginBottom: 42,
+        width, height: width < 500 ? 280 : 340, marginTop: 10, marginLeft: 46, marginBottom: 42,
         x: {label: "Center age", domain: first === last ? [first - 1, last + 1] : [first, last],
           ticks: first === last ? [first] : d3.ticks(first, last, width < 500 ? 5 : 8).filter(Number.isInteger),
           tickFormat: d3.format("d")},
