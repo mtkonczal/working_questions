@@ -12,7 +12,7 @@ denominator: nominal GDP, previous quarter (weights as BEA's contribution formul
 horizon: quarterly
 weight_column: nominal share of GDP, previous period
 params:
-  prior_run: run-20261111T143700Z-a0bc
+  prior_run: previous_estimate
   subtitle: 'Contribution to quarterly real GDP growth, percentage points at an annual rate.'
   gdp_nominal: {table: T10105, code: A191RC, line: 1, label: 'Gross domestic product', metric: 'Current Dollars'}
   components:

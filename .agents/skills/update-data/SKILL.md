@@ -41,7 +41,7 @@ Run it with `run_in_background` and wait for the exit notification (do not poll)
 scripts/release.sh <collection> <period> --wait-timeout 600
 ```
 
-Add `--release-date <YYYY-MM-DD>` for `jobs`, `--estimate advance|second|third` for `gdp`, or `--estimate preliminary|revised` for `productivity`. Examples: `scripts/release.sh cpi 2026-11 --wait-timeout 600`, `scripts/release.sh gdp 2026-Q3 --estimate second --wait-timeout 600`.
+Add `--release-date <YYYY-MM-DD>` for `jobs`, `--estimate advance|second|third` for `gdp`, or `--estimate preliminary|revised` for `productivity`. Examples: `scripts/release.sh cpi 2026-11 --wait-timeout 600`, `scripts/release.sh gdp 2026-Q3 --estimate second --wait-timeout 600`. For a GDP second or third estimate, add `--charts-only` to publish the charts without the earlier estimate's text, whose numbers are superseded; the working `story.md` is kept.
 
 In order, every step timed in the log:
 1. **Refresh.** The refresh script polls the agency (capped backoff, up to `--wait-timeout` seconds, default 300) until the month is posted, including the 8:30–8:32 BLS stagger. A GDP second or third estimate also waits for a BEA file modified after 08:25 today, and stops if the download is identical to the earlier estimate's. A productivity revised estimate waits until a headline value for the quarter differs from the saved preliminary run.

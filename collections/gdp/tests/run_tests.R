@@ -230,6 +230,14 @@ test_that("revision charts: second less advance reproduces BEA's published revis
   expect_length(check_chart_text(ai$spec, cfg$display$byline), 0)
   ch <- reg[["gdp-revisions-contributions"]]; ch$params$prior_run <- sec                                                     # same vintage as itself
   expect_match(tryCatch(BUILDERS$revisions_contributions(ctx, ch), error = function(e) conditionMessage(e)), "earlier estimate")
+  expect_equal(out$summary$prior_run, adv); expect_equal(previous_estimate_run(root, sec), adv)                                  # previous_estimate resolves second -> advance
+  expect_error(previous_estimate_run(root, adv), "first of its quarter")
+  # Labels follow the run manifests: relabel the pair as second -> third and no figure may still say "advance" or call the third "second".
+  real <- vintage_pair; on.exit(assign("vintage_pair", real, envir = globalenv()), add = TRUE)
+  assign("vintage_pair", function(...) { x <- real(...); x$prior_estimate <- "second"; x$cur_estimate <- "third"; x }, envir = globalenv())
+  for (id in names(Filter(\(c) identical(c$params$prior_run, "previous_estimate"), reg))) { c3 <- reg[[id]]
+    s <- BUILDERS[[c3$calc]](ctx, c3)$spec; shown <- unlist(lapply(s$data, \(r) c(r$name, r$tip))); txt <- c(shown, s$caption, vapply(s$groups, \(g) g$label, ""))
+    expect_false(any(grepl("advance", txt, ignore.case = TRUE)), label = paste(id, "mentions the advance estimate")); expect_true(any(grepl("third", txt, ignore.case = TRUE)), label = paste(id, "names the third estimate")) }
 })
 
 test_that("AI net-of-imports contribution: our formula reproduces BEA's published contributions and the reference chart; the second estimate nets to 0.35", {
@@ -243,6 +251,6 @@ test_that("AI net-of-imports contribution: our formula reproduces BEA's publishe
   expect_equal(round(ser$summary$quarterly_pp, 2), 0.35)
   ref <- c(`2024-03-01` = 0.10, `2024-06-01` = 0.29, `2024-09-01` = 0.24, `2024-12-01` = 0.41, `2025-03-01` = 0.49, `2025-06-01` = 1.07, `2025-09-01` = 0.53, `2025-12-01` = -0.28)   # published reference chart, quarterly
   expect_true(all(abs(ser$csv$quarterly[match(as.Date(names(ref)), ser$csv$date)] - ref) < 0.02))
-  nr <- BUILDERS$ai_net_revision(ctx, reg[["gdp-ai-net-revision"]]); expect_equal(round(nr$summary$net_revision_pp, 2), 0.37); expect_equal(round(nr$summary$net_advance_pp, 2), -0.02)
+  nr <- BUILDERS$ai_net_revision(ctx, reg[["gdp-ai-net-revision"]]); expect_equal(round(nr$summary$net_revision_pp, 2), 0.37); expect_equal(round(nr$summary$net_prior_pp, 2), -0.02)
   for (o in list(ser, nr)) expect_length(check_chart_text(o$spec, cfg$display$byline), 0)
 })

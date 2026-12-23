@@ -12,7 +12,7 @@ denominator: contribution to total real GDP growth (BEA's additive contributions
 horizon: reference quarter only, annual rate
 weight_column: none
 params:
-  prior_run: run-20261111T143700Z-a0bc
+  prior_run: previous_estimate
   subtitle: 'Growth and contributions to quarterly real GDP growth, percentage points at an annual rate.'
   panels:
     - id: gdp
@@ -32,6 +32,6 @@ params:
       parts: [{table: T10102, code: A822RY, line: 22, label: 'Government consumption expenditures and gross investment', metric: 'Quantity Contributions'}]
 source:
   script: none (new in the 2026 Q3 second-estimate edition)
-  note: "Reuses the advance / second / revision builder. Only two estimates of 2026 Q3 exist until the third estimate (scheduled 2026-12-23); the builder compares the current run with params.prior_run, so the third estimate needs a new chart or a third bar."
+  note: "Compares this estimate with the one before it (params.prior_run); bar labels name the two estimates."
 section: '05'
 seq: 11

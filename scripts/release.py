@@ -386,7 +386,8 @@ class Release:
                 return
         for p in pages:
             self.step(f"3. rollover {p}", [sys.executable, "-m", "editor", "rollover", "--page", p])
-            rc, out = self.step(f"3. publish-graphics {p}", [sys.executable, "-m", "editor", "publish-graphics", "--page", p])
+            rc, out = self.step(f"3. publish-graphics {p}", [sys.executable, "-m", "editor", "publish-graphics", "--page", p]
+                                + (["--charts-only"] if self.a.charts_only else []))
             self.pages[p] = "published" if rc == 0 else f"NOT published (exit {rc})"
             if rc != 0:
                 self.warnings.append(f"publish-graphics {p} failed (exit {rc}): {out.strip().splitlines()[-1] if out.strip() else ''}")
@@ -618,6 +619,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-wait", action="store_true", help="do not poll the agency before refreshing")
     ap.add_argument("--wait-timeout", type=int, help="seconds to poll before giving up (refresh default: 300)")
     ap.add_argument("--no-push", action="store_true", help="publish locally but do not commit or push")
+    ap.add_argument("--charts-only", action="store_true", help="same-period re-release (GDP second/third): publish charts without the earlier estimate's text")
     ap.add_argument("--no-questions", action="store_true", help="skip questions refresh --all-stale")
     ap.add_argument("--dry-run", action="store_true", help="print the commands without running them")
     ap.add_argument("--run-id", help="build this existing run instead of refreshing (manual imports, re-runs)")

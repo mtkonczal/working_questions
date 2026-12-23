@@ -70,6 +70,18 @@ yoy_change <- function(df) data.frame(date = df$date, yoy = df$value / lag_k(df$
 # ---- vintage comparison (revisions) --------------------------------------------------------------------------------------------------------------
 # Two saved runs of the SAME quarter, read from their raw BEA files (not from gdp_tables.csv.gz, which keeps only four tables). Offline.
 # Stops unless `prior` is an EARLIER estimate of the same quarter than `cur`: a revision is only meaningful between two vintages of one quarter.
+# Run id of the estimate just before cur_run's (second -> advance, third -> second): the newest complete, non-rehearsal saved run of the same quarter.
+previous_estimate_run <- function(root, cur_run) {
+  runs <- file.path(root, "collections/gdp/data/runs")
+  mf <- function(id) jsonlite::fromJSON(file.path(runs, id, "manifest.json"), simplifyVector = FALSE)
+  mc <- mf(cur_run); want <- c(second = "advance", third = "second")[mc$estimate]
+  if (is.na(want)) stop("The ", mc$estimate, " estimate is the first of its quarter: there is no earlier estimate to compare with.", call. = FALSE)
+  ids <- sort(list.files(runs, pattern = "^run-"))
+  ids <- Filter(\(id) { if (!file.exists(file.path(runs, id, "manifest.json"))) return(FALSE)
+    m <- mf(id); identical(m$reference_month, mc$reference_month) && identical(m$estimate, unname(want)) && !isTRUE(m$rehearsal) && identical(m$status, "complete") }, ids)
+  if (!length(ids)) stop("No saved ", want, "-estimate run for ", mc$reference_month, ": the revision cannot be computed.", call. = FALSE)
+  ids[length(ids)]
+}
 vintage_pair <- function(root, cur_run, prior_run, table_ids) {
   if (is.null(cur_run)) stop("This chart compares saved runs and needs this run's id.", call. = FALSE)
   rd <- function(id) file.path(root, "collections/gdp/data/runs", id)

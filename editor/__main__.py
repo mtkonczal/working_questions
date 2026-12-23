@@ -37,7 +37,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     sub.add_parser("rebuild-site")
-    sub.add_parser("publish-graphics").add_argument("--page", required=True)
+    p = sub.add_parser("publish-graphics"); p.add_argument("--page", required=True); p.add_argument("--charts-only", action="store_true", help="same-month republish: drop the published text, keep its charts")
     sub.add_parser("status", help="show published vs local release status, credentials, and stale questions")
     rp = sub.add_parser("release", help="run a monthly/quarterly release (refresh, build, publish graphics/Lab/questions)")
     rp.add_argument("collection", choices=["jobs", "cpi", "pce", "jolts", "gdp", "eci"])
@@ -123,7 +123,7 @@ def main(argv=None) -> int:
     if a.cmd == "publish-graphics":
         from .adapters.base import BuildError
         try:
-            res = service.publish_graphics(page, registry.ROOT / ".editor-work" / "stage")
+            res = service.publish_graphics(page, registry.ROOT / ".editor-work" / "stage", charts_only=a.charts_only)
         except BuildError as e:
             print(f"publish-graphics: NOT published: {e}", file=sys.stderr); return 1
         if res["status"] == "current":

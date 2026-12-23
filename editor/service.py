@@ -488,13 +488,15 @@ def graphics_text(text: str) -> str:
     return "\n\n".join(directive_text(c.collection, c.chart_id, c.window, c.show_title, c.title) for c in parse(text).charts) + "\n"
 
 
-def publish_graphics(page, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None, now: str | None = None) -> dict:
+def publish_graphics(page, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None, now: str | None = None,
+                     charts_only: bool = False) -> dict:
     """Release day with no draft step: publish the release page's newest validated build as soon as it exists.
 
     New reference month: roll the editor's story over (archive last month's text, keep section order and chart IDs, blank the prose) and publish
     an edition of the chart directives alone, so last month's prose and headings never sit over this month's charts. The briefing text is
     written later in the editor; publishing it replaces this edition.
     Month already published from an older build (a re-run after a late revisions page, say): republish that edition's own frozen text with the new build.
+    With charts_only, drop that text and publish its charts alone (a later GDP estimate: the old prose quotes superseded numbers). The working story is untouched.
     Same build already published: nothing happens.
     Any chart in the text that is pending, held or unavailable in the build blocks the publication (strict gate: no human is there to confirm)."""
     if not editions.release_slug(page):
@@ -511,6 +513,8 @@ def publish_graphics(page, stage_root: Path, public_root: Path | None = None, co
         if rec.get("build_id") == ref.build_id:
             return {"status": "current", "reference_month": month, "build_id": ref.build_id}
         text, action = (frozen / "story.md").read_text(), "republished with the published text"
+        if charts_only:
+            text, action = graphics_text(text), "republished as charts only"
     else:
         # The rollover names its archive after the story's edition marker; with no marker yet, the story is the newest frozen month's text.
         marker = story_edition_path(page)
