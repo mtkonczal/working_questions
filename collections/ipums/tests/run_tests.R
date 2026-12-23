@@ -244,4 +244,38 @@ check("prune_raw_keeps_latest_and_preserves_checksums", {
   unlock_dir(old_rd); unlock_dir(new_rd)
 })
 
+# 8. youth_ratio orders Bachelor's+ first (#0f5c66) and No bachelor's second (#d55e00), solid lines across all views
+check("youth_ratio_series_order_and_colors", {
+  dates <- seq(as.Date("1992-01-01"), as.Date("2026-11-01"), by = "month")
+  dates <- dates[dates != as.Date("2025-10-01")]
+  # Construct synthetic counts: overall u = 4%, college 22-27 u = 5% (1.25x), noncollege 22-27 u = 6.6% (1.65x)
+  syn <- bind_rows(
+    tibble(date = dates, age = 40L, educ = 111L, lf = 1000, unemp = 40),
+    tibble(date = dates, age = 24L, educ = 111L, lf = 100, unemp = 5),
+    tibble(date = dates, age = 24L, educ = 73L, lf = 100, unemp = 6.6)
+  )
+  # Overall u = (40 + 5 + 6.6) / 1200 = 51.6 / 1200 = 0.043
+  exp_overall <- 51.6 / 1200
+  reg <- load_registry(ROOT, "ipums")
+  ch <- reg[["ipums-young-unemployment-relative"]]
+  out <- BUILDERS$youth_ratio(syn, ch, "2026-11")
+  check_ser <- function(ser) {
+    stopifnot(length(ser) == 2L)
+    stopifnot(identical(ser[[1]]$key, "s1"),
+              identical(ser[[1]]$label, "Bachelor’s degree or higher"),
+              identical(ser[[1]]$color, "#0f5c66"),
+              is.null(ser[[1]]$dash))
+    stopifnot(identical(ser[[2]]$key, "s2"),
+              identical(ser[[2]]$label, "No bachelor’s degree"),
+              identical(ser[[2]]$color, "#d55e00"),
+              is.null(ser[[2]]$dash))
+  }
+  check_ser(out$spec$series)
+  stopifnot(length(out$spec$views) == 3L)
+  for (v in out$spec$views) check_ser(v$series)
+  last_row <- out$spec$data[nrow(out$spec$data), ]
+  stopifnot(abs(last_row$s1 - (0.05 / exp_overall)) < 1e-10)
+  stopifnot(abs(last_row$s2 - (0.066 / exp_overall)) < 1e-10)
+})
+
 cat(sprintf("\nAll %d IPUMS tests passed.\n", passed))

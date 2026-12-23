@@ -142,13 +142,14 @@ youth_ratio <- function(d, ch, ref) {
            ratio_sa = monthly_ratio / seasonal_factor,
            value_sa3 = cal_ma(date, ratio_sa, 3L), value_sa6 = cal_ma(date, ratio_sa, 6L)) |>
     ungroup()
-  labels <- c(noncollege = "No bachelor’s degree", college = "Bachelor’s degree or higher")
+  labels <- c(college = "Bachelor’s degree or higher", noncollege = "No bachelor’s degree")
   sa_rows <- function(col) line(filter(mutate(z, value = .data[[col]]), !is.na(value)), labels)$spec$data
   view_sa3 <- sa_rows("value_sa3"); view_sa6 <- sa_rows("value_sa6")
   z <- filter(z, !is.na(value))
   out <- line(z, labels)
   out$spec$ref_lines <- list(list(value = 1, label = "Overall rate"))
-  out$spec$series <- lapply(out$spec$series, function(s) { s$dash <- NULL; s }) # both lines solid
+  series_colors <- c("#0f5c66", "#d55e00")
+  out$spec$series <- unname(Map(function(s, col) { s$color <- col; s$dash <- NULL; s }, out$spec$series, series_colors)) # both lines solid, System 2 palette matching aieffects-age-misses
   sa_sub <- "Unemployment rate at ages 22–27 divided by the overall rate, %d-month average, seasonally adjusted."
   out$spec$views <- list(
     list(label = "12-month", subtitle = ch$subtitle, series = out$spec$series, data = out$spec$data),

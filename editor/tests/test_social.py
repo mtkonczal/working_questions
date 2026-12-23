@@ -151,6 +151,28 @@ class SocialCardsTests(unittest.TestCase):
             checked += 1
         self.assertGreater(checked, 20)
 
+    def test_ipums_release_stat_matches_series_label_across_key_orders(self):
+        with tempfile.TemporaryDirectory() as td:
+            for ba_key, non_ba_key in (("s1", "s2"), ("s2", "s1")):
+                bdir = Path(td) / f"build_{ba_key}"
+                cdir = bdir / "charts" / "ipums-young-unemployment-relative"
+                cdir.mkdir(parents=True)
+                (cdir / "spec.json").write_text(json.dumps({
+                    "id": "ipums-young-unemployment-relative",
+                    "series": [
+                        {"key": ba_key, "label": "Bachelor’s degree or higher", "color": "#0f5c66"},
+                        {"key": non_ba_key, "label": "No bachelor’s degree", "color": "#d55e00"},
+                    ],
+                    "data": [{"date": "2026-11-01", ba_key: 1.25, non_ba_key: 1.65}],
+                }), encoding="utf-8")
+                stats = social.extract_release_stats("ipums", bdir)
+                self.assertEqual(stats, [("Young BA relative unemp.", "1.25×")])
+
+        eds = sorted((ROOT / "content" / "releases" / "ipums").glob("20*"))
+        self.assertTrue(eds)
+        stats = dict(social.extract_release_stats("ipums", eds[-1] / "build"))
+        self.assertEqual(stats["Young BA relative unemp."], "1.25×")
+
 
 if __name__ == "__main__":
     unittest.main()

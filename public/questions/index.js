@@ -27,7 +27,7 @@ window.QUESTIONS_INDEX = {
       "answer": "Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.",
       "href": null,
       "latest": "2026-12-22",
-      "last_published_at": "2026-12-22T19:29:52Z",
+      "last_published_at": "2026-12-23T03:03:17Z",
       "snapshots": [
         "2026-12-22"
       ]

@@ -69,7 +69,7 @@ RELEASE_STATS: dict[str, tuple[dict, ...]] = {
     ),
     "ipums": (
         {"chart": "ipums-young-college-unemployment", "key": "s1", "label": "Young BA unemp. rate", "decimals": 1, "suffix": "%"},
-        {"chart": "ipums-young-unemployment-relative", "key": "s2", "label": "Young BA relative unemp.", "decimals": 2, "suffix": "×"},
+        {"chart": "ipums-young-unemployment-relative", "series_label": "Bachelor’s degree or higher", "key": "s1", "label": "Young BA relative unemp.", "decimals": 2, "suffix": "×"},
         {"chart": "ipums-mothers-participation", "key": "s1", "label": "Mothers of under-6 LFPR", "decimals": 1, "suffix": "%"},
     ),
 }
@@ -183,7 +183,14 @@ def extract_release_stats(slug: str, build_dir: Path | None, resolved_specs: dic
         else:
             last = data[-1]
             if isinstance(last, dict):
-                val = last.get(item["key"])
+                key = item["key"]
+                target_label = item.get("series_label")
+                if target_label:
+                    for ser in sp.get("series") or ():
+                        if isinstance(ser, dict) and ser.get("label") == target_label and ser.get("key"):
+                            key = ser["key"]
+                            break
+                val = last.get(key)
         if not _is_valid_num(val):
             continue
         fmt = assemble._fmt_value(
