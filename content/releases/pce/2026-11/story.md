@@ -1,4 +1,4 @@
-{{chart pce/pce-contribution-table}}
+{{chart pce/pce-contribution-table-12m}}
 
 {{chart pce/pce-three-categories}}
 

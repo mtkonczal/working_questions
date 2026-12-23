@@ -57,7 +57,7 @@ window.RELEASES_INDEX = {
     "pce": {
       "title": "PCE Briefing",
       "latest": "2026-11",
-      "last_published_at": "2026-12-23T13:31:55Z",
+      "last_published_at": "2026-12-23T13:40:59Z",
       "months": [
         "2026-11"
       ],
