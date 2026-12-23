@@ -1,13 +1,13 @@
 "measure","series","prior_estimate_pct","current_estimate_pct","revision_pp"
-"Real GDP","Spending (nominal)",5.60506653473394,6.19709336049867,0.592
-"Real GDP","Prices",2.3,1.9,-0.4
-"Real GDP","Real output",3.4,4.3,0.9
-"Consumer goods","Spending (nominal)",3.55147082536917,5.26799424225113,1.7165
+"Real GDP","Spending (nominal)",6.19709336049867,6.34627610810077,0.1492
+"Real GDP","Prices",1.9,2.1,0.2
+"Real GDP","Real output",4.3,4.3,0
+"Consumer goods","Spending (nominal)",5.26799424225113,5.29338200648588,0.0254
 "Consumer goods","Prices",0.5,0.5,0
-"Consumer goods","Real output",3,4.7,1.7
-"Nonresidential structures","Spending (nominal)",13.7645878038193,18.2122269447593,4.4476
+"Consumer goods","Real output",4.7,4.8,0.1
+"Nonresidential structures","Spending (nominal)",18.2122269447593,18.9387124022626,0.7265
 "Nonresidential structures","Prices",7.9,7.9,0
-"Nonresidential structures","Real output",5.4,9.5,4.1
-"Intellectual property","Spending (nominal)",11.0664083996065,11.8641494703068,0.7977
-"Intellectual property","Prices",2.5,-1.6,-4.1
-"Intellectual property","Real output",8.4,13.6,5.2
+"Nonresidential structures","Real output",9.5,10.2,0.7
+"Intellectual property","Spending (nominal)",11.8641494703068,10.9600593947171,-0.9041
+"Intellectual property","Prices",-1.6,-0.4,1.2
+"Intellectual property","Real output",13.6,11.5,-2.1

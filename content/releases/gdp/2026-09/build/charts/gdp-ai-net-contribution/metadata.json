@@ -167,13 +167,13 @@
     "exports1": "T40206B:26 B850RX",
     "exports2": "T40205B:26 B850RC"
   },
-  "run_id": "run-20261125T135021Z-3ead",
-  "estimate": "second",
+  "run_id": "run-20261223T133229Z-8735",
+  "estimate": "third",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "second",
-    "quarterly_pp": 0.3481,
-    "four_quarter_pp": 0.4982
+    "estimate": "third",
+    "quarterly_pp": 0.3308,
+    "four_quarter_pp": 0.4936
   }
 }

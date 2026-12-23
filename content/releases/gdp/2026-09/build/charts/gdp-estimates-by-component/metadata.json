@@ -2,7 +2,7 @@
   "id": "gdp-estimates-by-component",
   "calc": "revisions_ai_proxy",
   "params": {
-    "prior_run": "run-20261111T143700Z-a0bc",
+    "prior_run": "previous_estimate",
     "subtitle": "Growth and contributions to quarterly real GDP growth, percentage points at an annual rate.",
     "panels": [
       {
@@ -80,7 +80,7 @@
   "weight_column": "none",
   "source": {
     "script": "none (new in the 2026 Q3 second-estimate edition)",
-    "note": "Reuses the advance / second / revision builder. Only two estimates of 2026 Q3 exist until the third estimate (scheduled 2026-12-23); the builder compares the current run with params.prior_run, so the third estimate needs a new chart or a third bar."
+    "note": "Compares this estimate with the one before it (params.prior_run); bar labels name the two estimates."
   },
   "series": [
     "T10102:1 A191RL",
@@ -89,19 +89,19 @@
     "T10102:15 A019RY",
     "T10102:22 A822RY"
   ],
-  "run_id": "run-20261125T135021Z-3ead",
-  "estimate": "second",
+  "run_id": "run-20261223T133229Z-8735",
+  "estimate": "third",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "second",
-    "prior_run": "run-20261111T143700Z-a0bc",
+    "estimate": "third",
+    "prior_run": "run-20261125T135021Z-3ead",
     "revisions_pp": {
-      "real_gdp_growth": 0.9,
-      "consumption": 0.26,
-      "investment": 0.47,
-      "net_exports": 0.11,
-      "government": 0.07
+      "real_gdp_growth": 0,
+      "consumption": -0.14,
+      "investment": 0.06,
+      "net_exports": 0.07,
+      "government": -0.02
     }
   }
 }

@@ -26,38 +26,38 @@
   "data": [
     {
       "group": "output",
-      "name": "GDP, advance",
-      "value": 3.4,
-      "order": 1,
-      "tip": "GDP, advance\n3.4% (advance estimate)"
-    },
-    {
-      "group": "output",
       "name": "GDP, second",
       "value": 4.3,
-      "order": 2,
+      "order": 1,
       "tip": "GDP, second\n4.3% (second estimate)"
     },
     {
       "group": "output",
-      "name": "Private final sales, second",
-      "value": 5.8,
+      "name": "GDP, third",
+      "value": 4.3,
+      "order": 2,
+      "tip": "GDP, third\n4.3% (third estimate)"
+    },
+    {
+      "group": "output",
+      "name": "Private final sales, third",
+      "value": 5.5,
       "order": 3,
-      "tip": "Private final sales, second\n5.8% (second estimate)"
+      "tip": "Private final sales, third\n5.5% (third estimate)"
     },
     {
       "group": "income",
       "name": "GDI",
-      "value": 4.4,
+      "value": 4.6,
       "order": 1,
-      "tip": "GDI\n4.4% (second estimate)"
+      "tip": "GDI\n4.6% (third estimate)"
     },
     {
       "group": "income",
       "name": "Average of GDP and GDI",
       "value": 4.4,
       "order": 2,
-      "tip": "Average of GDP and GDI\n4.4% (second estimate)"
+      "tip": "Average of GDP and GDI\n4.4% (third estimate)"
     }
   ]
 }

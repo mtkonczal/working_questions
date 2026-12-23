@@ -4,7 +4,7 @@
   "type": "category_bar",
   "title": "Revisions to real GDP growth by component",
   "subtitle": "Change in contribution to quarterly real GDP growth, percentage points at an annual rate.",
-  "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3, third estimate less second estimate. Mike Konczal.",
   "groups": [
     {
       "id": "major",
@@ -31,93 +31,93 @@
     {
       "group": "major",
       "name": "Real GDP",
-      "value": 0.9,
+      "value": 0,
       "order": 1,
-      "tip": "Real GDP\nRevision: +0.90 pp\nAdvance: 3.40\nSecond: 4.30"
+      "tip": "Real GDP\nRevision: +0.00 pp\nSecond: 4.30\nThird: 4.30"
     },
     {
       "group": "major",
       "name": "Consumption",
-      "value": 0.26,
+      "value": -0.14,
       "order": 2,
-      "tip": "Consumption\nRevision: +0.26 pp\nAdvance: 2.52\nSecond: 2.78"
+      "tip": "Consumption\nRevision: -0.14 pp\nSecond: 2.78\nThird: 2.64"
     },
     {
       "group": "major",
       "name": "Investment",
-      "value": 0.47,
+      "value": 0.06,
       "order": 3,
-      "tip": "Investment\nRevision: +0.47 pp\nAdvance: 3.27\nSecond: 3.74"
+      "tip": "Investment\nRevision: +0.06 pp\nSecond: 3.74\nThird: 3.80"
     },
     {
       "group": "major",
       "name": "Net exports",
-      "value": 0.11,
+      "value": 0.07,
       "order": 4,
-      "tip": "Net exports\nRevision: +0.11 pp\nAdvance: -3.32\nSecond: -3.21"
+      "tip": "Net exports\nRevision: +0.07 pp\nSecond: -3.21\nThird: -3.14"
     },
     {
       "group": "major",
       "name": "Government",
-      "value": 0.07,
+      "value": -0.02,
       "order": 5,
-      "tip": "Government\nRevision: +0.07 pp\nAdvance: 0.90\nSecond: 0.97"
+      "tip": "Government\nRevision: -0.02 pp\nSecond: 0.97\nThird: 0.95"
     },
     {
       "group": "investment",
       "name": "Structures",
-      "value": 0.12,
+      "value": 0.02,
       "order": 1,
-      "tip": "Structures\nRevision: +0.12 pp\nAdvance: 0.15\nSecond: 0.27"
+      "tip": "Structures\nRevision: +0.02 pp\nSecond: 0.27\nThird: 0.29"
     },
     {
       "group": "investment",
       "name": "Equipment",
-      "value": 0.05,
+      "value": 0.01,
       "order": 2,
-      "tip": "Equipment\nRevision: +0.05 pp\nAdvance: 1.16\nSecond: 1.21"
+      "tip": "Equipment\nRevision: +0.01 pp\nSecond: 1.21\nThird: 1.22"
     },
     {
       "group": "investment",
       "name": "Intellectual property",
-      "value": 0.28,
+      "value": -0.12,
       "order": 3,
-      "tip": "Intellectual property\nRevision: +0.28 pp\nAdvance: 0.47\nSecond: 0.75"
+      "tip": "Intellectual property\nRevision: -0.12 pp\nSecond: 0.75\nThird: 0.63"
     },
     {
       "group": "investment",
       "name": "Residential",
-      "value": -0.01,
+      "value": -0.03,
       "order": 4,
-      "tip": "Residential\nRevision: -0.01 pp\nAdvance: -0.12\nSecond: -0.13"
+      "tip": "Residential\nRevision: -0.03 pp\nSecond: -0.13\nThird: -0.16"
     },
     {
       "group": "investment",
       "name": "Inventories",
-      "value": 0.03,
+      "value": 0.18,
       "order": 5,
-      "tip": "Inventories\nRevision: +0.03 pp\nAdvance: 1.61\nSecond: 1.64"
+      "tip": "Inventories\nRevision: +0.18 pp\nSecond: 1.64\nThird: 1.82"
     },
     {
       "group": "consumption",
       "name": "Durable goods",
-      "value": 0.13,
+      "value": 0.03,
       "order": 1,
-      "tip": "Durable goods\nRevision: +0.13 pp\nAdvance: 0.17\nSecond: 0.30"
+      "tip": "Durable goods\nRevision: +0.03 pp\nSecond: 0.30\nThird: 0.33"
     },
     {
       "group": "consumption",
       "name": "Nondurable goods",
-      "value": 0.21,
+      "value": -0.02,
       "order": 2,
-      "tip": "Nondurable goods\nRevision: +0.21 pp\nAdvance: 0.47\nSecond: 0.68"
+      "tip": "Nondurable goods\nRevision: -0.02 pp\nSecond: 0.68\nThird: 0.66"
     },
     {
       "group": "consumption",
       "name": "Services",
-      "value": -0.09,
+      "value": -0.15,
       "order": 3,
-      "tip": "Services\nRevision: -0.09 pp\nAdvance: 1.89\nSecond: 1.80"
+      "tip": "Services\nRevision: -0.15 pp\nSecond: 1.80\nThird: 1.65"
     }
   ]
 }

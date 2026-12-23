@@ -19,14 +19,14 @@
     "T10401:1 A191RL",
     "T10401:8 PB000003"
   ],
-  "run_id": "run-20261125T135021Z-3ead",
-  "estimate": "second",
+  "run_id": "run-20261223T133229Z-8735",
+  "estimate": "third",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "second",
+    "estimate": "third",
     "gdp_growth_pct": 4.3,
-    "final_sales_growth_pct": 5.8,
+    "final_sales_growth_pct": 5.5,
     "avg_2023_24": {
       "Real GDP": 3.03342,
       "Final sales to private domestic purchasers": 3.31014

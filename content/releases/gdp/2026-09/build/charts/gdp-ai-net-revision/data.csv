@@ -1,12 +1,4 @@
 "component","series","contribution_pp"
-"Information processing equipment","Advance estimate",0.8487
-"Software","Advance estimate",0.2313
-"Data centers","Advance estimate",0.1856
-"Household computers and software","Advance estimate",-0.0807
-"Government software","Advance estimate",0.0294
-"Imports of computers and parts","Advance estimate",-1.1133
-"Exports of computers and parts","Advance estimate",-0.1223
-"Net contribution","Advance estimate",-0.0212
 "Information processing equipment","Second estimate",0.9349
 "Software","Second estimate",0.5131
 "Data centers","Second estimate",0.2251
@@ -15,11 +7,19 @@
 "Imports of computers and parts","Second estimate",-1.3623
 "Exports of computers and parts","Second estimate",-0.0113
 "Net contribution","Second estimate",0.3481
-"Information processing equipment","Revision",0.0862
-"Software","Revision",0.2818
-"Data centers","Revision",0.0395
-"Household computers and software","Revision",0.0334
-"Government software","Revision",0.0664
-"Imports of computers and parts","Revision",-0.249
-"Exports of computers and parts","Revision",0.111
-"Net contribution","Revision",0.3693
+"Information processing equipment","Third estimate",0.9401
+"Software","Third estimate",0.4937
+"Data centers","Third estimate",0.2323
+"Household computers and software","Third estimate",-0.0455
+"Government software","Third estimate",0.0903
+"Imports of computers and parts","Third estimate",-1.3688
+"Exports of computers and parts","Third estimate",-0.0114
+"Net contribution","Third estimate",0.3308
+"Information processing equipment","Revision",0.0052
+"Software","Revision",-0.0194
+"Data centers","Revision",0.0072
+"Household computers and software","Revision",0.0018
+"Government software","Revision",-0.0056
+"Imports of computers and parts","Revision",-0.0065
+"Exports of computers and parts","Revision",0
+"Net contribution","Revision",-0.0174

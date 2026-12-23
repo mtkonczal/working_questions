@@ -2,7 +2,7 @@
   "id": "gdp-revisions-measures",
   "calc": "revisions_measures",
   "params": {
-    "prior_run": "run-20261111T143700Z-a0bc",
+    "prior_run": "previous_estimate",
     "subtitle": "Quarterly percent change in real output and income, annual rate.",
     "panels": [
       {
@@ -10,7 +10,7 @@
         "label": "Output",
         "items": [
           {
-            "name": "GDP, advance",
+            "name": "GDP, {prior}",
             "from": "prior",
             "table": "T11701",
             "code": "A191RL",
@@ -19,7 +19,7 @@
             "metric": "Fisher Quantity Index"
           },
           {
-            "name": "GDP, second",
+            "name": "GDP, {cur}",
             "from": "cur",
             "table": "T11701",
             "code": "A191RL",
@@ -28,7 +28,7 @@
             "metric": "Fisher Quantity Index"
           },
           {
-            "name": "Private final sales, second",
+            "name": "Private final sales, {cur}",
             "from": "cur",
             "table": "T11701",
             "code": "PB000003",
@@ -81,16 +81,16 @@
     "T11701:2 A261RL",
     "T11701:3 PB000009"
   ],
-  "run_id": "run-20261125T135021Z-3ead",
-  "estimate": "second",
+  "run_id": "run-20261223T133229Z-8735",
+  "estimate": "third",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "second",
-    "prior_run": "run-20261111T143700Z-a0bc",
-    "gdp_advance_pct": 3.4,
-    "gdp_second_pct": 4.3,
-    "gdi_pct": 4.4,
+    "estimate": "third",
+    "prior_run": "run-20261125T135021Z-3ead",
+    "gdp_prior_pct": 4.3,
+    "gdp_current_pct": 4.3,
+    "gdi_pct": 4.6,
     "average_gdp_gdi_pct": 4.4
   }
 }

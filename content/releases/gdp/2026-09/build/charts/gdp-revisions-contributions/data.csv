@@ -1,14 +1,14 @@
 "panel","item","prior_estimate","current_estimate","revision_pp"
-"Total and major components","Real GDP",3.4,4.3,0.9
-"Total and major components","Consumption",2.52,2.78,0.26
-"Total and major components","Investment",3.27,3.74,0.47
-"Total and major components","Net exports",-3.32,-3.21,0.11
-"Total and major components","Government",0.9,0.97,0.07
-"Inside investment","Structures",0.15,0.27,0.12
-"Inside investment","Equipment",1.16,1.21,0.05
-"Inside investment","Intellectual property",0.47,0.75,0.28
-"Inside investment","Residential",-0.12,-0.13,-0.01
-"Inside investment","Inventories",1.61,1.64,0.03
-"Inside consumption","Durable goods",0.17,0.3,0.13
-"Inside consumption","Nondurable goods",0.47,0.68,0.21
-"Inside consumption","Services",1.89,1.8,-0.09
+"Total and major components","Real GDP",4.3,4.3,0
+"Total and major components","Consumption",2.78,2.64,-0.14
+"Total and major components","Investment",3.74,3.8,0.06
+"Total and major components","Net exports",-3.21,-3.14,0.07
+"Total and major components","Government",0.97,0.95,-0.02
+"Inside investment","Structures",0.27,0.29,0.02
+"Inside investment","Equipment",1.21,1.22,0.01
+"Inside investment","Intellectual property",0.75,0.63,-0.12
+"Inside investment","Residential",-0.13,-0.16,-0.03
+"Inside investment","Inventories",1.64,1.82,0.18
+"Inside consumption","Durable goods",0.3,0.33,0.03
+"Inside consumption","Nondurable goods",0.68,0.66,-0.02
+"Inside consumption","Services",1.8,1.65,-0.15

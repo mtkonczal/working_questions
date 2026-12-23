@@ -4,13 +4,13 @@
   "state": "published",
   "reference_month": "2026-09",
   "first_published_at": "2026-11-11T14:40:01Z",
-  "published_at": "2026-12-18T14:40:11Z",
-  "run_id": "run-20261125T135021Z-3ead",
-  "build_id": "build-20261216T235555Z-6dfe",
+  "published_at": "2026-12-23T13:32:46Z",
+  "run_id": "run-20261223T133229Z-8735",
+  "build_id": "build-20261223T133233Z-58e0",
   "edition_id": null,
-  "story_revision": "74bf2f79f69e8159",
-  "assets": "fdef7b76db",
-  "content_hash": "4d4cfc00aeab5ff6ed74b873139a2d4acd4de870719143944ed9101dcd28fbd0",
-  "built_at": "2026-12-16T23:56:06Z",
-  "retrieved_at": "2026-11-25T13:50:21Z"
+  "story_revision": "0b995d761158a443",
+  "assets": "af0c64ad49",
+  "content_hash": "ddc74de54dd29a39a6bc8c693647e6fb98760d19ba6eba3d0da4d1585253bf4f",
+  "built_at": "2026-12-23T13:32:45Z",
+  "retrieved_at": "2026-12-23T13:32:29Z"
 }

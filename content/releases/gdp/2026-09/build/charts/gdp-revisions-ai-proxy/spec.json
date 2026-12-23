@@ -4,7 +4,7 @@
   "type": "category_bar",
   "title": "Information processing equipment, software and data centers",
   "subtitle": "Contribution to quarterly real GDP growth, percentage points at an annual rate.",
-  "caption": "BEA, seasonally adjusted. 2026 Q3, second estimate less advance estimate. Mike Konczal.",
+  "caption": "BEA, seasonally adjusted. 2026 Q3, third estimate less second estimate. Mike Konczal.",
   "groups": [
     {
       "id": "ipe",
@@ -34,87 +34,87 @@
   "data": [
     {
       "group": "ipe",
-      "name": "Advance estimate",
-      "value": 0.8487,
-      "order": 1,
-      "tip": "Information processing equipment\nAdvance estimate: +0.85 pp"
-    },
-    {
-      "group": "ipe",
       "name": "Second estimate",
       "value": 0.9349,
-      "order": 2,
+      "order": 1,
       "tip": "Information processing equipment\nSecond estimate: +0.93 pp"
     },
     {
       "group": "ipe",
-      "name": "Revision",
-      "value": 0.0862,
-      "order": 3,
-      "tip": "Information processing equipment\nRevision: +0.09 pp"
+      "name": "Third estimate",
+      "value": 0.9401,
+      "order": 2,
+      "tip": "Information processing equipment\nThird estimate: +0.94 pp"
     },
     {
-      "group": "software",
-      "name": "Advance estimate",
-      "value": 0.2313,
-      "order": 1,
-      "tip": "Software\nAdvance estimate: +0.23 pp"
+      "group": "ipe",
+      "name": "Revision",
+      "value": 0.0052,
+      "order": 3,
+      "tip": "Information processing equipment\nRevision: +0.01 pp"
     },
     {
       "group": "software",
       "name": "Second estimate",
       "value": 0.5131,
-      "order": 2,
+      "order": 1,
       "tip": "Software\nSecond estimate: +0.51 pp"
     },
     {
       "group": "software",
-      "name": "Revision",
-      "value": 0.2818,
-      "order": 3,
-      "tip": "Software\nRevision: +0.28 pp"
+      "name": "Third estimate",
+      "value": 0.4937,
+      "order": 2,
+      "tip": "Software\nThird estimate: +0.49 pp"
     },
     {
-      "group": "datacenters",
-      "name": "Advance estimate",
-      "value": 0.1856,
-      "order": 1,
-      "tip": "Data centers (measured by BEA, not a proxy)\nAdvance estimate: +0.19 pp"
+      "group": "software",
+      "name": "Revision",
+      "value": -0.0194,
+      "order": 3,
+      "tip": "Software\nRevision: -0.02 pp"
     },
     {
       "group": "datacenters",
       "name": "Second estimate",
       "value": 0.2251,
-      "order": 2,
+      "order": 1,
       "tip": "Data centers (measured by BEA, not a proxy)\nSecond estimate: +0.23 pp"
     },
     {
       "group": "datacenters",
-      "name": "Revision",
-      "value": 0.0395,
-      "order": 3,
-      "tip": "Data centers (measured by BEA, not a proxy)\nRevision: +0.04 pp"
+      "name": "Third estimate",
+      "value": 0.2323,
+      "order": 2,
+      "tip": "Data centers (measured by BEA, not a proxy)\nThird estimate: +0.23 pp"
     },
     {
-      "group": "all",
-      "name": "Advance estimate",
-      "value": 1.2656,
-      "order": 1,
-      "tip": "All three, gross of imports\nAdvance estimate: +1.27 pp"
+      "group": "datacenters",
+      "name": "Revision",
+      "value": 0.0072,
+      "order": 3,
+      "tip": "Data centers (measured by BEA, not a proxy)\nRevision: +0.01 pp"
     },
     {
       "group": "all",
       "name": "Second estimate",
       "value": 1.6731,
-      "order": 2,
+      "order": 1,
       "tip": "All three, gross of imports\nSecond estimate: +1.67 pp"
     },
     {
       "group": "all",
+      "name": "Third estimate",
+      "value": 1.6662,
+      "order": 2,
+      "tip": "All three, gross of imports\nThird estimate: +1.67 pp"
+    },
+    {
+      "group": "all",
       "name": "Revision",
-      "value": 0.4075,
+      "value": -0.007,
       "order": 3,
-      "tip": "All three, gross of imports\nRevision: +0.41 pp"
+      "tip": "All three, gross of imports\nRevision: -0.01 pp"
     }
   ]
 }

@@ -4,7 +4,7 @@
   "type": "grouped_column",
   "title": "Net contribution of computers, software and data centers to GDP growth",
   "subtitle": "Contribution to real GDP growth, net of imports of computers, percentage points at an annual rate.",
-  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the second estimate. Mike Konczal.",
+  "caption": "BEA, seasonally adjusted. Quarterly through 2026 Q3; latest is the third estimate. Mike Konczal.",
   "series": [
     {
       "key": "quarterly",
@@ -93,8 +93,8 @@
     },
     {
       "date": "2026-09-01",
-      "quarterly": 0.3481,
-      "four_quarter": 0.4982
+      "quarterly": 0.3308,
+      "four_quarter": 0.4936
     }
   ]
 }

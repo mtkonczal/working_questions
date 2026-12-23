@@ -2,7 +2,7 @@
   "id": "gdp-ai-net-revision",
   "calc": "ai_net_revision",
   "params": {
-    "prior_run": "run-20261111T143700Z-a0bc",
+    "prior_run": "previous_estimate",
     "subtitle": "Contribution to quarterly real GDP growth, percentage points at an annual rate.",
     "gdp_nominal": {
       "table": "T10105",
@@ -167,17 +167,17 @@
     "exports1": "T40206B:26 B850RX",
     "exports2": "T40205B:26 B850RC"
   },
-  "run_id": "run-20261125T135021Z-3ead",
-  "estimate": "second",
+  "run_id": "run-20261223T133229Z-8735",
+  "estimate": "third",
   "summary": {
     "latest_observation": "2026-09",
     "latest_quarter": "2026 Q3",
-    "estimate": "second",
-    "prior_run": "run-20261111T143700Z-a0bc",
-    "net_advance_pp": -0.0212,
-    "net_second_pp": 0.3481,
-    "net_revision_pp": 0.3693,
-    "imports_second_pp": -1.3623,
-    "imports_revision_pp": -0.249
+    "estimate": "third",
+    "prior_run": "run-20261125T135021Z-3ead",
+    "net_prior_pp": 0.3481,
+    "net_current_pp": 0.3308,
+    "net_revision_pp": -0.0174,
+    "imports_current_pp": -1.3688,
+    "imports_revision_pp": -0.0065
   }
 }

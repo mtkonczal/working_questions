@@ -1,13 +1,13 @@
 "panel","series","contribution_pp"
-"Information processing equipment","Advance estimate",0.8487
 "Information processing equipment","Second estimate",0.9349
-"Information processing equipment","Revision",0.0862
-"Software","Advance estimate",0.2313
+"Information processing equipment","Third estimate",0.9401
+"Information processing equipment","Revision",0.0052
 "Software","Second estimate",0.5131
-"Software","Revision",0.2818
-"Data centers (measured by BEA, not a proxy)","Advance estimate",0.1856
+"Software","Third estimate",0.4937
+"Software","Revision",-0.0194
 "Data centers (measured by BEA, not a proxy)","Second estimate",0.2251
-"Data centers (measured by BEA, not a proxy)","Revision",0.0395
-"All three, gross of imports","Advance estimate",1.2656
+"Data centers (measured by BEA, not a proxy)","Third estimate",0.2323
+"Data centers (measured by BEA, not a proxy)","Revision",0.0072
 "All three, gross of imports","Second estimate",1.6731
-"All three, gross of imports","Revision",0.4075
+"All three, gross of imports","Third estimate",1.6662
+"All three, gross of imports","Revision",-0.007
