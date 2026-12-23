@@ -1,0 +1,34 @@
+{
+  "page": "inflation-distribution",
+  "kind": "question",
+  "state": "published",
+  "snapshot_date": "2026-12-23",
+  "first_published_at": "2026-12-23T13:32:18Z",
+  "published_at": "2026-12-23T13:32:18Z",
+  "sources": [
+    {
+      "collection": "cpi",
+      "reference_month": "2026-11",
+      "run_id": "run-20261216T235806Z-ef9d",
+      "build_id": "build-20261218T145415Z-ef55",
+      "built_at": "2026-12-18T14:55:33Z",
+      "retrieved_at": "2026-12-16T23:58:06Z",
+      "edition_id": null
+    },
+    {
+      "collection": "pce",
+      "reference_month": "2026-11",
+      "run_id": "run-20261223T133142Z-9dbb",
+      "build_id": "build-20261223T133154Z-d040",
+      "built_at": "2026-12-23T13:31:54Z",
+      "retrieved_at": "2026-12-23T13:31:42Z",
+      "edition_id": null
+    }
+  ],
+  "story_revision": "d5890f65391666a2",
+  "story_sha256": "d5890f65391666a2a03afe81d50084dc73e9cbad0b2d8b751367ed8559dfea84",
+  "graphics_updated_at": "2026-12-23T13:32:18Z",
+  "text_updated_at": "2026-12-01T05:04:17Z",
+  "assets": "af0c64ad49",
+  "content_hash": "1832f8d679ab21cbbc80231ba56d60979644469e94000a15aac4382db447b629"
+}

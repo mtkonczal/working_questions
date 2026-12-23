@@ -1,0 +1,34 @@
+{
+  "page": "immigration-jobs",
+  "kind": "question",
+  "state": "published",
+  "snapshot_date": "2026-12-23",
+  "first_published_at": "2026-12-23T13:32:16Z",
+  "published_at": "2026-12-23T13:32:16Z",
+  "sources": [
+    {
+      "collection": "immigration",
+      "reference_month": "2026-10",
+      "run_id": "run-20261204T133638Z-492e",
+      "build_id": "build-20261204T133641Z-ea6c",
+      "built_at": "2026-12-04T13:36:44Z",
+      "retrieved_at": "2026-12-04T13:33:32Z",
+      "edition_id": null
+    },
+    {
+      "collection": "ipums",
+      "reference_month": "2026-11",
+      "run_id": "run-20261222T015917Z-250f",
+      "build_id": "build-20261223T030305Z-4ae3",
+      "built_at": "2026-12-23T03:03:07Z",
+      "retrieved_at": "2026-12-22T02:04:29Z",
+      "edition_id": null
+    }
+  ],
+  "story_revision": "adb5858d37b0fb6b",
+  "story_sha256": "adb5858d37b0fb6b9e8964a64b3113007415017abc35db95abf1d21d2d7f3a40",
+  "graphics_updated_at": "2026-12-23T13:32:16Z",
+  "text_updated_at": "2026-12-22T02:35:42Z",
+  "assets": "af0c64ad49",
+  "content_hash": "1ab0e27802d4bdf14deef166da4fd3a364016a64d01afd3da8c73aa2d1ea2b7c"
+}

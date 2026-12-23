@@ -20,7 +20,7 @@ Charts are drawn with JavaScript. Each chart's title, subtitle, source line and 
 - [IPUMS, November 2026](https://workingmacro.org/releases/ipums/index.html)
 - [Job Reports Briefing, November 2026](https://workingmacro.org/releases/jobs/index.html)
 - [JOLTS Briefing, October 2026](https://workingmacro.org/releases/jolts/index.html)
-- [PCE Briefing, October 2026](https://workingmacro.org/releases/pce/index.html)
+- [PCE Briefing, November 2026](https://workingmacro.org/releases/pce/index.html)
 - [Productivity Briefing, 2026 Q3](https://workingmacro.org/releases/productivity/index.html)
 
 ## Data tools

@@ -56,10 +56,10 @@
     },
     "pce": {
       "title": "PCE Briefing",
-      "latest": "2026-10",
-      "last_published_at": "2026-12-16T23:59:00Z",
+      "latest": "2026-11",
+      "last_published_at": "2026-12-23T13:31:55Z",
       "months": [
-        "2026-10"
+        "2026-11"
       ],
       "frequency": "monthly"
     },

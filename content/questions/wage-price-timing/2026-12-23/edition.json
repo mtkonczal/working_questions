@@ -1,0 +1,25 @@
+{
+  "page": "wage-price-timing",
+  "kind": "question",
+  "state": "published",
+  "snapshot_date": "2026-12-23",
+  "first_published_at": "2026-12-23T13:32:18Z",
+  "published_at": "2026-12-23T13:32:18Z",
+  "sources": [
+    {
+      "collection": "wageprices",
+      "reference_month": "2026-09",
+      "run_id": "run-20261223T133216Z-669e",
+      "build_id": "build-20261223T133216Z-669e",
+      "built_at": "2026-12-23T13:32:16Z",
+      "retrieved_at": "2026-12-23T13:31:42Z",
+      "edition_id": null
+    }
+  ],
+  "story_revision": "2d41b37ca4f63f19",
+  "story_sha256": "fd0cc1ab2c9565f8e5287b200cd8f0c1d02da005b2728d15d8353a72c3b5fc97",
+  "graphics_updated_at": "2026-12-23T13:32:18Z",
+  "text_updated_at": "2026-12-23T13:32:18Z",
+  "assets": "af0c64ad49",
+  "content_hash": "2161a85df28a7f98d247a44c425a31579ed2440d10750b6d092910695ab60b08"
+}

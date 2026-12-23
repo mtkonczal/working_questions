@@ -1,0 +1,36 @@
+{
+  "run_id": "run-20261223T133216Z-669e",
+  "reference_month": "2026-09",
+  "retrieved_utc": "2026-12-23T13:31:42Z",
+  "inputs": {
+    "eci": {
+      "run_id": "run-20261111T144509Z-bcd2",
+      "reference_month": "2026-09",
+      "retrieved_utc": "2026-11-11T14:45:09Z",
+      "file": "series_long.csv",
+      "sha256": "078ecaf06e9c4776481d6719432f87fc43e7c558d799c46687616d95f04235d7"
+    },
+    "pce": {
+      "run_id": "run-20261223T133142Z-9dbb",
+      "reference_month": "2026-11",
+      "retrieved_utc": "2026-12-23T13:31:42Z",
+      "file": "raw/nipadataM.txt",
+      "sha256": "d0b30cd2a3c06bea3a0520b34bb34837fe156ddfe5b78588cbbcde990baa9da0"
+    },
+    "cpi": {
+      "run_id": "run-20261216T235806Z-ef9d",
+      "reference_month": "2026-11",
+      "retrieved_utc": "2026-12-16T23:58:06Z",
+      "file": "cpi_weighted.csv.gz",
+      "sha256": "95930fa587cc937e878453778946954be55c9dafabf3a38b34fd811a1359407d"
+    }
+  },
+  "build_id": "build-20261223T133216Z-669e",
+  "run_status": "complete",
+  "built_at": "2026-12-23T13:32:16Z",
+  "results": {
+    "wage-price-timing": {
+      "status": "built"
+    }
+  }
+}
