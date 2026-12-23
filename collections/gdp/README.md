@@ -14,7 +14,8 @@ GDP is **quarterly**. A quarter is keyed by its last month: 2026 Q3 is `2026-09`
 | Build | `collections/gdp/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/gdp/work/builds/<build-id>/`, including `report.md` |
 | Preview | `collections/gdp/scripts/preview.sh` | no | `collections/gdp/work/preview/index.html` (briefing) and `library.html` (All GDP graphics) |
 | Edit | `python3 -m editor --open gdp` | no | `content/releases/gdp/story.md` |
-| Rollover | `python3 -m editor rollover --page gdp` | no | new edition: same section order and chart IDs, prose blank |
+| Rollover | `python3 -m editor rollover --page gdp` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
+| Publish text | `python3 -m editor publish-text --page gdp` | no | the updated `story.md` over the published quarter; refuses text left unchanged from an earlier release |
 | Publish | the editor's Publish button | no | `public/releases/gdp/<YYYY-MM>/` and the frozen edition `content/releases/gdp/<YYYY-MM>/` |
 
 ## Release day, one command

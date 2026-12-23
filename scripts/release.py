@@ -451,6 +451,12 @@ class Release:
                 out.append((editions.question_slug(p), p.story, sorted(touched & set(p.collections))))
         return sorted(out)
 
+    @staticmethod
+    def writeup_pending(page_id: str) -> bool:
+        from editor import registry, service
+        page = registry.load()[0].get(page_id)
+        return bool(page and service.writeup_pending(page))
+
     def chart_rows(self, coll: str, bid: str) -> list[tuple[str, str, str]]:
         man = self.builds_dir(coll) / bid / "manifest.json"
         if not man.is_file():
@@ -490,6 +496,10 @@ class Release:
         L += ["## Prose to review (AI text pass)", ""]
         for p in self.spec.get("editor_pages") or []:
             story = ROOT / "content" / "releases" / p / "story.md"
+            if self.writeup_pending(p):
+                L.append(f"- **WRITEUP PENDING** `{p}`: the live page is charts only until its standing text is updated. Update the numbers and analysis in `{story.relative_to(ROOT)}`, "
+                         f"then `python3 -m editor publish-text --page {p}`, commit and push (update-data skill, section 5).")
+                continue
             L.append(f"- Briefing `{p}`: graphics {self.pages.get(p, 'not run')}. Story: `{story.relative_to(ROOT)}` (write with the monthly-data-writeup skill).")
         for slug, story, colls in self.affected_questions():
             L.append(f"- Question `{slug}` (uses {', '.join(colls)}): {self.questions.get(slug, 'not refreshed in this run' if not self.a.rehearsal else 'rehearsal: not refreshed')}. Story: `{story}`")

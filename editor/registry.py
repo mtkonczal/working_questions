@@ -25,6 +25,7 @@ class Page:
     library_title: str = "All graphics"       # heading and link text of the page's chartbook (pages.yml: library_title)
     heading: str | None = None                # optional per-edition H1 template with {period} (pages.yml: heading); None => title
     frequency: str = "monthly"                # "monthly" (default) or "quarterly": how the homepage and calendar label the latest edition (pages.yml: frequency)
+    evolving: bool = False                    # one standing writeup, updated at every release instead of rewritten (pages.yml: evolving); see service.publish_text
 
     @property
     def story_path(self) -> Path:
@@ -62,5 +63,5 @@ def load(path: Path | None = None, root: Path = ROOT):
         if p["kind"] == "question":              # a question's title lives in its story front matter (pages.yml title is only a fallback)
             title = frontmatter.read(story).get("title") or title
         if not str(title or "").strip(): raise ValueError(f"page {pid}: no title (pages.yml title, or title: in the story front matter)")
-        pages[pid] = Page(pid, str(title).strip(), p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"), frequency=frequency, heading=p.get("heading"))
+        pages[pid] = Page(pid, str(title).strip(), p["kind"], route, p["story"], tuple(p["collections"]), root, p.get("library_title", "All graphics"), frequency=frequency, heading=p.get("heading"), evolving=bool(p.get("evolving", False)))
     return pages, collections

@@ -7,6 +7,7 @@
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
   publish-graphics --page jobs      publish the newest validated build to public/releases/<slug>/ (briefing, All graphics, homepage date) with no
                                     draft step; a new month rolls the story over and goes out as charts only (used by release.sh)
+  publish-text --page gdp           publish the updated working story over the published month's newest build (refuses text left unchanged from an earlier release)
   questions list|add|current|archive   the question registry (content/questions/questions.yml); each change regenerates public/questions/index.json and the archive
   lab publish <slug>|list           Data Visualization Lab: publish content/lab/<slug>/ as public/lab/<slug>/<today>/ (or, with versions: single in lab.yml, straight to public/lab/<slug>/) and refresh the picker
   about publish|edit                About this page: render content/about/about.md to public/about/index.html; `edit` opens the file
@@ -38,6 +39,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     sub.add_parser("rebuild-site")
     p = sub.add_parser("publish-graphics"); p.add_argument("--page", required=True); p.add_argument("--charts-only", action="store_true", help="same-month republish: drop the published text, keep its charts")
+    p = sub.add_parser("publish-text"); p.add_argument("--page", required=True); p.add_argument("--reviewed-unchanged", action="store_true", help="the text needed no change for this release")
     sub.add_parser("status", help="show published vs local release status, credentials, and stale questions")
     rp = sub.add_parser("release", help="run a monthly/quarterly release (refresh, build, publish graphics/Lab/questions)")
     rp.add_argument("collection", choices=["jobs", "cpi", "pce", "jolts", "gdp", "eci"])
@@ -65,7 +67,7 @@ def main(argv=None) -> int:
     p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")
     q.add_parser("notify", help="print how many questions have newer data (used by the release scripts)")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "publish-graphics", "status", "release", "questions", "lab", "about", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "publish-graphics", "publish-text", "status", "release", "questions", "lab", "about", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
     if a.cmd not in ("pointer",):
@@ -129,6 +131,13 @@ def main(argv=None) -> int:
         if res["status"] == "current":
             print(f"{page.id}: {res['reference_month']} already published from build {res['build_id']}; nothing to do"); return 0
         print(f"{page.id}: published {res['reference_month']} from build {res['build_id']} ({res['action']}) -> public/{page.route}/"); return 0
+    if a.cmd == "publish-text":
+        from .adapters.base import BuildError
+        try:
+            res = service.publish_text(page, registry.ROOT / ".editor-work" / "stage", reviewed_unchanged=a.reviewed_unchanged)
+        except BuildError as e:
+            print(f"publish-text: NOT published: {e}", file=sys.stderr); return 1
+        print(f"{page.id}: published the {res['reference_month']} writeup over build {res['build_id']} -> public/{page.route}/"); return 0
     if a.cmd == "rollover":
         import yaml
         adapter = service.ADAPTERS[page.collections[0]]

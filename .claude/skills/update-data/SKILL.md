@@ -1,6 +1,6 @@
 ---
 name: update-data
-description: Release-day data update for Working Questions. Mike names a scheduled release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", "IPUMS", or the "month-end" sweep of third-party inputs) and the agent runs scripts/release.sh, which pulls the new numbers, builds every graphic and its downstream collections, publishes immediately with no draft step (briefing, All graphics, homepage date, Lab pieces, stale questions), commits and pushes, and writes a handoff for the text pass. The agent then checks the headline figures and reports. Use for "update jobs", "update the CPI numbers", "update IPUMS", "new numbers are out", "run the jobs numbers", or a bare release name on release day. Briefing prose is a separate later step (monthly-data-writeup).
+description: Release-day data update for Working Questions. Mike names a scheduled release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", "IPUMS", or the "month-end" sweep of third-party inputs) and the agent runs scripts/release.sh, which pulls the new numbers, builds every graphic and its downstream collections, publishes immediately with no draft step (briefing, All graphics, homepage date, Lab pieces, stale questions), commits and pushes, and writes a handoff for the text pass. The agent then checks the headline figures and reports. Use for "update jobs", "update the CPI numbers", "update IPUMS", "new numbers are out", "run the jobs numbers", or a bare release name on release day. Briefing prose is a separate later step (monthly-data-writeup), except GDP, whose standing writeup is updated as part of the release.
 metadata:
   version: "0.4"
 ---
@@ -9,7 +9,7 @@ metadata:
 
 Mike names the release, often right around release time. Do not ask what to run: this file says. Identical copies live in `.agents/skills/update-data/` and `.claude/skills/update-data/`; edit both together.
 
-The goal is one connected flow: pull the new data, publish every graphic/Lab/question update immediately with **no draft step**, and **commit and push right away** (git rollback is the safety net). `scripts/release.sh` does all of that in one command; `collections/dependencies.yml` says what each release feeds. Writing the briefing prose is separate (`monthly-data-writeup`).
+The goal is one connected flow: pull the new data, publish every graphic/Lab/question update immediately with **no draft step**, and **commit and push right away** (git rollback is the safety net). `scripts/release.sh` does all of that in one command; `collections/dependencies.yml` says what each release feeds. Writing the briefing prose is separate (`monthly-data-writeup`), except for GDP: its standing writeup is updated in the same session (section 5).
 
 Run everything from `/Users/mtkonczal/Documents/GitHub/working_questions`. Credentials live in `~/.Renviron`; the CLI loads them automatically. Never print them.
 
@@ -41,12 +41,12 @@ Run it with `run_in_background` and wait for the exit notification (do not poll)
 scripts/release.sh <collection> <period> --wait-timeout 600
 ```
 
-Add `--release-date <YYYY-MM-DD>` for `jobs`, `--estimate advance|second|third` for `gdp`, or `--estimate preliminary|revised` for `productivity`. Examples: `scripts/release.sh cpi 2026-11 --wait-timeout 600`, `scripts/release.sh gdp 2026-Q3 --estimate second --wait-timeout 600`. For a GDP second or third estimate, add `--charts-only` to publish the charts without the earlier estimate's text, whose numbers are superseded; the working `story.md` is kept.
+Add `--release-date <YYYY-MM-DD>` for `jobs`, `--estimate advance|second|third` for `gdp`, or `--estimate preliminary|revised` for `productivity`. Examples: `scripts/release.sh cpi 2026-11 --wait-timeout 600`, `scripts/release.sh gdp 2026-Q3 --estimate second --wait-timeout 600`. GDP goes out as charts only at first, at every estimate, because the old text quotes superseded numbers; the text is archived and kept in the working `story.md`. **A GDP release is not finished until section 5 is done.** (`--charts-only` does the same for a same-month re-release of any other page.)
 
 In order, every step timed in the log:
 1. **Refresh.** The refresh script polls the agency (capped backoff, up to `--wait-timeout` seconds, default 300) until the month is posted, including the 8:30–8:32 BLS stagger. A GDP second or third estimate also waits for a BEA file modified after 08:25 today, and stops if the download is identical to the earlier estimate's. A productivity revised estimate waits until a headline value for the quarter differs from the saved preliminary run.
 2. **Build** the charts offline and write `collections/<collection>/work/latest.txt`.
-3. **Publish the briefing first** (rollover, then `publish-graphics`), so no downstream failure can hold it back. On a same-month re-run (GDP second or third estimate), it republishes that edition's existing text with the new build.
+3. **Publish the briefing first** (rollover, then `publish-graphics`), so no downstream failure can hold it back. On a same-month re-run (GDP second or third estimate), it republishes that edition's existing text with the new build (GDP: charts only until section 5).
 4. **Lab pieces** fed by the release are updated and published.
 5. **Downstream builds** from `collections/dependencies.yml` (inflation, affordability, wageprices, labormarket, aieffects, deportations). A failure is a warning, not a stop: questions keep that collection's last-good build. Then `questions refresh --all-stale`.
 6. **Verify**: every new build passes `collections/_shared/scripts/resolve.R`, and published HTML references only assets on disk.
@@ -98,12 +98,25 @@ Naming the release is authorization to commit and push. `release.sh` does it (se
    - Never force-add gitignored `collections/*/data/runs/` or `collections/*/work/`.
 3. Commit with `Jobs <Month YYYY> Pass 2 (flat files)` for the follow-up (or `<Name> <Month YYYY> data update` for the fallback) and push to `origin main`.
 
-## 5. Report (short)
+## 5. Update the standing writeup (GDP)
+
+Pages marked `evolving: true` in `editor/pages.yml` (GDP) keep one writeup that evolves with each estimate and quarter. Mike's standing instruction: update the numbers, touch up the analysis, never lose the text. The handoff says **WRITEUP PENDING** until it is done. Do it right after the release, without asking:
+
+1. Read `content/releases/gdp/story.md` as it is now (Mike may have edited it). Do not start over, and never publish an older copy over his edits.
+2. Check every sentence with a number or a claim against the new build: `content/releases/gdp/<YYYY-MM>/build/charts/<id>/{data.csv,metadata.json}`. Numbers not in a chart (final sales by estimate, software spending and prices) come from the runs in `collections/gdp/data/runs/` (`gdp_tables.csv.gz`, `raw/nipadataQ.txt`). Compare with the previous estimate's run.
+3. Change the numbers, then the sentences the data no longer support: signs, "led by", "all of", what drove the revision. A second or third estimate compares with the estimate before it. A new quarter's advance estimate has no revisions, so rewrite the revision paragraphs around the quarter's growth and check that the revision charts still build. Keep the structure, definitions, method notes, caveats and Mike's voice. Leave sentences that still hold alone. Follow `anti-slop` and `~/.claude/guides/voice.md`.
+4. `python3 -m editor publish-text --page gdp`. It refuses text unchanged from an earlier release; use `--reviewed-unchanged` only after step 2 found nothing to change.
+5. Commit `content/releases/gdp` and `public/` as `GDP: update writeup to the <estimate> estimate` and push.
+6. In the report, list the sentences whose meaning changed, not just their numbers, so Mike can check them.
+
+Every replaced version is kept in `content/releases/gdp/archive/`. Never delete from it.
+
+## 6. Report (short)
 
 1. **Run & build:** IDs, status, chart count (built vs pending/held), downstream builds, how long the wait took, and the handoff path.
 2. **Headline numbers:** compact list from `report.md` (marked unverified against the agency release unless checked).
 3. **Live & pushed:** commit hash and what updated (briefing, All graphics, homepage, Lab, questions).
 4. **Warnings:** every warning in the handoff (NSA revisions, pending/held charts, Lab or downstream failure, refused questions, uncommitted dirty paths), and Jobs Pass 2 running in background.
-5. **Next:** briefing prose (`monthly-data-writeup` / `python3 -m editor --open <collection>`), working from the handoff's "Prose to review" list.
+5. **Next:** briefing prose for other pages (`monthly-data-writeup` / `python3 -m editor --open <collection>`), working from the handoff's "Prose to review" list.
 
 Never claim a check, build, or push that did not happen. If a step failed, report which one and its exact retry command.
