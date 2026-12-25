@@ -59,7 +59,6 @@ pages:
     story: content/releases/gdp/story.md
     collections: [gdp]
     library_title: All GDP graphics
-    evolving: true                  # one standing writeup: a release carries it forward for updating, never blanks it (python3 -m editor publish-text --page gdp)
     frequency: quarterly            # the homepage and calendar print the quarter (2026 Q3), not the month
   - id: eci
     title: ECI Briefing

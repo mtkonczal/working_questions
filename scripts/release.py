@@ -1,4 +1,8 @@
-"""Release-day orchestrator: graphics only, no LLM step. Entry point: scripts/release.sh <collection> <period> [flags].
+"""Release-day orchestrator, stage 1 of 3: data and graphics. Entry point: scripts/release.sh <collection> <period> [flags].
+
+A release with a briefing page stops here with everything on this Mac and nothing pushed. Its local page opens as soon as it exists (step 3), and stage 2
+(scripts/release_stages.py: finish) checks the updated writeup and pushes; stage 3 (museum) follows. A release with no briefing page (the month-end sweep)
+has no text to wait for and is committed and pushed at step 8.
 
 Order (every step is timed in the log and the handoff):
   0. inputs   input_refresh_cmds: third-party downloads that save dated inputs (month-end sweep). Non-fatal: a failed one leaves that
@@ -12,7 +16,8 @@ Order (every step is timed in the log and the handoff):
      then `questions refresh --all-stale` (skipped in a rehearsal)
   6. verify   every new build resolves through collections/_shared/scripts/resolve.R; published HTML references only existing assets
   7. handoff  work/release_handoff/<collection>-<period>[-<estimate>].md (…-rehearsal.md for a rehearsal) for the separate AI text pass
-  8. git      add only the release paths, commit "Release: <collection> <period> (graphics)", push (not with --rehearsal or --no-push)
+  8. git      with a briefing page: save work/release_state/<collection>-<period>.json for stage 2. Without one: add only the release paths, commit
+              "Release: <collection> <period> (graphics)", push (not with --rehearsal or --no-push)
 
 There is no separate site build: GitHub Pages (.github/workflows/deploy-pages.yml) uploads public/ verbatim on a push that touches it, and
 publish-graphics / lab publish / questions refresh are what write public/. `python3 -m editor rebuild-site` regenerates every edition and
@@ -39,6 +44,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402  (editor/.venv provides it)
 from editor.release import load_env, _missing_asset_refs  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+import release_stages as stages  # noqa: E402
 
 RUN_RE = re.compile(r"\bRun(?: ID)?:?\s+(run-\d{8}T\d{6}Z-[0-9a-f]{4})\b")      # "Run: run-…" (most), "Run ID: run-…" (jobs)
 BUILD_RE = re.compile(r"\bBuild:\s*(build-\d{8}T\d{6}Z-[0-9a-f]{4})\b")
@@ -120,11 +127,15 @@ class Release:
         logs.mkdir(parents=True, exist_ok=True)
         self.log = logs / f"release-{self.c}-{a.period}-{stamp}{'-rehearsal' if a.rehearsal else ''}.log"
         self.run_id, self.build_id = a.run_id, None
-        self.artifact = self.aux_run_id = None
+        self.artifact, self.aux_run_id = None, a.aux_run_id
         self.builds: dict[str, list[str]] = {}            # collection -> new build ids from this release
         self.lab: dict[str, str] = {}
         self.questions: dict[str, str] = {}
         self.pages: dict[str, str] = {}
+        self.staged = bool(spec.get("editor_pages")) and not a.rehearsal and not a.dry_run
+        self.before: dict[str, str] = {}
+        self.question_state: dict = {}
+        self.setup_warnings = 0                  # warnings about git, not about the data
 
     # ---- process plumbing ------------------------------------------------------------------------------------------------------
     def say(self, msg: str) -> None:
@@ -386,8 +397,7 @@ class Release:
                 return
         for p in pages:
             self.step(f"3. rollover {p}", [sys.executable, "-m", "editor", "rollover", "--page", p])
-            rc, out = self.step(f"3. publish-graphics {p}", [sys.executable, "-m", "editor", "publish-graphics", "--page", p]
-                                + (["--charts-only"] if self.a.charts_only else []))
+            rc, out = self.step(f"3. publish-graphics {p}", [sys.executable, "-m", "editor", "publish-graphics", "--page", p])
             self.pages[p] = "published" if rc == 0 else f"NOT published (exit {rc})"
             if rc != 0:
                 self.warnings.append(f"publish-graphics {p} failed (exit {rc}): {out.strip().splitlines()[-1] if out.strip() else ''}")
@@ -401,6 +411,10 @@ class Release:
                         self.pages[p] = f"published build {got} (NOT this release's {self.build_id})"
                 except Exception as e:                                   # noqa: BLE001  (a check, never a crash)
                     self.warnings.append(f"{p}: could not confirm which build was published: {e}")
+                local = ROOT / "public" / "releases" / p / "index.html"
+                self.say(f"READY TO READ on this Mac: {local.relative_to(ROOT)}")
+                if not self.a.no_open and sys.platform == "darwin":
+                    subprocess.run(["open", str(local)], check=False)
 
     def questions_refresh(self) -> None:
         if self.a.rehearsal:
@@ -497,10 +511,9 @@ class Release:
         for p in self.spec.get("editor_pages") or []:
             story = ROOT / "content" / "releases" / p / "story.md"
             if self.writeup_pending(p):
-                L.append(f"- **WRITEUP PENDING** `{p}`: the live page is charts only until its standing text is updated. Update the numbers and analysis in `{story.relative_to(ROOT)}`, "
-                         f"then `python3 -m editor publish-text --page {p}`, commit and push (update-data skill, section 5).")
+                L.append(f"- **WRITEUP PENDING** `{p}`: update the numbers and analysis in `{story.relative_to(ROOT)}`, then `scripts/release.sh finish {self.c}` (release skill, stage 2).")
                 continue
-            L.append(f"- Briefing `{p}`: graphics {self.pages.get(p, 'not run')}. Story: `{story.relative_to(ROOT)}` (write with the monthly-data-writeup skill).")
+            L.append(f"- Briefing `{p}`: graphics {self.pages.get(p, 'not run')}. Story: `{story.relative_to(ROOT)}`.")
         for slug, story, colls in self.affected_questions():
             L.append(f"- Question `{slug}` (uses {', '.join(colls)}): {self.questions.get(slug, 'not refreshed in this run' if not self.a.rehearsal else 'rehearsal: not refreshed')}. Story: `{story}`")
         L.append("")
@@ -536,7 +549,25 @@ class Release:
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, env=self.env)   # GIT_TERMINAL_PROMPT=0: never hang
 
     def dirty(self) -> list[str]:
-        return [ln for ln in self.git("status", "--porcelain", "--", *self.publish_paths()).stdout.splitlines() if ln.strip()]
+        """Release files already changed before this run, leaving out what another open release wrote (PCE and GDP on the same morning)."""
+        return stages.foreign(self.publish_paths())
+
+    def hand_to_text_pass(self, dirty_before: list[str]) -> int:
+        """End of stage 1: record what stage 2 needs. Nothing is committed or pushed."""
+        page = self.spec["editor_pages"][0]
+        ok = self.pages.get(page) == "published"
+        s = stages.open_state(collection=self.c, period=self.a.period, estimate=self.a.estimate, month=self.month, frequency=self.freq, page=page,
+                              build_collection=self.coll, build_id=self.build_id, run_id=self.run_id, collections={self.coll, *self.builds},
+                              paths=self.publish_paths(), dirty_before=dirty_before, before=self.before.get(page, ""), question_state=self.question_state,
+                              data_warnings=self.warnings[self.setup_warnings:], unpublished=None if ok else self.pages.get(page, "the publish step did not run"),
+                              headlines=self.spec.get("headlines") or [], started=self.started)
+        self.skip("8. git commit/push", "stage 2 pushes, after the text is updated")
+        if dirty_before:
+            self.warnings.append("stage 2 will not commit until these earlier changes are committed or set aside: " + "; ".join(dirty_before[:10]))
+        for h in s["headlines"]:
+            self.say(f"Headline: {h['label']}: " + (h["error"] if "error" in h else f"{h['previous']:.2f} to {h['latest']:.2f} (95% of past moves within {h['limit']:.2f}){'  LARGE MOVE: stops for Mike' if h['large'] else ''}"))
+        self.say(f"NEXT: start `scripts/release.sh fallback` in the background, update content/releases/{page}/story.md, then `scripts/release.sh finish {self.c}`.")
+        return 0
 
     def commit_push(self, dirty_before: list[str]) -> int:
         if self.a.rehearsal or self.a.no_push or self.a.dry_run:
@@ -571,6 +602,10 @@ class Release:
     def preflight(self) -> tuple[list[str], int]:
         """Git state before anything runs. Returns (release paths already dirty, exit code). Only a real, pushing release checks origin."""
         dirty = self.dirty()
+        waiting = [s["key"] for s in stages.open_states()]
+        if waiting and not (self.staged or self.a.rehearsal or self.a.no_push or self.a.dry_run):
+            self.say(f"STOP: {', '.join(waiting)} is built here and not pushed yet; pushing {self.c} now would publish it too. Finish that release first.")
+            return dirty, 1
         if self.a.rehearsal or self.a.no_push or self.a.dry_run:
             return dirty, 0
         staged = [ln for ln in self.git("diff", "--cached", "--name-only").stdout.splitlines() if ln.strip()]
@@ -588,11 +623,21 @@ class Release:
             self.warnings.append("git fetch failed; could not check whether the branch is behind origin")
         return dirty, 0
 
+    def remember_text(self) -> None:
+        from editor import registry, service
+        for p in self.spec.get("editor_pages") or []:
+            page = registry.load()[0][p]
+            self.before[p] = service.read_story(page) if page.story_path.is_file() else ""
+        self.question_state = {k: {"clean": q["clean"]} for k, q in stages.questions({self.coll, *(d["name"] for d in self.spec.get("downstream_collections") or [])}).items()}
+
     def run(self) -> int:
         self.say(f"Release {self.c} {self.a.period}{' [REHEARSAL]' if self.a.rehearsal else ''} started {self.started}. Log: {self.log.relative_to(ROOT)}")
         rc = 1
         try:
             dirty_before, rc = self.preflight()
+            self.setup_warnings = len(self.warnings)
+            if self.staged and rc == 0:
+                self.remember_text()
             if rc == 0:
                 rc = self.refresh() or self.build()
             if rc == 0:
@@ -606,7 +651,7 @@ class Release:
                         rc_pv, _ = self.step("6b. post-verify cleanup", shlex.split(cmd))
                         if rc_pv != 0:
                             self.warnings.append(f"post-verify cleanup failed (exit {rc_pv}): {cmd}")
-                rc = self.commit_push(dirty_before)
+                rc = self.hand_to_text_pass(dirty_before) if self.staged else self.commit_push(dirty_before)
         finally:
             path = self.handoff(rc)
             total = round(sum(s["seconds"] for s in self.steps), 1)
@@ -622,17 +667,18 @@ ESTIMATES = {"gdp": ("advance", "second", "third"), "productivity": ("preliminar
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="scripts/release.sh", description="Release-day graphics pipeline (no text step).")
+    ap = argparse.ArgumentParser(prog="scripts/release.sh", description="Release-day data and graphics (stage 1). Then: check, finish, fallback, museum (scripts/release_stages.py).")
     ap.add_argument("collection")
     ap.add_argument("period", help="YYYY-MM (monthly), YYYY-Qn or quarter-end YYYY-MM (quarterly), YYYY (annual)")
     ap.add_argument("--rehearsal", action="store_true", help="practice pull: never waits, publishes, writes latest.txt, commits or pushes")
     ap.add_argument("--no-wait", action="store_true", help="do not poll the agency before refreshing")
     ap.add_argument("--wait-timeout", type=int, help="seconds to poll before giving up (refresh default: 300)")
-    ap.add_argument("--no-push", action="store_true", help="publish locally but do not commit or push")
-    ap.add_argument("--charts-only", action="store_true", help="same-period re-release (GDP second/third): publish charts without the earlier estimate's text")
+    ap.add_argument("--no-push", action="store_true", help="publish locally but do not commit or push (a release with a briefing page never pushes at this stage)")
+    ap.add_argument("--no-open", action="store_true", help="do not open the local page in the browser")
     ap.add_argument("--no-questions", action="store_true", help="skip questions refresh --all-stale")
     ap.add_argument("--dry-run", action="store_true", help="print the commands without running them")
     ap.add_argument("--run-id", help="build this existing run instead of refreshing (manual imports, re-runs)")
+    ap.add_argument("--aux-run-id", help="with --run-id: the saved second pull to build with (jobs revisions, revrun-...)")
     ap.add_argument("--input", help="input path for manual imports ({input} in dependencies.yml)")
     ap.add_argument("--estimate", choices=["advance", "second", "third", "preliminary", "revised"],
                     help="GDP: advance|second|third; productivity: preliminary|revised")

@@ -38,18 +38,17 @@ index.html               root redirect to public/index.html for local file/root 
 
 ## Run a release
 
-Run commands from the repository root. `refresh` needs network access and API credentials from `~/.Renviron`; `build`, `preview`, `rebuild-site`, and the editor work offline from saved runs.
+Every release runs through one command, in three stages. The runbook is the `release` skill (`.claude/skills/release/SKILL.md`).
 
 ```sh
-BLS_CONTACT_EMAIL=<address> collections/cpi/scripts/release.sh 2026-10
-collections/jobs/scripts/release.sh 2026-10 2026-11-06      # pass 1 (BLS API: BLS_KEY)
-collections/jobs/scripts/release_flatfiles.sh 2026-10       # pass 2 (CES flat files: BLS_CONTACT_EMAIL)
-collections/pce/scripts/release.sh 2026-09                  # public BEA flat files (no key)
-collections/jolts/scripts/release.sh 2026-09                # BLS_KEY
-collections/gdp/scripts/release.sh 2026-09 advance          # quarterly (2026-09 = 2026 Q3)
-collections/eci/scripts/release.sh 2026-09                  # quarterly; BLS_KEY
-scripts/release.sh productivity 2026-Q3 --estimate revised  # quarterly, preliminary|revised; BLS_KEY
+scripts/release.sh jobs 2026-12 --wait-timeout 600   # 1. wait for the agency, build, show the charts on this Mac
+scripts/release.sh fallback                          #    in the background: charts go out alone after 20 minutes if the text is stuck
+scripts/release.sh check jobs                        # 2. test the updated story.md against the new data
+scripts/release.sh finish jobs                       #    publish the text, commit and push, or stop and say why
+scripts/release.sh museum jobs                       # 3. update museum.workingmacro.org
 ```
+
+Quarterly releases take `2026-Q4`, plus `--estimate advance|second|third` for GDP and `--estimate preliminary|revised` for productivity. Refresh needs network access and the keys in `~/.Renviron`; everything after it works offline from saved runs.
 
 Each collection's runbook is `collections/<name>/README.md`. To write or edit a briefing locally:
 

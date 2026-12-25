@@ -23,7 +23,7 @@ scripts/release.sh productivity 2026-Q4 --estimate revised --wait-timeout 600   
   compensation, output, hours) differs from the newest saved run of that quarter. Compensation and unit labor costs usually revise. If BLS
   revised none of the five, the wait times out (exit 75): confirm on bls.gov, then re-run with `--no-wait`.
 
-Everything after the refresh (build, publish, handoff, commit) is `scripts/release.py`; see the update-data skill.
+Everything after the refresh (build, publish, handoff, commit) is `scripts/release.py`; see the `release` skill.
 
 ## The split
 

@@ -15,10 +15,12 @@ edition key (`releases/eci/2026-09/`). Chart text names quarters in words ("Quar
 | Build | `collections/eci/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/eci/work/builds/<build-id>/`, including `report.md` |
 | Preview | `collections/eci/scripts/preview.sh` | no | `collections/eci/work/preview/index.html` (briefing) and `library.html` (All ECI graphics) |
 | Edit | `python3 -m editor --open eci` | no | `content/releases/eci/story.md` |
-| Rollover | `python3 -m editor rollover --page eci` | no | new edition: same section order and chart IDs, prose blank |
+| Rollover | `python3 -m editor rollover --page eci` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish | the editor's Publish button | no | `public/releases/eci/<YYYY-MM>/` and the frozen edition `content/releases/eci/<YYYY-MM>/` |
 
 ## Release day, one command
+
+**Use `scripts/release.sh eci <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
 
 ```sh
 collections/eci/scripts/release.sh 2026-09                  # 2026 Q3 (published 2026-10-30)

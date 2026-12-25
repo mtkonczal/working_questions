@@ -8,6 +8,8 @@ Record series IDs, CPI-U/CPI-W universe, SA/NSA status, dates, item basket, deno
 
 For breadth, distinguish item counts, weights normalized within covered items, and the share of the full all-items basket. Report missing categories/coverage. For wages, identify all employees versus production/nonsupervisory employees; hourly versus weekly earnings; nominal versus CPI-adjusted values; CPI-U versus CPI-W; and the exact cumulative baseline. Weekly earnings also depend on hours. Preserve source deflators even when they differ from a BLS headline convention, and disclose that difference. Label interpolation and distinguish an estimate from a published year-over-year comparison.
 
+Settled choices: the opening uses only the five-part headline onion, not the core onion or separate energy and goods/services breakdowns. The two onions use different source calculations (the core one compounds weighted monthly index changes, the headline one multiplies published effects by 12), so do not treat them as the same measure. A claim about a majority of *items* uses unweighted breadth. The cumulative real wage chart starts at December 2024 = 0%. October 2025 CPI was not collected: interpolated results are labeled estimates, and missing weights are not interpolated.
+
 ## PCE
 
 Find the established BEA/source-repository workflow and exact table/line or series identifiers. Pin release vintage, reference month, price versus nominal spending versus real spending, headline/core/exclusion basket, seasonal adjustment, and annualization. Distinguish a monthly percent change from an annualized rate or an annual-rate level. Do not treat a price index level as a spending flow.
@@ -30,7 +32,7 @@ Pooled annual charts use calendar years for history and the trailing 12 calendar
 
 Construction is tracked as the foreign-born share of construction employment rather than raw CPS levels, with the caveat that annual CPS population-control updates can affect shares too. Job-finding flows (`ipums-job-finding-by-nativity`, `dep-job-finding`) lag the CPS reference month by one month and use a 12-calendar-month moving average (`min_obs = 10` around the October 2025 gap).
 
-For `ai-occupations` regressions on `ai-effects`, verify all five exposure metrics (Consensus PCA, Anthropic AEI, Eloundou, Copilot, Felten), check Office & Administrative Support (Major 43) drop-one sensitivity, and check OpenAI transition tier growth from unrounded `ts.emp12` to avoid double-rounding. When publishing prose updates to question pages (`ai-effects`, `immigration-jobs`, `deportations-native-workers`), publish via `editor.service.publish()`—never `questions refresh`, which carries the prior frozen snapshot's text forward unchanged.
+For `ai-occupations` regressions on `ai-effects`, verify all five exposure metrics (Consensus PCA, Anthropic AEI, Eloundou, Copilot, Felten), check Office & Administrative Support (Major 43) drop-one sensitivity, and check OpenAI transition tier growth from unrounded `ts.emp12` to avoid double-rounding. When publishing prose updates to question pages (`ai-effects`, `immigration-jobs`, `deportations-native-workers`), edit the question's `story.md` and let `scripts/release.sh finish` publish it; `questions refresh` carries the previous text forward unchanged.
 
 ## Other releases
 

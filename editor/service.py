@@ -292,9 +292,8 @@ def rollover_story(page, ref, default_ids: list | None = None) -> dict:
     """Editorial rollover for a page that follows a monthly release (CPI).
 
     Same reference month as the story's edition marker: nothing changes (in-progress prose survives every rebuild of that edition).
-    New month: archive the story, then write a fresh one that keeps the previous section order, chart IDs and windows
-    (chart directives and Markdown headings) with ALL other prose blank. First time with no story: seed from default_ids.
-    An evolving page (pages.yml) is archived the same way but keeps its full text, to be updated and published with publish_text().
+    New month: archive a copy of the story and leave the working story whole. Every release page has one standing writeup, updated at each
+    release and published with publish_text(); it is never blanked. First time with no story: seed from default_ids.
     Never overwrites an archive. A rehearsal build rolls over like any other, so the rehearsal story is archived, not lost."""
     marker = story_edition_path(page); cur = _read_json(marker)
     coll = page.collections[0]
@@ -315,16 +314,8 @@ def rollover_story(page, ref, default_ids: list | None = None) -> dict:
     dest = arch / f"story-{tag}.md"; n = 2
     while dest.exists(): dest = arch / f"story-{tag}-{n}.md"; n += 1
     dest.write_text(old)
-    if page.evolving:      # the standing writeup stays in the working story, numbers and all, until the release's text pass updates it
-        write_marker(tag); return {"action": "carried", "archived_to": str(dest.relative_to(page.root)), "charts": len(parsed.charts), "reference_month": ref.reference_month, "rolled_from": tag}
-    parts = []
-    for b in parsed.blocks:
-        if isinstance(b, Chart): parts.append(directive_text(b.collection, b.chart_id, b.window, b.show_title))
-        else:
-            heads = [ln for ln in b.text.split("\n") if ln.startswith("#")]
-            if heads: parts.append("\n".join(heads))
-    page.story_path.write_text("\n\n".join(parts) + ("\n" if parts else ""))
-    write_marker(tag); return {"action": "rolled", "archived_to": str(dest.relative_to(page.root)), "charts": len(parsed.charts), "reference_month": ref.reference_month, "rolled_from": tag}
+    write_marker(tag)
+    return {"action": "carried", "archived_to": str(dest.relative_to(page.root)), "charts": len(parsed.charts), "reference_month": ref.reference_month, "rolled_from": tag}
 
 
 def _atomic_copy(src: Path, dst: Path):
@@ -487,7 +478,7 @@ def publish(page, text: str, refs: dict, story_revision: str, stage_root: Path, 
 
 def graphics_text(text: str) -> str:
     """The chart directives of a story, in order, with every heading and paragraph dropped: the text of a graphics-only edition.
-    Headings go too, because a rolled-over story's headings still describe the previous month."""
+    Headings go too, because a carried-over story's headings still describe the previous month."""
     return "\n\n".join(directive_text(c.collection, c.chart_id, c.window, c.show_title, c.title) for c in parse(text).charts) + "\n"
 
 
@@ -506,9 +497,28 @@ def archive_text(page, text: str, tag: str) -> str | None:
 
 
 def writeup_pending(page, content_root: Path | None = None) -> bool:
-    """An evolving page whose newest published edition is charts only: its writeup still has to be updated and published."""
+    """The newest published edition is charts only while the working story has text: the writeup still has to be updated and published."""
+    if not editions.release_slug(page): return False
     ed_dir = editions.editions_dir(page, content_root); months = editions.months(ed_dir)
-    return bool(page.evolving and months and not has_prose((ed_dir / months[-1] / "story.md").read_text()))
+    return bool(months and has_prose(read_story(page)) and not has_prose((ed_dir / months[-1] / "story.md").read_text()))
+
+
+def first_estimate_gaps(build_dir: Path) -> set:
+    """Charts a quarter's FIRST estimate cannot have: they compare it with an earlier estimate of the same quarter (GDP advance). Any other
+    pending chart is a problem and still blocks publication."""
+    man = _read_json(build_dir / "manifest.json") or {}
+    if man.get("estimate") != "advance": return set()
+    return {cid for cid, r in (man.get("results") or {}).items() if r.get("status") == "pending" and "first of its quarter" in (r.get("reason") or "")}
+
+
+def publish_question_text(page, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None, now: str | None = None) -> dict:
+    """Publish a question's edited working story over the newest build of each of its collections (a new dated snapshot; same day replaces)."""
+    if not editions.is_question(page): raise BuildError(f"page {page.id}: not a question page")
+    text = read_story(page); refs = {c: ADAPTERS[c].resolve_build() for c in sorted({c.collection for c in parse(text).charts})}
+    resolved = resolve_page(page, text, refs)
+    problems = publish_problems(page, text, refs, strict=True, resolved=resolved)
+    if problems: raise BuildError("; ".join(p["message"] for p in problems))
+    return publish(page, text, refs, story_sha256(text)[:16], stage_root, public_root=public_root, content_root=content_root, now=now, resolved=resolved)
 
 
 def publish_text(page, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None, now: str | None = None, reviewed_unchanged: bool = False) -> dict:
@@ -530,15 +540,12 @@ def publish_text(page, stage_root: Path, public_root: Path | None = None, conten
     return {"status": "published", "reference_month": month, "build_id": ref.build_id, "record": record}
 
 
-def publish_graphics(page, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None, now: str | None = None,
-                     charts_only: bool = False) -> dict:
-    """Release day with no draft step: publish the release page's newest validated build as soon as it exists.
+def publish_graphics(page, stage_root: Path, public_root: Path | None = None, content_root: Path | None = None, now: str | None = None) -> dict:
+    """Stage 1 of a release: write the release page's newest validated build to public/ as soon as it exists, charts only.
 
-    New reference month: roll the editor's story over (archive last month's text, keep section order and chart IDs, blank the prose) and publish
-    an edition of the chart directives alone, so last month's prose and headings never sit over this month's charts. The briefing text is
-    written later in the editor; publishing it replaces this edition.
-    Month already published from an older build (a re-run after a late revisions page, say): republish that edition's own frozen text with the new build.
-    With charts_only, or always on an evolving page, archive that text, then drop it and publish its charts alone (a later GDP estimate: the old prose quotes superseded numbers). The working story is untouched.
+    Old text never sits over new charts, so whenever the build changes (a new month, a later GDP estimate, a re-run) the text that comes off the
+    page is archived and the edition is the story's chart directives alone. The working story keeps its full text; the text pass updates it and
+    publish_text() puts it back over the charts.
     Same build already published: nothing happens.
     Any chart in the text that is pending, held or unavailable in the build blocks the publication (strict gate: no human is there to confirm)."""
     if not editions.release_slug(page):
@@ -554,10 +561,9 @@ def publish_graphics(page, stage_root: Path, public_root: Path | None = None, co
         rec = json.loads((frozen / "edition.json").read_text())
         if rec.get("build_id") == ref.build_id:
             return {"status": "current", "reference_month": month, "build_id": ref.build_id}
-        text, action = (frozen / "story.md").read_text(), "republished with the published text"
-        if charts_only or page.evolving:
-            kept = archive_text(page, text, f"{month}-{rec.get('build_id')}")
-            text, action = graphics_text(text), "republished as charts only" + (f"; text kept in {kept}" if kept else "")
+        text = (frozen / "story.md").read_text()
+        kept = archive_text(page, text, f"{month}-{rec.get('build_id')}")
+        text, action = graphics_text(read_story(page)), "republished as charts only" + (f"; text kept in {kept}" if kept else "")
     else:
         # The rollover names its archive after the story's edition marker; with no marker yet, the story is the newest frozen month's text.
         marker = story_edition_path(page)
@@ -569,6 +575,10 @@ def publish_graphics(page, stage_root: Path, public_root: Path | None = None, co
         rolled = rollover_story(page, ref)
         text = graphics_text(read_story(page))
         action = "new month, graphics only" + (f" (story rolled over; {rolled['archived_to']})" if rolled.get("archived_to") else "")
+    gaps = first_estimate_gaps(ADAPTERS[coll].build_dir(ref))
+    if gaps:
+        text = "\n\n".join(directive_text(c.collection, c.chart_id, c.window, c.show_title, c.title) for c in parse(text).charts if c.chart_id not in gaps) + "\n"
+        action += f"; left out {len(gaps)} charts that need an earlier estimate"
     if not parse(text).charts:
         raise BuildError(f"page {page.id}: the story names no charts; nothing to publish")
     resolved = resolve_page(page, text, {coll: ref})

@@ -20,6 +20,8 @@ GDP is **quarterly**. A quarter is keyed by its last month: 2026 Q3 is `2026-09`
 
 ## Release day, one command
 
+**Use `scripts/release.sh gdp <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
+
 ```sh
 collections/gdp/scripts/release.sh 2026-09 advance                  # 2026 Q3, advance estimate (late October)
 collections/gdp/scripts/release.sh 2026-09 advance --rehearsal      # practice pull: can be previewed, never published

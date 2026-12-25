@@ -16,8 +16,7 @@ Instructions for coding agents (Codex/GPT, Gemini, Claude, others) working in th
 
 Project skills live in `.agents/skills/<name>/SKILL.md`, with identical copies in `.claude/skills/<name>/` for Claude Code. When a request matches one, read its `SKILL.md` before running anything and follow it. Edit both copies together.
 
-- `update-data`: release day. Mike names a release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", "IPUMS"); pull, build, publish every graphic/Lab/question with no draft step, check numbers, commit and push.
-- `monthly-data-writeup`: write the release briefing text from Mike's notes and publish it.
+- `release`: run a data release. Mike names one ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", "IPUMS", "month-end"): charts on this Mac, update the standing writeup, push unless something needs him, then the museum. Also covers turning his notes into a writeup.
 - `chart-text`: titles, subtitles and captions for any chart.
 - `add-question`: add a Working Questions editorial question.
 - `add-data`: add a new recurring data release (collection, briefing page, release-day pipeline, calendar link), and the map of how releases are wired.

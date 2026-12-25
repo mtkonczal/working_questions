@@ -12,10 +12,12 @@ the environment and never written to this repository). Build, review, preview an
 | Build | `collections/cpi/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/cpi/work/builds/<build-id>/`, including `review.html` |
 | Preview | `collections/cpi/scripts/preview.sh` | no | `collections/cpi/work/preview/index.html` (briefing) and `library.html` (All CPI graphics) |
 | Edit | `Working Questions Editor.command cpi` | no | `content/releases/cpi/story.md` |
-| Rollover | `python3 -m editor rollover --page cpi` | no | new edition: same section order and chart IDs, prose blank |
+| Rollover | `python3 -m editor rollover --page cpi` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish | the editor's Publish button | no | `public/releases/cpi/<YYYY-MM>/` (reader pages) and the frozen edition `content/releases/cpi/<YYYY-MM>/`; a new month never touches an older one |
 
 ## Release day, one command
+
+**Use `scripts/release.sh cpi <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
 
 ```sh
 BLS_CONTACT_EMAIL=<address> collections/cpi/scripts/release.sh 2026-10          # October data, published Nov 10
@@ -42,7 +44,7 @@ contains the reference month; every figure with its status and basket denominato
 2. Read the review. `Status` must be `complete`; every required input must contain 2026-10. The 12-month NSA comparisons for October 2026 are expected to read
    **unavailable** (October 2025 was not collected); that is correct, not an error. The 12-month relative-importance base for October is also a known gap.
 3. Reconciliation must read `pass`. Any discrepancy: explain it before using the affected figures.
-4. Open the editor (`Working Questions Editor.command cpi`): the story has rolled over (previous section order and chart IDs, prose blank). Write the assessment and captions.
+4. Open the editor (`Working Questions Editor.command cpi`): the story has rolled over with last month's text. Update it to the new data.
 5. Publish through the editor. It refuses a REHEARSAL build. Both pages (the briefing and **All CPI graphics**) are published from the same build ID.
 
 ## Rules that never bend

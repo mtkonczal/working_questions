@@ -2,12 +2,13 @@
 
   preview --page jobs [--out DIR]   static preview of the saved story into DIR (default .editor-work/preview/<page>)
   seed --page jobs                  one-time story seed from the curated edition (never overwrites)
-  rollover --page cpi               new reference month: archive the story, keep section order and chart IDs, blank the prose; same month: no change
+  rollover --page cpi               new reference month: archive a copy of the story and carry its text forward; same month: no change
   [serve] [PAGE] [--open] [--port N]  local browser editor; PAGE (e.g. jobs) opens that page, none opens the main page (all releases and questions)
   pointer --build <build-id>        write collections/jobs/work/released.json for a validated build (used by release.sh)
-  publish-graphics --page jobs      publish the newest validated build to public/releases/<slug>/ (briefing, All graphics, homepage date) with no
-                                    draft step; a new month rolls the story over and goes out as charts only (used by release.sh)
-  publish-text --page gdp           publish the updated working story over the published month's newest build (refuses text left unchanged from an earlier release)
+  publish-graphics --page jobs      write the newest validated build to public/releases/<slug>/ (briefing, All graphics, homepage date) as charts only;
+                                    the text that comes off is archived and stays in the working story (stage 1 of scripts/release.sh)
+  publish-text --page gdp           put the updated working story back over those charts (refuses text left unchanged from an earlier release);
+                                    with a question page, publish its edited story over the newest builds (stage 2)
   questions list|add|current|archive   the question registry (content/questions/questions.yml); each change regenerates public/questions/index.json and the archive
   lab publish <slug>|list           Data Visualization Lab: publish content/lab/<slug>/ as public/lab/<slug>/<today>/ (or, with versions: single in lab.yml, straight to public/lab/<slug>/) and refresh the picker
   about publish|edit                About this page: render content/about/about.md to public/about/index.html; `edit` opens the file
@@ -38,20 +39,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("serve"); p.add_argument("page_name", nargs="?", metavar="PAGE"); p.add_argument("--page"); p.add_argument("--port", type=int, default=8767); p.add_argument("--open", action="store_true", help="open the browser (reuses a running editor)")
     p = sub.add_parser("pointer"); p.add_argument("--build", required=True)
     sub.add_parser("rebuild-site")
-    p = sub.add_parser("publish-graphics"); p.add_argument("--page", required=True); p.add_argument("--charts-only", action="store_true", help="same-month republish: drop the published text, keep its charts")
+    p = sub.add_parser("publish-graphics"); p.add_argument("--page", required=True)
     p = sub.add_parser("publish-text"); p.add_argument("--page", required=True); p.add_argument("--reviewed-unchanged", action="store_true", help="the text needed no change for this release")
     sub.add_parser("status", help="show published vs local release status, credentials, and stale questions")
-    rp = sub.add_parser("release", help="run a monthly/quarterly release (refresh, build, publish graphics/Lab/questions)")
-    rp.add_argument("collection", choices=["jobs", "cpi", "pce", "jolts", "gdp", "eci"])
-    rp.add_argument("reference_month", metavar="YYYY-MM")
-    rp.add_argument("--estimate", choices=["advance", "second", "third"], help="required for GDP")
-    rp.add_argument("--release-date", help="optional release date YYYY-MM-DD (Jobs)")
-    rp.add_argument("--rehearsal", action="store_true", help="practice pull; cannot be published")
-    rp.add_argument("--skip-preview", action="store_true", help="skip preview assembly")
-    rp.add_argument("--dry-run", action="store_true", help="print commands without executing")
-    rp.add_argument("--wait", action="store_true", help="retry refresh until complete (for release-morning posting stagger)")
-    rp.add_argument("--wait-minutes", type=int, default=10, help="max minutes to wait when --wait is set (default: 10)")
-    rp.add_argument("--no-questions", action="store_true", help="skip automatic refresh of stale questions")
     sub.add_parser("about").add_argument("acmd", nargs="?", choices=["publish", "edit"], default="publish")
     lb = sub.add_parser("lab").add_subparsers(dest="lcmd", required=True)
     p = lb.add_parser("publish"); p.add_argument("slug")
@@ -67,7 +57,7 @@ def main(argv=None) -> int:
     p.add_argument("slug", nargs="?"); p.add_argument("--all-stale", action="store_true", help="refresh every question that has newer data")
     q.add_parser("notify", help="print how many questions have newer data (used by the release scripts)")
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "publish-graphics", "publish-text", "status", "release", "questions", "lab", "about", "-h", "--help")):
+    if not argv or (argv[0] not in ("preview", "seed", "rollover", "serve", "pointer", "rebuild-site", "publish-graphics", "publish-text", "status", "questions", "lab", "about", "-h", "--help")):
         argv = ["serve"] + argv        # `python3 -m editor [--page jobs]` serves the editor
     a = ap.parse_args(argv)
     if a.cmd not in ("pointer",):
@@ -102,20 +92,6 @@ def main(argv=None) -> int:
     if a.cmd == "status":
         from . import release
         return release.print_status()
-    if a.cmd == "release":
-        from . import release
-        return release.run_release(
-            a.collection,
-            a.reference_month,
-            estimate=a.estimate,
-            release_date=a.release_date,
-            rehearsal=a.rehearsal,
-            skip_preview=a.skip_preview,
-            dry_run=a.dry_run,
-            wait=a.wait,
-            wait_minutes=a.wait_minutes,
-            refresh_questions=not a.no_questions,
-        )
     if a.cmd == "rebuild-site":
         res = service.rebuild_site(pages)
         print(f"rebuilt {len(res['rebuilt'])} edition(s): {', '.join(res['rebuilt']) or 'none'}; Lab versions repointed: {', '.join(res['lab_repointed']) or 'none'}; pruned assets: {', '.join(res['pruned_assets']) or 'none'}"); return 0
@@ -125,7 +101,7 @@ def main(argv=None) -> int:
     if a.cmd == "publish-graphics":
         from .adapters.base import BuildError
         try:
-            res = service.publish_graphics(page, registry.ROOT / ".editor-work" / "stage", charts_only=a.charts_only)
+            res = service.publish_graphics(page, registry.ROOT / ".editor-work" / "stage")
         except BuildError as e:
             print(f"publish-graphics: NOT published: {e}", file=sys.stderr); return 1
         if res["status"] == "current":
@@ -133,7 +109,11 @@ def main(argv=None) -> int:
         print(f"{page.id}: published {res['reference_month']} from build {res['build_id']} ({res['action']}) -> public/{page.route}/"); return 0
     if a.cmd == "publish-text":
         from .adapters.base import BuildError
+        from . import editions
         try:
+            if editions.is_question(page):
+                rec = service.publish_question_text(page, registry.ROOT / ".editor-work" / "stage")
+                print(f"{page.id}: published snapshot {rec['snapshot_date']} with the edited text -> public/{page.route}/"); return 0
             res = service.publish_text(page, registry.ROOT / ".editor-work" / "stage", reviewed_unchanged=a.reviewed_unchanged)
         except BuildError as e:
             print(f"publish-text: NOT published: {e}", file=sys.stderr); return 1

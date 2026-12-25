@@ -26,7 +26,7 @@ class Rollover(unittest.TestCase):
 
     def tearDown(self): self.t.cleanup()
 
-    def test_seed_then_preserve_then_roll(self):
+    def test_seed_then_preserve_then_carry(self):
         a = service.rollover_story(self.page, ref("2026-09", rehearsal=True), ["cpi-core-momentum", "cpi-onion-headline"])
         self.assertEqual(a["action"], "seeded")
         story = self.page.story_path
@@ -34,10 +34,9 @@ class Rollover(unittest.TestCase):
         again = service.rollover_story(self.page, ref("2026-09", build="build-20261109T010000Z-cccc"), [])   # a REBUILD of the same edition
         self.assertEqual(again["action"], "preserved"); self.assertIn("My September take.", story.read_text())
         out = service.rollover_story(self.page, ref("2026-10", build="build-20261110T120000Z-dddd"), [])
-        self.assertEqual(out["action"], "rolled")
+        self.assertEqual(out["action"], "carried")
         new = story.read_text()
-        self.assertEqual([l for l in new.split("\n") if l.strip()], ["# Inflation", "{{chart cpi/cpi-core-momentum window=1y}}", "## Drivers", "{{chart cpi/cpi-onion-headline}}"])
-        self.assertNotIn("September", new); self.assertNotIn("Energy did it", new)       # assessment and captions start blank
+        self.assertIn("My September take.", new); self.assertIn("Energy did it", new)     # the writeup is carried forward whole, never blanked
         arch = self.root / "content/releases/cpi/archive/story-2026-09.md"
         self.assertIn("My September take.", arch.read_text())                            # nothing is lost
         self.assertEqual(json.loads((self.page.story_path.parent / "edition.json").read_text())["reference_month"], "2026-10")

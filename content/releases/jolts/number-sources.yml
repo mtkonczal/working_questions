@@ -1,0 +1,5 @@
+# Numbers in story.md that no chart shows directly. A calculation is redone from the new data at every release; a note is not.
+- {quote: "The exponents, 0.4 on unemployment", number: "0.4", note: assumed matching-function exponent on unemployment}
+- {quote: "0.6 on openings", number: "0.6", note: assumed matching-function exponent on openings}
+- {quote: "a reading of 0.9 means", number: "0.9", note: worked example of how to read the index}
+- {quote: "a reading of 0.9 means", number: "10 percent", note: worked example of how to read the index}

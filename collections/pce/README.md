@@ -11,10 +11,12 @@ No credentials are needed: refresh reads three public BEA flat files. Build, pre
 | Build | `collections/pce/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/pce/work/builds/<build-id>/`, including `report.md` and `contribution_table.csv` |
 | Preview | `collections/pce/scripts/preview.sh` | no | `collections/pce/work/preview/index.html` (briefing) and `library.html` (All PCE graphics) |
 | Edit | `python3 -m editor --open pce` | no | `content/releases/pce/story.md` |
-| Rollover | `python3 -m editor rollover --page pce` | no | new edition: same section order and chart IDs, prose blank |
+| Rollover | `python3 -m editor rollover --page pce` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish | the editor's Publish button | no | `public/releases/pce/<YYYY-MM>/` and the frozen edition `content/releases/pce/<YYYY-MM>/` |
 
 ## Release day, one command
+
+**Use `scripts/release.sh pce <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
 
 ```sh
 collections/pce/scripts/release.sh 2026-10                # October data
