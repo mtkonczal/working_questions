@@ -2,7 +2,7 @@
 
 Run everything from the `working_questions` root. **Start every refresh by hand. There is no scheduled job.**
 `BLS_KEY` must be available for refresh only (environment or `~/.Renviron`; read with `Sys.getenv`, never printed, never written to a run).
-Build, preview and editing work offline from a saved run.
+Build and editing work offline from a saved run.
 
 The ECI is **quarterly**, released once per quarter with no later estimates. A quarter is keyed by its last month: 2026 Q3 is `2026-09`, the
 edition key (`releases/eci/2026-09/`). Chart text names quarters in words ("Quarterly through 2026 Q3").
@@ -13,22 +13,20 @@ edition key (`releases/eci/2026-09/`). Chart text names quarters in words ("Quar
 |---|---|---|---|
 | Refresh | `collections/eci/scripts/refresh.R --reference-month YYYY-MM` | yes (BLS API v2) | new immutable run in `collections/eci/data/runs/<run-id>/` |
 | Build | `collections/eci/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/eci/work/builds/<build-id>/`, including `report.md` |
-| Preview | `collections/eci/scripts/preview.sh` | no | `collections/eci/work/preview/index.html` (briefing) and `library.html` (All ECI graphics) |
 | Edit | `python3 -m editor --open eci` | no | `content/releases/eci/story.md` |
 | Rollover | `python3 -m editor rollover --page eci` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish | the editor's Publish button | no | `public/releases/eci/<YYYY-MM>/` and the frozen edition `content/releases/eci/<YYYY-MM>/` |
 
 ## Release day, one command
 
-**Use `scripts/release.sh eci <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
+**Use `scripts/release.sh eci <period>` and the `release` skill.** It publishes, updates the text and pushes.
 
 ```sh
-collections/eci/scripts/release.sh 2026-09                  # 2026 Q3 (published 2026-10-30)
-collections/eci/scripts/release.sh 2026-09 --rehearsal      # practice pull: can be previewed, never published
+scripts/release.sh eci 2026-Q4 --wait-timeout 600      # release day
+scripts/release.sh eci 2026-Q3 --rehearsal --no-wait   # practice pull: never published
 ```
 
-It runs refresh, build, rollover, preview in order, times each step, writes a log under `collections/eci/work/release_logs/` and records the IDs in
-`collections/eci/work/latest.txt`. The reference month is the LAST month of the quarter (03, 06, 09, 12); refresh stops on any other.
+It records the IDs in `collections/eci/work/latest.txt`. The reference month is the LAST month of the quarter (03, 06, 09, 12); refresh stops on any other.
 The next release, 2026 Q4, is expected in late January or early February 2027 (check the BLS calendar).
 
 ## What refresh pulls and saves

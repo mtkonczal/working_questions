@@ -1,7 +1,7 @@
 # GDP release runbook
 
 Run everything from the `working_questions` root. **Start every refresh by hand. There is no scheduled job.**
-No credentials are needed: refresh reads three public BEA flat files. Build, preview and editing work offline from a saved run.
+No credentials are needed: refresh reads three public BEA flat files. Build and editing work offline from a saved run.
 
 GDP is **quarterly**. A quarter is keyed by its last month: 2026 Q3 is `2026-09`, the same key the site uses for an edition
 (`releases/gdp/2026-09/`). Chart text names quarters in words ("Quarterly through 2026 Q3").
@@ -12,7 +12,6 @@ GDP is **quarterly**. A quarter is keyed by its last month: 2026 Q3 is `2026-09`
 |---|---|---|---|
 | Refresh | `collections/gdp/scripts/refresh.R --reference-month YYYY-MM --estimate advance\|second\|third` | yes (BEA flat files) | new immutable run in `collections/gdp/data/runs/<run-id>/` |
 | Build | `collections/gdp/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/gdp/work/builds/<build-id>/`, including `report.md` |
-| Preview | `collections/gdp/scripts/preview.sh` | no | `collections/gdp/work/preview/index.html` (briefing) and `library.html` (All GDP graphics) |
 | Edit | `python3 -m editor --open gdp` | no | `content/releases/gdp/story.md` |
 | Rollover | `python3 -m editor rollover --page gdp` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish text | `python3 -m editor publish-text --page gdp` | no | the updated `story.md` over the published quarter; refuses text left unchanged from an earlier release |
@@ -20,15 +19,14 @@ GDP is **quarterly**. A quarter is keyed by its last month: 2026 Q3 is `2026-09`
 
 ## Release day, one command
 
-**Use `scripts/release.sh gdp <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
+**Use `scripts/release.sh gdp <period>` and the `release` skill.** It publishes, updates the text and pushes.
 
 ```sh
-collections/gdp/scripts/release.sh 2026-09 advance                  # 2026 Q3, advance estimate (late October)
-collections/gdp/scripts/release.sh 2026-09 advance --rehearsal      # practice pull: can be previewed, never published
+scripts/release.sh gdp 2026-Q4 --estimate advance --wait-timeout 600      # release day
+scripts/release.sh gdp 2026-Q3 --estimate advance --rehearsal --no-wait   # practice pull: never published
 ```
 
-It runs refresh, build, rollover, preview in order, times each step, writes a log under `collections/gdp/work/release_logs/` and records
-the IDs in `collections/gdp/work/latest.txt`. The reference month is the LAST month of the quarter (03, 06, 09, 12); refresh stops on any other.
+It records the IDs in `collections/gdp/work/latest.txt`. The reference month is the LAST month of the quarter (03, 06, 09, 12); refresh stops on any other.
 
 ## The estimate, and one edition per quarter
 
@@ -36,7 +34,7 @@ BEA publishes each quarter's GDP three times (advance, second, third) and revise
 which estimate it holds**, so `--estimate` is required: the run records it in `manifest.json` and the build names it in every chart caption
 ("latest is the advance estimate"). The first run, `run-20261111T143700Z-a0bc`, is the **advance** estimate of 2026 Q3 (BEA, 2026-10-29).
 
-**The second and third estimates republish the SAME edition, `2026-09`.** Run `collections/gdp/scripts/release.sh 2026-09 second`; the editor
+**The second and third estimates republish the SAME edition, `2026-09`.** Run `scripts/release.sh gdp 2026-Q3 --estimate second`; the editor
 adopts the newest build for that quarter, and Publish overwrites `releases/gdp/2026-09/` (a republished month overwrites that month only; an
 older quarter is never touched). The caption then says "second estimate". There is no separate edition per estimate. The edition's frozen
 copy under `content/releases/gdp/2026-09/` is overwritten the same way, so git history is the record of the advance version.

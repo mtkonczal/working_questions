@@ -92,11 +92,3 @@ test_that("retired charts are outside the live registry, so they are never pulle
   # The remaining flow charts still pull everything they need (E->U, U->NLF, stocks) after the retirement.
   need <- names(required_series(active_charts(reg)))
   expect_true(all(c("LNS17400000", "LNS17900000", "LNS13000000", "LNS11000000") %in% need)) })
-
-test_that("preview asset URLs carry a content hash that changes when the file changes (stale browser caches cannot serve an old renderer)", {
-  idx <- file.path(ROOT, "collections/jobs/work/preview/index.html"); skip_if(!file.exists(idx))
-  html <- paste(readLines(idx, warn = FALSE), collapse = "\n")
-  m <- regmatches(html, regexpr("assets/renderer.js\\?v=[0-9a-f]{10}", html)); expect_length(m, 1)
-  hash <- sub(".*v=", "", m)
-  expect_equal(hash, substr(digest::digest(file = file.path(ROOT, "collections/jobs/work/preview/assets/renderer.js"), algo = "sha256", serialize = FALSE), 1, 10))
-  expect_match(html, "assets/style.css\\?v=[0-9a-f]{10}") })

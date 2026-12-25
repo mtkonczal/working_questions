@@ -2,7 +2,7 @@
 
 Run everything from the `working_questions` root. **Start every refresh by hand. There is no scheduled job.**
 `BLS_CONTACT_EMAIL` must be set in the environment for refresh only (BLS rejects flat-file downloads without a contact address; it is read from
-the environment and never written to this repository). Build, review, preview and editing work offline from a saved run.
+the environment and never written to this repository). Build, review and editing work offline from a saved run.
 
 ## The split
 
@@ -10,22 +10,20 @@ the environment and never written to this repository). Build, review, preview an
 |---|---|---|---|
 | Refresh | `collections/cpi/scripts/refresh.R` | yes (BLS flat files + release Tables 6 and 7) | new immutable run in `collections/cpi/data/runs/<run-id>/` |
 | Build | `collections/cpi/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/cpi/work/builds/<build-id>/`, including `review.html` |
-| Preview | `collections/cpi/scripts/preview.sh` | no | `collections/cpi/work/preview/index.html` (briefing) and `library.html` (All CPI graphics) |
 | Edit | `Working Questions Editor.command cpi` | no | `content/releases/cpi/story.md` |
 | Rollover | `python3 -m editor rollover --page cpi` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish | the editor's Publish button | no | `public/releases/cpi/<YYYY-MM>/` (reader pages) and the frozen edition `content/releases/cpi/<YYYY-MM>/`; a new month never touches an older one |
 
 ## Release day, one command
 
-**Use `scripts/release.sh cpi <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
+**Use `scripts/release.sh cpi <period>` and the `release` skill.** It publishes, updates the text and pushes.
 
 ```sh
-BLS_CONTACT_EMAIL=<address> collections/cpi/scripts/release.sh 2026-10          # October data, published Nov 10
-BLS_CONTACT_EMAIL=<address> collections/cpi/scripts/release.sh 2026-09 --rehearsal
+scripts/release.sh cpi 2026-12 --wait-timeout 600      # release day
+scripts/release.sh cpi 2026-11 --rehearsal --no-wait   # practice pull: never published
 ```
 
-It runs refresh, build, rollover, preview in order, times each step, writes a log under `collections/cpi/work/release_logs/`, records the IDs in
-`collections/cpi/work/latest.txt`, and opens the private review. Reference month = the DATA month.
+It records the IDs in `collections/cpi/work/latest.txt`. Reference month = the DATA month.
 
 **Tested timings (September rehearsal, Nov 9 2026):** refresh 19 s (6 s download + 4 s offline replay proof + table pulls), build 14 s, rollover and preview 1 s each. About 35 s total.
 
@@ -40,7 +38,7 @@ contains the reference month; every figure with its status and basket denominato
 
 ## October 10 checklist
 
-1. `BLS_CONTACT_EMAIL=<address> collections/cpi/scripts/release.sh 2026-10` (a fresh run; September is preserved).
+1. `scripts/release.sh cpi 2026-10` (a fresh run; September is preserved).
 2. Read the review. `Status` must be `complete`; every required input must contain 2026-10. The 12-month NSA comparisons for October 2026 are expected to read
    **unavailable** (October 2025 was not collected); that is correct, not an error. The 12-month relative-importance base for October is also a known gap.
 3. Reconciliation must read `pass`. Any discrepancy: explain it before using the affected figures.
@@ -77,7 +75,7 @@ See `INVENTORY.md` (every figure: source, series, basket, denominator, horizon, 
 
 ## Inflation distribution Lab artifact
 
-After a successful collection build, `release.sh` automatically runs the inflation Lab's offline exporter using this refresh's exact run ID and the other measure's last-good recorded run. It never downloads again or publishes the website. A separate **LAB UPDATE FAILED** message and nonzero final exit report an export failure while preserving the previous good Lab artifact; the briefing workflow continues. The initial two-run export must exist first.
+After a successful collection build, `scripts/release.sh` automatically runs the inflation Lab's offline exporter using this refresh's exact run ID and the other measure's last-good recorded run. It never downloads again or publishes the website. A separate **LAB UPDATE FAILED** message and nonzero final exit report an export failure while preserving the previous good Lab artifact; the briefing workflow continues. The initial two-run export must exist first.
 
 To retry only the offline Lab step, use the actual run ID from the release log:
 

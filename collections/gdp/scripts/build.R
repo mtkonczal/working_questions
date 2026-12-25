@@ -56,7 +56,7 @@ for (id in names(results)) { r <- results[[id]]
                 else sprintf("- %s: %s (%s)", id, toupper(r$status), r$reason)) }
 writeLines(rep, file.path(bdir, "report.md"))
 hashes <- vapply(list.files(bdir, recursive = TRUE), \(p) sha256_file(file.path(bdir, p)), ""); writeLines(paste(hashes, names(hashes)), file.path(bdir, "SHA256SUMS")); lock_dir(bdir); ok <- TRUE
-cat(sprintf("Build: %s\nRun: %s (reference %s%s)\nBuilt: %d  pending: %d  held: %d\nReport: %s\nNext: collections/gdp/scripts/preview.sh   (writes collections/gdp/work/preview/index.html and library.html from the newest build)\n",
+cat(sprintf("Build: %s\nRun: %s (reference %s%s)\nBuilt: %d  pending: %d  held: %d\nReport: %s\nTo look at it: python3 -m editor --open gdp   (press Preview)\n",
   build_id, run_id, man$reference_month, if (isTRUE(man$rehearsal)) ", REHEARSAL" else "", sum(vapply(results, \(r) r$status == "built", TRUE)),
   sum(vapply(results, \(r) r$status == "pending", TRUE)), sum(vapply(results, \(r) r$status == "held", TRUE)), file.path(bdir, "report.md")))
 for (id in names(results)) if (results[[id]]$status == "pending") cat(sprintf("  %s: PENDING (%s)\n", id, results[[id]]$reason))

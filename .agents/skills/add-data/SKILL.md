@@ -38,13 +38,13 @@ Do not source R files across collections: copy the helper (`bls_api.R`, `snapsho
 
 1. **Agree the graphics first.** List candidate charts with Mike and get the cut. Note any reference periods he names (eras, base quarters, trend windows); they become chart `params` or `config.yml` `periods`, never hard-coded in a title.
 2. **Pin the series.** Find each ID and confirm it against the agency before writing config. For BLS, ask the API for `catalog: true` titles for candidate IDs (a throwaway script in the scratchpad; key from `Sys.getenv("BLS_KEY")`, never printed). Record the decoding of the ID scheme in `config.yml` comments.
-3. **Scaffold `collections/<c>/`:** `config.yml` (series by family, `known_gaps`, palette, byline, `library.sections`, `editor:` block with `period: quarterly` and `header_source` where relevant), `briefing_default.yml`, `R/{bls_api,snapshot,checks,calc,charts}.R`, `charts/<id>.yml` (one per chart, with `calc`, `basket` naming the IDs, `horizon`, `section`, `seq`), `scripts/{refresh.R,build.R,preview.sh}`.
+3. **Scaffold `collections/<c>/`:** `config.yml` (series by family, `known_gaps`, palette, byline, `library.sections`, `editor:` block with `period: quarterly` and `header_source` where relevant), `briefing_default.yml`, `R/{bls_api,snapshot,checks,calc,charts}.R`, `charts/<id>.yml` (one per chart, with `calc`, `basket` naming the IDs, `horizon`, `section`, `seq`), `scripts/{refresh.R,build.R}`.
 4. **Refresh once, build offline, iterate on the build.** Check headline values against the agency's printed release (and say which ones you checked). Two independent routes to the same number make good tests (e.g. labor share index change = ULC / price change).
 5. **Chart text.** Apply the `chart-text` skill: neutral titles, subtitle as y-axis label with no years or values, one-line caption with source, latest period and byline (120 characters max; the build fails otherwise).
 6. **Tests** in `collections/<c>/tests/run_tests.R`: offline synthetic tables for dating, gaps, duplicates, arithmetic and every builder's chart text; a saved-run block that checks printed agency figures and skips when the run is absent.
 7. **Register.** `editor/pages.yml` (collection + page: `heading`, `route: releases/<c>`, `library_title`, `frequency`), `collections/dependencies.yml` (refresh/build commands, `needs_env`, `wait`, downstream), `scripts/release.py` `ESTIMATES` if the release has estimates. Dry-run: `editor/.venv/bin/python scripts/release.py <c> <period> [--estimate X] --dry-run --no-push`.
 8. **Story.** `content/releases/<c>/story.md`: `##` section heads, a few sentences of Mike's-voice prose before each `{{chart <c>/<id>}}` saying what the chart shows, with every number taken from the build's `report.md` or `data.csv`. Apply `anti-slop` and `~/.claude/guides/voice.md`. Flag where the argument is most open to criticism.
-9. **Preview and look.** `collections/<c>/scripts/preview.sh`, then open `collections/<c>/work/preview/index.html` through the `working-questions-preview` server in `.claude/launch.json`. A new page is a design change, so a visual check is required: legends, end labels, reference-line labels, default windows.
+9. **Look at it in the editor.** Start the `working-questions-editor` server in `.claude/launch.json` (or `python3 -m editor --open <c>`), open the page and press **Preview**. Check the briefing and its All graphics page. A new page is a design change, so a visual check is required: legends, end labels, reference-line labels, default windows.
 10. **Docs.** `collections/<c>/README.md` (runbook: release-day command, what refresh pulls, charts table, failures) and `DECISIONS.md` (choices most open to criticism). Add the collection to the root `README.md` lists and to the `release` skill's table (both copies).
 
 ## Publishing and the calendar (only when Mike says to publish)
@@ -58,5 +58,5 @@ Publication is an editorial action; preparing or previewing is not a request to 
 
 ## Checks before saying it's done
 
-- `Built: N pending: 0` (or every PENDING explained), report figures match the agency release where checked, tests pass, the preview renders with no console errors.
+- `Built: N pending: 0` (or every PENDING explained), report figures match the agency release where checked, tests pass, the page renders in the editor's Preview with no console errors.
 - Never claim a check, publish, calendar rebuild or push that did not happen.

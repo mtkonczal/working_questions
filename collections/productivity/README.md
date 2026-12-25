@@ -1,7 +1,7 @@
 # Productivity and Costs release runbook
 
 Run everything from the `working_questions` root. `BLS_KEY` must be available for refresh only (environment or `~/.Renviron`; read with
-`Sys.getenv`, never printed, never written to a run). Build, preview and editing work offline from a saved run.
+`Sys.getenv`, never printed, never written to a run). Build and editing work offline from a saved run.
 
 BLS publishes each quarter **twice**: a preliminary estimate about five weeks after the quarter ends and a revised estimate about a month later
 (the release calendar lists both as `productivity-and-costs`, stages P and R). A quarter is keyed by its last month: 2026 Q3 is `2026-09`, the edition
@@ -31,7 +31,6 @@ Everything after the refresh (build, publish, handoff, commit) is `scripts/relea
 |---|---|---|---|
 | Refresh | `collections/productivity/scripts/refresh.R --reference-month YYYY-MM --estimate preliminary\|revised` | yes (BLS API v2) | new immutable run in `data/runs/<run-id>/` |
 | Build | `collections/productivity/scripts/build.R --run-id <run-id>` | no | new immutable build in `work/builds/<build-id>/`, with `report.md` |
-| Preview | `collections/productivity/scripts/preview.sh` | no | `work/preview/index.html` (briefing) and `library.html` (All productivity graphics) |
 | Edit | `python3 -m editor --open productivity` | no | `content/releases/productivity/story.md` |
 
 ## What refresh pulls

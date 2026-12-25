@@ -67,7 +67,7 @@ manifest <- list(build_id = build_id, run_id = run_id, reference_month = man$ref
 write_json_pretty(manifest, file.path(bdir, "manifest.json"))
 hashes <- vapply(list.files(bdir, recursive = TRUE), \(p) sha256_file(file.path(bdir, p)), ""); writeLines(paste(hashes, names(hashes)), file.path(bdir, "SHA256SUMS")); lock_dir(bdir); ok <- TRUE
 nb <- sum(vapply(results, \(r) r$status == "built", TRUE))
-cat(sprintf("Build: %s\nRun: %s (reference %s%s)\nBuilt: %d  pending: %d  held: %d\nReconciliation: %s\nReview: %s\nNext: collections/cpi/scripts/preview.sh   (writes collections/cpi/work/preview/index.html and library.html from the newest build)\n",
+cat(sprintf("Build: %s\nRun: %s (reference %s%s)\nBuilt: %d  pending: %d  held: %d\nReconciliation: %s\nReview: %s\nTo look at it: python3 -m editor --open cpi   (press Preview)\n",
   build_id, run_id, man$reference_month, if (isTRUE(man$rehearsal)) ", REHEARSAL" else "", nb, sum(vapply(results, \(r) r$status == "pending", TRUE)), sum(vapply(results, \(r) r$status == "held", TRUE)),
   recon$status, file.path(bdir, "review.html")))
 for (id in names(results)) if (results[[id]]$status != "built") cat(sprintf("  %s: %s (%s)\n", id, toupper(results[[id]]$status), results[[id]]$reason))

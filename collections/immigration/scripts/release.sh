@@ -23,7 +23,7 @@ JOBS_RUN="${JOBS_RUN:-}"; JL=collections/jobs/work/latest.txt
 if [[ -z "$JOBS_RUN" && -f "$JL" ]] && grep -qx "reference_month=$REF" "$JL"; then JOBS_RUN=$(sed -n 's/^run=//p' "$JL"); fi
 if [[ -n "$JOBS_RUN" ]]; then
   step crosscheck Rscript collections/immigration/scripts/crosscheck_jobs.R --run-id "$RUN" --jobs-run "$JOBS_RUN" || { echo "PAYROLL CROSS-CHECK FAILED: immigration run $RUN does not match jobs run $JOBS_RUN. Nothing was built. Usual cause: one pull is older than the other; re-run both releases." | tee -a "$LOG"; exit 3; }
-else echo "== crosscheck: SKIPPED, no jobs run for $REF (run collections/jobs/scripts/release.sh $REF first to have the payroll vintage checked)" | tee -a "$LOG"; fi
+else echo "== crosscheck: SKIPPED, no jobs run for $REF (run scripts/release.sh jobs $REF first to have the payroll vintage checked)" | tee -a "$LOG"; fi
 step build Rscript collections/immigration/scripts/build.R --run-id "$RUN" || exit 1
 BUILD=$(ls -1d collections/immigration/work/builds/build-* | sort | tail -1 | xargs basename)
 echo "run=$RUN build=$BUILD ref=$REF" > collections/immigration/work/latest.txt

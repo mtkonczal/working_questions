@@ -1,5 +1,5 @@
 # Shared, offline chart-placement resolution. ONE implementation of headline and window resolution,
-# used by every collection's resolver (editor thumbnails, preview and publish) and by jobs/scripts/preview.R.
+# used by every collection's resolver (editor thumbnails, preview and publish).
 # Nothing here fetches data, recalculates a series, or modifies a build: it only edits a COPY of a saved spec.
 
 # Optional per-collection hooks: collections/<name>/R/hooks.R may define

@@ -16,20 +16,6 @@
       "port": 8766
     },
     {
-      "name": "working-questions-preview",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "8768",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "."
-      ],
-      "port": 8768
-    },
-    {
       "name": "working-questions-editor",
       "runtimeExecutable": "python3",
       "runtimeArgs": [

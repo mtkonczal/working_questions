@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Jobs day PASS 2 (slow): everything that needs the CES flat files rather than the BLS API. The download alone can take 5 to 10 minutes.
-# Run it after pass 1 (collections/jobs/scripts/release.sh), which is fast and builds the briefing charts. START IT MANUALLY.
+# Run it after pass 1 (scripts/release.sh jobs <period>), which is fast and builds the briefing charts. START IT MANUALLY.
 #
 # Usage (from anywhere):
 #   collections/jobs/scripts/release_flatfiles.sh <reference-month YYYY-MM>
@@ -21,7 +21,7 @@ if [[ -z "${BLS_CONTACT_EMAIL:-}" ]] && ! grep -qs "^BLS_CONTACT_EMAIL" "$HOME/.
 # Pass 1 must have produced a complete jobs run for this reference month.
 JL=collections/jobs/work/latest.txt
 if [[ ! -f "$JL" ]] || ! grep -qx "reference_month=$REF" "$JL"; then
-  echo "STOP: pass 1 has not run for $REF (collections/jobs/work/latest.txt says: $(sed -n 's/^reference_month=//p' "$JL" 2>/dev/null || echo nothing)). Run collections/jobs/scripts/release.sh $REF first."; exit 2; fi
+  echo "STOP: pass 1 has not run for $REF (collections/jobs/work/latest.txt says: $(sed -n 's/^reference_month=//p' "$JL" 2>/dev/null || echo nothing)). Run scripts/release.sh jobs $REF first."; exit 2; fi
 JOBS_RUN=$(sed -n 's/^run=//p' "$JL"); JOBS_STATUS=$(sed -n 's/^status=//p' "$JL")
 if [[ -n "$JOBS_STATUS" && "$JOBS_STATUS" != *complete* ]]; then
   echo "STOP: the pass 1 jobs run $JOBS_RUN is '$JOBS_STATUS', not complete (BLS may still be posting). Re-run pass 1, then this."; exit 2; fi

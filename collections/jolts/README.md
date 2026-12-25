@@ -2,7 +2,7 @@
 
 Run everything from the `working_questions` root. **Start every refresh by hand. There is no scheduled job.**
 `BLS_KEY` must be available for refresh only (environment or `~/.Renviron`; it is read with `Sys.getenv`, never printed and never written to
-a run). Build, preview and editing work offline from a saved run.
+a run). Build and editing work offline from a saved run.
 
 ## The split
 
@@ -10,22 +10,20 @@ a run). Build, preview and editing work offline from a saved run.
 |---|---|---|---|
 | Refresh | `collections/jolts/scripts/refresh.R --reference-month YYYY-MM` | yes (BLS API v2) | new immutable run in `collections/jolts/data/runs/<run-id>/` |
 | Build | `collections/jolts/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/jolts/work/builds/<build-id>/`, including `report.md` |
-| Preview | `collections/jolts/scripts/preview.sh` | no | `collections/jolts/work/preview/index.html` (briefing) and `library.html` (All JOLTS graphics) |
 | Edit | `python3 -m editor --open jolts` | no | `content/releases/jolts/story.md` |
 | Rollover | `python3 -m editor rollover --page jolts` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish | the editor's Publish button | no | `public/releases/jolts/<YYYY-MM>/` and the frozen edition `content/releases/jolts/<YYYY-MM>/` |
 
 ## Release day, one command
 
-**Use `scripts/release.sh jolts <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
+**Use `scripts/release.sh jolts <period>` and the `release` skill.** It publishes, updates the text and pushes.
 
 ```sh
-collections/jolts/scripts/release.sh 2026-10                # October data (published in early December)
-collections/jolts/scripts/release.sh 2026-09 --rehearsal    # practice pull: can be previewed, never published
+scripts/release.sh jolts 2026-12 --wait-timeout 600      # release day
+scripts/release.sh jolts 2026-10 --rehearsal --no-wait   # practice pull: never published
 ```
 
-It runs refresh, build, rollover, preview in order, times each step, writes a log under `collections/jolts/work/release_logs/` and records
-the IDs in `collections/jolts/work/latest.txt`. Reference month = the DATA month JOLTS covers, not the release month.
+It records the IDs in `collections/jolts/work/latest.txt`. Reference month = the DATA month JOLTS covers, not the release month.
 
 **First run (November 11, 2026):** `run-20261111T053402Z-b5e4`, reference 2026-09, status complete: 17 series in 2 API queries, 4 s.
 

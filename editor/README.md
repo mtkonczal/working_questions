@@ -43,7 +43,7 @@ Malformed directives stay in the text and are reported.
 
 ## Data, refresh and publish
 
-- **Which data.** `collections/jobs/scripts/release.sh` writes `collections/jobs/work/released.json` only after a complete, non-rehearsal run whose build hashes verify.
+- **Which data.** `python3 -m editor pointer` (run by `scripts/release.sh jobs`) writes `collections/jobs/work/released.json` only after a complete, non-rehearsal run whose build hashes verify.
   The editor re-validates it on every open and falls back to scanning builds (newest reference month, then build time). Opening a draft
   adopts the newest eligible build; a build that arrives while it is open shows a banner and the draft stays pinned until "Refresh data".
 - **Headlines.** Same-month rebuild: the curated edition is copied to `.editor-work/editions/` for the new build; accepted headlines whose chart

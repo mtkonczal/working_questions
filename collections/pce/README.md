@@ -1,7 +1,7 @@
 # PCE release runbook
 
 Run everything from the `working_questions` root. **Start every refresh by hand. There is no scheduled job.**
-No credentials are needed: refresh reads three public BEA flat files. Build, preview and editing work offline from a saved run.
+No credentials are needed: refresh reads three public BEA flat files. Build and editing work offline from a saved run.
 
 ## The split
 
@@ -9,22 +9,20 @@ No credentials are needed: refresh reads three public BEA flat files. Build, pre
 |---|---|---|---|
 | Refresh | `collections/pce/scripts/refresh.R --reference-month YYYY-MM` | yes (BEA flat files) | new immutable run in `collections/pce/data/runs/<run-id>/` |
 | Build | `collections/pce/scripts/build.R --run-id <run-id>` | no | new immutable build in `collections/pce/work/builds/<build-id>/`, including `report.md` and `contribution_table.csv` |
-| Preview | `collections/pce/scripts/preview.sh` | no | `collections/pce/work/preview/index.html` (briefing) and `library.html` (All PCE graphics) |
 | Edit | `python3 -m editor --open pce` | no | `content/releases/pce/story.md` |
 | Rollover | `python3 -m editor rollover --page pce` | no | new edition: the standing writeup is archived and carried forward whole, to be updated |
 | Publish | the editor's Publish button | no | `public/releases/pce/<YYYY-MM>/` and the frozen edition `content/releases/pce/<YYYY-MM>/` |
 
 ## Release day, one command
 
-**Use `scripts/release.sh pce <period>` and the `release` skill.** It publishes, updates the text and pushes. The per-collection script below only refreshes, builds and previews.
+**Use `scripts/release.sh pce <period>` and the `release` skill.** It publishes, updates the text and pushes.
 
 ```sh
-collections/pce/scripts/release.sh 2026-10                # October data
-collections/pce/scripts/release.sh 2026-09 --rehearsal    # practice pull: can be previewed, never published
+scripts/release.sh pce 2026-12 --wait-timeout 600      # release day
+scripts/release.sh pce 2026-10 --rehearsal --no-wait   # practice pull: never published
 ```
 
-It runs refresh, build, rollover, preview in order, times each step, writes a log under `collections/pce/work/release_logs/` and records
-the IDs in `collections/pce/work/latest.txt`. Reference month = the DATA month (the Personal Income and Outlays month, not the release date).
+It records the IDs in `collections/pce/work/latest.txt`. Reference month = the DATA month (the Personal Income and Outlays month, not the release date).
 
 **First run (November 11, 2026):** `run-20261111T052234Z-b2e7`, reference 2026-09, status complete. Download 1 s, offline replay proof 3 s,
 build about 3 s. Its `nipadataM.txt` is byte-identical (md5 `cb02b5ff...`) to the vintage the source repo saved on October 29, 2026.
@@ -89,7 +87,7 @@ evaluated on `tidyusmacro::getPCEInflation` output from the saved run. The parit
 
 ## Inflation distribution Lab artifact
 
-After a successful collection build, `release.sh` automatically runs the inflation Lab's offline exporter using this refresh's exact run ID and the other measure's last-good recorded run. It never downloads again or publishes the website. A separate **LAB UPDATE FAILED** message and nonzero final exit report an export failure while preserving the previous good Lab artifact; the briefing workflow continues. The initial two-run export must exist first.
+After a successful collection build, `scripts/release.sh` automatically runs the inflation Lab's offline exporter using this refresh's exact run ID and the other measure's last-good recorded run. It never downloads again or publishes the website. A separate **LAB UPDATE FAILED** message and nonzero final exit report an export failure while preserving the previous good Lab artifact; the briefing workflow continues. The initial two-run export must exist first.
 
 To retry only the offline Lab step, use the actual run ID from the release log:
 
