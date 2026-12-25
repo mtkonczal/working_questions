@@ -36,15 +36,6 @@ published effects in percentage points, previous month alongside; reconciliation
 effects, standard errors, item by item); all-items relative importance = 100; comparison with the previous saved vintage; every input and whether it
 contains the reference month; every figure with its status and basket denominator. A stale weighted input makes the figures that need it PENDING.
 
-## October 10 checklist
-
-1. `scripts/release.sh cpi 2026-10` (a fresh run; September is preserved).
-2. Read the review. `Status` must be `complete`; every required input must contain 2026-10. The 12-month NSA comparisons for October 2026 are expected to read
-   **unavailable** (October 2025 was not collected); that is correct, not an error. The 12-month relative-importance base for October is also a known gap.
-3. Reconciliation must read `pass`. Any discrepancy: explain it before using the affected figures.
-4. Open the editor (`Working Questions Editor.command cpi`): the story has rolled over with last month's text. Update it to the new data.
-5. Publish through the editor. It refuses a REHEARSAL build. Both pages (the briefing and **All CPI graphics**) are published from the same build ID.
-
 ## Rules that never bend
 
 - Runs (`collections/cpi/data/runs/`) and builds (`collections/cpi/work/builds/`) are immutable and hash-verified. A retry is a new ID. Only a complete, verified download becomes a run; a failed
@@ -75,13 +66,13 @@ See `INVENTORY.md` (every figure: source, series, basket, denominator, horizon, 
 
 ## Inflation distribution Lab artifact
 
-After a successful collection build, `scripts/release.sh` automatically runs the inflation Lab's offline exporter using this refresh's exact run ID and the other measure's last-good recorded run. It never downloads again or publishes the website. A separate **LAB UPDATE FAILED** message and nonzero final exit report an export failure while preserving the previous good Lab artifact; the briefing workflow continues. The initial two-run export must exist first.
+After a successful collection build, `scripts/release.sh` automatically runs the inflation Lab's offline exporter using this refresh's exact run ID and the other measure's last-good recorded run. It never downloads again. If the export succeeds, the release also publishes the Lab piece, and `finish` pushes it with the rest. A separate **LAB UPDATE FAILED** message and nonzero final exit report an export failure while preserving the previous good Lab artifact; the briefing workflow continues. The initial two-run export must exist first.
 
 To retry only the offline Lab step, use the actual run ID from the release log:
 
     Rscript content/lab/inflation-distribution/scripts/update.R --collection cpi --run-id <run-id>
 
-The exporter verifies saved-run hashes, freezes the approved baskets (140 CPI SA series and 126 PCE unique price series), uses exact calendar denominators and no interpolation, and flags whole unavailable slices instead of dropping expected categories. Artifact update is separate from publication:
+The exporter verifies saved-run hashes, freezes the approved baskets (140 CPI SA series and 126 PCE unique price series), uses exact calendar denominators and no interpolation, and flags whole unavailable slices instead of dropping expected categories. After a manual retry, publish it separately:
 
     python3 -m editor lab publish inflation-distribution
 

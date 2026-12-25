@@ -9,9 +9,9 @@ one that existed before the November 2026 move into `collections/` does not work
 ## Release day (two passes)
 
 ```sh
-# From the working_questions folder. The period is the DATA month, not the publication month.
-scripts/release.sh jobs 2026-12 --wait-timeout 600         # pass 1: BLS API, fast. Builds the charts and opens the briefing page.
-collections/jobs/scripts/release_flatfiles.sh 2026-12      # pass 2: CES flat files, slow (5 to 10 minutes). Immigration collection today.
+# From the working_questions folder. The period is the DATA month; --release-date is the day BLS publishes it.
+scripts/release.sh jobs 2026-12 --release-date YYYY-MM-DD --wait-timeout 600   # pass 1: BLS API, fast. Builds the charts and opens the briefing page.
+collections/jobs/scripts/release_flatfiles.sh 2026-12                         # pass 2: CES flat files, slow (5 to 10 minutes). Immigration collection today.
 ```
 
 Pass 1 never waits on the flat files. The release skill (`.claude/skills/release/SKILL.md`) is the runbook for updating the

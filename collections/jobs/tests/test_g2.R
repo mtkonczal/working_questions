@@ -136,7 +136,8 @@ test_that("sahm: legacy helper unit bug is real but only in unused fields; plott
 test_that("sahm: the LEGACY rolling calculation is NA from 2025-10 through 2026-12 (documented fact; superseded by calendar windows)", {
   m <- SAH$sahm_calc_legacy(to_wide_calendar(LONG, ids_sah))
   expect_true(all(is.na(m$diff[m$date >= as.Date("2025-10-01") & m$date <= as.Date("2026-12-01")])))
-  expect_equal(max(m$date[!is.na(m$diff)]), as.Date("2025-09-01")) })
+  # Bounded: the legacy window clears the gap in January 2027, so later months may be defined again.
+  expect_equal(max(m$date[!is.na(m$diff) & m$date <= as.Date("2026-12-01")]), as.Date("2025-09-01")) })
 
 test_that("sahm: calendar-window method equals the legacy value in EVERY month where the legacy is defined", {
   w <- to_wide_calendar(LONG, ids_sah); leg <- SAH$sahm_calc_legacy(w); new <- SAH$sahm_calc(w); ok <- !is.na(leg$diff)
@@ -147,7 +148,7 @@ test_that("sahm: calendar-window method equals the legacy value in EVERY month w
 test_that("sahm: calendar method is defined after the gap, NA only for the missing month itself, and never interpolates", {
   w <- to_wide_calendar(LONG, ids_sah); new <- SAH$sahm_calc(w)
   oct <- new$date == as.Date("2025-10-01")
-  expect_true(is.na(new$diff[oct]) && is.na(new$unrate[oct]))                              # no value for a month with no survey
+  expect_true(is.na(new$diff[oct]) && is.na(new$unrate[oct]) && is.na(new$unemp_ma3[oct]))                              # no value for a month with no survey
   after <- new$date > as.Date("2025-10-01"); expect_false(any(is.na(new$diff[after])))     # defined for every later month
   # Independent hand computation for the latest month: mean of the last 3 rates minus the lowest of the prior 12 available 3-month averages.
   n <- nrow(new); r <- new$unrate; ma3_last <- mean(r[(n - 2):n])
