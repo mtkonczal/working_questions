@@ -1,4 +1,4 @@
-"""scripts/text_check.py: which numbers in a writeup the new data support, and what stops a release."""
+"""scripts/text_check.py: which numbers in a writeup the new data support."""
 import csv, json, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -23,7 +23,7 @@ class Checks(unittest.TestCase):
 
     def test_new_named_old_and_unknown_numbers(self):
         self.assertEqual(self.status("Unemployment fell from 4.1% in October to 4.0%."), [("4.1%", "dated"), ("4.0%", "latest")])
-        self.assertEqual(self.status("Unemployment is 4.1%."), [("4.1%", "STALE")])
+        self.assertEqual(self.status("Unemployment is 4.1%."), [("4.1%", "OLD")])
         self.assertEqual(self.status("Unemployment is 7.7%."), [("7.7%", "UNKNOWN")])
         self.assertEqual(self.status("Unemployment fell 0.1 points."), [("0.1 points", "latest")])
 
@@ -32,10 +32,10 @@ class Checks(unittest.TestCase):
         self.assertEqual(self.status("Productivity is up 168%.", "i"), [("168%", "latest")])
         self.assertEqual(self.status("It has been 12 months, for ages 25 to 54, in 2026."), [])            # not claims about the data
 
-    def test_a_sentence_nobody_touched_about_last_month_is_stale_even_when_true(self):
-        s = "Employers added 165,000 jobs in October."
-        self.assertEqual(self.status(s, "p", before=s), [("October", "STALE")]); self.assertEqual(self.status(s, "p"), [("165,000", "dated")])
-        self.assertEqual(self.status("It was 4.5% in November 2025.", before="It was 4.5% in November 2025."), [("4.5%", "dated")])
+    def test_only_numbers_are_judged_never_the_sentence(self):
+        self.assertEqual(self.status("Tariffs were partly revoked in October. These workers may be out of work for longer."), [])
+        self.assertEqual(self.status("Employers added 165,000 jobs in October.", "p"), [("165,000", "dated")])
+        self.assertEqual(self.status("Unemployment fell to 4.0%, from 4.1%."), [("4.0%", "latest"), ("4.1%", "OLD")])      # the writer confirms it is meant
 
     def test_a_short_number_from_another_section_needs_confirming_there(self):
         text = "Jobs fell while unemployment was 4.0%.\n\n{{chart jobs/p}}\n"
@@ -47,27 +47,6 @@ class Checks(unittest.TestCase):
         self.assertEqual(self.status("Jobs are about 216,000 below trend.", "p", sources=src), [("216,000", "source")])
         self.assertEqual(self.status("Jobs are about 35,000 below trend.", "p", sources=src), [("35,000", "STALE")])
         self.assertEqual(self.status("The goal is 2%.", sources=[{"quote": "The goal is {n}", "note": "the Fed's target"}]), [("2%", "source")])
-
-    def test_stops(self):
-        before = "## Jobs grew\n\nJobs rose 165,000 in October because of hiring.\n"
-        self.assertEqual(T.text_stops("## Jobs grew\n\nJobs rose 20,000 in November because of hiring.\n", before), [])
-        out = T.text_stops("## Jobs fell\n\nJobs fell because of tariffs.\n", before)
-        self.assertEqual([o.split(":")[0] for o in out], ["New or changed heading", "New explanation"])
-
-    def test_a_headline_move_is_judged_against_its_own_history(self):
-        rows = [[f"{2020 + m // 12}-{m % 12 + 1:02d}-01", 4 + 0.1 * (m % 2)] for m in range(24, 82)]
-        self.chart("h", ["date", "x"], rows + [["2026-11-01", 5.0]], "percent", {})
-        r = T.headline_moves([{"label": "X", "chart": "h", "column": "x"}, {"label": "Y", "chart": "gone", "column": "x"}], T.load_charts(self.build))
-        self.assertTrue(r[0]["large"]); self.assertIn("missing", r[1]["error"])
-
-    def test_every_headline_in_the_release_graph_exists_in_the_published_build(self):
-        import yaml
-        root = Path(__file__).resolve().parents[2]
-        for name, spec in yaml.safe_load((root / "collections/dependencies.yml").read_text()).items():
-            if spec.get("headlines"):
-                build = sorted((root / "content/releases" / name).glob("20*/build"))[-1]
-                bad = [r for r in T.headline_moves(spec["headlines"], T.load_charts(build), spec["frequency"] == "quarterly") if r.get("error")]
-                self.assertEqual(bad, [], name)
 
 
 if __name__ == "__main__": unittest.main()

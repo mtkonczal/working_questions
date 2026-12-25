@@ -133,7 +133,6 @@ class Release:
         self.questions: dict[str, str] = {}
         self.pages: dict[str, str] = {}
         self.staged = bool(spec.get("editor_pages")) and not a.rehearsal and not a.dry_run
-        self.before: dict[str, str] = {}
         self.question_state: dict = {}
         self.setup_warnings = 0                  # warnings about git, not about the data
 
@@ -556,16 +555,13 @@ class Release:
         """End of stage 1: record what stage 2 needs. Nothing is committed or pushed."""
         page = self.spec["editor_pages"][0]
         ok = self.pages.get(page) == "published"
-        s = stages.open_state(collection=self.c, period=self.a.period, estimate=self.a.estimate, month=self.month, frequency=self.freq, page=page,
-                              build_collection=self.coll, build_id=self.build_id, run_id=self.run_id, collections={self.coll, *self.builds},
-                              paths=self.publish_paths(), dirty_before=dirty_before, before=self.before.get(page, ""), question_state=self.question_state,
-                              data_warnings=self.warnings[self.setup_warnings:], unpublished=None if ok else self.pages.get(page, "the publish step did not run"),
-                              headlines=self.spec.get("headlines") or [], started=self.started)
+        stages.open_state(collection=self.c, period=self.a.period, estimate=self.a.estimate, month=self.month, page=page,
+                          build_collection=self.coll, build_id=self.build_id, run_id=self.run_id, collections={self.coll, *self.builds},
+                          paths=self.publish_paths(), dirty_before=dirty_before, question_state=self.question_state,
+                          data_warnings=self.warnings[self.setup_warnings:], unpublished=None if ok else self.pages.get(page, "the publish step did not run"), started=self.started)
         self.skip("8. git commit/push", "stage 2 pushes, after the text is updated")
         if dirty_before:
             self.warnings.append("stage 2 will not commit until these earlier changes are committed or set aside: " + "; ".join(dirty_before[:10]))
-        for h in s["headlines"]:
-            self.say(f"Headline: {h['label']}: " + (h["error"] if "error" in h else f"{h['previous']:.2f} to {h['latest']:.2f} (95% of past moves within {h['limit']:.2f}){'  LARGE MOVE: stops for Mike' if h['large'] else ''}"))
         self.say(f"NEXT: start `scripts/release.sh fallback` in the background, update content/releases/{page}/story.md, then `scripts/release.sh finish {self.c}`.")
         return 0
 
@@ -623,11 +619,7 @@ class Release:
             self.warnings.append("git fetch failed; could not check whether the branch is behind origin")
         return dirty, 0
 
-    def remember_text(self) -> None:
-        from editor import registry, service
-        for p in self.spec.get("editor_pages") or []:
-            page = registry.load()[0][p]
-            self.before[p] = service.read_story(page) if page.story_path.is_file() else ""
+    def remember_questions(self) -> None:
         self.question_state = {k: {"clean": q["clean"]} for k, q in stages.questions({self.coll, *(d["name"] for d in self.spec.get("downstream_collections") or [])}).items()}
 
     def run(self) -> int:
@@ -637,7 +629,7 @@ class Release:
             dirty_before, rc = self.preflight()
             self.setup_warnings = len(self.warnings)
             if self.staged and rc == 0:
-                self.remember_text()
+                self.remember_questions()
             if rc == 0:
                 rc = self.refresh() or self.build()
             if rc == 0:

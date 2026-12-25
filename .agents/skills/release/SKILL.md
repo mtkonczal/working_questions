@@ -1,6 +1,6 @@
 ---
 name: release
-description: Run a data release for Working Questions from new numbers to the museum. Use when Mike names a release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", "IPUMS", "month-end"), says "new numbers are out" or "update jobs", asks to update, rewrite or publish a release writeup, or hands over notes or a thread to turn into one. Charts go up on this Mac first, the standing writeup is updated to the new data, the site is pushed unless something needs Mike, then the museum is updated.
+description: Run a data release for Working Questions from new numbers to the museum. Use when Mike names a release ("jobs", "CPI", "JOLTS", "PCE", "GDP", "ECI", "productivity", "IPUMS", "month-end"), says "new numbers are out" or "update jobs", asks to update, rewrite or publish a release writeup, or hands over notes or a thread to turn into one. Charts go up on this Mac first, the standing writeup is updated to the new data, the site is pushed, then the museum is updated.
 metadata:
   version: "1.0"
 ---
@@ -41,7 +41,7 @@ scripts/release.sh <collection> <period> --wait-timeout 600
 It waits for the agency, builds, writes a charts-only page to `public/`, opens it, then updates Lab pieces, downstream builds and question charts. Nothing is pushed. As soon as it exits, do two things:
 
 1. Start `scripts/release.sh fallback` in the background. If the text is not out 20 minutes after the charts were ready, it pushes the charts alone. It will not push past a data problem.
-2. Tell Mike in one line that the charts are ready, with a link to `public/releases/<collection>/index.html` and the headline moves the log printed.
+2. Tell Mike in one line that the charts are ready, with a link to `public/releases/<collection>/index.html` and the main numbers from the new build.
 
 Exit codes: `0` done. `1` a step failed: read `work/release_handoff/<key>.md`, fix it, rerun. `2` bad arguments or a refusal. `3` another release is running. `4` behind origin: tell Mike, do not pull on your own. `75` not posted yet: rerun the same command.
 
@@ -50,11 +50,12 @@ Exit codes: `0` done. `1` a step failed: read `work/release_handoff/<key>.md`, f
 ## Stage 2: the text
 
 1. **Read `content/releases/<collection>/story.md` as it is now.** Mike may have edited it. Work from that file only.
-2. **Run `scripts/release.sh check <collection>`.** It lists every number: `latest`, `dated` and `source` are fine, `STALE` and `UNKNOWN` are not. It also lists question pages whose text still quotes old data.
-3. **Update the numbers, then the sentences.** Take values from `collections/<collection>/work/builds/<build>/charts/<id>/{data.csv,metadata.json}`, never from memory or a news story. Then reread each sentence against the new data: direction, "led by", "highest since", "held steady", comparisons, and any heading. A number can be right in a sentence that is now false, and the checker cannot see that.
-4. **Leave alone what still holds.** Keep the structure, definitions, caveats, order and Mike's voice. Follow `anti-slop` and `~/.claude/guides/voice.md`. The units and universe traps for each release are in [economic-checks.md](references/economic-checks.md).
-5. **Update the listed question pages** in `content/questions/<slug>/story.md`, numbers and the sentences around them only. If the check says a draft had unpublished edits, leave it and tell Mike.
-6. **Finish.**
+2. **Run `scripts/release.sh check <collection>`.** It lists every number: `latest`, `dated` and `source` match the data. `OLD` matches an earlier period: update it if it is a leftover, keep it if you mean the comparison. `STALE` and `UNKNOWN` match nothing current and need fixing. It reads numbers only, so an old sentence with no number in it is yours to notice. It also lists question pages whose text still quotes old data.
+3. **Read the new data and think, then edit.** Take values from `collections/<collection>/work/builds/<build>/charts/<id>/{data.csv,metadata.json}`, never from memory or a news story. Mike's text is the anchor: an analysis he already made. Work out what the new month does to it, and change what needs changing: numbers, directions, "led by", "highest since", "held steady", comparisons, and headings that no longer describe the month. A number can be right in a sentence that is now false, and the checker cannot see that. Use your judgment. There are no thresholds or trigger words, and a big number is not a reason to stop.
+4. **Edit locally.** Keep the structure, definitions, caveats, order and Mike's voice, and leave alone what still holds. If the month breaks one of his arguments, make a careful first pass at the new version, publish it, and tell him what changed and why. He is reading at the same time and will step in if the news is huge. Follow `anti-slop` and `~/.claude/guides/voice.md`. The units and universe traps for each release are in [economic-checks.md](references/economic-checks.md).
+5. **Update the listed question pages** in `content/questions/<slug>/story.md`, numbers and the sentences around them only. If the new data break the page's argument, tell Mike. If the check says a draft had unpublished edits, leave it and tell Mike.
+6. **Have a second AI read it.** Start a fresh agent with the old text, the new text and the build folder, not your reasoning. Ask whether every sentence and heading is true of the new data, naming the chart and values it relied on, and whether you missed the story of the month. Fix what it gets right. If the two of you still read the month differently, use your best reading and tell Mike about the disagreement.
+7. **Finish.**
 
 ```bash
 scripts/release.sh finish <collection>
@@ -64,15 +65,9 @@ It checks again, publishes the text, commits only this release's files and pushe
 
 **A number no chart shows** goes in `content/releases/<collection>/number-sources.yml`: a calculation (`chart`, `column`, optional `minus`) that is redone every release, or a `note` naming the source for a constant. Copy the format in the jobs file. Do not write a note just to get past the check.
 
-**Exit 6**: a number is wrong or unsourced. Fix it and rerun; approval does not skip this.
+**Exit 6**: a number is wrong or unsourced. Fix it and rerun; approval does not skip this. If only `OLD` numbers are left and each is a comparison you mean, add `--old-numbers-meant`.
 
-**Exit 7**: stopped for Mike. It stops by itself when a step or chart failed, a headline moved more than 95% of past moves, a heading changed, or a sentence gives a new cause. You must stop it yourself when the page's main claim no longer holds or the text would need an explanation of *why* that it does not already have:
-
-```bash
-scripts/release.sh finish <collection> --hold "what no longer holds"
-```
-
-Give Mike the reasons in a few lines, with the old and new sentence for each. After he says yes, rerun with `--approved "his words"`. Approval covers only the reasons he saw. Never write an `--approved` he did not give. The charts still go out at 20 minutes unless the stop is about the data.
+**Exit 7**: the data are broken: a step or a chart failed. Fix the cause and rerun stage 1. If it cannot be fixed, tell Mike what failed and what it touches; after he says yes, rerun with `--approved "his words"`. Approval covers only the reasons he saw. Never write an `--approved` he did not give. Nothing about the news itself stops a release.
 
 If every sentence was checked and none needed a change, add `--reviewed-unchanged`.
 
@@ -80,7 +75,7 @@ If every sentence was checked and none needed a change, add `--reviewed-unchange
 
 - **GDP, advance estimate.** There is no earlier estimate to compare with, so the six revision charts do not exist. Take their `{{chart}}` lines and the revision paragraphs out of `story.md` and write about the quarter's growth. At the second estimate, bring that section back from `content/releases/gdp/archive/` and update it. Second and third estimates compare with the estimate before.
 - **Jobs, Pass 2.** Once `finish` has pushed, run `collections/jobs/scripts/release_flatfiles.sh <YYYY-MM>` in the background (3 to 10 minutes). It builds `immigration`, the industry explorer and their question pages. Confirm `CROSS-CHECK PASSED`, then commit the changed files under `content/questions/`, `content/lab/ces-industry-explorer/` and `public/` as `Jobs <Month YYYY> Pass 2 (flat files)` and push. Do not start it before the push.
-- **IPUMS.** Takes 5 to 15 minutes in the IPUMS queue; exit 75 means the month is not posted. Job-finding charts lag one month, and telework is annual. It feeds the `ai-effects`, `immigration-jobs` and `deportations-native-workers` pages, whose text quotes regression slopes: check those by hand. It has no headline test and no museum room. The pipeline prunes old raw extracts itself.
+- **IPUMS.** Takes 5 to 15 minutes in the IPUMS queue; exit 75 means the month is not posted. Job-finding charts lag one month, and telework is annual. It feeds the `ai-effects`, `immigration-jobs` and `deportations-native-workers` pages, whose text quotes regression slopes: check those by hand. It has no museum room. The pipeline prunes old raw extracts itself.
 - **PCE** has no writeup yet. Its charts go out alone until Mike writes one or asks for a draft.
 
 ### When Mike sends notes or a thread
@@ -101,7 +96,7 @@ It copies the live edition's data into the room in `../museum-release`, runs the
 
 ## Report
 
-Keep it short: what is live (with links), the headline numbers, the sentences whose **meaning** changed, anything that stopped or warned, and the museum. Say the numbers were not checked against the agency's own release unless you did that. Never claim a check or push that did not happen.
+Keep it short: what is live (with links), the headline numbers, the sentences whose **meaning** changed and why, anything you would like his read on, anything that stopped or warned, and the museum. Say the numbers were not checked against the agency's own release unless you did that. Never claim a check or push that did not happen.
 
 ## Rules
 

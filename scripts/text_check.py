@@ -1,15 +1,13 @@
-"""Checks a release writeup against the new data, and decides when a release must stop and ask Mike. Used by scripts/release_stages.py.
+"""Checks the numbers in a release writeup against the new data. Used by scripts/release_stages.py.
 
 Numbers. Every number in the prose that makes a claim (a percent, a dollar figure, a decimal, thousands with a comma) must be one of:
   latest   the newest value in a chart of its section (or in the summary the build records for it). A number confirmed that way in one section may be
            repeated in another, and a number with three or more digits may come from any chart; a short one like 1.2 matches too much by accident
   dated    an older value whose month, quarter or year the sentence names
   source   listed in content/releases/<page>/number-sources.yml, either as a calculation this script redoes from chart data, or as a note
-Anything else blocks the text: STALE (last period's value, or a sentence about last period that nobody touched) or UNKNOWN (no chart has it).
+Otherwise it is OLD (an earlier value of a chart, with no date named: the writer confirms it is meant), STALE (a listed calculation no longer gives it) or UNKNOWN (no chart has it).
 
-Stops. headline_moves() flags a headline whose change is larger than 95% of its changes over the past ten years (fifteen if quarterly), leaving
-out March 2020 to December 2021. text_stops() flags a changed heading and a new sentence that gives a cause. The judgment that a main claim is no longer
-true belongs to the writer, who holds the release by hand.
+This checks arithmetic only. What the data mean, whether a sentence or heading still holds, and what is news are read by the AI and by Mike, never by a rule here.
 """
 from __future__ import annotations
 
@@ -26,8 +24,6 @@ QUARTERS = ["first quarter", "second quarter", "third quarter", "fourth quarter"
 NUMBER = re.compile(r"(?<![\w.,/-])(?P<sign>[-−–+])?(?P<cur>\$)?(?P<int>\d{1,3}(?:,\d{3})+|\d+)(?P<dec>\.\d+)?"
                     r"(?P<unit>\s?%|\s(?:percentage[- ]points?|percent|points?|basis points|thousand|million|billion|trillion)\b)?(?![\w])")
 SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
-CAUSE = re.compile(r"\b(because|due to|driven by|caused by|thanks to|as a result|owing to|in response to|attribut\w+|led by|stems? from|reflect(?:s|ing|ed)?|explain(?:s|ed)?)\b", re.I)
-COVID = ("2020-03", "2021-12")
 
 
 # ---- chart data ------------------------------------------------------------------------------------------------------------------
@@ -168,28 +164,13 @@ def redo(entry: dict, charts: dict) -> float:
     raise ValueError(f"unknown op {op!r}")
 
 
-def last_period(sentence: str, newest: str, quarterly: bool) -> str | None:
-    """The name of either of the two previous periods if this sentence speaks about it ("in October"), else None."""
-    for back in (3, 6) if quarterly else (1, 2):
-        y, m = divmod(int(newest[:4]) * 12 + int(newest[5:7]) - 1 - back, 12)
-        names = [QUARTERS[m // 3], f"Q{m // 3 + 1}"] if quarterly else [MONTHS[m]]
-        for n in names:
-            if re.search(rf"\b{n}\b(?!( of)? (?!{y})\d{{4}})", sentence, re.I): return n
-    return None
-
-
-def check_numbers(text: str, charts: dict, sources: list | None = None, before: str = "", quarterly: bool = False) -> list[dict]:
-    """One record per claimed number: {number, sentence, status, why}. status latest | dated | source are fine; STALE and UNKNOWN are not.
-    `before` is the writeup as it stood before this release. A sentence carried over word for word that speaks of last period is STALE even when true."""
+def check_numbers(text: str, charts: dict, sources: list | None = None) -> list[dict]:
+    """One record per claimed number: {number, sentence, status, why}. status latest | dated | source are fine; OLD, STALE and UNKNOWN are described at the top."""
     out, sources = [], sources or []
-    untouched = {s for _, p, _ in sections(before) for s in sentences(p)}
     cached = {k: c.values() for k, c in charts.items()}
     newest = max((c.dates[-1] for c in charts.values() if c.dates), default="")
     for _, prose, ids in sections(text):
         for sent in sentences(prose):
-            old_news = last_period(sent, newest, quarterly) if newest and sent in untouched else None
-            if old_news and not any(covers(e, sent, old_news) for e in sources):
-                out.append({"number": old_news, "sentence": sent, "status": "STALE", "why": "carried over unchanged, and it speaks about last period"}); continue
             for c in claims(sent):
                 rec = {"number": c["shown"], "sentence": sent}
                 entry = next((e for e in sources if covers(e, sent, c["shown"])), None)
@@ -210,44 +191,12 @@ def check_numbers(text: str, charts: dict, sources: list | None = None, before: 
                 old = next((h for h in reversed(here) if not h[2]), None)
                 far = next((h for h in hits if h[0] not in ids and h[2]), None)
                 if far and digits(c["shown"]) < 3: far = None
-                hit, status = (new, "latest") if new else (dated, "dated") if dated else (old, "STALE") if old and old[1] >= f"{int(newest[:4]) - 1}{newest[4:]}" \
+                hit, status = (new, "latest") if new else (dated, "dated") if dated else (old, "OLD") if old and old[1] >= f"{int(newest[:4]) - 1}{newest[4:]}" \
                     else (far, "latest") if far else (None, "UNKNOWN")
                 out.append({**rec, "status": status, "why": f"{hit[0]} {hit[3]} {hit[1][:7]}".strip() if hit else "no chart shows it"})
     confirmed = {r["number"].lstrip("+-−–"): r["why"] for r in out if r["status"] == "latest"}
     for r in out:
         if r["status"] == "UNKNOWN" and r["number"].lstrip("+-−–") in confirmed: r.update(status="latest", why="as above: " + confirmed[r["number"].lstrip("+-−–")])
-    return out
-
-
-# ---- stop rules ------------------------------------------------------------------------------------------------------------------
-def shape(sentence: str) -> str:
-    """A sentence with its numbers and dates removed, so "4.1% in October" and "4.0% in November" are the same sentence."""
-    s = NUMBER.sub("#", sentence)
-    s = re.sub(r"\b(?:" + "|".join(MONTHS) + r")\b|\b\d{4}\b|\b(?:first|second|third|fourth) quarter\b", "#", s)
-    return re.sub(r"\W+", " ", s.replace("#", "")).strip().lower()
-
-
-def text_stops(text: str, before: str) -> list[str]:
-    old_heads, heads = [[h for h, _, _ in sections(t) if h] for t in (before, text)]
-    out = [f"New or changed heading: “{h}”" for h in heads if shape(h) not in {shape(o) for o in old_heads}]
-    out += [f"Dropped heading: “{o}”" for o in old_heads if shape(o) not in {shape(h) for h in heads}] if len(heads) < len(old_heads) else []
-    known = {shape(s) for _, p, _ in sections(before) for s in sentences(p)}
-    out += [f"New explanation: “{s}”" for _, p, _ in sections(text) for s in sentences(p) if CAUSE.search(s) and shape(s) not in known]
-    return out
-
-
-def headline_moves(headlines: list, charts: dict, quarterly: bool = False) -> list[dict]:
-    """Each headline's latest change against the 95th percentile of its absolute changes over the window."""
-    out = []
-    for h in headlines or []:
-        s = charts[h["chart"]].series(h["column"], h.get("where")) if h["chart"] in charts else []
-        if len(s) < 25:
-            out.append({"label": h["label"], "error": f"{h['chart']} is missing or too short to judge"}); continue
-        moves = [(d, b - a) for (_, a), (d, b) in zip(s, s[1:])]
-        start = f"{int(s[-1][0][:4]) - (15 if quarterly else 10)}{s[-1][0][4:]}"
-        past = sorted(abs(m) for d, m in moves[:-1] if d >= start and not COVID[0] <= d[:7] <= COVID[1])
-        limit = past[min(len(past) - 1, int(0.95 * len(past)))]
-        out.append({"label": h["label"], "latest": s[-1][1], "previous": s[-2][1], "move": moves[-1][1], "limit": limit, "n": len(past), "large": abs(moves[-1][1]) > limit})
     return out
 
 

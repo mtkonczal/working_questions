@@ -58,9 +58,9 @@ class Push(unittest.TestCase):
         self.open("pce"); self.write("content/releases/gdp/story.md", "mine")
         self.assertEqual(S.foreign(["public", "content/releases/gdp"]), ["content/releases/gdp/story.md"])
 
-    def test_fallback_respects_a_data_stop_and_ignores_a_text_stop(self):
+    def test_fallback_respects_a_data_stop(self):
         s = self.open("pce")
-        with mock.patch.object(S, "review", return_value={"data": ["Lab failed"], "text": []}):
+        with mock.patch.object(S, "review", return_value={"data": ["Lab failed"]}):
             rc, out = self.quiet(S._fallback, s["key"]); self.assertEqual(rc, 7); self.assertEqual(S.states()[0]["stage"], "charts")
             S.save({**s, "approved": {"reasons": ["Lab failed"]}}); self.assertEqual(self.quiet(S._fallback, s["key"])[0], 0)
         self.assertEqual(S.states()[0]["stage"], "charts-live")

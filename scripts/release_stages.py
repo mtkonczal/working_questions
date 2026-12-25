@@ -1,16 +1,16 @@
 """Stages 2 and 3 of a release. scripts/release.py is stage 1: it builds everything, writes it to public/ on this Mac and saves a state file.
 
-  scripts/release.sh check  [collection]     read-only: numbers, stop rules, question pages quoting old data
+  scripts/release.sh check  [collection]     read-only: numbers, broken data, question pages quoting old data
   scripts/release.sh finish [collection]     stage 2: check the updated story.md, put it on the page, commit and push
        --approved "WORDS"                    Mike has seen the reasons this release stopped and said to go ahead (quote him)
-       --hold "REASON"                       the writer stops the release: a main claim no longer holds, or a new explanation is needed
+       --old-numbers-meant                   the numbers marked OLD are comparisons with an earlier period, not leftovers
        --reviewed-unchanged                  every sentence was checked and none needed a change
   scripts/release.sh fallback                20 minutes after stage 1, push the charts alone if the text is still not out (run in the background)
   scripts/release.sh museum <collection>     stage 3: update museum.workingmacro.org's data from the live release
 
-A release stops, and nothing is pushed, for a DATA reason (a failed step or chart, or a headline move larger than 95% of past ones) or a TEXT reason (a
-heading changed, a new explanation, a writer's hold). Numbers that do not match the data must be fixed; approval does not skip them. The fallback pushes
-charts past a text stop, never past a data stop. Releases that are open at the same time (PCE and GDP) share pages, so they are pushed together.
+A release stops, and nothing is pushed, only when the data are broken: a failed step or chart. Numbers that do not match the data must be fixed; approval
+does not skip them. No rule here judges the news: the AI reads the data and updates the text, and Mike steps in when he wants to. The fallback pushes charts
+when the text is late, never past a data problem. Releases that are open at the same time (PCE and GDP) share pages, so they are pushed together.
 
 Exit codes: 0 done; 1 failed; 2 bad arguments; 3 another release step is running; 4 behind origin; 6 text not ready (fix it and rerun); 7 stopped for Mike.
 """
@@ -114,28 +114,23 @@ def old_question_numbers(state: dict) -> dict:
         charts = {}
         for b in sorted((ROOT / q["latest"] / "build").iterdir()):
             charts.update(text_check.load_charts(b))
-        bad = [r for r in text_check.check_numbers((ROOT / q["story"]).read_text(), charts) if r["status"] == "STALE"]
+        bad = [r for r in text_check.check_numbers((ROOT / q["story"]).read_text(), charts) if r["status"] in ("OLD", "STALE")]
         if bad: out[slug] = bad
     return out
 
 
 # ---- checks ----------------------------------------------------------------------------------------------------------------------
-def review(state: dict) -> dict:
-    """{numbers: blocking, data: stops, text: stops, all: every number record} for one release."""
+def review(state: dict, old_ok: bool = False) -> dict:
+    """{numbers: blocking, data: stops, all: every number record} for one release."""
     from editor import registry, service
     page = registry.load()[0][state["page"]]
     text = service.read_story(page)
     charts = text_check.load_charts(ROOT / "collections" / state["build_collection"] / "work" / "builds" / state["build_id"])
     data = list(state["data_warnings"])
-    for h in state["headlines"]:
-        if h.get("error"): data.append(f"{h['label']}: {h['error']}")
-        elif h["large"]: data.append(f"{h['label']} moved {h['move']:+.2f}, from {h['previous']:.2f} to {h['latest']:.2f}. 95% of past moves were within {h['limit']:.2f}")
     if not service.has_prose(text):
-        return {"numbers": [], "data": data, "text": [], "all": [], "prose": False}
-    recs = text_check.check_numbers(text, charts, text_check.read_sources(page.story_path.parent / "number-sources.yml"), state["before"], page.frequency == "quarterly")
-    stops = text_check.text_stops(text, state["before"])
-    if state.get("hold"): stops.insert(0, "Held by the writer: " + state["hold"])
-    return {"numbers": [r for r in recs if r["status"] in ("STALE", "UNKNOWN")], "data": data, "text": stops, "all": recs, "prose": True}
+        return {"numbers": [], "data": data, "all": [], "prose": False}
+    recs = text_check.check_numbers(text, charts, text_check.read_sources(page.story_path.parent / "number-sources.yml"))
+    return {"numbers": [r for r in recs if r["status"] in ("STALE", "UNKNOWN") or r["status"] == "OLD" and not old_ok], "data": data, "all": recs, "prose": True}
 
 
 def unapproved(state: dict, reasons: list[str]) -> list[str]:
@@ -149,8 +144,7 @@ def show(state: dict, r: dict, full: bool = False) -> None:
         print(f"  {rec['status']:8} {rec['number']:>14}  {rec['why']}\n           {rec['sentence'][:200]}")
     if r["prose"]: print(f"  Numbers: {len(r['all']) - len(r['numbers'])} of {len(r['all'])} match")
     else: print("  This page has no writeup; its charts go out alone.")
-    for k in ("data", "text"):
-        for reason in r[k]: print(f"  {'STOP' if unapproved(state, [reason]) else 'Approved'} ({k}): {reason}")
+    for reason in r["data"]: print(f"  {'STOP' if unapproved(state, [reason]) else 'Approved'} (data): {reason}")
 
 
 def cmd_check(a) -> int:
@@ -162,7 +156,7 @@ def cmd_check(a) -> int:
         for slug, bad in old_question_numbers(s).items():
             print(f"  Question page {slug} still quotes old data ({'edit its story.md' if s['questions'].get(slug, {}).get('clean') else 'its draft had unpublished edits: ask Mike'}):")
             for b in bad: print(f"    {b['number']}  ({b['why']})  {b['sentence'][:160]}")
-        rc = max(rc, 6 if r["numbers"] else 7 if unapproved(s, r["data"] + r["text"]) else 0)
+        rc = max(rc, 6 if r["numbers"] else 7 if unapproved(s, r["data"]) else 0)
     return rc
 
 
@@ -227,15 +221,14 @@ def cmd_finish(a) -> int:
     if len(todo) > 1 and not a.collection: print("Name one: " + ", ".join(s["collection"] for s in todo)); return 2
     s = todo[0]
     if s["stage"] == "ready": return push_open()
-    if a.hold: s["hold"] = a.hold; save(s)
     if s["unpublished"]: print("STOP: the charts were not published here: " + s["unpublished"]); return 1
-    r = review(s)
-    if a.approved: s["approved"] = {"words": a.approved, "at": now(), "reasons": r["data"] + r["text"]}; save(s)
+    r = review(s, a.old_numbers_meant)
+    if a.approved: s["approved"] = {"words": a.approved, "at": now(), "reasons": r["data"]}; save(s)
     show(s, r)
     if r["numbers"]:
-        print("\nFix these numbers in story.md, or record where they come from in number-sources.yml, then rerun."); return 6
-    if unapproved(s, r["data"] + r["text"]):
-        s["stopped"] = {"data": r["data"], "text": r["text"], "at": now()}; save(s)
+        print("\nFix these numbers in story.md, or record where they come from in number-sources.yml, then rerun. If every OLD one is meant (a comparison with an earlier period), add --old-numbers-meant."); return 6
+    if unapproved(s, r["data"]):
+        s["stopped"] = {"data": r["data"], "at": now()}; save(s)
         print("\nSTOPPED for Mike. Show him these reasons. When he says to go ahead: scripts/release.sh finish " + s["collection"] + ' --approved "his words"'); return 7
     if r["prose"] and editor("publish-text", "--page", s["page"], *(["--reviewed-unchanged"] if a.reviewed_unchanged else [])) != 0:
         return 6
@@ -310,17 +303,13 @@ def with_lock(fn, wait: int = 0) -> int:
 
 
 # ---- called by release.py at the end of stage 1 ----------------------------------------------------------------------------------
-def open_state(*, collection, period, estimate, month, frequency, page, build_collection, build_id, run_id, collections, paths, dirty_before, before,
-               question_state, data_warnings, unpublished, headlines, started) -> dict:
-    for old in states(OPEN + ("charts-live",), collection):      # a re-run: keep comparing with the text and drafts from before the first attempt
-        if old["period"] == period: before, question_state = old["before"], {**question_state, **old["questions"]}
-    try:
-        moves = text_check.headline_moves(headlines, text_check.load_charts(ROOT / "collections" / build_collection / "work" / "builds" / build_id), frequency == "quarterly")
-    except (OSError, ValueError, KeyError) as e:
-        moves = [{"label": "Headline test", "error": f"could not run: {e}"}]
+def open_state(*, collection, period, estimate, month, page, build_collection, build_id, run_id, collections, paths, dirty_before,
+               question_state, data_warnings, unpublished, started) -> dict:
+    for old in states(OPEN + ("charts-live",), collection):      # a re-run: keep the drafts' state from before the first attempt
+        if old["period"] == period: question_state = {**question_state, **old["questions"]}
     s = {"key": key_of(collection, period, estimate), "stage": "charts", "collection": collection, "period": period, "estimate": estimate, "reference_month": month,
          "page": page, "build_collection": build_collection, "build_id": build_id, "run_id": run_id, "collections": sorted(collections), "paths": paths,
-         "dirty_before": dirty_before, "before": before, "questions": question_state, "data_warnings": data_warnings, "unpublished": unpublished, "headlines": moves,
+         "dirty_before": dirty_before, "questions": question_state, "data_warnings": data_warnings, "unpublished": unpublished,
          "started": started, "charts_at": now()}
     save(s)
     return s
@@ -330,7 +319,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="scripts/release.sh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["check", "finish", "fallback", "museum"])
     ap.add_argument("collection", nargs="?")
-    ap.add_argument("--approved", metavar="WORDS"); ap.add_argument("--hold", metavar="REASON"); ap.add_argument("--reviewed-unchanged", action="store_true")
+    ap.add_argument("--approved", metavar="WORDS"); ap.add_argument("--reviewed-unchanged", action="store_true"); ap.add_argument("--old-numbers-meant", action="store_true")
     ap.add_argument("--accept-renderer", action="store_true", help="museum: record a reviewed chart style"); ap.add_argument("--approve", action="store_true", help="museum: Mike approved this room; push now and automatically from here on")
     a = ap.parse_args(argv)
     if a.collection and a.collection not in yaml.safe_load((ROOT / "collections/dependencies.yml").read_text()): print(f"release: unknown collection {a.collection!r}"); return 2

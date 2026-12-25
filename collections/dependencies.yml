@@ -25,8 +25,6 @@
 #   verify_cmds             fatal checks after the build (e.g. the immigration cross-check against the jobs run)
 #   latest_format           "default" (run=... build=... ref=...) or "jobs" (the multi-line file release_flatfiles.sh reads)
 #   editor_pages            briefing pages: rollover + publish-graphics. pre_publish_cmds run first (the jobs pointer).
-#   headlines               series whose latest change is compared with its own history; a change larger than 95% of past ones holds the push
-#                           for Mike (scripts/text_check.py). A page without them gets no such test.
 #   lab_artifacts           Lab updates fed by this release, published with `python3 -m editor lab publish <slug>`. A failure never stops the
 #                           release; downstream builds that read it (uses_lab) keep its last-good data and the log and handoff say so.
 #   downstream_collections  builders run in order after the primary build; latest.txt is written for each new real build.
@@ -49,10 +47,6 @@ cpi:
   refresh_cmd: Rscript collections/cpi/scripts/refresh.R --reference-month {period} {rehearsal}
   build_cmd: Rscript collections/cpi/scripts/build.R --run-id {run_id}
   editor_pages: [cpi]
-  headlines:
-    - {label: "Core CPI, 1-month annualized", chart: cpi-core-momentum, column: "m1"}
-    - {label: "Core CPI, 6-month annualized", chart: cpi-core-momentum, column: "m6"}
-    - {label: "Supercore CPI, 3-month annualized", chart: cpi-supercore-momentum, column: "m3"}
   lab_artifacts:
     - slug: inflation-distribution
       cmd: Rscript content/lab/inflation-distribution/scripts/update.R --collection cpi --run-id {run_id}
@@ -78,9 +72,6 @@ pce:
   refresh_cmd: Rscript collections/pce/scripts/refresh.R --reference-month {period} {rehearsal}
   build_cmd: Rscript collections/pce/scripts/build.R --run-id {run_id}
   editor_pages: [pce]
-  headlines:
-    - {label: "Core PCE, 1-month annualized", chart: pce-core-momentum, column: "m1"}
-    - {label: "Core PCE, 6-month annualized", chart: pce-core-momentum, column: "m6"}
   lab_artifacts:
     - slug: inflation-distribution
       cmd: Rscript content/lab/inflation-distribution/scripts/update.R --collection pce --run-id {run_id}
@@ -104,9 +95,6 @@ gdp:
   refresh_cmd: Rscript collections/gdp/scripts/refresh.R --reference-month {period_month} --estimate={estimate} {rehearsal}
   build_cmd: Rscript collections/gdp/scripts/build.R --run-id {run_id}
   editor_pages: [gdp]
-  headlines:
-    - {label: "Real GDP growth", chart: gdp-growth-overview, column: "Real GDP"}
-    - {label: "Final sales to private domestic purchasers", chart: gdp-growth-overview, column: "Final sales to private domestic purchasers"}
   lab_artifacts: []                # gdp-gdi needs a BEA API fetch (content/lab/gdp-gdi/scripts/fetch_details.R): run by hand
   downstream_collections: []
 
@@ -118,9 +106,6 @@ eci:
   refresh_cmd: Rscript collections/eci/scripts/refresh.R --reference-month {period_month} {rehearsal}
   build_cmd: Rscript collections/eci/scripts/build.R --run-id {run_id}
   editor_pages: [eci]
-  headlines:
-    - {label: "Total compensation, private", chart: eci-four-measures, column: "Total compensation, private industry workers"}
-    - {label: "Wages and salaries, private", chart: eci-four-measures, column: "Wages and salaries, private industry workers"}
   lab_artifacts: []
   downstream_collections:
     - name: inflation               # splices ECIWAG (CIS2020000000000I) from this run into inflation-wages
@@ -142,9 +127,6 @@ productivity:
   refresh_cmd: Rscript collections/productivity/scripts/refresh.R --reference-month {period_month} --estimate={estimate} {rehearsal}
   build_cmd: Rscript collections/productivity/scripts/build.R --run-id {run_id}
   editor_pages: [productivity]
-  headlines:
-    - {label: "Productivity, quarterly", chart: prod-quarterly, column: "qq"}
-    - {label: "Unit labor costs, quarterly", chart: ulc-growth, column: "qq"}
   lab_artifacts: []                # labor-share reads BLS's workbook (content/lab/labor-share/scripts/import_bls_share.R): run by hand
   downstream_collections: []
 
@@ -156,10 +138,6 @@ jolts:
   refresh_cmd: Rscript collections/jolts/scripts/refresh.R --reference-month {period} {rehearsal}
   build_cmd: Rscript collections/jolts/scripts/build.R --run-id {run_id}
   editor_pages: [jolts]
-  headlines:
-    - {label: "Hires rate", chart: jolts-three-measures, column: "Hires"}
-    - {label: "Quits rate", chart: jolts-three-measures, column: "Quits"}
-    - {label: "Openings rate", chart: jolts-three-measures, column: "Job openings"}
   lab_artifacts: []
   downstream_collections: []
 
@@ -176,11 +154,6 @@ jobs:
   build_cmd: Rscript collections/jobs/scripts/build.R --run-id {run_id} --aux-run={aux_run_id}
   latest_format: jobs
   editor_pages: [jobs]
-  headlines:
-    - {label: "Payroll change, first print (thousands)", chart: jobs-payroll-revisions, column: "sa_1st"}
-    - {label: "Unemployment rate", chart: jobs-unemployment-rate, column: "unrate_pct"}
-    - {label: "Prime-age employment rate", chart: jobs-prime-age, column: "epop_pct"}
-    - {label: "Average hourly earnings, 3-month annualized", chart: jobs-wage-momentum, column: "three_month_ann_pct"}
   pre_publish_cmds:
     - python3 -m editor pointer --build {build_id}
   lab_artifacts:
