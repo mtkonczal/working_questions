@@ -104,12 +104,12 @@
       "order": 4,
       "category": "inflation",
       "summary": "Real yields, Fed repricing, curve inversion, neutral-rate benchmarks, and term premiums.",
-      "answer": "The 10-year Treasury yield rose three-quarters of a point in a year. Investors are pricing in higher real rates for years to come. How much of that can we pin on the Fed?",
+      "answer": "The 10-year Treasury yield rose three-quarters of a point in a year. Inflation-protected bonds point to higher real rates for years to come. How much of that can we pin on the Fed?",
       "href": null,
-      "latest": "2026-12-18",
-      "last_published_at": "2026-12-18T14:09:47Z",
+      "latest": "2026-12-24",
+      "last_published_at": "2026-12-25T02:22:19Z",
       "snapshots": [
-        "2026-12-18"
+        "2026-12-24"
       ]
     },
     {
