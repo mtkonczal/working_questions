@@ -24,6 +24,8 @@ load_run_long <- function(id) { d <- read.csv(file.path(ROOT, "collections/jobs/
 ids_dif <- "CES0500000021"; ids_sah <- c("LNS13000000", "LNS11000000")
 ids_tab <- vapply(reg[["jobs-jobs-table"]]$series, function(s) s$id, "")
 RUN <- g2_run(c(ids_dif, ids_sah, ids_tab)); LONG <- load_run_long(RUN)
+# The reference month comes from the run, so a new release never makes these tests stale.
+REF <- as.Date(paste0(substr(jsonlite::fromJSON(file.path(ROOT, "collections/jobs/data/runs", RUN, "manifest.json"))$reference_month, 1, 7), "-01"))
 
 # Emulates blsR::get_n_series_table(tidy = TRUE): int year/month, one column per series; numeric when every
 # value parses, character otherwise (shape confirmed against live blsR calls on 2026-11-05).
@@ -98,10 +100,10 @@ test_that("diffusion: economic invariants and interpretation text", {
   expect_false(grepl("more than half|fewer than half|majority of industries are", paste(s$title, s$subtitle), ignore.case = TRUE))
   expect_true(grepl("does not mean a majority", s$subtitle))
   expect_equal(s$ref_lines[[1]]$value, 50)
-  expect_equal(out$summary$latest_observation, "2026-09") })
+  expect_equal(out$summary$latest_observation, format(REF, "%Y-%m")) })
 
 test_that("diffusion: stale or missing input cannot be current (check_series)", {
-  ref <- as.Date("2026-09-01"); stale <- LONG[LONG$series_id == ids_dif & LONG$date < ref, ]
+  ref <- REF; stale <- LONG[LONG$series_id == ids_dif & LONG$date < ref, ]
   expect_true("stale" %in% check_series(stale, ids_dif, ref)$check)
   expect_true("missing_series" %in% check_series(LONG[LONG$series_id != ids_dif, ], ids_dif, ref)$check)
   expect_equal(nrow(check_series(LONG, ids_dif, ref)), 0) })
@@ -150,7 +152,7 @@ test_that("sahm: calendar method is defined after the gap, NA only for the missi
   # Independent hand computation for the latest month: mean of the last 3 rates minus the lowest of the prior 12 available 3-month averages.
   n <- nrow(new); r <- new$unrate; ma3_last <- mean(r[(n - 2):n])
   prior <- new$unemp_ma3[(n - 12):(n - 1)]; expect_equal(new$diff[n], ma3_last - min(prior, na.rm = TRUE), tolerance = 1e-12)
-  expect_equal(sum(is.na(prior)), 1)                                                        # exactly the missing month is skipped, not filled
+  expect_equal(sum(is.na(prior)), as.integer(as.Date("2025-10-01") %in% new$date[(n - 12):(n - 1)]))                                                        # exactly the missing month is skipped, not filled
   expect_equal(new$unrate[after & is.na(w$LNS13000000)], numeric(0)) })
 
 test_that("sahm: minimum-observation rules (2 of 3 months, 10 of 12 averages) are enforced", {
@@ -164,7 +166,7 @@ test_that("sahm: minimum-observation rules (2 of 3 months, 10 of 12 averages) ar
 
 test_that("sahm: the chart now builds from the frozen run with the latest value, and the caption discloses the method", {
   out <- SAH$build_chart(LONG, reg[["jobs-sahm-rule"]], cfg, NULL)
-  expect_equal(out$summary$latest_observation, "2026-09")
+  expect_equal(out$summary$latest_observation, format(REF, "%Y-%m"))
   expect_equal(out$summary$sahm_pp, round(tail(SAH$sahm_calc(to_wide_calendar(LONG, ids_sah))$diff, 1) * 100, 2))
   expect_match(out$spec$caption, "calendar window"); expect_match(out$spec$caption, "No observation for October 2025")
   expect_equal(reg[["jobs-sahm-rule"]]$status, "migrated"); expect_equal(reg[["jobs-sahm-rule"]]$method_version, 2) })
@@ -213,19 +215,19 @@ test_that("table: component sums and arithmetic hold in the actual data (thousan
   expect_equal(r$change, at("CES0000000001", lm) - at("CES0000000001", lm %m-% months(1)))
   expect_equal(r$change_3mo_avg, round((at("CES0000000001", lm) - at("CES0000000001", lm %m-% months(3))) / 3))
   expect_true(all(t$wage_growth_yoy[!is.na(t$wage_growth_yoy)] > -0.05 & t$wage_growth_yoy[!is.na(t$wage_growth_yoy)] < 0.15))   # nominal AHE yoy sane
-  expect_equal(res$last_month, as.Date("2026-09-01")) })
+  expect_equal(res$last_month, REF) })
 
 test_that("table: legitimate blank wages are reported separately from unexpectedly missing inputs", {
   res <- TAB$jobs_table_calc(LONG, meta_tab)
   expect_true(all(c("Federal", "State government", "Local government") %in% res$problems$wage_blank_structural))   # no AHE series exists
   expect_length(res$problems$employment_missing, 0); expect_length(res$problems$wage_missing_unexpected, 0)
   # Unexpectedly missing wage input (series exists, value absent at the latest month): flagged, NOT an error.
-  bad <- LONG; bad$value[bad$series_id == "CES2000000003" & bad$date == as.Date("2026-09-01")] <- NA
+  bad <- LONG; bad$value[bad$series_id == "CES2000000003" & bad$date == REF] <- NA
   r2 <- TAB$jobs_table_calc(bad, meta_tab); expect_equal(r2$problems$wage_missing_unexpected, "Construction")
   expect_false("Construction" %in% r2$problems$wage_blank_structural)
   expect_error(TAB$build_chart(bad, reg[["jobs-jobs-table"]], cfg, NULL), NA)
   # Unexpectedly missing EMPLOYMENT input: error, and the industry is not silently dropped.
-  bad2 <- LONG; bad2$value[bad2$series_id == "CES2000000001" & bad2$date == as.Date("2026-03-01")] <- NA   # 6-month lookback month
+  bad2 <- LONG; bad2$value[bad2$series_id == "CES2000000001" & bad2$date == REF %m-% months(6)] <- NA   # 6-month lookback month
   r3 <- TAB$jobs_table_calc(bad2, meta_tab); expect_equal(r3$problems$employment_missing, "Construction")
   expect_equal(nrow(r3$table), nrow(res$table))
   expect_error(TAB$build_chart(bad2, reg[["jobs-jobs-table"]], cfg, NULL), "Unexpectedly missing employment inputs for: Construction") })
