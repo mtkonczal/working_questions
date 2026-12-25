@@ -20,11 +20,28 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 RUNS = os.path.join(ROOT, "collections", "jobs", "data", "runs")
 BUILDS = os.path.join(ROOT, "collections", "jobs", "work", "builds")
 
+def load_manifest(d):
+    p = os.path.join(d, "manifest.json")
+    return json.load(open(p)) if os.path.isfile(p) else {}
+
+def is_rehearsal(*manifests):
+    """The editor's rule (editor/adapters/base.py): the first manifest with a rehearsal field decides, else the run note."""
+    for m in manifests:
+        if "rehearsal" in m: return bool(m["rehearsal"])
+    return any("REHEARSAL" in (m.get("run_note") or "") for m in manifests)
+
+def newest_run():
+    """Newest complete jobs run that is not a practice pull. Name a run to use any other."""
+    for r in sorted((x for x in os.listdir(RUNS) if x.startswith("run-")), reverse=True):
+        m = load_manifest(os.path.join(RUNS, r))
+        if m.get("status") == "complete" and not is_rehearsal(m): return r
+    sys.exit("No complete, non-rehearsal jobs run found")
+
 args = sys.argv[1:]
 out_path = None                     # --out FILE.json writes the bare JSON payload (the labor-market Lab piece's data/flows.json) instead of data.js
 if "--out" in args:
     i = args.index("--out"); out_path = args[i + 1]; del args[i:i + 2]
-run_id = args[0] if args else sorted(os.listdir(RUNS))[-1]
+run_id = args[0] if args else newest_run()
 run_dir = os.path.join(RUNS, run_id)
 manifest = json.load(open(os.path.join(run_dir, "manifest.json")))
 
@@ -122,11 +139,13 @@ for i in range(1, n):
     contrib["du"][i] = du
     contrib["margin"][i] = du - sum(contrib[k][i] for k in ("EU", "UE", "NU", "UN", "EN", "NE"))
 
-# Payroll revisions from the newest build that has them (sa_1st/2nd/3rd prints).
+# Payroll revisions from the newest non-rehearsal build that has them (sa_1st/2nd/3rd prints).
 revisions = None
 for b in sorted(os.listdir(BUILDS), reverse=True):
     p = os.path.join(BUILDS, b, "charts", "jobs-payroll-revisions", "data.csv")
     if os.path.exists(p):
+        bm = load_manifest(os.path.join(BUILDS, b))
+        if is_rehearsal(bm, load_manifest(os.path.join(RUNS, bm.get("run_id") or "-"))): continue
         rows = list(csv.DictReader(open(p)))[-24:]
         revisions = dict(build_id=b, rows=[{k: (r[k] if k == "date" else (None if r[k] in ("", "NA") else float(r[k])))
                                             for k in r} for r in rows])
