@@ -228,3 +228,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .question-filter-count{font:400 13.5px/1.3 var(--body);color:var(--muted)}
 @media(max-width:580px){.question-head{gap:2px 12px}.question-head h2{font-size:25px}.question-tabs{gap:2px 14px}}
 @media(pointer:coarse){.question-filter-field input{font-size:16px}}
+/* Footer: one quiet line, as on the release pages (style.css is not loaded here). */
+footer.site{border-top:1px solid var(--rule);margin-top:36px;padding:18px 0 40px;font-size:13px}
+footer.site .wrap{max-width:1240px;margin:0 auto;padding:0 44px}
+footer.site a{color:var(--muted)}
+@media(max-width:860px){footer.site .wrap{padding:0 20px}}

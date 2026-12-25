@@ -23,7 +23,7 @@ So this site is part of a self-conscious effort to labor-augment my remaining ta
 
 ## My AI Policy for This Website
 
-This site's code was developed entirely with AI, with a combination of leading models but especially Google's Gemini 4 Neon. I have fed it many, many R scripts I've developed over the last 17 years of doing this work as a baseline, but this is fundamentally a project driven by my sense of what's important, and AI is implementing it.
+This site's code was developed entirely with AI, with a combination of leading models but especially Google's Gemini 4 Neon. The code and published chart data are [on GitHub](https://github.com/mtkonczal/working_questions). I have fed it many, many R scripts I've developed over the last 17 years of doing this work as a baseline, but this is fundamentally a project driven by my sense of what's important, and AI is implementing it.
 
 **The writing on this site will be a mix of me and AI.** As opposed to my Substack and public writing, which is entirely by me, I will state in advance that I've approached this site differently, as a test and experiment of how well I can incorporate AI into my analysis workflow. I will generally write the first draft of the questions and data releases when I first start them, and then let AI update them as the information changes. In turn, the AI will update me on what has changed and when I need to revisit these questions, to keep the takes fresh and hot when they grow cold and stale. Some parts I control more, and in some parts I've been more open to AI taking the lead in drafting how to approach them. Some questions I'll be using to learn more, and for those I'll lean more on AI.
 
