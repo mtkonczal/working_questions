@@ -26,10 +26,10 @@ window.QUESTIONS_INDEX = {
       "summary": "Young graduates’ employment, historical benchmarks, and unemployment misses by age.",
       "answer": "Aggregate employment has barely moved around major AI launches, while young college graduates face a tougher market whose timing predates generative AI.",
       "href": null,
-      "latest": "2026-12-22",
-      "last_published_at": "2026-12-23T03:03:17Z",
+      "latest": "2026-12-29",
+      "last_published_at": "2026-12-29T20:39:16Z",
       "snapshots": [
-        "2026-12-22"
+        "2026-12-29"
       ]
     },
     {
