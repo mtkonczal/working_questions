@@ -8,12 +8,24 @@
 #   Rscript content/lab/ai-occupations/scripts/build_data.R --cps-xml /path/to/cps_ddi.xml [--max-ym YYYY-MM]
 #
 # Methodology:
-# - Universe: Civilian population ages 16+ in IPUMS CPS Basic Monthly (Jan 2020 - latest,
-#   using native 2018 Census OCC codes; military 55-xxxx excluded).
+# - Universe: Civilian population ages 16+ in IPUMS CPS Basic Monthly (Feb 2016 - latest;
+#   military 55-xxxx excluded). January 2020 onward uses native 2018 Census OCC codes.
+# - Before 2020 the CPS used 2010 Census codes. These are bridged with the Census "Occ Code Changes" list. A code
+#   split across several 2018 codes is allocated by where its workers actually went: people interviewed in both
+#   December 2019 and January 2020 with the same employer carry both codes. Splits with under 30 such people
+#   fall back to the targets' 2020-21 employment. Shares are held fixed over 2016-2019.
+#   A unit's pre-2020 history is kept only when the uncertainty in its splits (90% margin; for fallback splits,
+#   the smaller allocated piece) is at most 5% of its 2019 employment and its level shows no abnormal step
+#   at January 2020 (|z| <= 2.5 against the same winter step in 2017-2019); otherwise windows touching
+#   pre-2020 months are null.
 # - Employment: EMPSTAT %in% c(10, 12), weighted by WTFINL (thousands).
 # - Unemployment: EMPSTAT %in% c(20, 21, 22), weighted by WTFINL (thousands).
 # - Smoothing: Trailing 12-calendar-month average over observed months (so windows
 #   spanning the missing October 2025 CPS survey divide by 11 instead of 12).
+# - Worker profile (latest 12 months, employed, WTFINL): percent female, percent with a bachelor's degree or more.
+# - Wage growth: median hourly wage (hourly rate, else weekly earnings / usual hours; imputed values dropped; EARNWT; averaged over the
+#   48th-52nd percentiles, as in collections/ipums), latest 12 months vs prior 12. Null unless both windows
+#   have at least 1,000 wage earners. 90% margin from a seeded person-level bootstrap.
 # - AI exposure (5 measures mapped onto 2018 Census OCCs):
 #   1. Consensus (4-measure PCA): 1st principal component of Eloundou mean beta,
 #      Felten LM-AIOE, Microsoft Copilot Applicability, and Anthropic AEI Observed
@@ -23,7 +35,7 @@
 #   3. Eloundou et al. (GPT beta): mean of human_rating_beta and dv_rating_beta (0-100%).
 #   4. Microsoft Copilot: ai_applicability_score (0-100%).
 #   5. Felten et al. (LM AIOE): 2010 SOC Language Modeling AIOE bridged to 2018 Census
-#      OCCs via the official Census 2010-to-2018 crosswalk (standardized score).
+#      OCCs via the Census "Occ Code Changes" list (standardized score).
 # - OpenAI AI Jobs Transition Framework: 4 archetypes (auto, reorg, grow, less)
 #   collapsed from O*NET-SOC to 6-digit 2018 SOC by 2024 employment and matched
 #   to 2018 Census OCCs (with OEWS modal weighting for wildcard/grouped codes).
@@ -69,6 +81,27 @@ resolve_extract_b_xml <- function(ipums_run_id = NULL) {
   ddi_path
 }
 
+# 2010 -> 2018 Census occupation codes from the "Occ Code Changes" list. Codes the list omits kept their number.
+load_occ_bridge <- function(xwalk_xl) {
+  is_code <- function(v) grepl("^[0-9]{4}$", v)
+  chg <- suppressMessages(readxl::read_excel(xwalk_xl, sheet = "Occ Code Changes", col_types = "text", col_names = FALSE))
+  names(chg)[c(1, 3)] <- c("a", "b")
+  # A blank cell repeats the one above it: blank 2010 = another target of a split, blank 2018 = another source of a merge.
+  chg <- chg |>
+    dplyr::transmute(a = trimws(a), b = trimws(b)) |>
+    dplyr::filter(is_code(a) | is_code(b)) |>
+    tidyr::fill(a, b) |>
+    dplyr::distinct()
+  xw <- readxl::read_excel(xwalk_xl, sheet = "2010 to 2018 Crosswalk ", skip = 3, col_types = "text")
+  codes10 <- unique(trimws(xw[[2]])); codes10 <- codes10[is_code(codes10)]
+  codes18 <- unique(trimws(xw[[5]])); codes18 <- codes18[is_code(codes18)]
+  same <- setdiff(intersect(codes10, codes18), chg$a)
+  out <- dplyr::bind_rows(chg, tibble::tibble(a = same, b = same))
+  missing <- c(setdiff(codes10, out$a), setdiff(out$b, codes18))
+  if (length(missing)) stop("Occupation bridge is incomplete: ", paste(missing, collapse = ", "))
+  dplyr::transmute(out, occ2010 = as.integer(a), occ2018 = as.integer(b))
+}
+
 build_ai_occupations_data <- function(
   cps_xml = NULL,
   ipums_run_id = NULL,
@@ -77,7 +110,10 @@ build_ai_occupations_data <- function(
   oews_xlsx = "/Users/mtkonczal/Documents/command_line_AI_projects/ces_some_ai_exploration/data/external/oesm25in4/natsector_M2025_dl.xlsx",
   lab_dir = normalizePath(file.path(get_script_dir(), ".."), mustWork = FALSE),
   min_minor_emp_k = 150,
-  min_detail_emp_k = 150
+  min_detail_emp_k = 150,
+  min_wage_n = 1000L,
+  max_split_share = 0.05,
+  max_seam_z = 2.5
 ) {
   if (is.null(cps_xml) || !nzchar(cps_xml)) cps_xml <- resolve_extract_b_xml(ipums_run_id)
   ref_dir     <- file.path(lab_dir, "scripts", "ref")
@@ -186,14 +222,16 @@ build_ai_occupations_data <- function(
   cw$s_eloundou <- match_soc2018(el_df,   "val", scale_mult = 100, digits = 2L)
   cw$s_msft     <- match_soc2018(msft_df, "val", scale_mult = 100, digits = 2L)
 
-  # 4. Load 2010-SOC Felten LM AIOE and bridge via official Census 2010-to-2018 Crosswalk
-  xw10_18 <- readxl::read_excel(xwalk_xl, sheet = "2010 to 2018 Crosswalk ", skip = 3, col_types = "text")
-  names(xw10_18) <- c("soc2010", "occ2010", "title2010", "soc2018", "occ2018", "title2018")
-  xw10_18 <- xw10_18 |>
-    dplyr::mutate(dplyr::across(dplyr::everything(), trimws)) |>
-    tidyr::fill(soc2010, occ2010, title2010, .direction = "down") |>
-    dplyr::filter(grepl("^[0-9]{4}$", occ2018)) |>
-    dplyr::mutate(occ2018 = sprintf("%04d", as.integer(occ2018)))
+  # 4. Load 2010-SOC Felten LM AIOE and bridge via the Census occupation code change list.
+  # The crosswalk sheet itself is only used for each 2010 code's SOC: it lists merged codes below their new
+  # code, so filling 2010 codes down the sheet would pair a merged occupation with the wrong neighbor.
+  soc10 <- readxl::read_excel(xwalk_xl, sheet = "2010 to 2018 Crosswalk ", skip = 3, col_types = "text")
+  names(soc10)[1:2] <- c("soc2010", "occ2010")
+  soc10 <- soc10 |>
+    dplyr::transmute(soc2010 = trimws(soc2010), occ2010 = trimws(occ2010)) |>
+    dplyr::filter(grepl("^[0-9]{4}$", occ2010)) |>
+    dplyr::mutate(occ2010 = as.integer(occ2010)) |>
+    dplyr::distinct()
 
   flm_raw <- readxl::read_excel(felten_xlsx, sheet = "LM AIOE") |>
     dplyr::transmute(soc2010_d = trimws(`SOC Code`), lm_aioe = as.numeric(`Language Modeling AIOE`)) |>
@@ -213,7 +251,9 @@ build_ai_occupations_data <- function(
     NA_real_
   }
 
-  xw_flm <- xw10_18 |>
+  xw_flm <- load_occ_bridge(xwalk_xl) |>
+    dplyr::inner_join(soc10, by = "occ2010") |>
+    dplyr::mutate(occ2018 = sprintf("%04d", occ2018)) |>
     dplyr::distinct(occ2018, soc2010) |>
     dplyr::mutate(lm_val = vapply(soc2010, match_flm_2010, numeric(1))) |>
     dplyr::group_by(occ2018) |>
@@ -294,11 +334,13 @@ build_ai_occupations_data <- function(
     dplyr::left_join(major_titles, by = "major_code") |>
     dplyr::left_join(minor_ref |> dplyr::select(minor_code, minor_name), by = "minor_code")
 
-  # 7. Read IPUMS CPS microdata in chunks (Jan 2020 onward, civilian ages 16+)
+  # 7. Read IPUMS CPS microdata in chunks (Feb 2016 onward, civilian ages 16+)
   if (!file.exists(cps_xml)) stop("IPUMS CPS DDI not found at: ", cps_xml)
   message("Reading IPUMS CPS microdata (chunked) from ", cps_xml, " ...")
   ddi <- ipumsr::read_ipums_ddi(cps_xml)
   chunk_acc <- list()
+  wage_acc <- list()
+  link_acc <- list()
   chunk_i <- 0L
   cb_occ <- function(x, pos) {
     chunk_i <<- chunk_i + 1L
@@ -309,16 +351,28 @@ build_ai_occupations_data <- function(
         AGE = as.integer(AGE),
         EMPSTAT = as.integer(EMPSTAT),
         OCC = as.integer(OCC),
-        WTFINL = as.numeric(WTFINL)
+        WTFINL = as.numeric(WTFINL),
+        SEX = as.integer(SEX),
+        EDUC = as.integer(EDUC),
+        EARNWT = as.numeric(EARNWT),
+        EARNWEEK2 = as.numeric(EARNWEEK2),
+        HOURWAGE2 = as.numeric(HOURWAGE2),
+        CPSIDP = as.numeric(CPSIDP),
+        EMPSAME = as.integer(EMPSAME),
+        UHRSWORKORG = as.numeric(UHRSWORKORG),
+        UHRSWORKT = as.numeric(UHRSWORKT),
+        imputed = (!is.na(QEARNWEE) & QEARNWEE > 0) | (!is.na(QHOURWAG) & QHOURWAG > 0)
       ) |>
-      dplyr::filter(YEAR >= 2020L, AGE >= 16L, EMPSTAT %in% c(10L, 12L, 20L, 21L, 22L), !is.na(WTFINL))
+      dplyr::filter(YEAR >= 2016L, AGE >= 16L, EMPSTAT %in% c(10L, 12L, 20L, 21L, 22L), !is.na(WTFINL))
     if (!nrow(sub)) return(invisible(NULL))
     sub <- sub |>
       dplyr::mutate(
         ym = sprintf("%04d-%02d", YEAR, MONTH),
         is_emp = EMPSTAT %in% c(10L, 12L),
         is_unemp = EMPSTAT %in% c(20L, 21L, 22L)
-      )
+      ) |>
+      # The first published window ends January 2017, so history starts eleven months earlier.
+      dplyr::filter(ym >= "2016-02")
     if (!is.null(max_ym) && nzchar(max_ym)) sub <- dplyr::filter(sub, ym <= max_ym)
     if (!nrow(sub)) return(invisible(NULL))
     chunk_acc[[chunk_i]] <<- sub |>
@@ -327,36 +381,157 @@ build_ai_occupations_data <- function(
         emp_k = sum(WTFINL[is_emp]) / 1000,
         unemp_k = sum(WTFINL[is_unemp]) / 1000,
         n_emp = sum(is_emp),
+        female_k = sum(WTFINL[is_emp & SEX == 2L]) / 1000,
+        ba_k = sum(WTFINL[is_emp & EDUC >= 111L & EDUC <= 125L]) / 1000,
         .groups = "drop"
       )
+    link_acc[[chunk_i]] <<- sub |>
+      dplyr::filter(ym %in% c("2019-12", "2020-01"), is_emp, CPSIDP > 0) |>
+      dplyr::select(ym, CPSIDP, OCC, WTFINL, EMPSAME)
+    # Same wage definition as collections/ipums: imputed earnings dropped, because the Census imputation
+    # does not match on detailed occupation and would pull every occupation toward the average.
+    wage_acc[[chunk_i]] <<- sub |>
+      dplyr::filter(YEAR >= 2020L, is_emp, !is.na(EARNWT), EARNWT > 0, !imputed) |>
+      dplyr::mutate(
+        hourly = ifelse(HOURWAGE2 > 0 & HOURWAGE2 < 999, HOURWAGE2, NA_real_),
+        weekly = ifelse(EARNWEEK2 > 0 & EARNWEEK2 < 999999, EARNWEEK2, NA_real_),
+        hours = dplyr::coalesce(
+          ifelse(UHRSWORKORG > 0 & UHRSWORKORG < 997, UHRSWORKORG, NA_real_),
+          ifelse(UHRSWORKT >= 1 & UHRSWORKT < 997, UHRSWORKT, NA_real_)
+        ),
+        wage = dplyr::coalesce(hourly, weekly / hours)
+      ) |>
+      dplyr::filter(!is.na(wage), wage >= 2, wage < 500) |>
+      dplyr::select(ym, OCC, wage, EARNWT)
     invisible(NULL)
   }
   ipumsr::read_ipums_micro_chunked(
     ddi,
     callback = ipumsr::IpumsSideEffectCallback$new(cb_occ),
-    vars = c("YEAR", "MONTH", "AGE", "EMPSTAT", "OCC", "WTFINL"),
+    vars = c("YEAR", "MONTH", "AGE", "EMPSTAT", "OCC", "WTFINL", "SEX", "EDUC",
+             "EARNWT", "EARNWEEK2", "HOURWAGE2", "UHRSWORKORG", "UHRSWORKT", "QEARNWEE", "QHOURWAG",
+             "CPSIDP", "EMPSAME"),
     chunk_size = 500000L,
     verbose = FALSE
   )
+  sum_cols <- c("emp_k", "unemp_k", "n_emp", "female_k", "ba_k")
   cps_monthly <- dplyr::bind_rows(chunk_acc) |>
     dplyr::group_by(ym, OCC) |>
-    dplyr::summarise(
-      emp_k = sum(emp_k),
-      unemp_k = sum(unemp_k),
-      n_emp = sum(n_emp),
-      .groups = "drop"
-    )
-  rm(chunk_acc); invisible(gc())
+    dplyr::summarise(dplyr::across(dplyr::all_of(sum_cols), sum), .groups = "drop")
+  wage_micro <- dplyr::bind_rows(wage_acc)
+  links <- dplyr::bind_rows(link_acc)
+  rm(chunk_acc, wage_acc, link_acc); invisible(gc())
+
+  # Bridge pre-2020 months from 2010 to 2018 Census codes; see the header for how splits are allocated
+  observed <- dplyr::inner_join(
+    links |> dplyr::filter(ym == "2019-12") |> dplyr::select(CPSIDP, occ2010 = OCC, w = WTFINL),
+    links |> dplyr::filter(ym == "2020-01", EMPSAME == 2L) |> dplyr::select(CPSIDP, occ2018 = OCC),
+    by = "CPSIDP"
+  ) |>
+    dplyr::group_by(occ2010, occ2018) |>
+    dplyr::summarise(link_n = dplyr::n(), link_w = sum(w), .groups = "drop")
+  targets <- cps_monthly |>
+    dplyr::filter(ym >= "2020-01", ym <= "2021-12") |>
+    dplyr::group_by(occ2018 = OCC) |>
+    dplyr::summarise(target_k = sum(emp_k), .groups = "drop")
+  bridge <- load_occ_bridge(xwalk_xl) |>
+    dplyr::left_join(observed, by = c("occ2010", "occ2018")) |>
+    dplyr::left_join(targets, by = "occ2018") |>
+    dplyr::mutate(dplyr::across(c(link_n, link_w, target_k), \(v) dplyr::coalesce(as.numeric(v), 0))) |>
+    dplyr::group_by(occ2010) |>
+    dplyr::mutate(
+      links = sum(link_n),
+      basis = if (sum(link_n) >= 30) link_w else target_k,
+      share = if (sum(basis) > 0) basis / sum(basis) else 1 / dplyr::n()
+    ) |>
+    dplyr::ungroup()
+  pre <- cps_monthly |> dplyr::filter(ym < "2020-01", OCC > 0L, OCC < 9800L)
+  unmapped <- setdiff(pre$OCC, bridge$occ2010)
+  if (length(unmapped)) stop("2010 Census codes missing from the bridge: ", paste(unmapped, collapse = ", "))
+  pre_bridged <- pre |>
+    dplyr::inner_join(bridge |> dplyr::select(occ2010, occ2018, share, links),
+                      by = c("OCC" = "occ2010"), relationship = "many-to-many") |>
+    dplyr::mutate(dplyr::across(dplyr::all_of(sum_cols), \(v) v * share))
+  cps_monthly <- dplyr::bind_rows(
+    pre_bridged |>
+      dplyr::group_by(ym, OCC = occ2018) |>
+      dplyr::summarise(dplyr::across(dplyr::all_of(sum_cols), sum), .groups = "drop"),
+    cps_monthly |> dplyr::filter(ym >= "2020-01")
+  ) |>
+    dplyr::mutate(n_emp = as.integer(round(n_emp)))
+
+  # Uncertainty from split codes as a share of each unit's 2019 employment
+  split_share <- function(unit_col) {
+    pre_bridged |>
+      dplyr::filter(ym >= "2019-01") |>
+      dplyr::inner_join(cw |> dplyr::transmute(occ_int, unit = .data[[unit_col]]), by = c("occ2018" = "occ_int")) |>
+      dplyr::group_by(OCC, links, unit) |>
+      dplyr::summarise(inside = sum(emp_k), .groups = "drop_last") |>
+      dplyr::mutate(
+        total = sum(inside),
+        # Agresti-Coull center, so an observed share of 0 or 1 still carries sampling error
+        p_adj = (inside / total * links + 2) / (links + 4),
+        uncertain = dplyr::case_when(
+          dplyr::n() == 1L ~ 0,
+          links >= 30 ~ 1.645 * sqrt(p_adj * (1 - p_adj) / (links + 4)) * total,
+          TRUE ~ pmin(inside, total - inside)
+        )
+      ) |>
+      dplyr::group_by(unit) |>
+      dplyr::summarise(split = sqrt(sum(uncertain^2)) / sum(inside), .groups = "drop")
+  }
+  # The split shares cannot reveal a recoding break, so also test each unit's level step at the code change:
+  # January-February against the prior November-December, net of the same step in the other years, scaled by
+  # sample size and by the typical (MAD) noise across units.
+  seam_z <- function(unit_col, year) {
+    steps <- cps_monthly |>
+      dplyr::filter(ym < "2020-03", substr(ym, 6, 7) %in% c("11", "12", "01", "02")) |>
+      dplyr::inner_join(cw |> dplyr::transmute(occ_int, unit = .data[[unit_col]]), by = c("OCC" = "occ_int")) |>
+      dplyr::mutate(
+        winter = as.integer(substr(ym, 1, 4)) + (substr(ym, 6, 7) %in% c("11", "12")),
+        side = ifelse(substr(ym, 6, 7) %in% c("11", "12"), "before", "after")
+      ) |>
+      dplyr::filter(winter >= 2017L) |>
+      dplyr::group_by(unit, winter, side) |>
+      dplyr::summarise(k = sum(emp_k), n = sum(n_emp), .groups = "drop") |>
+      tidyr::pivot_wider(names_from = side, values_from = c(k, n)) |>
+      dplyr::mutate(step = log(k_after / k_before), n = 1 / (1 / n_before + 1 / n_after))
+    steps |>
+      dplyr::group_by(unit) |>
+      dplyr::summarise(
+        excess = step[winter == year][1L] - mean(step[winter != year & winter < 2020L]),
+        n = n[winter == year][1L],
+        .groups = "drop"
+      ) |>
+      dplyr::filter(is.finite(excess), n > 0) |>
+      dplyr::mutate(z = excess * sqrt(n) / stats::mad(excess * sqrt(n), center = 0))
+  }
+  keeps_history <- function(unit_col) {
+    x <- split_share(unit_col)
+    ok <- x$unit[!is.na(x$split) & x$split <= max_split_share]
+    seam <- seam_z(unit_col, 2020L)
+    setdiff(ok, seam$unit[abs(seam$z) > max_seam_z])
+  }
 
   obs_months <- sort(unique(cps_monthly$ym))
   latest_ym <- max(obs_months)
   latest_date <- as.Date(paste0(latest_ym, "-01"))
-  all_cal_dates <- seq(as.Date("2020-01-01"), latest_date, by = "month")
+  all_cal_dates <- seq(as.Date("2016-02-01"), latest_date, by = "month")
   all_cal_yms <- format(all_cal_dates, "%Y-%m")
   missing_yms <- setdiff(all_cal_yms, obs_months)
 
-  # Rolling 12-calendar-month averages ending in each calendar month from 2020-12 through latest_ym
+  # Rolling 12-calendar-month averages ending in each calendar month from 2017-01 through latest_ym
   roll_yms <- all_cal_yms[seq(12L, length(all_cal_yms))]
+
+  # Drop windows that include any pre-2020 month for units the code change breaks
+  blank_history <- function(roll, keep) {
+    touches_pre2020 <- roll_yms < "2020-12"
+    for (k in setdiff(names(roll$emp12), keep)) {
+      roll$emp12[[k]][touches_pre2020] <- NA_real_
+      roll$ur12[[k]][touches_pre2020] <- NA_real_
+    }
+    roll
+  }
 
   compute_rolling <- function(df, id_col) {
     ids <- unique(df[[id_col]])
@@ -421,7 +596,7 @@ build_ai_occupations_data <- function(
   det_m <- cps_cw |>
     dplyr::group_by(ym, occ_code) |>
     dplyr::summarise(emp_k = sum(emp_k), unemp_k = sum(unemp_k), n_emp = sum(n_emp), .groups = "drop")
-  det_roll <- compute_rolling(det_m, "occ_code")
+  det_roll <- compute_rolling(det_m, "occ_code") |> blank_history(keeps_history("occ_code"))
 
   # Latest 12m employment for every detailed OCC (used to weight Minor & Major scores and modal OpenAI tier)
   det_emp_latest <- tibble::tibble(
@@ -473,13 +648,13 @@ build_ai_occupations_data <- function(
   min_m <- cps_cw |>
     dplyr::group_by(ym, minor_code) |>
     dplyr::summarise(emp_k = sum(emp_k), unemp_k = sum(unemp_k), n_emp = sum(n_emp), .groups = "drop")
-  min_roll <- compute_rolling(min_m, "minor_code")
+  min_roll <- compute_rolling(min_m, "minor_code") |> blank_history(keeps_history("minor_code"))
 
   # Level 2: Major groups
   maj_m <- cps_cw |>
     dplyr::group_by(ym, major_code) |>
     dplyr::summarise(emp_k = sum(emp_k), unemp_k = sum(unemp_k), n_emp = sum(n_emp), .groups = "drop")
-  maj_roll <- compute_rolling(maj_m, "major_code")
+  maj_roll <- compute_rolling(maj_m, "major_code") |> blank_history(keeps_history("major_code"))
 
   # Assemble items table across levels 2, 3, 4
   items_lvl2 <- major_scores |>
@@ -519,9 +694,47 @@ build_ai_occupations_data <- function(
     dplyr::filter(!is.na(s_pca), emp_latest >= min_detail_emp_k) |>
     dplyr::arrange(desc(emp_latest))
 
+  # Worker profile and wage growth for one level's units
+  latest_yms <- tail(all_cal_yms, 12L)
+  prior_yms  <- tail(head(all_cal_yms, -12L), 12L)
+  smoothed_median <- function(x, w) {
+    o <- order(x); x <- x[o]; cw_ <- cumsum(w[o]) / sum(w)
+    mean(vapply(seq(.48, .52, by = .005), \(q) x[which(cw_ >= q)[1L]], numeric(1)))
+  }
+  wage_change <- function(cur, prv) {
+    n <- min(nrow(cur), nrow(prv))
+    if (n < min_wage_n) return(tibble::tibble(wage_g = NA_real_, wage_moe = NA_real_, n_wage = n))
+    g <- function(a, b) 100 * (smoothed_median(a$wage, a$EARNWT) / smoothed_median(b$wage, b$EARNWT) - 1)
+    boot <- replicate(200L, g(cur[sample.int(nrow(cur), replace = TRUE), ], prv[sample.int(nrow(prv), replace = TRUE), ]))
+    tibble::tibble(wage_g = round(g(cur, prv), 1), wage_moe = round(1.645 * stats::sd(boot), 1), n_wage = n)
+  }
+  unit_profile <- function(unit_col) {
+    units <- cw |> dplyr::transmute(occ_int, raw_key = .data[[unit_col]])
+    prof <- cps_monthly |>
+      dplyr::filter(ym %in% latest_yms) |>
+      dplyr::inner_join(units, by = c("OCC" = "occ_int")) |>
+      dplyr::group_by(raw_key) |>
+      dplyr::summarise(
+        pct_female = round(100 * sum(female_k) / sum(emp_k), 1),
+        pct_ba = round(100 * sum(ba_k) / sum(emp_k), 1),
+        .groups = "drop"
+      )
+    w <- wage_micro |> dplyr::inner_join(units, by = c("OCC" = "occ_int"))
+    set.seed(20260101)
+    wages <- lapply(sort(unique(w$raw_key)), function(k) {
+      u <- w[w$raw_key == k, ]
+      dplyr::bind_cols(raw_key = k, wage_change(u[u$ym %in% latest_yms, ], u[u$ym %in% prior_yms, ]))
+    }) |> dplyr::bind_rows()
+    dplyr::left_join(prof, wages, by = "raw_key")
+  }
+  items_lvl2 <- items_lvl2 |> dplyr::left_join(unit_profile("major_code"), by = "raw_key")
+  items_lvl3 <- items_lvl3 |> dplyr::left_join(unit_profile("minor_code"), by = "raw_key")
+  items_lvl4 <- items_lvl4 |> dplyr::left_join(unit_profile("occ_code"), by = "raw_key")
+
   keep_cols <- c("code", "name", "lvl", "soc", "major", "major_name", "minor_name",
                  "ai_exp", "s_pca", "s_aei", "s_eloundou", "s_msft", "s_felten_lm",
-                 "openai_tier", "tier_share", "n_emp_12m")
+                 "openai_tier", "tier_share", "n_emp_12m",
+                 "pct_female", "pct_ba", "wage_g", "wage_moe", "n_wage")
 
   items <- dplyr::bind_rows(
     items_lvl2 |> dplyr::mutate(minor_name = NA_character_, major = major_code) |> dplyr::select(dplyr::all_of(keep_cols)),
@@ -660,6 +873,9 @@ build_ai_occupations_data <- function(
       missing_months = I(missing_yms),
       min_minor_emp_k = min_minor_emp_k,
       min_detail_emp_k = min_detail_emp_k,
+      min_wage_n = min_wage_n,
+      max_split_share = max_split_share,
+      max_seam_z = max_seam_z,
       cps_extract = basename(cps_xml),
       pca = list(
         var_explained_pct = pca_var_exp,

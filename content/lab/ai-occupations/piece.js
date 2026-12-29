@@ -7,6 +7,8 @@
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const END_IDX = DATA.dates.length - 1;
   const END_DATE = DATA.dates[END_IDX];
+  // Growth rates start January 2018, the first month with a full prior-year average; levels use the same start.
+  const HIST_IDX = Math.max(0, DATA.dates.indexOf("2018-01"));
   const CHATGPT_IDX = DATA.dates.indexOf("2022-11");
 
   function fmtDateShort(ym) {
@@ -235,20 +237,28 @@
 
   let lastScatterItems = null;
 
+  // The scatter's y-axis never extends past these limits, so one outlier cannot flatten the rest.
+  const Y_FLOOR = -30, Y_CEIL = 35;
+  const isOffScale = d => d.empChgPct < Y_FLOOR || d.empChgPct > Y_CEIL;
+  const offScaleNote = items => items.some(d => d.emp != null && d.empChgPct != null && d.xVal != null && isOffScale(d))
+    ? " Arrows mark off-scale changes." : "";
+
   function renderScatter(items, opts = {}) {
     const exportMode = Boolean(opts.exportMode);
     if (!exportMode) lastScatterItems = items;
     const svg = opts.svgTarget || document.getElementById("scatter-svg");
     svg.innerHTML = "";
     const W = exportMode ? (opts.exportWidth || 760) : 960;
-    const H = exportMode ? (opts.exportHeight || 375) : 405;
+    // Upward arrows sit in a strip above the axis; the canvas grows by that strip, so the plot itself keeps its size.
+    const strip = items.some(d => d.emp != null && d.xVal != null && d.empChgPct > Y_CEIL) ? 24 : 0;
+    const H = (exportMode ? (opts.exportHeight || 375) : 405) + strip;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     if (exportMode) {
       svg.setAttribute("width", String(W));
       svg.setAttribute("height", String(H));
     }
 
-    const pad = { top: 26, right: 28, bottom: 44, left: 58 };
+    const pad = { top: 26 + strip, right: 28, bottom: 44, left: 58 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
@@ -282,8 +292,8 @@
     const dom = m.domain(xs);
     const xMin = dom.min;
     const xMax = dom.max;
-    const yMin = Math.max(-30, Math.min(-10, Math.floor(Math.min(...ys) / 5) * 5));
-    const yMax = Math.min(35, Math.max(10, Math.ceil(Math.max(...ys) / 5) * 5));
+    const yMin = Math.max(Y_FLOOR, Math.min(-10, Math.floor(Math.min(...ys) / 5) * 5));
+    const yMax = Math.min(Y_CEIL, Math.max(10, Math.ceil(Math.max(...ys) / 5) * 5));
 
     const sx = x => pad.left + ((Math.max(xMin, Math.min(xMax, x)) - xMin) / (xMax - xMin)) * plotW;
     const sy = y => pad.top + plotH - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * plotH;
@@ -354,7 +364,9 @@
 
     const tierFiltered = st.tier !== "all" && st.tier !== "color";
     const isActiveDot = d => (st.major === "all" || d.major === st.major) && (!tierFiltered || d.openai_tier === st.tier);
+    // Off-scale arrows go on top of every bubble, so none is hidden at the crowded edge.
     const ordered = [...valid].sort((a, b) => {
+      if (isOffScale(a) !== isOffScale(b)) return isOffScale(a) ? 1 : -1;
       const aT = a.code === st.selectedCode ? 3 : ((!exportMode && a.code === st.hoveredCode) ? 2 : (isActiveDot(a) ? 1 : 0));
       const bT = b.code === st.selectedCode ? 3 : ((!exportMode && b.code === st.hoveredCode) ? 2 : (isActiveDot(b) ? 1 : 0));
       return aT !== bT ? aT - bT : b.emp - a.emp;
@@ -371,6 +383,58 @@
 
     const hits = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
+    // Off-scale occupations: a fixed-size arrow at the axis edge, always labeled with the true change.
+    // Labels are placed before the bubble labels so they get first claim on the space.
+    const ARROW_W = 6, ARROW_H = 11;
+    const offScale = valid.filter(isOffScale).sort((a, b) => a.xVal - b.xVal);
+    const arrowBox = d => {
+      const x = sx(d.xVal), up = d.empChgPct > 0;
+      const y1 = up ? pad.top - 4 - ARROW_H : H - pad.bottom - 1 - ARROW_H;
+      return { x1: x - ARROW_W, x2: x + ARROW_W, y1, y2: y1 + ARROW_H };
+    };
+    offScale.forEach(d => placed.push(arrowBox(d)));
+    const isFocus = d => d.code === st.selectedCode || (!exportMode && d.code === st.hoveredCode);
+    // One row of labels per edge, in arrow order, nudged sideways just enough not to overlap; a leader ties each to its arrow.
+    const offLabels = new Map();
+    const LBL_GAP = 7;
+    const rowLeft = pad.left + 2;
+    [true, false].forEach(up => {
+      const row = offScale.filter(d => (d.empChgPct > 0) === up && (isActiveDot(d) || isFocus(d)));
+      if (!row.length) return;
+      const rowRight = W - pad.right - (up ? 0 : 224); // the bottom row stops short of the corner label
+      const build = named => row.map(d => {
+        const name = d.name.length > 28 ? d.name.slice(0, 26) + "…" : d.name;
+        const txt = named(d) ? `${name} ${fmtPct(d.empChgPct)}` : fmtPct(d.empChgPct);
+        return { d, txt, w: txt.length * 6 + LBL_GAP };
+      });
+      // Names are optional, values are not: drop names when the row gets crowded.
+      const total = ls => ls.reduce((t, l) => t + l.w, 0);
+      let ls = build(d => isFocus(d) || autoLbl.has(d.code));
+      if (total(ls) > 0.75 * (rowRight - rowLeft)) ls = build(isFocus);
+      if (total(ls) > rowRight - rowLeft) ls = build(() => false);
+      // Pool neighbors that would collide and center each pool on its arrows.
+      const pools = [];
+      let offset = 0;
+      ls.forEach(l => {
+        l.offset = offset;
+        pools.push({ sum: sx(l.d.xVal) - l.w / 2 - offset, n: 1 });
+        offset += l.w;
+        while (pools.length > 1 && pools[pools.length - 2].sum / pools[pools.length - 2].n > pools[pools.length - 1].sum / pools[pools.length - 1].n) {
+          const last = pools.pop(), prev = pools[pools.length - 1];
+          prev.sum += last.sum;
+          prev.n += last.n;
+        }
+      });
+      const starts = pools.flatMap(p => Array(p.n).fill(p.sum / p.n));
+      ls.forEach((l, i) => {
+        const x1 = Math.max(rowLeft, Math.min(rowRight - offset, starts[i])) + l.offset;
+        const box = arrowBox(l.d);
+        const ly = box.y1 - 12;
+        offLabels.set(l.d.code, { txt: l.txt, lx: x1 + l.w / 2, ly });
+        placed.push({ x1, x2: x1 + l.w, y1: ly - 10, y2: box.y1 });
+      });
+    });
+
     const tip = document.getElementById("scatter-tip");
     const wrap = document.getElementById("scatter-wrap");
 
@@ -381,8 +445,15 @@
       const cx = sx(d.xVal), cy = sy(d.empChgPct), r = sr(d.emp);
       const dotFill = st.tier === "all" ? (isSel ? "#d55e00" : "#0f5c66") : tierColor(d.openai_tier);
 
-      const c = svgEl("circle", {
-        cx, cy, r: (isSel || isHov) ? r + 1.5 : r,
+      const off = isOffScale(d);
+      let shape = { cx, cy, r: (isSel || isHov) ? r + 1.5 : r };
+      if (off) {
+        const b = arrowBox(d);
+        const [tipY, baseY] = d.empChgPct > 0 ? [b.y1, b.y2] : [b.y2, b.y1];
+        shape = { d: `M ${cx} ${tipY} L ${b.x2} ${baseY} L ${b.x1} ${baseY} Z`, "stroke-linejoin": "round" };
+      }
+      const c = svgEl(off ? "path" : "circle", {
+        ...shape,
         fill: dotFill,
         "fill-opacity": (isSel || isHov) ? 0.94 : (active ? 0.74 : 0.13),
         stroke: isSel ? "#16191d" : (isHov ? "#16191d" : (active ? "#ffffff" : "none")),
@@ -406,11 +477,12 @@
         tip.style.left = left + "px"; tip.style.top = Math.max(6, top) + "px";
         tip.classList.add("visible");
       };
-      if (!exportMode) {
-        c.addEventListener("mouseenter", showTip);
-        c.addEventListener("mousemove", showTip);
-        c.addEventListener("mouseleave", () => tip.classList.remove("visible"));
-        c.addEventListener("click", evt => {
+      const makeInteractive = el => {
+        if (exportMode) return;
+        el.addEventListener("mouseenter", showTip);
+        el.addEventListener("mousemove", showTip);
+        el.addEventListener("mouseleave", () => tip.classList.remove("visible"));
+        el.addEventListener("click", evt => {
           evt.stopPropagation();
           st.selectedCode = d.code;
           st.scrollToSelected = true;
@@ -424,8 +496,26 @@
           }
           renderAll();
         });
-      }
+      };
+      makeInteractive(c);
       svg.appendChild(c);
+
+      if (off) {
+        const l = offLabels.get(d.code);
+        if (!l) return;
+        svg.appendChild(svgEl("line", { x1: cx, x2: l.lx, y1: arrowBox(d).y1 - 1, y2: l.ly + 3, stroke: "#8b95a0", "stroke-width": 1, "pointer-events": "none" }));
+        // Two arrows can sit on the same spot, so the label is a hover and click target too.
+        const label = svgEl("text", {
+          x: l.lx, y: l.ly, "text-anchor": "middle", class: "off-label",
+          "font-family": "Jost, sans-serif", "font-size": "11",
+          "font-weight": (isSel || isHov) ? "600" : "400", fill: "#16191d",
+          "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "3.5", "stroke-linejoin": "round",
+          style: "cursor:pointer"
+        }, l.txt);
+        makeInteractive(label);
+        svg.appendChild(label);
+        return;
+      }
 
       if (isSel || isHov || (active && (st.lvl === "2" || autoLbl.has(d.code)))) {
         const txt = d.name.length > 28 ? d.name.slice(0, 26) + "…" : d.name;
@@ -767,22 +857,30 @@
       });
     }
     const m = activeMetric();
-    const tierLbl = d.openai_tier && TIERS[d.openai_tier] ? TIERS[d.openai_tier].short : "—";
     document.getElementById("ins-kpis").innerHTML =
       `<div class="ins-kpi"><span>12m avg jobs</span><strong>${fmtJobs(d.emp)}</strong></div>` +
       `<div class="ins-kpi"><span>${winLabel(st.win)} chg</span><strong class="${d.empChgK < 0 ? "neg" : "pos"}">${fmtJobsChg(d.empChgK)} (${fmtPct(d.empChgPct)})</strong></div>` +
       `<div class="ins-kpi"><span>${m.short} exposure</span><strong>${d.xVal != null ? m.fmt(d.xVal) : "—"}</strong></div>` +
-      `<div class="ins-kpi"><span>OpenAI tier</span><strong>${tierLbl}</strong></div>` +
-      `<div class="ins-kpi"><span>12m unemp. rate</span><strong>${d.ur != null ? d.ur.toFixed(1) + "%" : "—"}</strong></div>`;
+      `<div class="ins-kpi"><span>12m unemp. rate</span><strong>${d.ur != null ? d.ur.toFixed(1) + "%" : "—"}</strong></div>` +
+      (d.pct_female != null ? `<div class="ins-kpi"><span>Female</span><strong>${Math.round(d.pct_female)}%</strong></div>` : "") +
+      (d.pct_ba != null ? `<div class="ins-kpi"><span>College degree</span><strong>${Math.round(d.pct_ba)}%</strong></div>` : "") +
+      // build_data.R leaves wage growth null when either year has too few wage earners.
+      (d.wage_g != null
+        ? `<div class="ins-kpi" title="Median hourly wage, latest 12 months vs. prior 12, not adjusted for inflation"><span>12m nominal wage growth (90% margin)</span><strong>${fmtPct(d.wage_g)} ±${d.wage_moe.toFixed(1)}</strong></div>`
+        : "");
 
     const empFull = DATA.ts.emp12[d.code] || [];
     const totFull = DATA.ts.emp12["0000"] || [];
 
+    // Some occupations cannot be traced through the 2020 change in Census occupation codes.
+    const gapNote = (values, dates) => values[0] == null && values.some(v => v != null)
+      ? ` Not shown before ${fmtDateShort(dates[values.findIndex(v => v != null)])}: occupation codes changed in 2020.` : "";
+
     // 1. Total employment (12-month average level)
-    const jobsStart = rangeStartIdx(st.jobsRange, 0);
+    const jobsStart = rangeStartIdx(st.jobsRange, HIST_IDX);
     const jobsDates = DATA.dates.slice(jobsStart, END_IDX + 1);
-    document.getElementById("jobs-sub").textContent = `Trailing 12-month average employment (thousands), ${fmtDateShort(jobsDates[0])}–${fmtDateShort(jobsDates[jobsDates.length - 1])}.`;
-    syncFigureMeta("jobs", st.jobsRange, "Since Dec 2020");
+    document.getElementById("jobs-sub").textContent = `Trailing 12-month average employment (thousands), ${fmtDateShort(jobsDates[0])}–${fmtDateShort(jobsDates[jobsDates.length - 1])}.${gapNote(empFull.slice(jobsStart, END_IDX + 1), jobsDates)}`;
+    syncFigureMeta("jobs", st.jobsRange, "Since 2018");
     drawLineChart("ts-jobs-svg", "jobs-tip", jobsDates, [
       { id: "emp", name: "Total jobs", values: empFull.slice(jobsStart, END_IDX + 1), color: "#0f5c66", width: 2.5, endLabel: v => fmtJobs(v) }
     ], {
@@ -792,10 +890,10 @@
     });
 
     // 2. 12-month job growth (% YoY)
-    const jobspctStart = rangeStartIdx(st.jobspctRange, 12);
+    const jobspctStart = rangeStartIdx(st.jobspctRange, HIST_IDX);
     const jobspctDates = DATA.dates.slice(jobspctStart, END_IDX + 1);
-    document.getElementById("jobspct-sub").textContent = `Trailing 12-month average vs. prior 12 months (%), ${fmtDateShort(jobspctDates[0])}–${fmtDateShort(jobspctDates[jobspctDates.length - 1])}.`;
-    syncFigureMeta("jobspct", st.jobspctRange, "Since Dec 2021");
+    document.getElementById("jobspct-sub").textContent = `Trailing 12-month average vs. prior 12 months (%), ${fmtDateShort(jobspctDates[0])}–${fmtDateShort(jobspctDates[jobspctDates.length - 1])}.${gapNote(toYoy(empFull, jobspctStart, jobspctDates.length), jobspctDates)}`;
+    syncFigureMeta("jobspct", st.jobspctRange, "Since 2018");
     renderInteractiveLegend("jobspct-legend", [
       { id: "occ", label: "Selected occupation", color: "#0f5c66", dashed: false },
       { id: "tot", label: "All employed", color: "#8b95a0", dashed: true }
@@ -873,7 +971,7 @@
     const valid = getLevelComputed().filter(d => d.emp != null && d.empChgPct != null && d.xVal != null);
     const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
     const tierFiltered = st.tier !== "all" && st.tier !== "color";
-    const rows = [["soc_code", "occupation", "major_group", "level", "window", "end_month", "emp_12m_avg_k", "emp_change_k", "emp_change_pct", "unemp_rate_12m_pct", "pca_consensus_0_100", "aei_observed_pct", "eloundou_gpt_beta_pct", "msft_copilot_pct", "felten_lm_aioe_z", "openai_tier", "highlighted"]];
+    const rows = [["soc_code", "occupation", "major_group", "level", "window", "end_month", "emp_12m_avg_k", "emp_change_k", "emp_change_pct", "unemp_rate_12m_pct", "pca_consensus_0_100", "aei_observed_pct", "eloundou_gpt_beta_pct", "msft_copilot_pct", "felten_lm_aioe_z", "openai_tier", "pct_female", "pct_college", "wage_growth_12m_pct", "wage_growth_90pct_margin", "highlighted"]];
     valid.forEach(d => {
       rows.push([
         d.soc, q(d.name), q(d.major_name), st.lvl, q(winLabel(st.win)), END_DATE + "-01",
@@ -884,7 +982,7 @@
         d.s_eloundou != null ? d.s_eloundou.toFixed(2) : "",
         d.s_msft != null ? d.s_msft.toFixed(2) : "",
         d.s_felten_lm != null ? d.s_felten_lm.toFixed(2) : "",
-        d.openai_tier || "",
+        d.openai_tier || "", d.pct_female ?? "", d.pct_ba ?? "", d.wage_g ?? "", d.wage_moe ?? "",
         (st.major === "all" || d.major === st.major) && (!tierFiltered || d.openai_tier === st.tier) ? 1 : 0
       ]);
     });
@@ -1004,7 +1102,7 @@
     }
   }
 
-  function updateScatterChrome() {
+  function updateScatterChrome(items) {
     const m = activeMetric();
     const subEl = document.getElementById("viz-sub");
     if (subEl) {
@@ -1012,14 +1110,14 @@
     }
     const capEl = document.getElementById("scatter-cap");
     if (capEl) {
-      capEl.textContent = `IPUMS CPS Basic Monthly (trailing 12-month average) and ${m.sourceNote} Mike Konczal.`;
+      capEl.textContent = `IPUMS CPS Basic Monthly (trailing 12-month average) and ${m.sourceNote}${offScaleNote(items)} Mike Konczal.`;
     }
   }
 
   function renderAll() {
     document.querySelectorAll("#level-seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lvl === st.lvl ? "true" : "false"));
-    updateScatterChrome();
     const items = getLevelComputed();
+    updateScatterChrome(items);
     const valid = items.filter(d => d.emp != null && d.empChgPct != null && d.xVal != null);
     const tierFiltered = st.tier !== "all" && st.tier !== "color";
     const active = valid.filter(d => (st.major === "all" || d.major === st.major) && (!tierFiltered || d.openai_tier === st.tier));
@@ -1033,7 +1131,6 @@
   }
 
   function init() {
-    updateScatterChrome();
     updateLevelCounts();
 
     const majSel = document.getElementById("major-sel");
@@ -1109,8 +1206,8 @@
     wireDrawer("jobs", "jobsRange");
     wireDrawer("jobspct", "jobspctRange");
 
-    document.getElementById("dl-jobs-csv").addEventListener("click", () => downloadSelectedCsv(st.jobsRange, 0, "jobs"));
-    document.getElementById("dl-jobspct-csv").addEventListener("click", () => downloadSelectedCsv(st.jobspctRange, 12, "jobs_yoy"));
+    document.getElementById("dl-jobs-csv").addEventListener("click", () => downloadSelectedCsv(st.jobsRange, HIST_IDX, "jobs"));
+    document.getElementById("dl-jobspct-csv").addEventListener("click", () => downloadSelectedCsv(st.jobspctRange, HIST_IDX, "jobs_yoy"));
 
     document.getElementById("dl-scatter-csv").addEventListener("click", downloadScatterCsv);
 
@@ -1132,7 +1229,7 @@
         const opts = {
           title,
           subtitle: document.getElementById("viz-sub").textContent + ` (${winLabel(st.win)}).`,
-          caption: `IPUMS CPS Basic Monthly (trailing 12-month average) and ${m.sourceNote}`,
+          caption: `IPUMS CPS Basic Monthly (trailing 12-month average) and ${m.sourceNote}${offScaleNote(lastScatterItems || [])}`,
           legend: dotLegendItems(),
           buildSvg: (plotW, targetH) => {
             const out = document.createElementNS("http://www.w3.org/2000/svg", "svg");
