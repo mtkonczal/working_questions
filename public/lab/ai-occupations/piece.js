@@ -243,6 +243,14 @@
   const offScaleNote = items => items.some(d => d.emp != null && d.empChgPct != null && d.xVal != null && isOffScale(d))
     ? " Arrows mark off-scale changes." : "";
 
+  // Break text into lines of at most `max` characters, at spaces.
+  const wrapWords = (text, max) => text.split(" ").reduce((lines, word) => {
+    const last = lines[lines.length - 1];
+    if (last && last.length + 1 + word.length <= max) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+    return lines;
+  }, []);
+
   function renderScatter(items, opts = {}) {
     const exportMode = Boolean(opts.exportMode);
     if (!exportMode) lastScatterItems = items;
@@ -394,24 +402,32 @@
     };
     offScale.forEach(d => placed.push(arrowBox(d)));
     const isFocus = d => d.code === st.selectedCode || (!exportMode && d.code === st.hoveredCode);
+    // The selected occupation is always labeled with its full name and change, on the page and in the PNG.
+    const selLines = d => wrapWords(`${d.name} ${fmtPct(d.empChgPct)}`, 34);
     // One row of labels per edge, in arrow order, nudged sideways just enough not to overlap; a leader ties each to its arrow.
     const offLabels = new Map();
     const LBL_GAP = 7;
     const rowLeft = pad.left + 2;
     [true, false].forEach(up => {
-      const row = offScale.filter(d => (d.empChgPct > 0) === up && (isActiveDot(d) || isFocus(d)));
+      let row = offScale.filter(d => (d.empChgPct > 0) === up && (isActiveDot(d) || isFocus(d)));
       if (!row.length) return;
       const rowRight = W - pad.right - (up ? 0 : 224); // the bottom row stops short of the corner label
       const build = named => row.map(d => {
-        const name = d.name.length > 28 ? d.name.slice(0, 26) + "…" : d.name;
+        const name = d.name.length > 28 && d.code !== st.selectedCode ? d.name.slice(0, 26) + "…" : d.name;
         const txt = named(d) ? `${name} ${fmtPct(d.empChgPct)}` : fmtPct(d.empChgPct);
         return { d, txt, w: txt.length * 6 + LBL_GAP };
       });
       // Names are optional, values are not: drop names when the row gets crowded.
       const total = ls => ls.reduce((t, l) => t + l.w, 0);
+      // A selected name too long for the row leaves it and is placed near its arrow instead (selLabel, below).
+      const sel = row.find(d => d.code === st.selectedCode);
+      if (sel && (selLines(sel).length > 1 || total(build(d => d === sel)) > rowRight - rowLeft)) {
+        row = row.filter(d => d !== sel);
+        if (!row.length) return;
+      }
       let ls = build(d => isFocus(d) || autoLbl.has(d.code));
       if (total(ls) > 0.75 * (rowRight - rowLeft)) ls = build(isFocus);
-      if (total(ls) > rowRight - rowLeft) ls = build(() => false);
+      if (total(ls) > rowRight - rowLeft) ls = build(d => d.code === st.selectedCode);
       // Pool neighbors that would collide and center each pool on its arrows.
       const pools = [];
       let offset = 0;
@@ -434,6 +450,38 @@
         placed.push({ x1, x2: x1 + l.w, y1: ly - 10, y2: box.y1 });
       });
     });
+
+    // Reserve the selected label before the automatic ones, which then work around it.
+    // Prefer a spot beside the dot that covers no other bubble; step outward (with a leader line) when crowded.
+    const selD = valid.find(d => d.code === st.selectedCode);
+    let selLabel = null;
+    if (selD && !offLabels.has(selD.code)) {
+      const LINE_H = 13;
+      const dotBox = d => {
+        if (isOffScale(d)) return arrowBox(d);
+        const x = sx(d.xVal), y = sy(d.empChgPct), r = sr(d.emp);
+        return { x1: x - r, x2: x + r, y1: y - r, y2: y + r };
+      };
+      const lines = selLines(selD);
+      const w = Math.max(...lines.map(l => l.length)) * 6 + 6, h = lines.length * LINE_H + 2;
+      const own = dotBox(selD);
+      const cx = (own.x1 + own.x2) / 2, cy = (own.y1 + own.y2) / 2;
+      const others = valid.filter(d => d !== selD && isActiveDot(d)).map(dotBox);
+      const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      let best = null;
+      for (let gap = 5; gap <= 245; gap += 12) {
+        [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]].forEach(([ux, uy], i) => {
+          const x1 = clampTo(ux > 0 ? own.x2 + gap : (ux < 0 ? own.x1 - gap - w : cx - w / 2), pad.left + 3, W - pad.right - w);
+          const y1 = clampTo(uy > 0 ? own.y2 + gap : (uy < 0 ? own.y1 - gap - h : cy - h / 2), pad.top + 2, H - pad.bottom - h - 3);
+          const box = { x1, x2: x1 + w, y1, y2: y1 + h };
+          const blocked = hits(box, own) || placed.some(b => hits(box, b));
+          const cost = (blocked ? 1e5 : 0) + gap + i * 0.5 + 15 * others.filter(b => hits(box, b)).length;
+          if (!best || cost < best.cost) best = { cost, gap, box };
+        });
+      }
+      selLabel = { lines, box: best.box, lineH: LINE_H, leader: best.gap > 5 ? { cx, cy } : null };
+      placed.push(best.box, own);
+    }
 
     const tip = document.getElementById("scatter-tip");
     const wrap = document.getElementById("scatter-wrap");
@@ -484,6 +532,8 @@
         el.addEventListener("mouseleave", () => tip.classList.remove("visible"));
         el.addEventListener("click", evt => {
           evt.stopPropagation();
+          // The redraw removes this element before its mouseleave fires, which would strand the tooltip over the label.
+          tip.classList.remove("visible");
           st.selectedCode = d.code;
           st.scrollToSelected = true;
           if (st.major !== "all" && d.major !== st.major) {
@@ -517,7 +567,7 @@
         return;
       }
 
-      if (isSel || isHov || (active && (st.lvl === "2" || autoLbl.has(d.code)))) {
+      if (!isSel && (isHov || (active && (st.lvl === "2" || autoLbl.has(d.code))))) {
         const txt = d.name.length > 28 ? d.name.slice(0, 26) + "…" : d.name;
         const ew = txt.length * 6 + 6;
         const offsets = [
@@ -541,7 +591,7 @@
           svg.appendChild(svgEl("text", {
             x: chosen.lx, y: chosen.ly, "text-anchor": chosen.a,
             "font-family": "Jost, sans-serif", "font-size": "11",
-            "font-weight": (isSel || isHov) ? "600" : "400",
+            "font-weight": isHov ? "600" : "400",
             fill: "#16191d",
             "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "3.5", "stroke-linejoin": "round",
             "pointer-events": "none"
@@ -549,6 +599,24 @@
         }
       }
     });
+
+    if (selLabel) {
+      const { lines, box, lineH, leader } = selLabel;
+      const mid = (box.x1 + box.x2) / 2;
+      if (leader) {
+        // Stop the leader at the bubble's edge and at the nearest side of the label.
+        const ex = Math.max(box.x1, Math.min(box.x2, leader.cx)), ey = Math.max(box.y1, Math.min(box.y2, leader.cy));
+        const dist = Math.hypot(ex - leader.cx, ey - leader.cy) || 1;
+        const r = isOffScale(selD) ? ARROW_H / 2 : sr(selD.emp) + 2;
+        svg.appendChild(svgEl("line", { x1: leader.cx + (ex - leader.cx) * r / dist, y1: leader.cy + (ey - leader.cy) * r / dist, x2: ex, y2: ey, stroke: "#16191d", "stroke-width": 1, "pointer-events": "none" }));
+      }
+      lines.forEach((line, i) => svg.appendChild(svgEl("text", {
+        x: mid, y: box.y1 + 11 + i * lineH, "text-anchor": "middle", class: "sel-label",
+        "font-family": "Jost, sans-serif", "font-size": "11", "font-weight": "600", fill: "#16191d",
+        "paint-order": "stroke", stroke: "#ffffff", "stroke-width": "3.5", "stroke-linejoin": "round",
+        "pointer-events": "none"
+      }, line)));
+    }
   }
 
   function renderBand(items) {
