@@ -47,6 +47,7 @@ get_script_dir <- function() {
 }
 
 source(file.path(get_script_dir(), "universe.R"))
+source(file.path(get_script_dir(), "../../ai-occupations/scripts/occ_crosswalk.R"))
 
 build_ces_ai_exposure <- function(
   ces_rds  = "/Users/mtkonczal/Documents/command_line_AI_projects/ces_some_ai_exploration/data/ces_2018_latest.rds",
@@ -138,41 +139,11 @@ build_ces_ai_exposure <- function(
   cw$s_eloundou <- match_soc2018_occ(el_df,   "val", scale_mult = 100, digits = 2L)
   cw$s_msft     <- match_soc2018_occ(msft_df, "val", scale_mult = 100, digits = 2L)
 
-  # Felten LM AIOE bridged via official Census 2010-to-2018 crosswalk
-  xw10_18 <- readxl::read_excel(xwalk_xl, sheet = "2010 to 2018 Crosswalk ", skip = 3, col_types = "text")
-  names(xw10_18) <- c("soc2010", "occ2010", "title2010", "soc2018", "occ2018", "title2018")
-  xw10_18 <- xw10_18 |>
-    dplyr::mutate(dplyr::across(dplyr::everything(), trimws)) |>
-    tidyr::fill(soc2010, occ2010, title2010, .direction = "down") |>
-    dplyr::filter(grepl("^[0-9]{4}$", occ2018)) |>
-    dplyr::mutate(occ2018 = sprintf("%04d", as.integer(occ2018)))
-
-  flm_raw <- readxl::read_excel(felten_xlsx, sheet = "LM AIOE") |>
-    dplyr::transmute(soc2010_d = trimws(`SOC Code`), lm_aioe = as.numeric(`Language Modeling AIOE`)) |>
-    dplyr::filter(!is.na(lm_aioe))
+  # Felten LM AIOE by 2018 Census OCC, from the same code as ai-occupations
+  flm_raw <- load_felten(felten_xlsx)
   flm_exact <- stats::setNames(flm_raw$lm_aioe, flm_raw$soc2010_d)
-
-  match_flm_2010 <- function(s) {
-    if (is.na(s)) return(NA_real_)
-    ex <- flm_exact[s]
-    if (!is.na(ex)) return(unname(ex))
-    if (grepl("X", s) || endsWith(s, "0")) {
-      pat <- gsub("X", "[0-9]", s)
-      if (endsWith(pat, "0")) pat <- sub("0+$", "[0-9]+", pat)
-      idx <- which(grepl(paste0("^", pat, "$"), flm_raw$soc2010_d))
-      if (length(idx) > 0) return(mean(flm_raw$lm_aioe[idx]))
-    }
-    NA_real_
-  }
-
-  xw_flm <- xw10_18 |>
-    dplyr::distinct(occ2018, soc2010) |>
-    dplyr::mutate(lm_val = vapply(soc2010, match_flm_2010, numeric(1))) |>
-    dplyr::group_by(occ2018) |>
-    dplyr::summarise(
-      s_felten_lm = if (any(!is.na(lm_val))) round(mean(lm_val, na.rm = TRUE), 2) else NA_real_,
-      .groups = "drop"
-    )
+  flm_pairs <- felten_occ_pairs(xwalk_xl, flm_raw)
+  xw_flm <- felten_by_occ2018(flm_pairs)
   cw <- cw |> dplyr::left_join(xw_flm, by = c("occ_code" = "occ2018"))
 
   pca_cols <- c("s_eloundou", "s_felten_lm", "s_msft", "s_aei")
@@ -307,10 +278,10 @@ build_ces_ai_exposure <- function(
     }, numeric(1))
   }
 
-  # Bridge 2018 SOC -> 2010 SOC for Felten LM-AIOE via Census 2010-2018 crosswalk
+  # Bridge 2018 SOC -> 2010 SOC for Felten LM-AIOE via the same corrected Census pairs
   # First exact 2010 SOC code if unchanged, else crosswalk match on soc2018 (exact or wildcard)
-  xw_soc_flm <- xw10_18 |>
-    dplyr::mutate(lm_val = vapply(soc2010, match_flm_2010, numeric(1))) |>
+  xw_soc_flm <- flm_pairs |>
+    dplyr::inner_join(dplyr::select(cw, occ2018 = occ_code, soc2018 = soc_clean), by = "occ2018") |>
     dplyr::filter(!is.na(lm_val))
 
   lookup_felten_soc <- function(s, allow_hybrid = FALSE) {

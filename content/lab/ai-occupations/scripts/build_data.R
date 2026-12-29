@@ -60,6 +60,8 @@ get_script_dir <- function() {
   normalizePath("content/lab/ai-occupations/scripts", mustWork = FALSE)
 }
 
+source(file.path(get_script_dir(), "occ_crosswalk.R"))
+
 resolve_extract_b_xml <- function(ipums_run_id = NULL) {
   root <- normalizePath(file.path(get_script_dir(), "../../../.."), mustWork = TRUE)
   if (is.null(ipums_run_id) || !nzchar(ipums_run_id)) {
@@ -79,27 +81,6 @@ resolve_extract_b_xml <- function(ipums_run_id = NULL) {
   ddi_path <- file.path(rdir, rel)
   if (!file.exists(ddi_path)) stop("Extract B DDI not found: ", ddi_path)
   ddi_path
-}
-
-# 2010 -> 2018 Census occupation codes from the "Occ Code Changes" list. Codes the list omits kept their number.
-load_occ_bridge <- function(xwalk_xl) {
-  is_code <- function(v) grepl("^[0-9]{4}$", v)
-  chg <- suppressMessages(readxl::read_excel(xwalk_xl, sheet = "Occ Code Changes", col_types = "text", col_names = FALSE))
-  names(chg)[c(1, 3)] <- c("a", "b")
-  # A blank cell repeats the one above it: blank 2010 = another target of a split, blank 2018 = another source of a merge.
-  chg <- chg |>
-    dplyr::transmute(a = trimws(a), b = trimws(b)) |>
-    dplyr::filter(is_code(a) | is_code(b)) |>
-    tidyr::fill(a, b) |>
-    dplyr::distinct()
-  xw <- readxl::read_excel(xwalk_xl, sheet = "2010 to 2018 Crosswalk ", skip = 3, col_types = "text")
-  codes10 <- unique(trimws(xw[[2]])); codes10 <- codes10[is_code(codes10)]
-  codes18 <- unique(trimws(xw[[5]])); codes18 <- codes18[is_code(codes18)]
-  same <- setdiff(intersect(codes10, codes18), chg$a)
-  out <- dplyr::bind_rows(chg, tibble::tibble(a = same, b = same))
-  missing <- c(setdiff(codes10, out$a), setdiff(out$b, codes18))
-  if (length(missing)) stop("Occupation bridge is incomplete: ", paste(missing, collapse = ", "))
-  dplyr::transmute(out, occ2010 = as.integer(a), occ2018 = as.integer(b))
 }
 
 build_ai_occupations_data <- function(
@@ -222,45 +203,8 @@ build_ai_occupations_data <- function(
   cw$s_eloundou <- match_soc2018(el_df,   "val", scale_mult = 100, digits = 2L)
   cw$s_msft     <- match_soc2018(msft_df, "val", scale_mult = 100, digits = 2L)
 
-  # 4. Load 2010-SOC Felten LM AIOE and bridge via the Census occupation code change list.
-  # The crosswalk sheet itself is only used for each 2010 code's SOC: it lists merged codes below their new
-  # code, so filling 2010 codes down the sheet would pair a merged occupation with the wrong neighbor.
-  soc10 <- readxl::read_excel(xwalk_xl, sheet = "2010 to 2018 Crosswalk ", skip = 3, col_types = "text")
-  names(soc10)[1:2] <- c("soc2010", "occ2010")
-  soc10 <- soc10 |>
-    dplyr::transmute(soc2010 = trimws(soc2010), occ2010 = trimws(occ2010)) |>
-    dplyr::filter(grepl("^[0-9]{4}$", occ2010)) |>
-    dplyr::mutate(occ2010 = as.integer(occ2010)) |>
-    dplyr::distinct()
-
-  flm_raw <- readxl::read_excel(felten_xlsx, sheet = "LM AIOE") |>
-    dplyr::transmute(soc2010_d = trimws(`SOC Code`), lm_aioe = as.numeric(`Language Modeling AIOE`)) |>
-    dplyr::filter(!is.na(lm_aioe))
-  flm_exact <- stats::setNames(flm_raw$lm_aioe, flm_raw$soc2010_d)
-
-  match_flm_2010 <- function(s) {
-    if (is.na(s)) return(NA_real_)
-    ex <- flm_exact[s]
-    if (!is.na(ex)) return(unname(ex))
-    if (grepl("X", s) || endsWith(s, "0")) {
-      pat <- gsub("X", "[0-9]", s)
-      if (endsWith(pat, "0")) pat <- sub("0+$", "[0-9]+", pat)
-      idx <- which(grepl(paste0("^", pat, "$"), flm_raw$soc2010_d))
-      if (length(idx) > 0) return(mean(flm_raw$lm_aioe[idx]))
-    }
-    NA_real_
-  }
-
-  xw_flm <- load_occ_bridge(xwalk_xl) |>
-    dplyr::inner_join(soc10, by = "occ2010") |>
-    dplyr::mutate(occ2018 = sprintf("%04d", occ2018)) |>
-    dplyr::distinct(occ2018, soc2010) |>
-    dplyr::mutate(lm_val = vapply(soc2010, match_flm_2010, numeric(1))) |>
-    dplyr::group_by(occ2018) |>
-    dplyr::summarise(
-      s_felten_lm = if (any(!is.na(lm_val))) round(mean(lm_val, na.rm = TRUE), 2) else NA_real_,
-      .groups = "drop"
-    )
+  # 4. Felten LM AIOE by 2018 Census OCC (shared with the CES Industry Explorer)
+  xw_flm <- felten_by_occ2018(felten_occ_pairs(xwalk_xl, load_felten(felten_xlsx)))
   cw <- cw |> dplyr::left_join(xw_flm, by = c("occ_code" = "occ2018"))
 
   # 5. Consensus 4-Measure PCA (Eloundou + Felten LM + Microsoft + AEI) on 2018 Census OCCs
