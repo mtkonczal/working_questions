@@ -180,6 +180,7 @@
     tier: "all",
     sort: "ai_desc",
     search: "",
+    page: 0,
     jobsRange: "48",
     jobspctRange: "48",
     jobspctFocus: null,
@@ -619,6 +620,8 @@
     }
   }
 
+  const PAGE_SIZE = 15; // three columns of five; the CSS row count must match
+
   function renderBand(items) {
     const majName = DATA.majors.find(m => m.code === st.major)?.name || "All occupations";
     const lvlName = st.lvl === "2" ? "Major groups" : (st.lvl === "3" ? "Minor groups" : "Detailed");
@@ -668,15 +671,37 @@
         : `Showing ${winLabel(st.win)} job change (${showK ? "k" : "%"}) and ${m.label} — hover to locate, click to inspect below`;
     }
 
+    // Search and sort run on the full list above; only then is it cut into pages.
+    // A different list, order or search goes back to page 1; a click on a dot opens that dot's page.
+    const listKey = [q, st.sort, st.metric, st.win, filtered.map(d => d.code).sort().join()].join("|");
+    if (listKey !== st.listKey) { st.listKey = listKey; st.page = 0; }
+    if (st.scrollToSelected) {
+      const at = filtered.findIndex(d => d.code === st.selectedCode);
+      if (at >= 0) st.page = Math.floor(at / PAGE_SIZE);
+      st.scrollToSelected = false;
+    }
+    const lastPage = Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1);
+    st.page = Math.min(st.page, lastPage);
+    const start = st.page * PAGE_SIZE;
+    const pageItems = filtered.slice(start, start + PAGE_SIZE);
+    document.getElementById("band-range").textContent = filtered.length
+      ? `${start + 1}–${start + pageItems.length} of ${filtered.length}` : "0 results";
+    document.getElementById("band-prev").disabled = st.page === 0;
+    document.getElementById("band-next").disabled = st.page === lastPage;
+
     const grid = document.getElementById("band-grid");
     grid.innerHTML = "";
-    let selectedEl = null;
-    filtered.forEach(d => {
+    if (!filtered.length) {
+      const none = document.createElement("p");
+      none.className = "band-empty";
+      none.textContent = "No occupations match in the current view";
+      grid.appendChild(none);
+    }
+    pageItems.forEach(d => {
       const btn = document.createElement("button");
       btn.type = "button";
       const isSel = d.code === st.selectedCode;
       btn.className = "band-item" + (isSel ? " is-selected" : "");
-      if (isSel) selectedEl = btn;
       const cls = d.empChgPct < 0 ? "neg" : (d.empChgPct > 0 ? "pos" : "");
       const v1 = showK ? fmtJobsChg(d.empChgK) : fmtPct(d.empChgPct);
       const v2 = showUr ? (d.ur != null ? `UR ${d.ur.toFixed(1)}%` : "—") : m.bandFmt(d.xVal);
@@ -688,10 +713,6 @@
       btn.addEventListener("click", () => { st.selectedCode = d.code; renderAll(); });
       grid.appendChild(btn);
     });
-    if (st.scrollToSelected && selectedEl) {
-      selectedEl.scrollIntoView({ block: "nearest" });
-      st.scrollToSelected = false;
-    }
   }
 
   function rangeStartIdx(rangeKey, minIdx = 0) {
@@ -1237,6 +1258,8 @@
     });
     document.getElementById("band-sort").addEventListener("change", e => { st.sort = e.target.value; renderAll(); });
     document.getElementById("band-search").addEventListener("input", e => { st.search = e.target.value; renderAll(); });
+    document.getElementById("band-prev").addEventListener("click", () => { st.page -= 1; renderAll(); });
+    document.getElementById("band-next").addEventListener("click", () => { st.page += 1; renderAll(); });
 
     document.querySelectorAll("#level-seg button").forEach(b => {
       b.addEventListener("click", () => { st.lvl = b.dataset.lvl; renderAll(); });

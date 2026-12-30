@@ -47,7 +47,12 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .band-search{padding:4px 8px;font:400 12.5px/1.2 var(--body);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);width:170px}
 .band-sort{padding:4px 8px;font:500 12.5px/1.2 var(--body);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius)}
 
-.band-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:210px;overflow-y:auto}
+.band-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(31px,auto));grid-auto-flow:column}
+.band-empty{grid-column:1/-1;margin:0;padding:7px 11px;font:400 12.5px/1.3 var(--body);color:var(--muted)}
+.band-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 14px;font:400 12.5px/1.2 var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
+.band-page{padding:4px 10px;font:500 12.5px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);cursor:pointer}
+.band-page:hover:not(:disabled){background:var(--wash)}
+.band-page:disabled{color:var(--muted);cursor:default}
 .band-item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0;width:100%;padding:7px 11px;border-bottom:1px solid #eef2f3;border-right:1px solid #eef2f3;cursor:pointer;font:400 12.5px/1.3 var(--body);font-variant-numeric:tabular-nums;background:var(--surface);text-align:left;border-top:0;border-left:0}
 .band-item:hover{background:var(--wash)}
 .band-item.is-selected{background:var(--tint);font-weight:500;box-shadow:inset 3px 0 0 var(--accent)}
@@ -130,7 +135,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .reg-note{margin:10px 0 0;font:400 12.5px/1.45 var(--body);color:var(--muted)}
 
 @media(max-width:860px){
-  .band-grid{grid-template-columns:1fr}
+  .band-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
   .dual-charts{grid-template-columns:1fr}
 }
 
